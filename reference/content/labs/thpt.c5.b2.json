@@ -1,0 +1,36 @@
+{
+ "id": "thpt.c5.b2",
+ "title": "Kiểm định policy",
+ "kind": "verify",
+ "sources": [],
+ "policyId": "walk-default",
+ "task": "Trong 10 lần đi, bao nhiêu lần robot không ngã?",
+ "weakest": {
+  "question": "Policy này yếu nhất ở điểm nào?",
+  "options": [
+   "Tín hiệu chậm",
+   "Sàn trơn",
+   "Mang nặng"
+  ],
+  "choice": 0,
+  "correct": "Đúng. Chỉ chậm thêm 30 ms là ngã cả 10 lần, tức là 1,5 nhịp nghĩ của policy.",
+  "wrong": "Điều kiện này còn chịu được sáu mức. Tìm hàng bị ngã sớm hơn."
+ },
+ "stars": [
+  [
+   {
+    "rule": "weakestFound"
+   }
+  ],
+  [
+   {
+    "rule": "allThresholdsFound"
+   }
+  ],
+  [
+   {
+    "rule": "teacherAccepted"
+   }
+  ]
+ ]
+}

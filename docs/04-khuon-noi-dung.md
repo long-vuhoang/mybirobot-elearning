@@ -1,0 +1,102 @@
+# 4. Khuôn nội dung
+
+Web không chứa nội dung bài học trong mã. Mỗi bài là một tệp JSON. Người soạn bài không cần biết lập trình, còn lập trình viên không cần biết bài nói về gì.
+
+## Cấu trúc
+
+```text
+content/
+  course.lop5.json   course.thcs.json   course.thpt.json     lộ trình: chương, bài, thứ tự
+  lessons/<id>.json                                          bài lý thuyết
+  labs/<id>.json                                             bài 2D, 3D và kiểm định
+  banks/<id>.json                                            ngân hàng câu ôn chương, chỉ ở máy chủ
+```
+
+Lộ trình hiện có 74 bài: 32 lý thuyết, 8 thực hành 2D, 18 thực hành 3D, 1 kiểm định, 15 ôn chương. Trong đó 27 bài gắn với mã bài của `mybirobot_sdk` qua trường `sdkLesson`. Trường `sdkReady` cho biết bài 3D đó đã chạy được trong SDK hay mới có ý tưởng.
+
+Bài có `status: "needs-content"` là chỗ trống. Chương còn bài như vậy thì ẩn khi phát hành, và hiện chữ "Đang soạn" trong bản phát triển.
+
+## Bài lý thuyết
+
+Có 4 đến 5 bước, theo nhịp cố định:
+
+| Bước | Vai trò | Gợi ý `widget` |
+|---|---|---|
+| 1 | Đoán. Sai vẫn đi tiếp | `armCompare`, `image`, `none` |
+| 2 | Kéo thử, xem số đổi theo | `armSlider`, `armAngle` |
+| 3 | Tìm đáp án bằng thao tác | `armSlider` với `answer` là khoảng |
+| 4 | Gọi tên: công thức hoặc thuật ngữ | `formula` |
+| 5 | Áp vào robot thật của dự án | `robotJoint`, `image` |
+
+Lớp 5 bỏ bước công thức, nên thường có 4 bước.
+
+Ví dụ một bước, lấy từ `reference/content/lessons/thcs.c2.b2.json`:
+
+```json
+{
+  "id": "s3",
+  "title": "Động cơ khuỷu giữ lâu được tối đa 5 N·m. Đưa vật ra xa nhất mà động cơ vẫn giữ được.",
+  "widget": { "type": "armSlider", "massKg": 2, "fromCm": 10, "minCm": 5, "maxCm": 40, "stepCm": 5, "limitNm": 5, "show": "numbers" },
+  "answer": { "min": 25, "max": 25 },
+  "feedback": {
+    "correct": "Ở 25 cm, mô-men đúng bằng 5 N·m. Xa thêm chút nữa là động cơ quá sức.",
+    "wrong": "Mô-men đã vượt vạch 5 N·m. Kéo vật lại gần khuỷu hơn.",
+    "tooHigh": "Mô-men đã vượt vạch 5 N·m. Kéo vật lại gần khuỷu hơn.",
+    "tooLow": "Động cơ vẫn còn sức. Thử đưa vật ra xa thêm."
+  }
+}
+```
+
+`feedback.wrong` cũng là câu hiện khi học sinh bấm "Em chưa biết/Mình chưa biết". Vì vậy nó phải gợi hướng nghĩ, không nói ra đáp án.
+
+## Danh mục hình tương tác
+
+| `type` | Hình | Tham số chính | Học sinh trả lời |
+|---|---|---|---|
+| `none` | Không có | | Chọn |
+| `image` | Ảnh tĩnh | `src`, `alt` | Chọn |
+| `armCompare` | Hai cánh tay cầm vật ở hai khoảng cách | `distancesCm` | Bấm một trong hai hình |
+| `armSlider` | Cánh tay, vật nặng, thanh mô-men có vạch giới hạn | khối lượng, khoảng kéo, giới hạn | Kéo tới vị trí, hoặc chọn sau khi kéo |
+| `armAngle` | Cánh tay xoay và đồ thị mô-men theo góc | khối lượng, chiều dài | Chọn sau khi xoay |
+| `formula` | Công thức với tên từng đại lượng | `terms` | Chọn |
+| `robotJoint` | Ảnh robot, vòng tròn ở khớp ứng với lựa chọn | `marks` | Chọn |
+
+`armSlider` lấy g = 10 m/s² để ra số chẵn cho THCS. `armAngle` lấy g = 9,8 m/s². Giữ đúng như vậy, vì câu chữ của bài mẫu dựa vào các số này.
+
+Mỗi hình là một thành phần nhận `params`, `value`, `onChange` và không biết gì về bài học. Thêm hình mới gồm ba việc: thêm kiểu vào `contracts`, viết thành phần, thêm một dòng vào bảng trên. Các bài khác không bị ảnh hưởng.
+
+Người soạn bài sẽ cần thêm hình cho các chủ đề chưa có: bập bênh, bánh răng, lò xo và giảm chấn, trọng tâm và bàn chân, bảng Q. Dựng khi nội dung yêu cầu, không dựng trước.
+
+## Bài thực hành
+
+Tệp trong `labs/` ghi việc cần làm, trạng thái ban đầu và điều kiện của ba sao. Cảnh 3D, danh sách khối và code cho sẵn lấy từ `packages/lessons` của SDK theo `sdkLesson`, không chép lại.
+
+```json
+{
+  "id": "lop5.c4.b2", "title": "Đi tới lá cờ", "kind": "lab3d", "sources": [],
+  "sdkLesson": "1.3",
+  "task": "Cho robot dừng trong vòng tròn quanh lá cờ.",
+  "stars": [
+    [{ "rule": "sdkChecks" }],
+    [{ "rule": "goalWithin", "meters": 0.15 }],
+    [{ "rule": "maxBlocks", "blocks": 4 }]
+  ]
+}
+```
+
+Các điều kiện có sẵn nằm trong `Lab2dRule`, `Lab3dRule`, `VerifyRule` của `contracts.ts`. Mỗi điều kiện là một hàm thuần nhận kết quả đo và trả đúng hoặc sai kèm một câu. Web và máy chấm dùng chung hàm đó.
+
+## Ngân hàng câu ôn chương
+
+Mỗi chương ít nhất 16 câu, để lần ôn thứ hai đổi được cả 8 câu. Mỗi câu ghi `lessonId` của bài mà nó kiểm tra. Chỉ dùng câu có `options`.
+
+## Quy định cho người soạn
+
+1. Lý thuyết lấy ý và trình tự từ nguồn có sẵn, ghi vào `sources`. Danh sách nguồn theo chương ở `reference/content/nguon-tham-khao.md`. Không chép hình, chữ hay mô phỏng của nguồn.
+2. Gọi học sinh là "em". Câu ngắn. Tiêu đề bước tối đa 140 ký tự.
+3. Một bước chỉ hỏi một điều.
+4. Lớp 5 không có công thức và không có đơn vị N·m.
+5. Số trong bài phải tính lại được từ tham số của hình.
+6. Chạy `node validate.mjs <thư mục content>` trước khi nộp. Lệnh này cũng chạy trong CI.
+
+9 bài mẫu trong `reference/content` dùng để dựng và kiểm thử web. Dự án sẽ duyệt lại câu chữ của chúng như mọi bài khác.

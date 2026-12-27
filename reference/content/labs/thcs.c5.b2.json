@@ -1,0 +1,44 @@
+{
+ "id": "thcs.c5.b2",
+ "title": "Dựng con lắc lên đỉnh",
+ "kind": "lab2d",
+ "sources": [
+  {
+   "title": "Gymnasium: Pendulum",
+   "url": "https://gymnasium.farama.org/environments/classic_control/pendulum/"
+  }
+ ],
+ "env": "pendulum",
+ "mode": "sliders",
+ "task": "Động cơ yếu, không đẩy thẳng lên được. Hãy đặt phần thưởng để con lắc tự tìm cách lên đỉnh và đứng yên.",
+ "seeds": [
+  1
+ ],
+ "start": {
+  "weights": {
+   "up": 0.2,
+   "spin": 0.6,
+   "force": 0
+  }
+ },
+ "stars": [
+  [
+   {
+    "rule": "winsAtLeast",
+    "wins": 5
+   }
+  ],
+  [
+   {
+    "rule": "winsAtLeast",
+    "wins": 8
+   }
+  ],
+  [
+   {
+    "rule": "meanTorqueAtMost",
+    "nm": 0.9
+   }
+  ]
+ ]
+}

@@ -1,0 +1,122 @@
+-- PostgreSQL. Tên bảng và cột dùng tiếng Anh, giá trị hiển thị nằm ở web.
+create type user_role as enum ('student', 'teacher', 'school_admin');
+create type submission_status as enum ('provisional', 'verified', 'needs_teacher', 'failed');
+
+create table schools (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique check (code ~ '^[A-Z0-9]{3,12}$'),
+  name text not null
+);
+
+create table classes (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references schools on delete cascade,
+  name text not null,                                  -- ví dụ 8A
+  grade smallint not null check (grade between 5 and 12), -- lớp 1 đến 4 không thuộc phạm vi
+  school_year text not null check (school_year ~ '^\d{4}-\d{4}$'),
+  unique (school_id, school_year, name)
+);
+
+create table users (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references schools on delete cascade,
+  class_id uuid references classes,
+  role user_role not null,
+  username text not null check (username = lower(username)),
+  display_name text not null,
+  password_hash text not null,                         -- Argon2id
+  must_change_password boolean not null default true,
+  settings jsonb not null default '{"theme":"dark","textSize":"normal","motion":"full"}',
+  disabled_at timestamptz,
+  unique (school_id, username),
+  check (role <> 'student' or class_id is not null)
+);
+create table teacher_classes (
+  teacher_id uuid not null references users on delete cascade,
+  class_id uuid not null references classes on delete cascade,
+  primary key (teacher_id, class_id)
+);
+
+create table sessions (
+  token_hash bytea primary key,                        -- chỉ lưu mã băm của token
+  user_id uuid not null references users on delete cascade,
+  expires_at timestamptz not null
+);
+create index on sessions (user_id);
+
+-- Một dòng cho mỗi bài học sinh đã mở. Bài chưa có dòng thì chưa bắt đầu.
+create table lesson_progress (
+  user_id uuid not null references users on delete cascade,
+  lesson_id text not null,                             -- ví dụ thcs.c2.b2
+  step_index smallint not null default 0,
+  best_stars smallint check (best_stars between 0 and 3), -- null với bài lý thuyết và ôn chương
+  completed_at timestamptz,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, lesson_id)
+);
+
+-- Nhật ký trả lời bài lý thuyết: không tính điểm, dùng để chọn câu ôn và cho giáo viên biết chỗ khó.
+create table step_attempts (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references users on delete cascade,
+  lesson_id text not null,
+  step_id text not null,
+  content_version text not null,
+  answer double precision not null,
+  correct boolean not null,
+  used_hint boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index on step_attempts (user_id, lesson_id, step_id, created_at);
+
+-- Bài thực hành đã nộp. Bảng này cũng là hàng đợi của máy chấm.
+create table submissions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users on delete cascade,
+  lesson_id text not null,
+  content_version text not null,
+  sdk_version text not null,
+  payload jsonb not null,
+  status submission_status not null default 'provisional',
+  client_stars smallint not null check (client_stars between 0 and 3),
+  stars smallint check (stars between 0 and 3),        -- do máy chủ ghi
+  message text,
+  tries smallint not null default 0,
+  locked_until timestamptz,
+  created_at timestamptz not null default now(),
+  graded_at timestamptz,
+  graded_by uuid references users,                     -- chỉ có khi giáo viên chấm
+  check (status <> 'verified' or stars is not null)
+);
+create index submissions_queue on submissions (created_at) where status = 'provisional';
+create index on submissions (user_id, lesson_id, created_at desc);
+
+create table review_attempts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users on delete cascade,
+  chapter_id text not null,                            -- ví dụ thcs.c2
+  content_version text not null,
+  question_ids text[] not null check (cardinality(question_ids) = 8),
+  answers jsonb not null default '{}',                 -- { mã câu: { answer, correct } }, mỗi câu ghi một lần
+  correct_count smallint check (correct_count between 0 and 8),
+  started_at timestamptz not null default now(),
+  finished_at timestamptz,
+  check ((finished_at is null) = (correct_count is null))
+);
+create unique index one_open_review on review_attempts (user_id, chapter_id) where finished_at is null;
+
+-- Việc của giáo viên và quản trị: đặt lại mật khẩu, nhập danh sách, chấm tay.
+create table audit_log (
+  id bigint generated always as identity primary key,
+  actor_id uuid references users on delete set null,
+  action text not null,
+  target text not null,
+  created_at timestamptz not null default now()
+);
+
+-- Máy chấm lấy việc bằng câu này, chạy được nhiều máy cùng lúc:
+--   update submissions set locked_until = now() + interval '2 minutes', tries = tries + 1
+--   where id = (select id from submissions
+--               where status = 'provisional' and tries < 5 and (locked_until is null or locked_until < now())
+--               order by created_at for update skip locked limit 1)
+--   returning *;

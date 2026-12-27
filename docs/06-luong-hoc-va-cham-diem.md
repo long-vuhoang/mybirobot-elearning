@@ -1,0 +1,90 @@
+# 6. Luồng học và chấm điểm
+
+## Máy trạng thái của một bước lý thuyết
+
+```mermaid
+stateDiagram-v2
+  [*] --> ChuaTraLoi
+  ChuaTraLoi --> DaChon: chọn hoặc kéo
+  ChuaTraLoi --> GoiY: Em chưa biết/Mình chưa biết
+  DaChon --> GoiY: Em chưa biết/Mình chưa biết
+  GoiY --> ChuaTraLoi: Thử lại
+  DaChon --> Dung: Kiểm tra, đúng
+  DaChon --> Sai: Kiểm tra, sai
+  Sai --> ChuaTraLoi: Thử lại
+  Sai --> BuocSau: câu đoán, Tiếp tục
+  Dung --> BuocSau: Tiếp tục
+  BuocSau --> [*]
+```
+
+| Trạng thái | Tiêu đề dải phản hồi | Nội dung | Nút |
+|---|---|---|---|
+| Đúng | Đúng rồi | `feedback.correct` | Tiếp tục, hoặc Hoàn thành bài ở bước cuối |
+| Sai, câu đoán | Chưa phải, nhưng đoán là để học | `feedback.wrong` | Tiếp tục |
+| Sai | Gần đúng rồi, thử lại nhé | `tooHigh` hoặc `tooLow` nếu có, không thì `wrong` | Thử lại |
+| Gợi ý | Gợi ý | Như trên | Thử lại |
+
+Chi tiết dễ sai:
+
+- Nút Kiểm tra khóa tới khi học sinh chọn, hoặc với bài kéo là đã kéo ít nhất một lần.
+- Bấm Thử lại thì bỏ lựa chọn nhưng giữ vị trí thanh kéo.
+- Đổi lựa chọn khi đang ở trạng thái Sai thì dải phản hồi mất ngay.
+- Đã Đúng thì không đổi lựa chọn được nữa.
+- Mỗi lần bấm Kiểm tra ghi một `StepAttempt`. `usedHint` là đúng nếu đã xem gợi ý ở bước đó.
+
+## Hoàn thành và mở bài
+
+| Loại bài | Xong khi |
+|---|---|
+| `theory` | Qua hết các bước |
+| `lab2d`, `lab3d`, `verify` | Có ít nhất 1 sao, kể cả sao tạm |
+| `review` | Nộp đủ 8 câu |
+
+Bài kế tiếp mở khi bài trước xong. Bài đã mở thì không bao giờ khóa lại. Nếu máy chủ chấm lại và bài thực hành còn 0 sao, bài đó về trạng thái chưa xong, còn các bài phía sau vẫn mở.
+
+`next` trong `Progress` là bài chưa xong đầu tiên theo thứ tự lộ trình. Nút Học tiếp luôn dẫn tới `next`, đúng bước đang dở.
+
+## Sao của bài thực hành
+
+Sao đo kết quả của robot, không đo số lần thử hay thời gian. Sao cộng dồn: sao 3 cần đạt cả ba nhóm điều kiện.
+
+| Bài | 1 sao | 2 sao | 3 sao |
+|---|---|---|---|
+| Dựng con lắc lên đỉnh | Đứng vững 5 trên 10 lần | 8 trên 10 lần | Thêm: mô-men trung bình không quá 0,9 N·m |
+| Viết hàm phần thưởng | Như trên, tính theo seed kém nhất trong ba seed | | |
+| Dạy con lắc đứng lên (lớp 5) | Đứng vững 8 trên 10 lần thì được cả ba sao | | |
+| Đi tới lá cờ | Dừng cách cờ dưới 30 cm | Dưới 15 cm | Thêm: dùng tối đa 4 khối |
+| Bộ điều khiển đi tới đích | Dừng cách cờ dưới 25 cm | Đạt với ba vị trí cờ | Thêm: vẫn đạt khi tín hiệu chậm 20 ms |
+| Kiểm định policy | Tìm đúng điều kiện yếu nhất | Nêu đúng ngưỡng ngã của cả bốn điều kiện | Thêm: kết luận kèm số liệu, giáo viên chấm |
+
+Lời giải mẫu của SDK cho bài 1.3 dừng cách cờ 6 cm, và lời giải bài 3.4 đạt với cả ba vị trí cờ lẫn độ trễ 20 ms. Vậy ba sao là làm được.
+
+Làm lại không giới hạn, giữ số sao cao nhất. Không trừ sao khi làm lại kém hơn.
+
+## Ôn chương
+
+1. Máy chủ chọn 8 câu từ ngân hàng của chương.
+2. Ưu tiên câu thuộc bài mà học sinh từng trả lời sai lần đầu hoặc xem gợi ý. Bỏ qua câu đoán khi xét. Còn thiếu thì lấy đều các bài.
+3. Lần ôn sau tránh các câu của lần ngay trước.
+4. Mỗi câu chỉ nhận câu trả lời đầu tiên. Trả lời xong hiện đúng hay sai và lời giải thích, rồi sang câu kế.
+5. Thoát giữa chừng thì lần sau quay lại đúng câu đang dở.
+6. Giữ lần có nhiều câu đúng nhất.
+
+## Điểm chương
+
+```text
+điểm = 4 × (câu đúng ÷ 8) + 6 × (tổng sao ÷ (3 × số bài thực hành trong chương))
+```
+
+Làm tròn một chữ số thập phân, chỉ làm tròn ở bước cuối. Ví dụ: đúng 6 trên 8 câu và 7 trên 9 sao thì được 3,0 + 4,67 = 7,7.
+
+| Trường hợp | Hiện gì |
+|---|---|
+| Chưa nộp ôn chương | "Chưa có điểm" |
+| Còn bài thực hành đang chấm lại | Điểm tạm, ghi "Đang chấm lại" |
+| Lớp 5 | Từ 8: Hoàn thành tốt. Từ 5: Hoàn thành. Dưới 5: Chưa hoàn thành. Không có con số ở bất kỳ đâu, kể cả trong dữ liệu gửi xuống trình duyệt |
+| THCS, THPT | Số từ 0 đến 10, dấu phẩy thập phân |
+
+Bài lý thuyết không có điểm. Giáo viên thấy bước nào nhiều em sai ở lần đầu, không thấy điểm số cho phần này.
+
+Web chỉ tính điểm học tập trong khóa. Trường muốn đưa điểm này vào học bạ thì phải tự đối chiếu với quy định đánh giá học sinh đang áp dụng.

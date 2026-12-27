@@ -1,0 +1,22 @@
+{
+  "name": "mybirobot-hoc",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*", "sdk/examples/*"],
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "preview": "npm run preview -w web",
+    "check:content": "node content/validate.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"packages/{contracts,scoring,lab2d}/src/*.test.*\" \"tools/*.test.ts\"",
+    "test:build": "node --test apps/web/tests/build.test.ts apps/web/tests/browser.test.ts",
+    "test:grader": "node --test apps/grader/src/regrade.test.ts",
+    "test:sdk": "npm test --prefix sdk",
+    "ci": "npm run check:content && npm run typecheck && npm test && npm run build && npm run test:build && npm run test:grader && npm run test:sdk"
+  },
+  "overrides": { "three": "0.180.0" },
+  "devDependencies": { "@types/node": "^22.0.0", "playwright-core": "^1.50.0", "typescript": "7.1.2" }
+}

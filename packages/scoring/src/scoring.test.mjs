@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { chapterScore, levelOfGrade, scoreLabel, starsFrom } from './scoring.mjs';
+test('ví dụ chuẩn: 6/8 câu và 7/9 sao là 7,7', () => assert.equal(chapterScore({ correct: 6, questions: 8, stars: 7, maxStars: 9 }), 7.7));
+test('đầy đủ là 10, không gì là 0', () => { assert.equal(chapterScore({ correct: 8, questions: 8, stars: 3, maxStars: 3 }), 10); assert.equal(chapterScore({ correct: 0, questions: 8, stars: 0, maxStars: 6 }), 0); });
+test('chưa ôn chương thì chưa có điểm', () => assert.equal(chapterScore({ correct: null, questions: 8, stars: 3, maxStars: 3 }), null));
+test('lớp 5 chỉ thấy nhận xét', () => assert.deepEqual([8, 7.9, 5, 4.9].map((s) => scoreLabel('lop5', s)), ['Hoàn thành tốt', 'Hoàn thành', 'Hoàn thành', 'Chưa hoàn thành']));
+test('THCS thấy số có dấu phẩy', () => assert.equal(scoreLabel('thcs', 7.7), '7,7'));
+test('cấp theo khối lớp, lớp 4 bị từ chối', () => { assert.deepEqual([5, 6, 9, 10, 12].map(levelOfGrade), ['lop5', 'thcs', 'thcs', 'thpt', 'thpt']); assert.throws(() => levelOfGrade(4)); });
+test('sao cộng dồn', () => assert.deepEqual([[true, true, true], [true, false, true], [false, true, true]].map(starsFrom), [3, 1, 0]));

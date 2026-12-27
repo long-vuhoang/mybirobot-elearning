@@ -1,0 +1,177 @@
+# 5. UI và UX
+
+Ảnh trong `reference/ui/man-hinh` là đích. Tên tệp cho biết màn, cấp học và nền: `lo-trinh-thcs-sang.webp`. Số đo dưới đây tính ở khung rộng 1280 px. `reference/ui/ma-nguon-mau` là mã của các màn mẫu, chỉ để đọc số đo và câu chữ.
+
+## Nguyên tắc
+
+1. Mỗi màn có một việc chính và một nút chính.
+2. Phản hồi hiện ngay tại chỗ, ở dải dưới cùng, không dùng hộp thoại che màn hình.
+3. Sai là chuyện bình thường: màu cam ấm, không dùng màu đỏ báo lỗi, không trừ điểm, không âm thanh.
+4. Màu có nghĩa. Một đại lượng hoặc một chương giữ một màu ở mọi nơi.
+5. Trong bài lý thuyết, các lựa chọn luôn trung tính. Màu không được gợi ra đáp án.
+6. Hình dạng, chữ và màu phải là của MyBiRobot. Bố cục có tham khảo Brilliant, nhưng không dùng logo, phông, hình vẽ, bảng màu hay câu chữ của họ.
+
+## Màu
+
+Dùng `reference/ui/tokens.css`. Không viết mã màu trực tiếp trong thành phần.
+
+**Nền tối là mặc định** và chỉ có một màu thương hiệu xanh ngọc, cộng cam cho lực và vàng cho sao.
+
+**Nền sáng có thêm các nhóm màu sau:**
+
+| Nhóm | Màu | Dùng ở đâu |
+|---|---|---|
+| Chương | 1 xanh ngọc, 2 xanh dương, 3 tím, 4 hồng, 5 cam. Chương 6 quay lại 1 | Thẻ bài đang học, ô chứa hình của chương, dòng bài, đoạn tương ứng trên thanh tiến độ, tiêu đề chương và đường nối ở Lộ trình |
+| Loại bài | Tất cả xanh ngọc, Lý thuyết xanh dương, 2D tím, 3D cam | Nút lọc ở Trang chủ |
+| Đại lượng | Lực cam, khoảng cách xanh dương, mô-men tím | Hình tương tác, công thức, thanh kéo, thanh mô-men |
+| Khối lệnh | Khởi động xanh lá, đi xanh dương, xoay tím | Phòng 3D |
+| Phần thưởng | Hướng lên xanh dương, quay nhanh tím, dùng lực cam | Thanh trượt và thẻ ở bài con lắc |
+| Kiểm định | Xanh lá từ 9 lần, vàng từ 1 đến 8, đỏ nhạt 0 lần | Bảng kiểm định |
+
+Cách làm: đặt `data-hue="2"` lên thẻ bao của chương, bên trong dùng `--hue`, `--hue-tint`, `--hue-text`. Ở nền tối, các biến này đều trỏ về màu thương hiệu, nên thành phần không cần biết đang ở nền nào.
+
+Nút chính luôn là màu thương hiệu ở cả hai nền. Các cặp chữ và nền sáng đã đo, đều đạt tương phản từ 4,5 trở lên.
+
+## Chữ và khoảng cách
+
+| Dùng cho | Cỡ, dòng, độ đậm |
+|---|---|
+| Tiêu đề trang | 24 / 30, 700 |
+| Tên bài ở thẻ đang học | 26, 700. Lớp 5: 30 |
+| Tiêu đề mục | 20 / 25, 700 |
+| Câu hỏi trong bài | 21, 700. Lớp 5: 28 |
+| Chữ thường | 16 / 24. Lớp 5 trong bài học: 18 |
+| Chữ phụ | 14 |
+| Code | JetBrains Mono 14 |
+
+Khoảng cách theo bội số của 4. Bo góc: ô nhập 8, bảng nhỏ 12, lựa chọn 16, dòng bài 22, thẻ và khung 24, khung nổi ở Lộ trình 36, nút 54. Vùng bấm tối thiểu 44 × 44 px.
+
+## Thành phần
+
+| Thành phần | Số đo và trạng thái |
+|---|---|
+| Nút chính | Cao 48, bo 54, nền `--brand`, bóng dưới 4 px `--brand-deep`. Bấm: lún 3 px, mất bóng. Khóa: nền `--track`, chữ `--text-faint` |
+| Nút phụ | Cao 48, viền 2 px `--line-strong`, bóng dưới 3 px |
+| Nút tròn | 44 × 44, chỉ có biểu tượng, luôn có `aria-label` |
+| Thanh trên | Cao 64, dính trên cùng. Trái: logo, Trang chủ, Lộ trình. Phải: lớp, Tài khoản, nút sáng/tối, theo đúng thứ tự này. Mục đang mở có gạch dưới 3 px |
+| Thẻ chương | Viền 2 px, bo 24. Bấm cả dòng để mở hoặc đóng. Mỗi lúc mở một chương |
+| Dòng bài | Cao tối thiểu 74, bo 22, nền `--hue-tint`. Đã xong có dấu tích, đang học có nút Học tiếp, chưa mở thì hình mờ một nửa |
+| Thanh tiến độ lộ trình | Chia đoạn theo chương, độ dài theo số bài, cách nhau 4 px |
+| Ngôi sao mốc học | Xem mục Lộ trình |
+| Vạch bước | Mỗi bước một viên 18 × 12, bước hiện tại 22 × 12 có vòng ngoài |
+| Lựa chọn | Cao tối thiểu 58, viền 2 px, bo 16 |
+| Dải phản hồi | Dưới cùng. Đúng `--ok-bg`, thử lại `--retry-bg`, gợi ý `--brand-tint`. Có `aria-live="polite"` |
+| Thanh trượt | Rãnh 8 px, núm 32 px |
+| Khung phòng thực hành | Viền 2 px `--line-strong`, bo 24, cách nhau 10 px |
+
+## Từng màn
+
+### Đăng nhập
+Hình robot bên trái, biểu mẫu bên phải: Mã trường, Tên đăng nhập, Mật khẩu. Dòng cuối: "Quên mật khẩu? Nhờ thầy cô chủ nhiệm đặt lại."
+
+### Trang chủ
+Một cột rộng 696 px ở giữa.
+1. "Chào Hà My".
+2. Thẻ bài đang học: tên chương, tên bài, câu hỏi gợi mở (`ask`), thanh bước, nút **Học tiếp**, hình 190 px.
+3. "Lộ trình của em": nút lọc Tất cả, Lý thuyết, 2D, 3D. Thanh tiến độ và "Đã xong 6 trên 25 bài". Danh sách chương, chương đang học mở sẵn. Khi lọc, chỉ hiện chương có bài thuộc loại đó.
+
+### Lộ trình
+Cả trang cao bằng màn hình, chỉ cột phải cuộn.
+- Cột trái 487 px: thẻ khóa học với hình, tên, mô tả, số bài, thanh tiến độ.
+- Cột phải 488 px: mỗi chương có tiêu đề dính trên cùng, bên dưới là chuỗi ngôi sao nối nhau. Khung nổi ở đáy ghi tên bài đang chọn và nút Học tiếp.
+- Mở trang thì cuộn sẵn tới bài đang học. Bấm một ngôi sao khác: khung nổi đổi theo, nút thành "Về bài đang học". Bài chưa mở ghi "Làm xong các bài trước để mở". Bài đã xong có thêm nút "Học lại".
+
+Ngôi sao mốc học:
+
+| Trạng thái | Mặt | Cạnh dưới | Cỡ |
+|---|---|---|---|
+| Đã xong | `--star` | `--star-deep` | 76 |
+| Đang học | `--star-now`, có vòng tròn bán kính 56, nét 4 | `--star-now-deep` | 84 |
+| Chưa mở | `--star-later` | `--star-later-deep` | 76 |
+| Ôn chương | Theo trạng thái ở trên | | 96 |
+
+Vẽ bằng SVG `viewBox="0 0 100 100"`, hai lớp cùng một nét, lớp dưới lệch xuống 7:
+
+```text
+M50 15L60.9 36L84.2 39.9L67.6 56.7L71.2 80.1L50 69.5L28.8 80.1L32.4 56.7L15.8 39.9L39.1 36Z
+stroke-width 13, stroke-linejoin round, màu viền trùng màu mặt
+```
+
+Tâm sao thứ k của chương i (đếm từ 0): x = 104 + 60 × sin(1,2k + i), y = 56 + 128k. Đường nối dày 12, đoạn đã học dùng `--hue`, còn lại `--track`. Tên bài cách tâm sao 74 px, dưới tên là loại bài.
+
+Ngôi sao mốc học cho biết đã học xong bài. Sao điểm (0 đến 3) của bài thực hành là chuyện khác: chỉ hiện ở phòng thực hành, màn kết quả và dòng ghi chú trong khung nổi, viết bằng chữ "Đạt 2 trên 3 sao".
+
+### Bài lý thuyết
+Toàn màn hình. Trên cùng: nút thoát, vạch bước, nút sáng/tối. Khung chính bo 24, cột nội dung 728 px, căn giữa theo chiều dọc.
+- Nút bút chì ở góc trái khung bật giấy nháp trong suốt phủ lên bài. Bấm lần nữa thì xóa và cất.
+- Đáy khung: **Em chưa biết/Mình chưa biết** và **Kiểm tra**. Nút Kiểm tra khóa tới khi học sinh có câu trả lời.
+- Bấm thoát thì về Lộ trình, giữ bước đang dở.
+
+### Thực hành 2D
+Trái: con lắc, vùng đích, 10 vòng tròn nhỏ cho 10 lần thử. Phải: phần thưởng, nút Huấn luyện, đường cong học. Đáy: ba sao, nhận xét, nút Nộp bài khi có ít nhất một sao. Ba cách đặt phần thưởng:
+
+| Cấp | Cách đặt |
+|---|---|
+| Lớp 5 | Chọn một trong ba thẻ |
+| THCS | Ba thanh trượt |
+| THPT | Viết hàm `reward` |
+
+### Thực hành 3D
+Khối lệnh: trái là khối, phải là khung 3D với nút Chạy, Làm lại, tốc độ 1×, 2×, 4×. Viết code: trái là trình soạn code, phải là khung 3D và đồ thị vận tốc lệnh so với vận tốc thật. Đáy là dải kết quả.
+
+### Kiểm định policy
+Trái: bốn hàng điều kiện, mỗi hàng bảy ô ghi số lần không ngã trên 10. Bấm một ô để xem lại lần chạy đó ở khung bên phải. Đáy: câu hỏi "Policy này yếu nhất ở điểm nào?".
+
+### Kết quả
+Hình, ba sao, tiêu đề, danh sách điều kiện đạt và chưa đạt kèm số đo, một câu nối với robot thật. Hai nút: làm lại, bài tiếp theo.
+
+### Tài khoản
+Tab Tài khoản: họ tên, lớp, trường, tên đăng nhập (chỉ xem), đổi mật khẩu, đăng xuất. Tab Màn hình học: nền, cỡ chữ, chuyển động.
+
+## Khác biệt có chủ đích giữa template và bản thật
+
+Template là bản mẫu để duyệt hình, nên có những chỗ giả. Bản thật làm như cột phải.
+
+| Template | Bản thật |
+|---|---|
+| Khung 3D phát lại lần chạy ghi sẵn | Chạy SDK trực tiếp trong trình duyệt |
+| Bốn khối cố định, có nút "Bỏ khối" | Vùng ghép khối Blockly, kéo thả |
+| Tab "Bản đã sửa" ở màn viết code | Bỏ, vì đó là đáp án. Chỉ còn trình soạn code |
+| Bài lý thuyết xong thì sang màn Kết quả | Về Lộ trình, ngôi sao chuyển vàng, bài kế tiếp được chọn |
+| Bấm ngôi sao đã xong chỉ có nút Về bài đang học | Có thêm nút Học lại |
+| Con lắc huấn luyện ngay trong trang | Huấn luyện trong Worker |
+| Con lắc THCS và THPT hiện sẵn kết quả mẫu | Mở bài thì chưa huấn luyện, dải đáy ghi "Đặt phần thưởng rồi bấm Huấn luyện" |
+| Nền và cỡ chữ mất khi tải lại | Lưu theo tài khoản |
+
+## Màn hình nhỏ
+
+| Bề rộng | Thay đổi |
+|---|---|
+| Trên 1000 px | Như ảnh |
+| 721 đến 1000 px | Phòng thực hành và kiểm định xếp dọc, trang cuộn. Các màn khác giữ nguyên |
+| Từ 720 px trở xuống | Lộ trình xếp dọc. Thanh trên ẩn chữ MyBiRobot, tên lớp và chữ Tài khoản, giữ biểu tượng |
+
+Không màn nào được tràn ngang ở bề rộng 390 px.
+
+## Tiếp cận
+
+- Dùng được toàn bộ bằng bàn phím. Viền focus 3 px `--brand-text`, cách 3 px.
+- Hình tương tác có `role="img"` và nhãn đọc được giá trị hiện tại, ví dụ "Vật cách khuỷu 25 cm, mô-men 5 N·m".
+- Không chỉ dùng màu để báo đúng, sai: luôn kèm biểu tượng và chữ.
+- Tôn trọng `prefers-reduced-motion` và lựa chọn Bớt chuyển động: bỏ chuyển động, hiện ngay kết quả cuối.
+- Cỡ chữ Lớn phóng nội dung 1,14 lần.
+
+## Câu chữ
+
+Gọi học sinh là "em". Nút là động từ: Học tiếp, Kiểm tra, Chạy, Huấn luyện, Nộp bài. Số thập phân dùng dấu phẩy, hàng nghìn dùng dấu chấm. Đơn vị có dấu cách trước: 25 cm, 5 N·m. Không viết tắt. Không dùng dấu chấm than, trừ khi học sinh đạt.
+
+## Màn chưa có thiết kế
+
+Ghép từ thành phần ở trên, gửi ảnh để duyệt trước khi làm chi tiết.
+
+- Làm bài ôn chương: dùng khung bài lý thuyết, 8 vạch bước, không có "Em chưa biết/Mình chưa biết", không cho sửa câu đã trả lời.
+- Kết quả ôn chương: điểm chương. Lớp 5 chỉ thấy nhận xét.
+- Phần nhập ngưỡng và phần viết kết luận của bài kiểm định, cho sao 2 và sao 3.
+- Con lắc điều khiển bằng tay, viết PD cho con lắc, con lắc trên xe.
+- Đổi mật khẩu lần đầu, lỗi tải trang, trình duyệt không hỗ trợ.
+- Toàn bộ phần giáo viên và quản trị.

@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- Mã nguồn màn mẫu, chỉ để đọc bố cục, số đo và câu chữ. Tệp này không tự chạy: nó cần bộ chạy riêng của canvas thiết kế.
+     Tên biến màu ở đây là tên rút gọn, tên dùng khi dựng nằm trong ../tokens.css. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thực hành 3D: viết code</title>
+<script src="./support.js"></script>
+<script src="/_blob/9ca416ff37a43914253d5876a13c7e5a"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+body{margin:0}
+.mb{--bg:#131618;--card:#1B2023;--ink:#FFFFFF;--dim:#AEB7BC;--faint:#929DA4;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.22);--soft:#262D31;--teal:#45BCCD;--deep:#1C7484;--tt:#66D0DF;--tint:#0D232A;--org:#F08A2C;--ot:#FFA55C;--ok:#66D6A8;--okbg:#10291F;--no:#FFB478;--nobg:#32200F;--on:#06181C;--arm:#2397A9;--hub:#0C3F4A;--sky:#86DBE6;--pan:var(--bg);--stage:var(--bg);--star:#F6BE45;--starD:#A8741A;--nowS:#F08A2C;--nowD:#9C4F0E;--latS:#3A464D;--latD:#262F34;--qT:var(--teal);--qTk:var(--tt);--qD:var(--dim);--qDk:var(--ink);--qDf:var(--ot);--tabOn:rgba(255,255,255,.22);--bS:#13798A;--bM:#13798A;--bT:#13798A;--g1:var(--tt);--g2:var(--org);--g3:var(--faint);--hmA:var(--deep);--hmAk:#FFFFFF;--hmB:var(--tint);--hmBk:var(--ink);--hmC:var(--nobg);--hmCk:var(--no);container-type:inline-size;background:var(--bg);color:var(--ink);font:400 16px/1.5 'Be Vietnam Pro',system-ui,sans-serif}
+.mb.light{--bg:#F5F7FB;--card:#FFFFFF;--ink:#14191C;--dim:#525E66;--faint:#626E76;--line:rgba(20,25,28,.1);--line2:rgba(20,25,28,.24);--soft:#E1E7F0;--teal:#0B7282;--deep:#07515D;--tt:#0B6A79;--tint:#E2F1F3;--org:#EE7A1A;--ot:#A84508;--ok:#0B6B4B;--okbg:#DCF2E8;--no:#8F4400;--nobg:#FCEBD9;--on:#FFFFFF;--arm:#1C8CA0;--hub:#0B4A56;--sky:#9BE3EC;--pan:#FFFFFF;--stage:#EAF2FE;--star:#F7B51E;--starD:#BF7F08;--nowS:#F2701D;--nowD:#A9430A;--latS:#D9E0EC;--latD:#B7C2D4;--qT:#7449C9;--qTk:#5F37B0;--qD:#2F6BD8;--qDk:#2453B0;--qDf:#2453B0;--tabOn:#E3ECFD;--bS:#1B7F53;--bM:#2F6BD8;--bT:#7449C9;--g1:#2F6BD8;--g2:#D9661A;--g3:#7449C9;--hmA:#1B7F53;--hmAk:#FFFFFF;--hmB:#FFE2A8;--hmBk:#633C00;--hmC:#FBDCD5;--hmCk:#9C2A15;}
+.mb,.mb *{box-sizing:border-box}
+.mb a{color:inherit;text-decoration:none}
+.mb button,.mb input,.mb select,.mb textarea{font:inherit;color:inherit}
+.mb button{cursor:pointer}
+.mb :focus-visible{outline:3px solid var(--tt);outline-offset:3px}
+.mb .b1,.mb .b2{min-height:48px;padding:12px 26px;border-radius:54px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;line-height:1.25;white-space:nowrap}
+.mb .b1{border:0;background:var(--teal);color:var(--on);box-shadow:0 4px 0 var(--deep)}
+.mb .b2{border:2px solid var(--line2);background:var(--pan);color:var(--ink);box-shadow:0 3px 0 var(--line2)}
+.mb .b1:active,.mb .b2:active{transform:translateY(3px);box-shadow:none}
+.mb .b1:disabled{background:var(--soft);color:var(--faint);box-shadow:none;cursor:default}
+.mb .ib{width:44px;height:44px;display:grid;place-items:center;flex:none;padding:0;border:0;border-radius:50%;background:transparent;color:var(--dim)}
+.mb .ib:hover{background:var(--line)}
+.mb .cd{border:2px solid var(--line);border-radius:24px;background:var(--pan)}
+.mb .cd:hover,.mb .op:hover{border-color:var(--line2)}
+.mb .fr{border:2px solid var(--line2);border-radius:24px;background:var(--pan);overflow:hidden}
+.mb input[type=range]{-webkit-appearance:none;appearance:none;height:44px;margin:0;background:transparent;cursor:grab}
+.mb input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--soft)}
+.mb input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:var(--rg,var(--teal));border:4px solid var(--pan);box-shadow:0 0 0 2px var(--rg,var(--teal))}
+.mb input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--soft)}
+.mb input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--rg,var(--teal));border:4px solid var(--pan)}
+.mb .c1,.mb .c2,.mb .c3,.mb .c4,.mb .c5,.mb .k0,.mb .kL,.mb .k2,.mb .k3{--hs:var(--teal);--ht:var(--tint);--hk:var(--tt);--hd:var(--deep);--hl:var(--line2);--hc:var(--bg);--hi:transparent;--pb:transparent;--pk:var(--dim)}
+.mb.light .c1{--hs:#0E8C9E;--ht:#DCF2F5;--hk:#0A6575;--hd:#0A6575;--hl:#0E8C9E;--hc:#DCF2F5;--hi:#DCF2F5;--pb:#DCF2F5;--pk:#0A6575}
+.mb.light .c2{--hs:#2F6BD8;--ht:#E3ECFD;--hk:#2453B0;--hd:#2453B0;--hl:#2F6BD8;--hc:#E3ECFD;--hi:#E3ECFD;--pb:#E3ECFD;--pk:#2453B0}
+.mb.light .c3{--hs:#7449C9;--ht:#ECE6FB;--hk:#5F37B0;--hd:#5F37B0;--hl:#7449C9;--hc:#ECE6FB;--hi:#ECE6FB;--pb:#ECE6FB;--pk:#5F37B0}
+.mb.light .c4{--hs:#CF3F74;--ht:#FCE4ED;--hk:#A32455;--hd:#A32455;--hl:#CF3F74;--hc:#FCE4ED;--hi:#FCE4ED;--pb:#FCE4ED;--pk:#A32455}
+.mb.light .c5{--hs:#D9661A;--ht:#FDEAD9;--hk:#94420A;--hd:#A24A0D;--hl:#D9661A;--hc:#FDEAD9;--hi:#FDEAD9;--pb:#FDEAD9;--pk:#94420A}
+.mb.light .k0{--hs:#0E8C9E;--ht:#DCF2F5;--hk:#0A6575;--hd:#0A6575;--hl:#0E8C9E;--hc:#DCF2F5;--hi:#DCF2F5;--pb:#DCF2F5;--pk:#0A6575}
+.mb.light .kL{--hs:#2F6BD8;--ht:#E3ECFD;--hk:#2453B0;--hd:#2453B0;--hl:#2F6BD8;--hc:#E3ECFD;--hi:#E3ECFD;--pb:#E3ECFD;--pk:#2453B0}
+.mb.light .k2{--hs:#7449C9;--ht:#ECE6FB;--hk:#5F37B0;--hd:#5F37B0;--hl:#7449C9;--hc:#ECE6FB;--hi:#ECE6FB;--pb:#ECE6FB;--pk:#5F37B0}
+.mb.light .k3{--hs:#D9661A;--ht:#FDEAD9;--hk:#94420A;--hd:#A24A0D;--hl:#D9661A;--hc:#FDEAD9;--hi:#FDEAD9;--pb:#FDEAD9;--pk:#94420A}
+.mb .rD{--rg:var(--teal)}.mb .r1,.mb .r2{--rg:var(--teal);--rk:var(--teal)}.mb .r3{--rg:var(--teal)}
+.mb.light .rD{--rg:#2F6BD8}.mb.light .r1{--rg:#2F6BD8;--rk:#2453B0}.mb.light .r2{--rg:#7449C9;--rk:#5F37B0}.mb.light .r3{--rg:#D9661A}
+@media (max-width:720px){.mb .lg{display:none!important}.mb .nv{gap:18px!important}.mb .pt{padding-top:60px!important}.mb.st{height:auto!important;overflow:visible!important}.mb .st{position:relative!important;height:auto!important;min-height:auto!important;max-width:100%!important;flex-shrink:0!important;overflow:visible!important}}
+@media (max-width:1000px){.mb.lab{height:auto!important;overflow:visible!important}.mb.lab .st{position:relative!important;height:auto!important;min-height:auto!important;max-width:100%!important;flex-shrink:0!important;overflow:visible!important}}
+</style>
+</helmet>
+<div class="{{rootClass}} st lab" style="height: 100vh; min-height: 100vh; padding: 0 10px 10px; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
+  <header style="flex: none; height: 56px; margin-bottom: -10px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 0 6px">
+    <a class="ib" href="LoTrinhTHPT.dc.html" aria-label="Thoát, tiến độ đã được lưu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+    <h1 style="margin: 0; font-size: 16px; font-weight: 600; text-align: center">Bộ điều khiển đi tới đích</h1>
+    <button class="ib" type="button" onClick="{{toggleTheme}}" aria-label="Đổi nền sáng hoặc tối"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path></svg></button>
+  </header>
+  <div class="st" style="flex: 1; min-height: 0; display: flex; flex-wrap: wrap; gap: 10px">
+    <section class="fr st" aria-label="Code" style="flex: 1 1 580px; min-width: 0; height: 100%; display: flex; flex-direction: column">
+      <h2 style="margin: 0; padding: 24px 28px 16px; font-size: 18px; line-height: 1.45; font-weight: 700; text-wrap: pretty">Bộ điều khiển cho sẵn dừng trước đích. Xem đồ thị rồi tìm nguyên nhân.</h2>
+      <div role="tablist" aria-label="Phiên bản code" style="display: flex; gap: 10px; padding: 0 28px 16px"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button class="op" type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="min-height: 44px; padding: 0 18px; border: 2px solid {{t.line}}; border-radius: 54px; background: {{t.bg}}; color: {{t.ink}}; font-weight: 500">{{t.label}}</button></sc-for></div>
+      <pre style="margin: 0; flex: 1; min-height: 0; padding: 18px 28px; overflow: auto; background: var(--card); border-top: 1px solid var(--line); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; line-height: 1.75"><sc-for list="{{lines}}" as="l" hint-placeholder-count="10"><span style="display: block; min-height: 1.75em; margin: 0 -10px; padding: 0 10px; border-radius: 6px; background: {{l.bg}}"><sc-for list="{{l.parts}}" as="p" hint-placeholder-count="3"><span style="color: {{p.c}}">{{p.t}}</span></sc-for></span></sc-for></pre>
+    </section>
+    <section class="fr st" aria-label="Mô phỏng" style="flex: 999 1 500px; min-width: 0; height: 100%; display: flex; flex-direction: column">
+      <div style="flex: 1; min-height: 320px; position: relative">
+        <div style="position: absolute; inset: 0"><canvas ref="{{canvasRef}}" style="display: block; width: 100%; height: 100%; touch-action: none; cursor: grab" aria-label="Robot MyBipedal trong mô phỏng, kéo để xoay góc nhìn"></canvas></div>
+      <sc-if value="{{waiting}}" hint-placeholder-val="{{ true }}"><div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--stage)"><img src="{{robotImg}}" alt="" style="height: 220px; object-fit: contain"><span role="status" style="color: var(--dim)">{{waitText}}</span></div></sc-if>
+        <div style="position: absolute; left: 20px; bottom: 20px; display: flex; gap: 12px"><button class="b1" type="button" onClick="{{run}}" disabled="{{busy}}" style="min-width: 150px">{{runText}}</button><button class="b2" type="button" onClick="{{reset}}">Làm lại</button></div>
+      </div>
+      <div style="flex: none; border-top: 2px solid var(--line2); padding: 16px 22px 14px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px"><strong style="font-weight: 600">Vận tốc tiến (m/s)</strong><span style="display: inline-flex; align-items: center; gap: 7px"><svg width="22" height="6" aria-hidden="true"><path d="M0 3h22" stroke="var(--org)" stroke-width="3" stroke-dasharray="6 4"></path></svg>lệnh</span><span style="display: inline-flex; align-items: center; gap: 7px"><svg width="22" height="6" aria-hidden="true"><path d="M0 3h22" stroke="var(--g1)" stroke-width="3"></path></svg>robot thật sự đi</span></div>
+        <svg viewBox="0 0 660 132" style="width: 100%; display: block" role="img" aria-label="Đồ thị vận tốc lệnh và vận tốc thật theo thời gian"><rect x="{{zoneX}}" y="6" width="{{zoneW}}" height="100" fill="var(--nobg)"></rect><path d="M34 10H650M34 58H650M34 106H650" stroke="var(--line2)" stroke-width="1"></path><g font-size="14" fill="var(--dim)"><text x="26" y="15" text-anchor="end">0,5</text><text x="26" y="111" text-anchor="end">0</text><text x="34" y="128">0 giây</text><text x="650" y="128" text-anchor="end">{{endTime}}</text></g><path d="{{cmd}}" fill="none" stroke="var(--org)" stroke-width="2.500" stroke-dasharray="7 5"></path><path d="{{real}}" fill="none" stroke="var(--g1)" stroke-width="2.500" stroke-linejoin="round"></path><path d="{{cursor}}" stroke="var(--ink)" stroke-width="2"></path></svg>
+      </div>
+    </section>
+  </div>
+  <footer aria-live="polite" style="flex: none; min-height: 96px; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; border-radius: 24px; background: {{sheetBg}}">
+    <div style="flex: 1 1 360px; min-width: 0"><strong style="font-size: 18px; font-weight: 700; color: {{sheetInk}}">{{sheetTitle}}</strong><p style="margin: 2px 0 0; font-size: 16px; text-wrap: pretty">{{sheetText}}</p></div>
+    <sc-if value="{{passed}}" hint-placeholder-val="{{ false }}"><a class="b1" href="KetQua.dc.html" style="min-width: 160px">Nộp bài</a></sc-if>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1280,"height":860}}'>
+/* Hai lần chạy thật của mybirobot_sdk, bài 3.4: code cho sẵn và một lời giải. */
+const SRC = {
+  ctl_start: 'await robot.start();\n\nfor (let i = 0; i < 150; i++) {\n  const { distance, bearing } = await robot.getGoal();\n  if (distance < 0.2) break;\n\n  // càng gần đích thì đi càng chậm\n  await robot.setVelocity(0.3 * distance, 0.5 * bearing);\n  await robot.wait(0.1);\n}\nawait robot.stop();',
+  ctl_fixed: 'await robot.start();\nlet turning = true;\n\nfor (let i = 0; i < 600; i++) {\n  const { distance, bearing } = await robot.getGoal();\n  if (distance < 0.2) break;\n\n  if (Math.abs(bearing) > 0.5) turning = true;\n  if (Math.abs(bearing) < 0.12) turning = false;\n  const wz = Math.abs(bearing) > 0.1 ? 0.5 * Math.sign(bearing) : 0;\n\n  // luôn đi đủ nhanh để vượt vùng chết\n  await robot.setVelocity(turning ? 0 : 0.5, wz);\n  await robot.wait(0.1);\n}\nawait robot.stop();'
+};
+const HOT = { ctl_start: [7], ctl_fixed: [12] };
+const paint = s => { if (/^\s*\/\//.test(s)) return [{ t: s, c: 'var(--faint)' }]; return s.split(/(\b(?:await|const|let|for|if|break|true|false)\b|\b\d+(?:\.\d+)?\b)/).filter(Boolean).map(t => ({ t, c: /^(await|const|let|for|if|break|true|false)$/.test(t) ? 'var(--tt)' : /^\d/.test(t) ? 'var(--ot)' : 'var(--ink)' })); };
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'ctl_start', theme: null, ready: false, fail: false, busy: false, k: 1, done: true }; }
+  async boot(el) {
+    if (this.v || this.booting || !el) return; this.booting = true;
+    try {
+      for (let i = 0; i < 80 && !window.MBR3D; i++) await new Promise(r => setTimeout(r, 50));
+      const [robot, runs] = await Promise.all(['ddf847c56ce91c692b7dbd0a94f10abb', '44d20f4dd3a7e80d46151e45dbadd94e'].map(u => fetch(`../hinh-minh-hoa/${u}`).then(r => r.json())));
+      if (this.dead) return;
+      this.runs = runs; this.v = new MBR3D.Viewer(el, { kind: 'biped', theme: this.theme(), view: [[-0.15, 0.2, 0.2], [1.35, -1.9, 1.05]] });
+      this.tint(); await this.v.load(robot.kin, robot.mesh); this.v.flag(-0.8, 0.8, 0.25); this.v.end(runs.ctl_start); this.setState({ ready: true });
+    } catch (e) { this.setState({ fail: true }); }
+  }
+  tint() { if (!this.v || this.theme() !== 'light') return; const T = MBR3D.THREE; this.v.scene.background = new T.Color('#EAF2FE'); if (this.v.scene.fog) this.v.scene.fog.color.set('#EAF2FE'); this.v.draw(); }
+  componentWillUnmount() { this.dead = true; this.v?.dispose(); }
+  theme() { return this.state.theme ?? this.props.theme ?? 'dark'; }
+  renderVals() {
+    const S = this.state, th = this.theme(), r = this.runs?.[S.tab], ok = S.tab === 'ctl_fixed', show = S.done && !!r, st = show ? (ok ? 'ok' : 'no') : '';
+    const X = i => 34 + i / ((r?.cmd.length ?? 2) - 1) * 616, Y = v => 106 - Math.max(0, Math.min(0.52, v)) * 192, line = a => a.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
+    const z0 = r && !ok ? r.cmd.length - 26 : 0;
+    return {
+      rootClass: th === 'light' ? 'mb light' : 'mb', toggleTheme: () => { const t = th === 'dark' ? 'light' : 'dark'; this.state.theme = t; this.setState({ theme: t }); this.v?.setTheme(t); this.tint(); },
+      canvasRef: el => { this.boot(el); }, waiting: !S.ready, waitText: S.fail ? 'Máy này không mở được khung 3D.' : 'Đang nạp robot…', robotImg: `../hinh-minh-hoa/${th === 'dark' ? 'biped-dark.webp' : 'biped-light.webp'}`,
+      tabs: [['ctl_start', 'Code cho sẵn'], ['ctl_fixed', 'Bản đã sửa']].map(([id, label]) => ({ label, on: S.tab === id, pick: () => { this.v?.reset(); this.setState({ tab: id, done: false, busy: false, k: 0 }); }, line: S.tab === id ? 'var(--teal)' : 'var(--line2)', bg: S.tab === id ? 'var(--tint)' : 'transparent', ink: S.tab === id ? 'var(--ink)' : 'var(--dim)' })),
+      lines: SRC[S.tab].split('\n').map((s, i) => ({ parts: paint(s), bg: HOT[S.tab].includes(i) ? 'var(--tint)' : 'transparent' })),
+      run: () => { if (!r || !this.v) return; this.setState({ busy: true, done: false, k: 0 }); this.v.play(r, { speed: 2, onTime: (t, k) => { if (Math.abs(k - this.state.k) > 0.006) this.setState({ k }); }, onEnd: () => this.setState({ busy: false, done: true, k: 1 }) }); },
+      busy: S.busy, runText: S.busy ? 'Đang chạy…' : 'Chạy', runBg: S.busy ? 'var(--soft)' : 'var(--teal)', runInk: S.busy ? 'var(--dim)' : 'var(--on)', reset: () => { this.v?.reset(); this.setState({ busy: false, done: false, k: 0 }); },
+      cmd: r ? line(r.cmd) : 'M0 0', real: r ? line(r.real) : 'M0 0', endTime: r ? `${Math.round(r.t)} giây` : '', cursor: S.busy ? `M${34 + S.k * 616} 6V106` : 'M0 0', zoneX: r && !ok && S.done ? X(z0) : 0, zoneW: r && !ok && S.done ? 650 - X(z0) : 0,
+      passed: st === 'ok', sheetTitle: st === 'ok' ? 'Đạt! Robot dừng trong vòng đích' : st === 'no' ? r.msg : 'Mục tiêu: dừng cách cờ dưới 25 cm', sheetText: st === 'ok' ? 'Xoay đúng hướng trước, rồi đi ở vận tốc mà robot chắc chắn đi được.' : st === 'no' ? 'Ở cuối đồ thị, lệnh còn khoảng 0,15 m/s nhưng robot gần như đứng yên. Đó là vùng chết.' : 'Bấm Chạy và so hai đường trên đồ thị.',
+      sheetInk: st === 'ok' ? 'var(--ok)' : st === 'no' ? 'var(--no)' : 'var(--ink)', sheetBg: st === 'ok' ? 'var(--okbg)' : st === 'no' ? 'var(--nobg)' : 'var(--card)', sheetLine: st ? 'transparent' : 'var(--line)'
+    };
+  }
+}
+</script>
+</body>
+</html>

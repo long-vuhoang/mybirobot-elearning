@@ -1,0 +1,30 @@
+{
+ "id": "lop5.c5.b3",
+ "title": "Dạy con lắc đứng lên",
+ "kind": "lab2d",
+ "sources": [
+  {
+   "title": "Gymnasium: Pendulum",
+   "url": "https://gymnasium.farama.org/environments/classic_control/pendulum/"
+  }
+ ],
+ "env": "pendulum",
+ "mode": "cards",
+ "task": "Chọn điều em muốn thưởng, rồi xem con lắc học được gì.",
+ "seeds": [
+  1
+ ],
+ "start": {
+  "card": "spin"
+ },
+ "stars": [
+  [
+   {
+    "rule": "winsAtLeast",
+    "wins": 8
+   }
+  ],
+  [],
+  []
+ ]
+}

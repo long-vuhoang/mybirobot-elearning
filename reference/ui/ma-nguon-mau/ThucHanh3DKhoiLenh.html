@@ -1,0 +1,143 @@
+<!doctype html>
+<!-- Mã nguồn màn mẫu, chỉ để đọc bố cục, số đo và câu chữ. Tệp này không tự chạy: nó cần bộ chạy riêng của canvas thiết kế.
+     Tên biến màu ở đây là tên rút gọn, tên dùng khi dựng nằm trong ../tokens.css. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thực hành 3D: khối lệnh</title>
+<script src="./support.js"></script>
+<script src="/_blob/9ca416ff37a43914253d5876a13c7e5a"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+body{margin:0}
+.mb{--bg:#131618;--card:#1B2023;--ink:#FFFFFF;--dim:#AEB7BC;--faint:#929DA4;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.22);--soft:#262D31;--teal:#45BCCD;--deep:#1C7484;--tt:#66D0DF;--tint:#0D232A;--org:#F08A2C;--ot:#FFA55C;--ok:#66D6A8;--okbg:#10291F;--no:#FFB478;--nobg:#32200F;--on:#06181C;--arm:#2397A9;--hub:#0C3F4A;--sky:#86DBE6;--pan:var(--bg);--stage:var(--bg);--star:#F6BE45;--starD:#A8741A;--nowS:#F08A2C;--nowD:#9C4F0E;--latS:#3A464D;--latD:#262F34;--qT:var(--teal);--qTk:var(--tt);--qD:var(--dim);--qDk:var(--ink);--qDf:var(--ot);--tabOn:rgba(255,255,255,.22);--bS:#13798A;--bM:#13798A;--bT:#13798A;--g1:var(--tt);--g2:var(--org);--g3:var(--faint);--hmA:var(--deep);--hmAk:#FFFFFF;--hmB:var(--tint);--hmBk:var(--ink);--hmC:var(--nobg);--hmCk:var(--no);container-type:inline-size;background:var(--bg);color:var(--ink);font:400 16px/1.5 'Be Vietnam Pro',system-ui,sans-serif}
+.mb.light{--bg:#F5F7FB;--card:#FFFFFF;--ink:#14191C;--dim:#525E66;--faint:#626E76;--line:rgba(20,25,28,.1);--line2:rgba(20,25,28,.24);--soft:#E1E7F0;--teal:#0B7282;--deep:#07515D;--tt:#0B6A79;--tint:#E2F1F3;--org:#EE7A1A;--ot:#A84508;--ok:#0B6B4B;--okbg:#DCF2E8;--no:#8F4400;--nobg:#FCEBD9;--on:#FFFFFF;--arm:#1C8CA0;--hub:#0B4A56;--sky:#9BE3EC;--pan:#FFFFFF;--stage:#EAF2FE;--star:#F7B51E;--starD:#BF7F08;--nowS:#F2701D;--nowD:#A9430A;--latS:#D9E0EC;--latD:#B7C2D4;--qT:#7449C9;--qTk:#5F37B0;--qD:#2F6BD8;--qDk:#2453B0;--qDf:#2453B0;--tabOn:#E3ECFD;--bS:#1B7F53;--bM:#2F6BD8;--bT:#7449C9;--g1:#2F6BD8;--g2:#D9661A;--g3:#7449C9;--hmA:#1B7F53;--hmAk:#FFFFFF;--hmB:#FFE2A8;--hmBk:#633C00;--hmC:#FBDCD5;--hmCk:#9C2A15;}
+.mb,.mb *{box-sizing:border-box}
+.mb a{color:inherit;text-decoration:none}
+.mb button,.mb input,.mb select,.mb textarea{font:inherit;color:inherit}
+.mb button{cursor:pointer}
+.mb :focus-visible{outline:3px solid var(--tt);outline-offset:3px}
+.mb .b1,.mb .b2{min-height:48px;padding:12px 26px;border-radius:54px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;line-height:1.25;white-space:nowrap}
+.mb .b1{border:0;background:var(--teal);color:var(--on);box-shadow:0 4px 0 var(--deep)}
+.mb .b2{border:2px solid var(--line2);background:var(--pan);color:var(--ink);box-shadow:0 3px 0 var(--line2)}
+.mb .b1:active,.mb .b2:active{transform:translateY(3px);box-shadow:none}
+.mb .b1:disabled{background:var(--soft);color:var(--faint);box-shadow:none;cursor:default}
+.mb .ib{width:44px;height:44px;display:grid;place-items:center;flex:none;padding:0;border:0;border-radius:50%;background:transparent;color:var(--dim)}
+.mb .ib:hover{background:var(--line)}
+.mb .cd{border:2px solid var(--line);border-radius:24px;background:var(--pan)}
+.mb .cd:hover,.mb .op:hover{border-color:var(--line2)}
+.mb .fr{border:2px solid var(--line2);border-radius:24px;background:var(--pan);overflow:hidden}
+.mb input[type=range]{-webkit-appearance:none;appearance:none;height:44px;margin:0;background:transparent;cursor:grab}
+.mb input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--soft)}
+.mb input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:var(--rg,var(--teal));border:4px solid var(--pan);box-shadow:0 0 0 2px var(--rg,var(--teal))}
+.mb input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--soft)}
+.mb input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--rg,var(--teal));border:4px solid var(--pan)}
+.mb .c1,.mb .c2,.mb .c3,.mb .c4,.mb .c5,.mb .k0,.mb .kL,.mb .k2,.mb .k3{--hs:var(--teal);--ht:var(--tint);--hk:var(--tt);--hd:var(--deep);--hl:var(--line2);--hc:var(--bg);--hi:transparent;--pb:transparent;--pk:var(--dim)}
+.mb.light .c1{--hs:#0E8C9E;--ht:#DCF2F5;--hk:#0A6575;--hd:#0A6575;--hl:#0E8C9E;--hc:#DCF2F5;--hi:#DCF2F5;--pb:#DCF2F5;--pk:#0A6575}
+.mb.light .c2{--hs:#2F6BD8;--ht:#E3ECFD;--hk:#2453B0;--hd:#2453B0;--hl:#2F6BD8;--hc:#E3ECFD;--hi:#E3ECFD;--pb:#E3ECFD;--pk:#2453B0}
+.mb.light .c3{--hs:#7449C9;--ht:#ECE6FB;--hk:#5F37B0;--hd:#5F37B0;--hl:#7449C9;--hc:#ECE6FB;--hi:#ECE6FB;--pb:#ECE6FB;--pk:#5F37B0}
+.mb.light .c4{--hs:#CF3F74;--ht:#FCE4ED;--hk:#A32455;--hd:#A32455;--hl:#CF3F74;--hc:#FCE4ED;--hi:#FCE4ED;--pb:#FCE4ED;--pk:#A32455}
+.mb.light .c5{--hs:#D9661A;--ht:#FDEAD9;--hk:#94420A;--hd:#A24A0D;--hl:#D9661A;--hc:#FDEAD9;--hi:#FDEAD9;--pb:#FDEAD9;--pk:#94420A}
+.mb.light .k0{--hs:#0E8C9E;--ht:#DCF2F5;--hk:#0A6575;--hd:#0A6575;--hl:#0E8C9E;--hc:#DCF2F5;--hi:#DCF2F5;--pb:#DCF2F5;--pk:#0A6575}
+.mb.light .kL{--hs:#2F6BD8;--ht:#E3ECFD;--hk:#2453B0;--hd:#2453B0;--hl:#2F6BD8;--hc:#E3ECFD;--hi:#E3ECFD;--pb:#E3ECFD;--pk:#2453B0}
+.mb.light .k2{--hs:#7449C9;--ht:#ECE6FB;--hk:#5F37B0;--hd:#5F37B0;--hl:#7449C9;--hc:#ECE6FB;--hi:#ECE6FB;--pb:#ECE6FB;--pk:#5F37B0}
+.mb.light .k3{--hs:#D9661A;--ht:#FDEAD9;--hk:#94420A;--hd:#A24A0D;--hl:#D9661A;--hc:#FDEAD9;--hi:#FDEAD9;--pb:#FDEAD9;--pk:#94420A}
+.mb .rD{--rg:var(--teal)}.mb .r1,.mb .r2{--rg:var(--teal);--rk:var(--teal)}.mb .r3{--rg:var(--teal)}
+.mb.light .rD{--rg:#2F6BD8}.mb.light .r1{--rg:#2F6BD8;--rk:#2453B0}.mb.light .r2{--rg:#7449C9;--rk:#5F37B0}.mb.light .r3{--rg:#D9661A}
+@media (max-width:720px){.mb .lg{display:none!important}.mb .nv{gap:18px!important}.mb .pt{padding-top:60px!important}.mb.st{height:auto!important;overflow:visible!important}.mb .st{position:relative!important;height:auto!important;min-height:auto!important;max-width:100%!important;flex-shrink:0!important;overflow:visible!important}}
+@media (max-width:1000px){.mb.lab{height:auto!important;overflow:visible!important}.mb.lab .st{position:relative!important;height:auto!important;min-height:auto!important;max-width:100%!important;flex-shrink:0!important;overflow:visible!important}}
+</style>
+</helmet>
+<div class="{{rootClass}} st lab" style="height: 100vh; min-height: 100vh; padding: 0 10px 10px; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
+  <header style="flex: none; height: 56px; margin-bottom: -10px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 0 6px">
+    <a class="ib" href="LoTrinhTieuHoc.dc.html" aria-label="Thoát, tiến độ đã được lưu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+    <h1 style="margin: 0; font-size: 16px; font-weight: 600; text-align: center">Đi tới lá cờ</h1>
+    <button class="ib" type="button" onClick="{{toggleTheme}}" aria-label="Đổi nền sáng hoặc tối"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path></svg></button>
+  </header>
+  <div class="st" style="flex: 1; min-height: 0; display: flex; flex-wrap: wrap; gap: 10px">
+    <section class="fr st" aria-label="Chương trình" style="flex: 1 1 380px; min-width: 0; height: 100%; padding: 24px; display: flex; flex-direction: column; gap: 20px; overflow-y: auto">
+      <h2 style="margin: 0; font-size: 18px; line-height: 1.45; font-weight: 700; text-wrap: pretty">Cho robot dừng trong vòng tròn quanh lá cờ.</h2>
+      <div style="display: flex; flex-direction: column; gap: 4px; font-weight: 600">
+        <sc-for list="{{blocks}}" as="b" hint-placeholder-count="4">
+          <div style="position: relative; min-height: 60px; padding: 8px 12px 8px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-radius: 14px; background: {{b.bg}}; color: {{b.ink}}; border: {{b.line}}">
+            <span aria-hidden="true" style="position: absolute; left: 28px; bottom: -8px; width: 30px; height: 9px; border-radius: 0 0 7px 7px; background: {{b.tab}}; z-index: 1"></span>
+            <span>{{b.a}}</span>
+            <sc-if value="{{b.hasDir}}" hint-placeholder-val="{{ false }}"><select value="{{b.dir}}" onChange="{{b.setDir}}" aria-label="Hướng xoay" style="min-height: 40px; padding: 0 10px; border: 0; border-radius: 54px; background: #FFFFFF; color: #14191C; cursor: pointer"><option value="90">trái</option><option value="-90">phải</option></select></sc-if>
+            <sc-if value="{{b.hasNum}}" hint-placeholder-val="{{ true }}"><select value="{{b.num}}" onChange="{{b.setNum}}" aria-label="Quãng đường" style="min-height: 40px; padding: 0 10px; border: 0; border-radius: 54px; background: #FFFFFF; color: #14191C; cursor: pointer"><option value="50">50</option><option value="100">100</option></select></sc-if>
+            <span>{{b.z}}</span>
+            <sc-if value="{{b.canToggle}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{b.toggle}}" style="margin-left: auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 54px; background: {{b.btnBg}}; color: {{b.btnInk}}; font-size: 14px; font-weight: 600">{{b.btn}}</button></sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <details style="margin-top: auto; border-top: 1px solid var(--line2); padding-top: 6px"><summary style="min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--dim); gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>Xem code của các khối</summary><pre style="margin: 4px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--card); overflow-x: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; line-height: 1.7">{{code}}</pre></details>
+    </section>
+    <section class="fr" aria-label="Mô phỏng" style="flex: 999 1 600px; min-width: 0; height: 100%; min-height: 420px; position: relative">
+      <div style="position: absolute; inset: 0"><canvas ref="{{canvasRef}}" style="display: block; width: 100%; height: 100%; touch-action: none; cursor: grab" aria-label="Robot MyBipedal trong mô phỏng, kéo để xoay góc nhìn"></canvas></div>
+      <sc-if value="{{waiting}}" hint-placeholder-val="{{ true }}"><div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--stage)"><img src="{{robotImg}}" alt="" style="height: 220px; object-fit: contain"><span role="status" style="color: var(--dim)">{{waitText}}</span></div></sc-if>
+      <div style="position: absolute; left: 20px; right: 20px; bottom: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+        <button class="b1" type="button" onClick="{{run}}" disabled="{{busy}}" style="min-width: 170px">{{runText}}</button><button class="b2" type="button" onClick="{{reset}}">Làm lại</button>
+        <div role="group" aria-label="Tốc độ" style="margin-left: auto; padding: 3px; display: flex; border: 2px solid var(--line2); border-radius: 54px; background: var(--pan)"><sc-for list="{{speeds}}" as="s" hint-placeholder-count="3"><button type="button" onClick="{{s.set}}" aria-pressed="{{s.on}}" style="min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 54px; background: {{s.bg}}; color: {{s.ink}}; font-size: 14px; font-weight: 600">{{s.label}}</button></sc-for></div>
+      </div>
+      <span style="position: absolute; right: 24px; top: 18px; color: var(--dim); font-size: 14px; font-variant-numeric: tabular-nums">{{timeText}}</span>
+    </section>
+  </div>
+  <footer aria-live="polite" style="flex: none; min-height: 96px; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; border-radius: 24px; background: {{sheetBg}}">
+    <div style="flex: 1 1 360px; min-width: 0"><strong style="font-size: 18px; font-weight: 700; color: {{sheetInk}}">{{sheetTitle}}</strong><p style="margin: 2px 0 0; font-size: 16px; text-wrap: pretty">{{sheetText}}</p></div>
+    <sc-if value="{{passed}}" hint-placeholder-val="{{ false }}"><a class="b1" href="KetQua.dc.html" style="min-width: 160px">Nộp bài</a></sc-if>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1280,"height":860}}'>
+/* Mỗi tổ hợp số ứng với một lần chạy thật của mybirobot_sdk (bài 1.3), ghi lại rồi phát ở đây. */
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { start: true, a: 50, turn: 90, b: 50, speed: 2, theme: null, ready: false, fail: false, busy: false, t: 0, res: null }; }
+  async boot(el) {
+    if (this.v || this.booting || !el) return; this.booting = true;
+    try {
+      for (let i = 0; i < 80 && !window.MBR3D; i++) await new Promise(r => setTimeout(r, 50));
+      const [robot, runs] = await Promise.all(['ddf847c56ce91c692b7dbd0a94f10abb', '44d20f4dd3a7e80d46151e45dbadd94e'].map(u => fetch(`../hinh-minh-hoa/${u}`).then(r => r.json())));
+      if (this.dead) return;
+      this.runs = runs; this.v = new MBR3D.Viewer(el, { kind: 'biped', theme: this.theme(), view: [[0.15, 0.1, 0.22], [1.5, -1.75, 1.0]] });
+      this.tint(); await this.v.load(robot.kin, robot.mesh); this.v.flag(1, 1, 0.3);
+      const r = runs[this.key()]; this.v.end(r); this.setState({ ready: true, t: r.t, res: { ok: r.ok, msg: r.msg } });
+    } catch (e) { this.setState({ fail: true }); }
+  }
+  tint() { if (!this.v || this.theme() !== 'light') return; const T = MBR3D.THREE; this.v.scene.background = new T.Color('#EAF2FE'); if (this.v.scene.fog) this.v.scene.fog.color.set('#EAF2FE'); this.v.draw(); }
+  componentWillUnmount() { this.dead = true; this.v?.dispose(); }
+  theme() { return this.state.theme ?? this.props.theme ?? 'dark'; }
+  key() { const s = this.state; return `flag_${s.a}_${s.turn}_${s.b}`; }
+  change(o) { this.setState({ ...o, res: null }); }
+  run() {
+    if (!this.state.start) { this.v?.reset(); this.setState({ t: 0, res: { ok: false, msg: 'Robot chưa khởi động. Hãy đặt lệnh "Khởi động" (start) lên đầu.' } }); return; }
+    if (!this.v) return; const r = this.runs[this.key()]; this.setState({ busy: true, res: null });
+    this.v.play(r, { speed: this.state.speed, onTime: t => { if (Math.abs(t - this.state.t) > 0.09) this.setState({ t }); }, onEnd: () => this.setState({ busy: false, t: r.t, res: { ok: r.ok, msg: r.msg } }) });
+  }
+  renderVals() {
+    const S = this.state, th = this.theme(), R = S.res, st = R ? (R.ok ? 'ok' : 'no') : '';
+    const B = (o) => ({ bg: 'var(--bM)', ink: '#FFFFFF', line: '0', tab: 'var(--bM)', hasDir: false, hasNum: false, canToggle: false, z: '', ...o });
+    return {
+      rootClass: th === 'light' ? 'mb light' : 'mb', toggleTheme: () => { const t = th === 'dark' ? 'light' : 'dark'; this.state.theme = t; this.setState({ theme: t }); this.v?.setTheme(t); this.tint(); },
+      canvasRef: el => { this.boot(el); }, waiting: !S.ready, waitText: S.fail ? 'Máy này không mở được khung 3D.' : 'Đang nạp robot…', robotImg: `../hinh-minh-hoa/${th === 'dark' ? 'biped-dark.webp' : 'biped-light.webp'}`,
+      blocks: [
+        B({ a: 'khởi động robot', bg: 'var(--bS)', tab: 'var(--bS)', canToggle: true, toggle: () => this.change({ start: !S.start }), btn: S.start ? 'Bỏ khối' : 'Thêm lại', btnBg: S.start ? 'rgba(255,255,255,.18)' : 'var(--teal)', btnInk: S.start ? '#FFFFFF' : 'var(--on)', ...(S.start ? {} : { bg: 'transparent', ink: 'var(--dim)', line: '2px dashed var(--line2)', tab: 'transparent' }) }),
+        B({ a: 'đi tới', hasNum: true, num: String(S.a), setNum: e => this.change({ a: +e.target.value }), z: 'cm' }),
+        B({ a: 'xoay', bg: 'var(--bT)', tab: 'var(--bT)', hasDir: true, dir: String(S.turn), setDir: e => this.change({ turn: +e.target.value }), z: '90 độ' }),
+        B({ a: 'đi tới', hasNum: true, num: String(S.b), setNum: e => this.change({ b: +e.target.value }), z: 'cm' })
+      ],
+      code: `${S.start ? 'await robot.start();\n' : ''}await robot.moveBy(cm(${S.a}));\nawait robot.turnBy(deg(${S.turn}));\nawait robot.moveBy(cm(${S.b}));`,
+      run: () => this.run(), busy: S.busy, runText: S.busy ? 'Đang chạy…' : 'Chạy', runBg: S.busy ? 'var(--soft)' : 'var(--teal)', runInk: S.busy ? 'var(--dim)' : 'var(--on)',
+      reset: () => { this.v?.reset(); this.setState({ busy: false, t: 0, res: null }); }, timeText: `${S.t.toFixed(1).replace('.', ',')} giây`,
+      speeds: [1, 2, 4].map(k => ({ label: `${k}×`, on: S.speed === k, set: () => { this.setState({ speed: k }); if (this.v) this.v.speed = k; }, bg: S.speed === k ? 'var(--tint)' : 'transparent', ink: S.speed === k ? 'var(--tt)' : 'var(--dim)' })),
+      passed: st === 'ok', sheetTitle: st === 'ok' ? 'Đạt!' : st === 'no' ? 'Chưa tới' : 'Mục tiêu', sheetText: R ? R.msg : 'Robot dừng cách cờ dưới 30 cm.',
+      sheetInk: st === 'ok' ? 'var(--ok)' : st === 'no' ? 'var(--no)' : 'var(--ink)', sheetBg: st === 'ok' ? 'var(--okbg)' : st === 'no' ? 'var(--nobg)' : 'var(--card)', sheetLine: st ? 'transparent' : 'var(--line)',
+      sheetIcon: st === 'ok' ? 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20M7.500 12.300l3 3 6-6.300' : 'M6 22V3M6 4h12l-3 4 3 4H6'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+/** Schema kiểm tra lúc chạy, khớp từng kiểu trong types.ts. Lệch nhau thì `npm run typecheck` báo lỗi ở khối cuối tệp. */
+import { z } from 'zod';
+import type * as T from './types.ts';
+
+const id = z.string().min(1);
+const text = z.string();
+const count = z.number().int().min(0);
+const starRules = <R extends z.ZodType>(rule: R) => z.tuple([z.array(rule), z.array(rule), z.array(rule)]);
+
+// ───────────── Cấp học và bài học ─────────────
+export const levelSchema = z.enum(['lop5', 'thcs', 'thpt']);
+export const lessonKindSchema = z.enum(['theory', 'lab2d', 'lab3d', 'verify', 'review']);
+export const lessonRefSchema = z.strictObject({
+  id, title: text, kind: lessonKindSchema, picture: text, ask: text.optional(),
+  sdkLesson: text.optional(), sdkReady: z.boolean().optional(), status: z.enum(['ready', 'needs-content']),
+});
+export const chapterSchema = z.strictObject({ id, title: text, about: text, picture: text, lessons: z.array(lessonRefSchema) });
+export const courseSchema = z.strictObject({ level: levelSchema, title: text, about: text, picture: text, chapters: z.array(chapterSchema) });
+export const sourceSchema = z.strictObject({ title: text, url: text });
+const lessonBase = { id, title: text, sources: z.array(sourceSchema) };
+
+// ───────────── Bài lý thuyết ─────────────
+export const quantitySchema = z.enum(['force', 'distance', 'torque']);
+export const widgetSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('none') }),
+  z.strictObject({ type: z.literal('image'), src: text, alt: text }),
+  z.strictObject({ type: z.literal('armCompare'), distancesCm: z.tuple([z.number(), z.number()]) }),
+  z.strictObject({
+    type: z.literal('armSlider'), massKg: z.number(), fromCm: z.number(), minCm: z.number(), maxCm: z.number(),
+    stepCm: z.number(), limitNm: z.number(), show: z.enum(['numbers', 'words']),
+  }),
+  z.strictObject({ type: z.literal('armAngle'), massKg: z.number(), lengthM: z.number(), fromDeg: z.number(), stepDeg: z.number() }),
+  z.strictObject({ type: z.literal('formula'), terms: z.array(z.strictObject({ symbol: text, meaning: text.optional(), quantity: quantitySchema.optional() })) }),
+  z.strictObject({ type: z.literal('robotJoint'), robot: z.enum(['biped', 'arms']), marks: z.array(z.strictObject({ x: z.number(), y: z.number() })) }),
+]);
+export const stepSchema = z.strictObject({
+  id, title: text, guess: z.boolean().optional(), widget: widgetSchema, options: z.array(text).optional(),
+  answer: z.union([z.strictObject({ choice: count }), z.strictObject({ min: z.number(), max: z.number() })]),
+  feedback: z.strictObject({ correct: text, wrong: text, tooLow: text.optional(), tooHigh: text.optional() }),
+});
+export const theoryLessonSchema = z.strictObject({ ...lessonBase, kind: z.literal('theory'), steps: z.array(stepSchema) });
+
+// ───────────── Bài thực hành ─────────────
+const weightsSchema = z.strictObject({ up: z.number().min(0).max(1), spin: z.number().min(-1).max(1), force: z.number().min(0).max(1) });
+export const lab2dRuleSchema = z.discriminatedUnion('rule', [
+  z.strictObject({ rule: z.literal('winsAtLeast'), wins: count }),
+  z.strictObject({ rule: z.literal('meanTorqueAtMost'), nm: z.number() }),
+]);
+export const lab2dLessonSchema = z.strictObject({
+  ...lessonBase, kind: z.literal('lab2d'), env: z.enum(['pendulum', 'cartpole']), mode: z.enum(['cards', 'sliders', 'code', 'manual', 'pd']),
+  task: text, seeds: z.array(z.number().int()),
+  start: z.strictObject({ card: text.optional(), weights: weightsSchema.optional(), code: text.optional() }),
+  stars: starRules(lab2dRuleSchema),
+});
+export const lab3dRuleSchema = z.discriminatedUnion('rule', [
+  z.strictObject({ rule: z.literal('sdkChecks') }),
+  z.strictObject({ rule: z.literal('goalWithin'), meters: z.number() }),
+  z.strictObject({ rule: z.literal('maxBlocks'), blocks: count }),
+  z.strictObject({ rule: z.literal('passesWithGoals'), goals: z.array(z.strictObject({ x: z.number(), y: z.number(), radius: z.number() })) }),
+  z.strictObject({
+    rule: z.literal('passesWithFaults'),
+    faults: z.partialRecord(z.enum(['delayMs', 'kpScale', 'torqueScale', 'extraMass', 'friction', 'sensorNoise']), z.number()),
+  }),
+]);
+export const lab3dLessonSchema = z.strictObject({ ...lessonBase, kind: z.literal('lab3d'), sdkLesson: id, task: text, stars: starRules(lab3dRuleSchema) });
+export const verifyRuleSchema = z.discriminatedUnion('rule', [
+  z.strictObject({ rule: z.literal('weakestFound') }),
+  z.strictObject({ rule: z.literal('allThresholdsFound') }),
+  z.strictObject({ rule: z.literal('teacherAccepted') }),
+]);
+export const verifyLessonSchema = z.strictObject({
+  ...lessonBase, kind: z.literal('verify'), policyId: id, task: text,
+  weakest: z.strictObject({ question: text, options: z.array(text), choice: count, correct: text, wrong: text }),
+  stars: starRules(verifyRuleSchema),
+});
+
+// ───────────── Ôn chương ─────────────
+export const reviewLessonSchema = z.strictObject({ ...lessonBase, kind: z.literal('review'), bank: z.array(z.strictObject({ ...stepSchema.shape, lessonId: id })) });
+export const reviewQuestionSchema = stepSchema.pick({ id: true, title: true, widget: true, options: true });
+export const lessonSchema = z.discriminatedUnion('kind', [theoryLessonSchema, lab2dLessonSchema, lab3dLessonSchema, verifyLessonSchema, reviewLessonSchema]);
+
+// ───────────── Gói policy ─────────────
+export const policyPackSchema = z.strictObject({
+  id, title: text, robot: z.enum(['biped', 'arms']), version: text, providedBy: text,
+  files: z.strictObject({ config: text, actor: text, encoder: text }).nullable(), verify: text,
+});
+export const policyVerifySchema = z.strictObject({
+  policyId: id, seeds: count, program: text, replayHz: z.number(),
+  axes: z.array(z.strictObject({
+    fault: text, label: text, unit: text,
+    cells: z.array(z.strictObject({ level: z.number(), survived: count, replay: z.strictObject({ file: text, fellAt: z.number().nullable() }).nullable() })),
+  })),
+});
+
+// ───────────── API ─────────────
+export const roleSchema = z.enum(['student', 'teacher', 'school_admin']);
+export const settingsSchema = z.strictObject({ theme: z.enum(['dark', 'light']), textSize: z.enum(['normal', 'large']), motion: z.enum(['full', 'reduced']) });
+export const meSchema = z.strictObject({
+  id, displayName: text, username: text, role: roleSchema, school: z.strictObject({ code: text, name: text }),
+  class: z.strictObject({ id, name: text, grade: count, level: levelSchema }).nullable(), settings: settingsSchema,
+});
+export const lessonStatusSchema = z.enum(['locked', 'current', 'done']);
+const starCount = z.number().int().min(0).max(3);
+export const progressSchema = z.strictObject({
+  level: levelSchema, contentVersion: text,
+  next: z.strictObject({ lessonId: id, stepIndex: count, steps: count }).nullable(),
+  lessons: z.record(z.string(), z.strictObject({ status: lessonStatusSchema, stars: starCount.nullable() })),
+  chapters: z.record(z.string(), z.strictObject({ correct: count.nullable(), questions: count, stars: count, maxStars: count, score: z.number().nullable(), label: text })),
+});
+export const stepAttemptSchema = z.strictObject({ stepId: id, answer: z.number(), correct: z.boolean(), usedHint: z.boolean(), at: text });
+export const submissionPayloadSchema = z.union([
+  z.strictObject({ kind: z.literal('lab2d'), mode: z.literal('cards'), card: text }),
+  z.strictObject({ kind: z.literal('lab2d'), mode: z.literal('sliders'), weights: weightsSchema }),
+  z.strictObject({ kind: z.literal('lab2d'), mode: z.literal('code'), code: text }),
+  z.strictObject({ kind: z.literal('lab3d'), mode: z.literal('blocks'), workspace: z.unknown() }),
+  z.strictObject({ kind: z.literal('lab3d'), mode: z.literal('code'), code: text }),
+  z.strictObject({ kind: z.literal('verify'), weakest: count, thresholds: z.record(z.string(), z.number()), note: text }),
+]);
+export const submissionStatusSchema = z.enum(['provisional', 'verified', 'needs_teacher', 'failed']);
+export const submissionSchema = z.strictObject({ id, lessonId: id, status: submissionStatusSchema, stars: starCount, message: text, createdAt: text });
+export const apiErrorSchema = z.strictObject({
+  error: z.strictObject({ code: z.enum(['UNAUTHENTICATED', 'FORBIDDEN', 'NOT_FOUND', 'INVALID', 'LOCKED', 'RATE_LIMITED', 'INTERNAL']), message: text }),
+});
+
+// ───────────── Schema và kiểu phải khớp cả hai chiều ─────────────
+type Same<S extends z.ZodType, U> = [z.output<S>] extends [U] ? ([U] extends [z.output<S>] ? true : never) : never;
+const same = <S extends z.ZodType, U>(_: Same<S, U>): void => undefined;
+same<typeof courseSchema, T.Course>(true);
+same<typeof widgetSchema, T.Widget>(true);
+same<typeof stepSchema, T.Step>(true);
+same<typeof lessonSchema, T.Lesson>(true);
+same<typeof reviewQuestionSchema, T.ReviewQuestion>(true);
+same<typeof policyPackSchema, T.PolicyPack>(true);
+same<typeof policyVerifySchema, T.PolicyVerify>(true);
+same<typeof roleSchema, T.Role>(true);
+same<typeof meSchema, T.Me>(true);
+same<typeof progressSchema, T.Progress>(true);
+same<typeof stepAttemptSchema, T.StepAttempt>(true);
+same<typeof submissionPayloadSchema, T.SubmissionPayload>(true);
+same<typeof submissionSchema, T.Submission>(true);
+same<typeof apiErrorSchema, T.ApiError>(true);

@@ -1,0 +1,8 @@
+node_modules
+!/sdk/node_modules
+dist/
+test-results/
+.env*
+
+# Bản SDK gốc dự án giao. Bản dùng trong kho nằm ở packages/ và sdk/.
+/mybirobot_sdk/

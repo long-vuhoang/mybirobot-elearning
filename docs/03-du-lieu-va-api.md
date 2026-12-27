@@ -1,0 +1,82 @@
+# 3. Dữ liệu và API
+
+Kiểu dữ liệu nằm trong `reference/contracts.ts`, lược đồ bảng trong `reference/db/schema.sql`. Tài liệu này nói về cách dùng chúng.
+
+## Bảng
+
+| Bảng | Giữ gì |
+|---|---|
+| `schools`, `classes`, `users`, `teacher_classes` | Trường, lớp, tài khoản, giáo viên phụ trách lớp nào |
+| `sessions` | Phiên đăng nhập, chỉ lưu mã băm của token |
+| `lesson_progress` | Mỗi học sinh một dòng cho mỗi bài đã mở: bước đang dở, số sao cao nhất, thời điểm xong |
+| `step_attempts` | Nhật ký trả lời bài lý thuyết. Không tính điểm |
+| `submissions` | Bài thực hành đã nộp, đồng thời là hàng đợi của máy chấm |
+| `review_attempts` | Mỗi lần ôn chương: 8 câu được chọn, câu trả lời, số câu đúng |
+| `audit_log` | Việc giáo viên và quản trị đã làm |
+
+Điểm chương không lưu thành cột. Tính từ `review_attempts` (lần có nhiều câu đúng nhất) và `lesson_progress.best_stars` bằng `packages/scoring`, để đổi công thức không phải sửa dữ liệu.
+
+Mã bài như `thcs.c2.b2` không được đổi sau khi phát hành, vì tiến độ của học sinh gắn với nó. Đổi tên bài thì được. Thêm bài vào giữa chương thì dùng mã mới, không đánh số lại.
+
+## API
+
+Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`, `message` là câu tiếng Việt hiện được cho người dùng.
+
+| Lệnh | Ai | Việc |
+|---|---|---|
+| `POST /auth/login` | Mọi người | Nhận `schoolCode`, `username`, `password`. Đặt cookie, trả `Me` |
+| `POST /auth/logout` | Đã đăng nhập | Xóa phiên |
+| `GET /me` | Đã đăng nhập | `Me` |
+| `PATCH /me/settings` | Đã đăng nhập | Nền, cỡ chữ, chuyển động |
+| `POST /me/password` | Đã đăng nhập | Mật khẩu cũ và mới, tối thiểu 8 ký tự. Hủy các phiên khác |
+| `GET /me/progress` | Học sinh | `Progress`, đủ để vẽ Trang chủ và Lộ trình |
+| `PUT /me/lessons/:id/step` | Học sinh | Lưu bước đang dở |
+| `POST /me/lessons/:id/attempts` | Học sinh | Một lô `StepAttempt`. Gửi trùng thì bỏ qua |
+| `POST /me/lessons/:id/complete` | Học sinh | Xong bài lý thuyết. Máy chủ kiểm tra mọi bước đã có lượt đúng, riêng câu đoán chỉ cần có lượt trả lời |
+| `POST /me/lessons/:id/submissions` | Học sinh | Nộp bài thực hành: `SubmissionPayload` và số sao tạm. Trả 202 và `Submission` |
+| `GET /me/submissions/:id` | Học sinh | Trạng thái chấm |
+| `POST /me/chapters/:id/reviews` | Học sinh | Bắt đầu ôn hoặc trả về lần ôn đang dở. Trả 8 `ReviewQuestion` |
+| `POST /me/reviews/:id/answers` | Học sinh | Trả lời một câu, chỉ nhận lần đầu. Trả đúng hoặc sai và lời giải thích |
+| `POST /me/reviews/:id/finish` | Học sinh | Chốt, trả điểm chương |
+| `GET /classes/:id/progress` | Giáo viên | Tiến độ và điểm từng em |
+| `GET /classes/:id/submissions?status=needs_teacher` | Giáo viên | Bài cần chấm tay |
+| `POST /submissions/:id/mark` | Giáo viên | Chấm phần viết của bài kiểm định |
+| `POST /users/:id/reset-password` | Giáo viên, quản trị | Sinh mật khẩu mới, hiện một lần |
+| `POST /imports/students` | Quản trị | Nhập danh sách lớp |
+
+Hai quy tắc chung:
+
+- Bài đang khóa trả `403 LOCKED`. Máy chủ tự tính bài nào mở, không tin trình duyệt.
+- Mọi lệnh ghi của học sinh nhận tiêu đề `Idempotency-Key`, vì web sẽ gửi lại khi mạng chập chờn.
+
+Nội dung bài học không đi qua API. Web tải từ tệp tĩnh: `/content/<phiên bản>/course.lop5.json`, `/content/<phiên bản>/lessons/<id>.json`, `/content/<phiên bản>/labs/<id>.json`. `phiên bản` là mã băm của thư mục `content`. Bước build phải bỏ `banks/` ra khỏi phần công khai.
+
+## Tài khoản do trường cấp
+
+Không có đăng ký, không có đăng nhập bằng mạng xã hội, không thu email hay số điện thoại của học sinh.
+
+Quản trị trường nhập tệp CSV mã hóa UTF-8, có dòng tiêu đề:
+
+```csv
+ho_ten,khoi,lop
+Nguyễn Hà My,8,8A
+Trần Minh An,5,5A
+```
+
+1. Kiểm tra cả tệp trước khi ghi. Có một dòng sai thì không ghi dòng nào, và trả danh sách lỗi kèm số dòng.
+2. Khối 1 đến 4 là lỗi: "Dòng 7: chưa hỗ trợ lớp 4."
+3. Tên đăng nhập: tên đệm cuối và tên, bỏ dấu, viết thường, nối dấu chấm và tên lớp. Nguyễn Hà My lớp 8A thành `hamy.8a`. Trùng thì thêm số: `hamy2.8a`.
+4. Mật khẩu ban đầu: 8 ký tự ngẫu nhiên, bỏ những ký tự dễ nhầm như `0`, `O`, `1`, `l`. Hiện một lần để in phát cho học sinh. Bắt đổi ở lần đăng nhập đầu.
+5. Nhập lại cùng tệp thì không tạo trùng. Khớp theo họ tên và lớp; hai em trùng cả hai thì báo để quản trị xử lý tay.
+
+Lên lớp: đầu năm học nhập danh sách mới với `school_year` mới. Tài khoản giữ nguyên, đổi `class_id`. Lên cấp thì học sinh thấy lộ trình của cấp mới, tiến độ cũ vẫn giữ trong bảng.
+
+## Dữ liệu cá nhân của học sinh
+
+Người dùng là trẻ em, nên thu càng ít càng tốt: họ tên, lớp, trường, tên đăng nhập, kết quả học. Không thu gì thêm.
+
+- Không gắn công cụ phân tích hay quảng cáo của bên thứ ba.
+- Trường yêu cầu thì xuất hoặc xóa toàn bộ dữ liệu của một học sinh bằng một lệnh quản trị.
+- Code học sinh viết được lưu để chấm lại. Đặt hạn xóa sau khi hết năm học.
+
+Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 có hiệu lực từ 01/01/2026 và có quy định riêng cho trẻ em. Việc xin đồng ý của phụ huynh và vai trò của nhà trường cần người phụ trách pháp lý xác nhận trước khi mở cho học sinh thật. Đây là việc của dự án, không phải của AI dựng web.

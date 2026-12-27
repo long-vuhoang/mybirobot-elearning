@@ -1,0 +1,17 @@
+{
+  "name": "mybirobot-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "examples/*"],
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node tools/run-tests.mjs",
+    "test:fast": "node --test tests/*.test.ts",
+    "docs": "node tools/build-lesson-map.mjs",
+    "dev": "npm run dev -w minimal-web",
+    "build": "npm run build -w minimal-web"
+  },
+  "devDependencies": { "@types/node": "^22.0.0", "playwright-core": "^1.50.0", "typescript": "7.1.2" }
+}

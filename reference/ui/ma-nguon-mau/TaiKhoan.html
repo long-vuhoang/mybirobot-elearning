@@ -1,0 +1,121 @@
+<!doctype html>
+<!-- Mã nguồn màn mẫu, chỉ để đọc bố cục, số đo và câu chữ. Tệp này không tự chạy: nó cần bộ chạy riêng của canvas thiết kế.
+     Tên biến màu ở đây là tên rút gọn, tên dùng khi dựng nằm trong ../tokens.css. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tài khoản</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+body{margin:0}
+.mb{--bg:#131618;--card:#1B2023;--ink:#FFFFFF;--dim:#AEB7BC;--faint:#929DA4;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.22);--soft:#262D31;--teal:#45BCCD;--deep:#1C7484;--tt:#66D0DF;--tint:#0D232A;--org:#F08A2C;--ot:#FFA55C;--ok:#66D6A8;--okbg:#10291F;--no:#FFB478;--nobg:#32200F;--on:#06181C;--arm:#2397A9;--hub:#0C3F4A;--sky:#86DBE6;--pan:var(--bg);--stage:var(--bg);--star:#F6BE45;--starD:#A8741A;--nowS:#F08A2C;--nowD:#9C4F0E;--latS:#3A464D;--latD:#262F34;--qT:var(--teal);--qTk:var(--tt);--qD:var(--dim);--qDk:var(--ink);--qDf:var(--ot);--tabOn:rgba(255,255,255,.22);--bS:#13798A;--bM:#13798A;--bT:#13798A;--g1:var(--tt);--g2:var(--org);--g3:var(--faint);--hmA:var(--deep);--hmAk:#FFFFFF;--hmB:var(--tint);--hmBk:var(--ink);--hmC:var(--nobg);--hmCk:var(--no);container-type:inline-size;background:var(--bg);color:var(--ink);font:400 16px/1.5 'Be Vietnam Pro',system-ui,sans-serif}
+.mb.light{--bg:#F5F7FB;--card:#FFFFFF;--ink:#14191C;--dim:#525E66;--faint:#626E76;--line:rgba(20,25,28,.1);--line2:rgba(20,25,28,.24);--soft:#E1E7F0;--teal:#0B7282;--deep:#07515D;--tt:#0B6A79;--tint:#E2F1F3;--org:#EE7A1A;--ot:#A84508;--ok:#0B6B4B;--okbg:#DCF2E8;--no:#8F4400;--nobg:#FCEBD9;--on:#FFFFFF;--arm:#1C8CA0;--hub:#0B4A56;--sky:#9BE3EC;--pan:#FFFFFF;--stage:#EAF2FE;--star:#F7B51E;--starD:#BF7F08;--nowS:#F2701D;--nowD:#A9430A;--latS:#D9E0EC;--latD:#B7C2D4;--qT:#7449C9;--qTk:#5F37B0;--qD:#2F6BD8;--qDk:#2453B0;--qDf:#2453B0;--tabOn:#E3ECFD;--bS:#1B7F53;--bM:#2F6BD8;--bT:#7449C9;--g1:#2F6BD8;--g2:#D9661A;--g3:#7449C9;--hmA:#1B7F53;--hmAk:#FFFFFF;--hmB:#FFE2A8;--hmBk:#633C00;--hmC:#FBDCD5;--hmCk:#9C2A15;}
+.mb,.mb *{box-sizing:border-box}
+.mb a{color:inherit;text-decoration:none}
+.mb button,.mb input,.mb select,.mb textarea{font:inherit;color:inherit}
+.mb button{cursor:pointer}
+.mb :focus-visible{outline:3px solid var(--tt);outline-offset:3px}
+.mb .b1,.mb .b2{min-height:48px;padding:12px 26px;border-radius:54px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;line-height:1.25;white-space:nowrap}
+.mb .b1{border:0;background:var(--teal);color:var(--on);box-shadow:0 4px 0 var(--deep)}
+.mb .b2{border:2px solid var(--line2);background:var(--pan);color:var(--ink);box-shadow:0 3px 0 var(--line2)}
+.mb .b1:active,.mb .b2:active{transform:translateY(3px);box-shadow:none}
+.mb .b1:disabled{background:var(--soft);color:var(--faint);box-shadow:none;cursor:default}
+.mb .ib{width:44px;height:44px;display:grid;place-items:center;flex:none;padding:0;border:0;border-radius:50%;background:transparent;color:var(--dim)}
+.mb .ib:hover{background:var(--line)}
+.mb .cd{border:2px solid var(--line);border-radius:24px;background:var(--pan)}
+.mb .cd:hover,.mb .op:hover{border-color:var(--line2)}
+.mb .fr{border:2px solid var(--line2);border-radius:24px;background:var(--pan);overflow:hidden}
+.mb input[type=range]{-webkit-appearance:none;appearance:none;height:44px;margin:0;background:transparent;cursor:grab}
+.mb input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--soft)}
+.mb input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:var(--rg,var(--teal));border:4px solid var(--pan);box-shadow:0 0 0 2px var(--rg,var(--teal))}
+.mb input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--soft)}
+.mb input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--rg,var(--teal));border:4px solid var(--pan)}
+.mb .c1,.mb .c2,.mb .c3,.mb .c4,.mb .c5,.mb .k0,.mb .kL,.mb .k2,.mb .k3{--hs:var(--teal);--ht:var(--tint);--hk:var(--tt);--hd:var(--deep);--hl:var(--line2);--hc:var(--bg);--hi:transparent;--pb:transparent;--pk:var(--dim)}
+.mb.light .c1{--hs:#0E8C9E;--ht:#DCF2F5;--hk:#0A6575;--hd:#0A6575;--hl:#0E8C9E;--hc:#DCF2F5;--hi:#DCF2F5;--pb:#DCF2F5;--pk:#0A6575}
+.mb.light .c2{--hs:#2F6BD8;--ht:#E3ECFD;--hk:#2453B0;--hd:#2453B0;--hl:#2F6BD8;--hc:#E3ECFD;--hi:#E3ECFD;--pb:#E3ECFD;--pk:#2453B0}
+.mb.light .c3{--hs:#7449C9;--ht:#ECE6FB;--hk:#5F37B0;--hd:#5F37B0;--hl:#7449C9;--hc:#ECE6FB;--hi:#ECE6FB;--pb:#ECE6FB;--pk:#5F37B0}
+.mb.light .c4{--hs:#CF3F74;--ht:#FCE4ED;--hk:#A32455;--hd:#A32455;--hl:#CF3F74;--hc:#FCE4ED;--hi:#FCE4ED;--pb:#FCE4ED;--pk:#A32455}
+.mb.light .c5{--hs:#D9661A;--ht:#FDEAD9;--hk:#94420A;--hd:#A24A0D;--hl:#D9661A;--hc:#FDEAD9;--hi:#FDEAD9;--pb:#FDEAD9;--pk:#94420A}
+.mb.light .k0{--hs:#0E8C9E;--ht:#DCF2F5;--hk:#0A6575;--hd:#0A6575;--hl:#0E8C9E;--hc:#DCF2F5;--hi:#DCF2F5;--pb:#DCF2F5;--pk:#0A6575}
+.mb.light .kL{--hs:#2F6BD8;--ht:#E3ECFD;--hk:#2453B0;--hd:#2453B0;--hl:#2F6BD8;--hc:#E3ECFD;--hi:#E3ECFD;--pb:#E3ECFD;--pk:#2453B0}
+.mb.light .k2{--hs:#7449C9;--ht:#ECE6FB;--hk:#5F37B0;--hd:#5F37B0;--hl:#7449C9;--hc:#ECE6FB;--hi:#ECE6FB;--pb:#ECE6FB;--pk:#5F37B0}
+.mb.light .k3{--hs:#D9661A;--ht:#FDEAD9;--hk:#94420A;--hd:#A24A0D;--hl:#D9661A;--hc:#FDEAD9;--hi:#FDEAD9;--pb:#FDEAD9;--pk:#94420A}
+.mb .rD{--rg:var(--teal)}.mb .r1,.mb .r2{--rg:var(--teal);--rk:var(--teal)}.mb .r3{--rg:var(--teal)}
+.mb.light .rD{--rg:#2F6BD8}.mb.light .r1{--rg:#2F6BD8;--rk:#2453B0}.mb.light .r2{--rg:#7449C9;--rk:#5F37B0}.mb.light .r3{--rg:#D9661A}
+@media (max-width:720px){.mb .lg{display:none!important}.mb .nv{gap:18px!important}.mb .pt{padding-top:60px!important}.mb.st{height:auto!important;overflow:visible!important}.mb .st{position:relative!important;height:auto!important;min-height:auto!important;max-width:100%!important;flex-shrink:0!important;overflow:visible!important}}
+@media (max-width:1000px){.mb.lab{height:auto!important;overflow:visible!important}.mb.lab .st{position:relative!important;height:auto!important;min-height:auto!important;max-width:100%!important;flex-shrink:0!important;overflow:visible!important}}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="min-height: 100vh">
+  <header style="position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line2)">
+    <div style="max-width: 1216px; margin: 0 auto; height: 64px; padding: 0 24px; display: flex; align-items: center; gap: clamp(14px, 3cqw, 36px)">
+      <a href="{{homeHref}}" aria-label="MyBiRobot, về trang chủ" style="display: flex; align-items: center; gap: 10px"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="var(--tt)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="14" height="11" rx="3"></rect><path d="M11 14 8 21l3 7H7M21 14l3 7-3 7h4"></path></svg><strong class="lg" style="font-size: 18px; font-weight: 700">MyBiRobot</strong></a>
+      <nav class="nv" aria-label="Chính" style="align-self: stretch; display: flex; gap: 28px; white-space: nowrap">
+        <a href="{{homeHref}}" style="display: flex; align-items: center; gap: 8px; border-bottom: 3px solid transparent; border-top: 3px solid transparent; color: var(--dim)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.500L12 4l8 6.500V20h-5.500v-6h-5v6H4z"></path></svg>Trang chủ</a>
+        <a href="{{pathHref}}" style="display: flex; align-items: center; gap: 8px; border-bottom: 3px solid transparent; border-top: 3px solid transparent; color: var(--dim)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="5.500" r="2.500"></circle><circle cx="16.500" cy="12" r="2.500"></circle><circle cx="7" cy="18.500" r="2.500"></circle><path d="M9 7l5.500 3.700M14.500 13.300L9 17"></path></svg>Lộ trình</a>
+      </nav>
+      <div style="margin-left: auto; align-self: stretch; display: flex; align-items: center; gap: clamp(0px, 1.2cqw, 14px)">
+      <span class="lg" style="padding: 8px 16px; border: 2px solid var(--line2); border-radius: 54px; font-weight: 500; line-height: 1.25">{{klass}}</span>
+      <a href="TaiKhoan.dc.html" aria-label="Tài khoản" style="align-self: stretch; min-width: 44px; justify-content: center; display: flex; align-items: center; gap: 8px; border-bottom: 3px solid var(--ink); border-top: 3px solid transparent; color: var(--ink)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.500 20c1.200-4 4-6 7.500-6s6.300 2 7.500 6"></path></svg><span class="lg">Tài khoản</span></a>
+      <button class="ib" type="button" onClick="{{toggleTheme}}" aria-label="Đổi nền sáng hoặc tối"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path></svg></button>
+      </div>
+    </div>
+  </header>
+  <div style="max-width: 976px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; zoom: {{zoom}}">
+    <div role="tablist" aria-label="Cài đặt" style="flex: 1 1 240px; max-width: 280px; padding: 16px; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line2); border-radius: 12px; background: var(--pan)"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="min-height: 44px; padding: 8px 16px; border: 0; border-radius: 8px; text-align: left; background: {{t.bg}}; color: {{t.ink}}; font-weight: {{t.weight}}">{{t.label}}</button></sc-for></div>
+    <main style="flex: 999 1 420px; min-width: 0; max-width: 592px; display: flex; flex-direction: column; gap: 32px">
+      <sc-if value="{{isAccount}}" hint-placeholder-val="{{ true }}">
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700">Thông tin của em</h1>
+          <dl style="margin: 0; border: 1px solid var(--line2); border-radius: 12px; background: var(--pan)">
+            <div style="padding: 14px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; border-bottom: 1px solid var(--line)"><dt style="color: var(--dim)">Họ và tên</dt><dd style="margin: 0; font-weight: 500">Nguyễn Hà My</dd></div>
+            <div style="padding: 14px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; border-bottom: 1px solid var(--line)"><dt style="color: var(--dim)">Lớp</dt><dd style="margin: 0; font-weight: 500">8A</dd></div>
+            <div style="padding: 14px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; border-bottom: 1px solid var(--line)"><dt style="color: var(--dim)">Trường</dt><dd style="margin: 0; font-weight: 500">[TÊN TRƯỜNG]</dd></div>
+            <div style="padding: 14px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px"><dt style="color: var(--dim)">Tên đăng nhập</dt><dd style="margin: 0; font-weight: 500">hamy.8a</dd></div>
+          </dl>
+          <p style="margin: 0; font-size: 14px; color: var(--dim); text-wrap: pretty">Nhà trường quản lý các thông tin này. Có gì sai, em báo thầy cô chủ nhiệm.</p>
+        </section>
+        <hr style="width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line2)">
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <h2 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 700">Đổi mật khẩu</h2>
+          <label style="display: flex; flex-direction: column; gap: 8px; font-weight: 500">Mật khẩu hiện tại<input type="password" autocomplete="off" value="{{p0}}" onInput="{{setP0}}" onChange="{{setP0}}" style="min-height: 52px; padding: 12px 16px; border: 2px solid var(--line2); border-radius: 8px; background: var(--pan)"></label>
+          <label style="display: flex; flex-direction: column; gap: 8px; font-weight: 500">Mật khẩu mới<input type="password" autocomplete="off" value="{{p1}}" onInput="{{setP1}}" onChange="{{setP1}}" style="min-height: 52px; padding: 12px 16px; border: 2px solid var(--line2); border-radius: 8px; background: var(--pan)"><span style="font-size: 14px; font-weight: 400; color: var(--dim)">Ít nhất 8 ký tự.</span></label>
+          <button class="b1" type="button" disabled="{{pwOff}}" onClick="{{savePw}}">{{pwText}}</button>
+        </section>
+        <hr style="width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line2)">
+        <a class="b2" href="DangNhap.dc.html">Đăng xuất</a>
+      </sc-if>
+      <sc-if value="{{isLook}}" hint-placeholder-val="{{ false }}">
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <h1 style="margin: 0; font-size: 24px; line-height: 30px; font-weight: 700">Màn hình học</h1>
+          <sc-for list="{{groups}}" as="g" hint-placeholder-count="3"><div class="{{g.hue}}" style="padding: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; border: 1px solid var(--line2); border-radius: 12px; background: var(--pan)"><div style="flex: 1 1 200px"><strong style="font-weight: 600">{{g.name}}</strong><p style="margin: 2px 0 0; font-size: 14px; color: var(--dim)">{{g.note}}</p></div><div role="group" aria-label="{{g.name}}" style="display: flex; gap: 8px"><sc-for list="{{g.opts}}" as="o" hint-placeholder-count="2"><button class="op" type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 44px; min-width: 76px; padding: 0 16px; border: 2px solid {{o.border}}; border-radius: 54px; background: {{o.bg}}; font-weight: 500">{{o.label}}</button></sc-for></div></div></sc-for>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 0, theme: null, big: 0, calm: 0, p0: '', p1: '', saved: false }; }
+  renderVals() {
+    const S = this.state, th = S.theme ?? this.props.theme ?? 'dark', ready = S.p0.length > 0 && S.p1.length >= 8;
+    const opt = (label, on, pick) => ({ label, on, pick, border: on ? 'var(--hs)' : 'var(--line2)', bg: on ? 'var(--ht)' : 'transparent' });
+    return { rootClass: th === 'light' ? 'mb light' : 'mb', toggleTheme: () => this.setState({ theme: th === 'light' ? 'dark' : 'light' }), klass: 'Lớp 8A', homeHref: 'Main.dc.html', pathHref: 'LoTrinh.dc.html', zoom: S.big ? '1.14' : '1', isAccount: S.tab === 0, isLook: S.tab === 1,
+      tabs: ['Tài khoản', 'Màn hình học'].map((label, i) => ({ label, on: S.tab === i, pick: () => this.setState({ tab: i }), bg: S.tab === i ? 'var(--tabOn)' : 'transparent', ink: S.tab === i ? 'var(--ink)' : 'var(--dim)', weight: S.tab === i ? 600 : 400 })),
+      p0: S.p0, p1: S.p1, setP0: e => this.setState({ p0: e.target.value, saved: false }), setP1: e => this.setState({ p1: e.target.value, saved: false }), pwOff: !ready, pwText: S.saved ? 'Đã đổi mật khẩu' : 'Đổi mật khẩu', savePw: () => this.setState({ p0: '', p1: '', saved: true }),
+      groups: [
+        { hue: 'c2', name: 'Nền', note: 'Tối đỡ chói, sáng dễ đọc ngoài trời.', opts: [opt('Tối', th === 'dark', () => this.setState({ theme: 'dark' })), opt('Sáng', th === 'light', () => this.setState({ theme: 'light' }))] },
+        { hue: 'c3', name: 'Cỡ chữ', note: 'Áp dụng cho mọi bài học.', opts: ['Vừa', 'Lớn'].map((l, i) => opt(l, S.big === i, () => this.setState({ big: i }))) },
+        { hue: 'c5', name: 'Chuyển động', note: 'Bớt chuyển động nếu em thấy chóng mặt.', opts: ['Đủ', 'Bớt'].map((l, i) => opt(l, S.calm === i, () => this.setState({ calm: i }))) }
+      ] };
+  }
+}
+</script>
+</body>
+</html>

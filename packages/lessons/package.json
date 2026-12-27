@@ -1,0 +1,1 @@
+{ "name": "lessons", "version": "1.0.0", "private": true, "type": "module", "exports": { ".": "./src/index.ts", "./solutions": "./src/solutions.ts" }, "dependencies": { "mybirobot-sdk": "1.0.0" } }

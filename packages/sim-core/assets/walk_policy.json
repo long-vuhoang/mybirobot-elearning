@@ -1,0 +1,125 @@
+{
+  "formatVersion": 1,
+  "name": "rl_walk_actor1",
+  "actor": {
+    "file": "walk_actor.onnx",
+    "crc32": "e44d78e8"
+  },
+  "encoder": {
+    "file": "walk_encoder.onnx",
+    "crc32": "db16d8fe"
+  },
+  "policyHz": 50,
+  "joints": [
+    "left_hip_pitch_joint",
+    "left_hip_roll_joint",
+    "left_hip_yaw_joint",
+    "left_knee_joint",
+    "left_ankle_pitch_joint",
+    "right_hip_pitch_joint",
+    "right_hip_roll_joint",
+    "right_hip_yaw_joint",
+    "right_knee_joint",
+    "right_ankle_pitch_joint"
+  ],
+  "defaultPose": [
+    -0.2,
+    0.0,
+    0.0,
+    -0.5,
+    -0.3,
+    -0.2,
+    0.0,
+    0.0,
+    -0.5,
+    -0.3
+  ],
+  "kp": [
+    80.0,
+    80.0,
+    30.0,
+    80.0,
+    50.0,
+    80.0,
+    80.0,
+    30.0,
+    80.0,
+    50.0
+  ],
+  "kd": [
+    2.3,
+    2.3,
+    1.5,
+    2.3,
+    1.8,
+    2.3,
+    2.3,
+    1.5,
+    2.3,
+    1.8
+  ],
+  "torqueLimit": [
+    17.0,
+    17.0,
+    6.0,
+    14.0,
+    14.0,
+    17.0,
+    17.0,
+    6.0,
+    14.0,
+    14.0
+  ],
+  "action": {
+    "scale": 0.25,
+    "clip": 100.0
+  },
+  "observation": {
+    "terms": [
+      {
+        "name": "angular_velocity",
+        "scale": 0.25
+      },
+      {
+        "name": "projected_gravity",
+        "scale": 1.0
+      },
+      {
+        "name": "joint_position",
+        "scale": 1.0
+      },
+      {
+        "name": "joint_velocity",
+        "scale": 0.05
+      },
+      {
+        "name": "last_action",
+        "scale": 1.0
+      },
+      {
+        "name": "gait_phase",
+        "scale": 1.0
+      },
+      {
+        "name": "gait_command",
+        "scale": 1.0
+      }
+    ],
+    "size": 42,
+    "clip": 100.0,
+    "historyLength": 10
+  },
+  "velocityEstimateSize": 3,
+  "gait": {
+    "frequency": 0.8,
+    "offset": 0.5,
+    "duration": 0.5,
+    "swingHeight": 0.12
+  },
+  "lowPassCutoff": 100.0,
+  "commandLimit": {
+    "vx": 0.5,
+    "vy": 0.3,
+    "wz": 0.5
+  }
+}

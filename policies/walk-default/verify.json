@@ -1,0 +1,260 @@
+{
+ "policyId": "walk-default",
+ "seeds": 10,
+ "program": "await robot.start(); await robot.setVelocity(0.5, 0); await robot.wait(8); await robot.stop();",
+ "replayHz": 12.5,
+ "axes": [
+  {
+   "fault": "friction",
+   "label": "Độ bám của sàn",
+   "unit": "",
+   "cells": [
+    {
+     "level": 1,
+     "survived": 10,
+     "replay": {
+      "file": "friction_0.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 0.8,
+     "survived": 10,
+     "replay": {
+      "file": "friction_1.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 0.6,
+     "survived": 10,
+     "replay": {
+      "file": "friction_2.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 0.4,
+     "survived": 10,
+     "replay": {
+      "file": "friction_3.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 0.3,
+     "survived": 10,
+     "replay": {
+      "file": "friction_4.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 0.2,
+     "survived": 10,
+     "replay": {
+      "file": "friction_5.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 0.1,
+     "survived": 0,
+     "replay": {
+      "file": "friction_6.f32",
+      "fellAt": 7.7
+     }
+    }
+   ]
+  },
+  {
+   "fault": "delayMs",
+   "label": "Tín hiệu chậm",
+   "unit": "ms",
+   "cells": [
+    {
+     "level": 0,
+     "survived": 10,
+     "replay": {
+      "file": "delayMs_0.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 10,
+     "survived": 10,
+     "replay": {
+      "file": "delayMs_1.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 20,
+     "survived": 9,
+     "replay": {
+      "file": "delayMs_2.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 30,
+     "survived": 0,
+     "replay": {
+      "file": "delayMs_3.f32",
+      "fellAt": 7.3
+     }
+    },
+    {
+     "level": 40,
+     "survived": 0,
+     "replay": {
+      "file": "delayMs_4.f32",
+      "fellAt": 6.8
+     }
+    },
+    {
+     "level": 50,
+     "survived": 0,
+     "replay": {
+      "file": "delayMs_5.f32",
+      "fellAt": 6.5
+     }
+    },
+    {
+     "level": 60,
+     "survived": 0,
+     "replay": {
+      "file": "delayMs_6.f32",
+      "fellAt": 6.5
+     }
+    }
+   ]
+  },
+  {
+   "fault": "kpScale",
+   "label": "Độ cứng khớp",
+   "unit": "%",
+   "cells": [
+    {
+     "level": 1,
+     "survived": 10,
+     "replay": {
+      "file": "kpScale_0.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 0.9,
+     "survived": 10,
+     "replay": {
+      "file": "kpScale_1.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 0.8,
+     "survived": 10,
+     "replay": {
+      "file": "kpScale_2.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 0.7,
+     "survived": 10,
+     "replay": {
+      "file": "kpScale_3.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 0.6,
+     "survived": 4,
+     "replay": {
+      "file": "kpScale_4.f32",
+      "fellAt": 6.9
+     }
+    },
+    {
+     "level": 0.5,
+     "survived": 0,
+     "replay": {
+      "file": "kpScale_5.f32",
+      "fellAt": 6
+     }
+    },
+    {
+     "level": 0.4,
+     "survived": 0,
+     "replay": {
+      "file": "kpScale_6.f32",
+      "fellAt": 5.9
+     }
+    }
+   ]
+  },
+  {
+   "fault": "extraMass",
+   "label": "Đeo thêm",
+   "unit": "kg",
+   "cells": [
+    {
+     "level": 0,
+     "survived": 10,
+     "replay": {
+      "file": "extraMass_0.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 1,
+     "survived": 10,
+     "replay": {
+      "file": "extraMass_1.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 2,
+     "survived": 10,
+     "replay": {
+      "file": "extraMass_2.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 3,
+     "survived": 10,
+     "replay": {
+      "file": "extraMass_3.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 4,
+     "survived": 10,
+     "replay": {
+      "file": "extraMass_4.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 6,
+     "survived": 10,
+     "replay": {
+      "file": "extraMass_5.f32",
+      "fellAt": null
+     }
+    },
+    {
+     "level": 8,
+     "survived": 0,
+     "replay": {
+      "file": "extraMass_6.f32",
+      "fellAt": 6
+     }
+    }
+   ]
+  }
+ ]
+}

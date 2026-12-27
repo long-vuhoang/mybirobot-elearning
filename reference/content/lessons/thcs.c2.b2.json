@@ -1,0 +1,167 @@
+{
+    "id": "thcs.c2.b2",
+    "title": "Cánh tay đòn của robot",
+    "kind": "theory",
+    "sources": [
+        {
+            "title": "VEX V5: Mechanical Advantage",
+            "url": "https://education.vex.com/stemlabs/v5/stem-labs/mechanical-advantage/mechanical-advantage-preview"
+        },
+        {
+            "title": "KHTN 8, bài 19: Moment lực",
+            "url": "https://loigiaihay.com/giai-khoa-hoc-tu-nhien-8-bai-19-trang-92-93-94-chan-troi-sang-tao-a171026.html"
+        }
+    ],
+    "steps": [
+        {
+            "id": "s1",
+            "title": "Hai cánh tay robot cầm cùng một vật 2 kg. Động cơ khuỷu nào phải gắng sức hơn?",
+            "guess": true,
+            "widget": {
+                "type": "armCompare",
+                "distancesCm": [
+                    12,
+                    36
+                ]
+            },
+            "options": [
+                "Vật ở gần khuỷu",
+                "Vật ở xa khuỷu"
+            ],
+            "answer": {
+                "choice": 1
+            },
+            "feedback": {
+                "correct": "Cùng một vật, càng xa khuỷu thì càng khó giữ. Bước sau em sẽ đo xem khó hơn bao nhiêu.",
+                "wrong": "Thử duỗi tay cầm một chai nước rồi co tay lại. Tư thế nào mỏi hơn?"
+            }
+        },
+        {
+            "id": "s2",
+            "title": "Kéo vật từ 10 cm ra 20 cm. Mô-men ở khuỷu thay đổi thế nào?",
+            "widget": {
+                "type": "armSlider",
+                "massKg": 2,
+                "fromCm": 10,
+                "minCm": 5,
+                "maxCm": 40,
+                "stepCm": 5,
+                "limitNm": 5,
+                "show": "numbers"
+            },
+            "options": [
+                "Giữ nguyên",
+                "Tăng gấp đôi",
+                "Tăng gấp bốn"
+            ],
+            "answer": {
+                "choice": 1
+            },
+            "feedback": {
+                "correct": "Xa gấp đôi thì mô-men gấp đôi: từ 2 N·m lên 4 N·m.",
+                "wrong": "Đọc số mô-men ở mốc 10 cm, rồi ở mốc 20 cm, và so sánh hai số đó."
+            }
+        },
+        {
+            "id": "s3",
+            "title": "Động cơ khuỷu giữ lâu được tối đa 5 N·m. Đưa vật ra xa nhất mà động cơ vẫn giữ được.",
+            "widget": {
+                "type": "armSlider",
+                "massKg": 2,
+                "fromCm": 10,
+                "minCm": 5,
+                "maxCm": 40,
+                "stepCm": 5,
+                "limitNm": 5,
+                "show": "numbers"
+            },
+            "answer": {
+                "min": 25,
+                "max": 25
+            },
+            "feedback": {
+                "correct": "Ở 25 cm, mô-men đúng bằng 5 N·m. Xa thêm chút nữa là động cơ quá sức.",
+                "wrong": "Mô-men đã vượt vạch 5 N·m. Kéo vật lại gần khuỷu hơn.",
+                "tooHigh": "Mô-men đã vượt vạch 5 N·m. Kéo vật lại gần khuỷu hơn.",
+                "tooLow": "Động cơ vẫn còn sức. Thử đưa vật ra xa thêm."
+            }
+        },
+        {
+            "id": "s4",
+            "title": "Vật 1 kg nặng khoảng 10 N, cách khuỷu 0,4 m. Mô-men là bao nhiêu?",
+            "widget": {
+                "type": "formula",
+                "terms": [
+                    {
+                        "symbol": "M",
+                        "meaning": "mô-men (N·m)",
+                        "quantity": "torque"
+                    },
+                    {
+                        "symbol": "="
+                    },
+                    {
+                        "symbol": "F",
+                        "meaning": "lực (N)",
+                        "quantity": "force"
+                    },
+                    {
+                        "symbol": "×"
+                    },
+                    {
+                        "symbol": "d",
+                        "meaning": "cánh tay đòn (m)",
+                        "quantity": "distance"
+                    }
+                ]
+            },
+            "options": [
+                "0,4 N·m",
+                "4 N·m",
+                "25 N·m",
+                "40 N·m"
+            ],
+            "answer": {
+                "choice": 1
+            },
+            "feedback": {
+                "correct": "10 N × 0,4 m = 4 N·m. Em/Bạn vừa dùng công thức mô-men.",
+                "wrong": "Nhân lực với cánh tay đòn: 10 × 0,4."
+            }
+        },
+        {
+            "id": "s5",
+            "title": "MyBipedal có ba loại động cơ, khỏe nhất là loại 17 N·m. Nên đặt loại này ở khớp nào?",
+            "widget": {
+                "type": "robotJoint",
+                "robot": "biped",
+                "marks": [
+                    {
+                        "x": 70,
+                        "y": 205
+                    },
+                    {
+                        "x": 128,
+                        "y": 525
+                    },
+                    {
+                        "x": 108,
+                        "y": 390
+                    }
+                ]
+            },
+            "options": [
+                "Hông, đá chân trước sau",
+                "Gối",
+                "Hông, xoay chân"
+            ],
+            "answer": {
+                "choice": 0
+            },
+            "feedback": {
+                "correct": "Khớp hông phải nâng cả chân, nên cánh tay đòn dài nhất. Robot thật cũng lắp như vậy.",
+                "wrong": "Khớp nào phải nâng nhiều bộ phận nhất và ở xa bàn chân nhất?"
+            }
+        }
+    ]
+}

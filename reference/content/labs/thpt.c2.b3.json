@@ -1,0 +1,45 @@
+{
+ "id": "thpt.c2.b3",
+ "title": "Bộ điều khiển đi tới đích",
+ "kind": "lab3d",
+ "sources": [],
+ "sdkLesson": "3.4",
+ "task": "Bộ điều khiển cho sẵn dừng trước đích. Xem đồ thị rồi tìm nguyên nhân.",
+ "stars": [
+  [
+   {
+    "rule": "sdkChecks"
+   }
+  ],
+  [
+   {
+    "rule": "passesWithGoals",
+    "goals": [
+     {
+      "x": -0.8,
+      "y": 0.8,
+      "radius": 0.25
+     },
+     {
+      "x": 1.2,
+      "y": 0,
+      "radius": 0.25
+     },
+     {
+      "x": 0.8,
+      "y": -0.8,
+      "radius": 0.25
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "rule": "passesWithFaults",
+    "faults": {
+     "delayMs": 20
+    }
+   }
+  ]
+ ]
+}

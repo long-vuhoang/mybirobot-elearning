@@ -1,0 +1,117 @@
+{
+ "id": "thpt.c1.b1",
+ "title": "Moment lực và trọng lực",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "Vật lí 10, bài 21: Moment lực",
+   "url": "https://loigiaihay.com/li-thuyet-bai-21-moment-luc-can-bang-cua-vat-ran-vat-li-10-a135018.html"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Một cánh tay có vật nặng ở đầu quay quanh vai. Giữ yên ở góc nào thì tốn mô-men nhất?",
+   "guess": true,
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Buông thẳng xuống, 0°",
+    "Xiên, 45°",
+    "Nằm ngang, 90°"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Ở 90°, trọng lực vuông góc với cánh tay nên cánh tay đòn dài nhất.",
+    "wrong": "Cánh tay đòn là khoảng cách từ vai tới đường thẳng chứa trọng lực. Góc nào làm nó dài nhất?"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Xoay cánh tay và xem đồ thị. Ở góc nào thì mô-men bằng một nửa giá trị lớn nhất?",
+   "widget": {
+    "type": "armAngle",
+    "massKg": 1.2,
+    "lengthM": 0.3,
+    "fromDeg": 60,
+    "stepDeg": 5
+   },
+   "options": [
+    "30°",
+    "45°",
+    "60°"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "sin 30° = 0,5 nên τ = m·g·l·sin θ giảm còn một nửa.",
+    "wrong": "Kéo thanh trượt tới từng góc và đọc số mô-men. Giá trị lớn nhất nằm ở 90°."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Cánh tay dài 0,3 m mang vật 1,2 kg, đang ở góc 30°. Lấy g = 9,8 m/s². Mô-men là bao nhiêu?",
+   "widget": {
+    "type": "formula",
+    "terms": [
+     {
+      "symbol": "τ",
+      "meaning": "N·m",
+      "quantity": "torque"
+     },
+     {
+      "symbol": "="
+     },
+     {
+      "symbol": "m·g",
+      "meaning": "trọng lượng",
+      "quantity": "force"
+     },
+     {
+      "symbol": "×"
+     },
+     {
+      "symbol": "l·sin θ",
+      "meaning": "cánh tay đòn",
+      "quantity": "distance"
+     }
+    ]
+   },
+   "options": [
+    "0,18 N·m",
+    "1,76 N·m",
+    "3,53 N·m"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "1,2 × 9,8 × 0,3 × 0,5 ≈ 1,76 N·m.",
+    "wrong": "Đừng quên nhân với sin 30° = 0,5."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Trong học tăng cường, ta phạt mô-men lớn. Robot hai tay sẽ có xu hướng làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Giữ tay co gần thân",
+    "Duỗi tay ngang vai",
+    "Vung tay nhanh hơn"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Tay co làm l·sin θ nhỏ lại, nên bị phạt ít hơn. Phạt quá nặng thì robot lười không với tới vật.",
+    "wrong": "Tư thế nào có cánh tay đòn ngắn nhất?"
+   }
+  }
+ ]
+}

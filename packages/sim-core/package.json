@@ -1,0 +1,1 @@
+{ "name": "sim-core", "version": "1.0.0", "private": true, "type": "module", "exports": { ".": "./src/index.ts", "./node": "./src/node.ts", "./worker": "./src/worker.ts", "./assets/*": "./assets/*" }, "dependencies": { "@mujoco/mujoco": "4.2.0", "mybirobot-sdk": "1.0.0", "onnxruntime-web": "1.31.1" } }

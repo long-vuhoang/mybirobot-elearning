@@ -1,0 +1,95 @@
+{
+    "id": "lop5.c2.b2",
+    "title": "Cầm gần hay cầm xa?",
+    "kind": "theory",
+    "sources": [
+        {
+            "title": "PhET: Cân bằng",
+            "url": "https://phet.colorado.edu/vi/search?q=Torque"
+        }
+    ],
+    "steps": [
+        {
+            "id": "s1",
+            "title": "Hai quả tạ nặng bằng nhau. Cánh tay nào mỏi hơn?",
+            "guess": true,
+            "widget": {
+                "type": "armCompare",
+                "distancesCm": [
+                    12,
+                    36
+                ]
+            },
+            "options": [
+                "Tạ ở gần",
+                "Tạ ở xa"
+            ],
+            "answer": {
+                "choice": 1
+            },
+            "feedback": {
+                "correct": "Tạ càng xa thì tay càng mỏi. Robot cũng vậy!",
+                "wrong": "Em/Bạn thử cầm cặp sách sát người, rồi duỗi thẳng tay ra xem."
+            }
+        },
+        {
+            "id": "s2",
+            "title": "Kéo quả tạ đến chỗ động cơ thấy nhẹ nhất.",
+            "widget": {
+                "type": "armSlider",
+                "massKg": 2,
+                "fromCm": 30,
+                "minCm": 5,
+                "maxCm": 40,
+                "stepCm": 1,
+                "limitNm": 5,
+                "show": "words"
+            },
+            "answer": {
+                "min": 5,
+                "max": 8
+            },
+            "feedback": {
+                "correct": "Càng gần khớp thì động cơ càng đỡ mệt.",
+                "wrong": "Vẫn còn nặng. Kéo quả tạ lại gần khớp tròn hơn nữa.",
+                "tooHigh": "Vẫn còn nặng. Kéo quả tạ lại gần khớp tròn hơn nữa."
+            }
+        },
+        {
+            "id": "s3",
+            "title": "Robot cần bê một thùng hàng nặng. Nó nên làm gì?",
+            "widget": {
+                "type": "none"
+            },
+            "options": [
+                "Ôm thùng sát vào người",
+                "Duỗi thẳng tay ra xa"
+            ],
+            "answer": {
+                "choice": 0
+            },
+            "feedback": {
+                "correct": "Ôm sát người thì các động cơ ở vai và khuỷu đỡ mệt nhất.",
+                "wrong": "Nhớ lại quả tạ: để gần hay để xa thì nhẹ hơn?"
+            }
+        },
+        {
+            "id": "s4",
+            "title": "Bạn nào bê ghế đúng cách?",
+            "widget": {
+                "type": "none"
+            },
+            "options": [
+                "An bê ghế sát bụng",
+                "Bình giơ ghế ra trước mặt"
+            ],
+            "answer": {
+                "choice": 0
+            },
+            "feedback": {
+                "correct": "Robot và người giống nhau: vật càng gần thì càng nhẹ tay.",
+                "wrong": "Vật để xa sẽ làm tay mỏi nhanh hơn."
+            }
+        }
+    ]
+}

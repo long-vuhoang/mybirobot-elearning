@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phòng lab robot</title>
+  <link rel="icon" href="data:,">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <header>
+    <label for="lesson">Bài học</label>
+    <select id="lesson"></select>
+    <p id="how"></p>
+  </header>
+  <main>
+    <section id="editor" aria-label="Chương trình">
+      <div id="blocks"></div>
+      <textarea id="code" spellcheck="false" aria-label="Code"></textarea>
+      <details id="generated"><summary>Xem code của các khối</summary><pre></pre></details>
+    </section>
+    <section id="stage" aria-label="Mô phỏng">
+      <div id="view"><p id="loading" role="status">Đang nạp robot…</p></div>
+      <div id="controls">
+        <button id="run" class="primary" disabled>Chạy</button>
+        <button id="stop" disabled>Dừng</button>
+        <button id="pause" disabled>Tạm dừng</button>
+        <button id="reset" disabled>Làm lại</button>
+        <label>Tốc độ <select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></label>
+        <output id="time">0,0 giây</output>
+      </div>
+      <div id="faults"></div>
+      <ol id="messages" aria-live="polite"></ol>
+    </section>
+  </main>
+</body>
+</html>

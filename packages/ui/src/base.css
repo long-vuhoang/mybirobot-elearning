@@ -1,0 +1,10 @@
+*, *::before, *::after { box-sizing: border-box; }
+:root { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.5 var(--font); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--brand-text); outline-offset: 3px; }
+
+.icon-button { width: 44px; height: 44px; display: grid; place-items: center; flex: none; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-muted); }
+.icon-button:hover { background: var(--line); }

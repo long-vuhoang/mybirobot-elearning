@@ -1,0 +1,169 @@
+/* Token giao diện của MyBiRobot Học. Giá trị lấy thẳng từ template đã duyệt.
+   Nền tối là mặc định. Nền sáng bật bằng <html data-theme="light">.
+   Màu theo chương: đặt data-hue="1" tới "5" lên thẻ bao chương (chương 6 quay lại 1).
+   Màu theo loại bài: data-kind="all | theory | lab2d | lab3d" trên nút lọc. */
+
+:root {
+  /* Nền và chữ */
+  --bg: #131618;                              /* nền trang */
+  --surface: var(--bg);                       /* thẻ, khung, ô nhập */
+  --surface-raised: #1B2023;                  /* thanh trên cùng, vùng code, footer lúc chờ */
+  --stage: var(--bg);                         /* nền của hình tương tác và khung 3D */
+  --track: #262D31;                           /* rãnh thanh tiến độ, nút bị khóa */
+  --text: #FFFFFF;                            /* chữ chính */
+  --text-muted: #AEB7BC;                      /* chữ phụ */
+  --text-faint: #929DA4;                      /* chữ mờ, biểu tượng phụ */
+  --line: rgba(255,255,255,.08);              /* viền nhẹ */
+  --line-strong: rgba(255,255,255,.22);       /* viền khung, nút phụ */
+  --tab-active: rgba(255,255,255,.22);        /* nền tab đang chọn ở trang tài khoản */
+  /* Thương hiệu, nút chính */
+  --brand: #45BCCD;                           /* nút chính, lựa chọn đang chọn */
+  --brand-deep: #1C7484;                      /* bóng dưới của nút chính */
+  --brand-text: #66D0DF;                      /* chữ màu thương hiệu, viền focus */
+  --brand-tint: #0D232A;                      /* nền lựa chọn đang chọn, nền gợi ý */
+  --on-brand: #06181C;                        /* chữ trên nút chính */
+  /* Phản hồi */
+  --ok-text: #66D6A8;                         /* chữ Đúng rồi, Đạt */
+  --ok-bg: #10291F;                           /* nền dải đúng */
+  --retry-text: #FFB478;                      /* chữ Thử lại, Chưa tới */
+  --retry-bg: #32200F;                        /* nền dải thử lại */
+  /* Đại lượng vật lý: mỗi đại lượng một màu trên mọi màn */
+  --force: #F08A2C;                           /* lực, vật nặng, cờ */
+  --force-text: #FFA55C;                      /* chữ về lực */
+  --torque: var(--brand);                     /* mô-men */
+  --torque-text: var(--brand-text);           /* chữ về mô-men */
+  --distance: var(--text-muted);              /* khoảng cách */
+  --distance-text: var(--text);               /* chữ số khoảng cách trên hình */
+  --distance-symbol: var(--force-text);       /* ký hiệu khoảng cách trong công thức */
+  /* Hình vẽ robot 2D */
+  --robot-link: #2397A9;                      /* thanh nối */
+  --robot-motor: #0C3F4A;                     /* thân động cơ */
+  --robot-detail: #86DBE6;                    /* chi tiết sáng */
+  /* Mốc học và sao */
+  --star: #F6BE45;                            /* mốc đã xong, sao đạt được */
+  --star-deep: #A8741A;                       /* cạnh dưới */
+  --star-now: #F08A2C;                        /* mốc đang học và vòng tròn */
+  --star-now-deep: #9C4F0E;                   /* cạnh dưới */
+  --star-later: #3A464D;                      /* mốc chưa mở */
+  --star-later-deep: #262F34;                 /* cạnh dưới */
+  /* Khối lệnh */
+  --block-start: #13798A;                     /* khởi động, chờ, dừng */
+  --block-move: #13798A;                      /* đi, đặt vận tốc */
+  --block-turn: #13798A;                      /* xoay */
+  /* Đồ thị */
+  --series-1: var(--brand-text);              /* đường chính */
+  --series-2: var(--force);                   /* đường thứ hai */
+  --series-3: var(--text-faint);              /* đường thứ ba */
+  /* Bảng kiểm định */
+  --heat-good: var(--brand-deep);             /* 9 hoặc 10 lần không ngã */
+  --heat-good-text: #FFFFFF;
+  --heat-mid: var(--brand-tint);              /* 1 đến 8 lần */
+  --heat-mid-text: var(--text);
+  --heat-bad: var(--retry-bg);                /* 0 lần */
+  --heat-bad-text: var(--retry-text);
+}
+
+:root[data-theme="light"] {
+  /* Nền và chữ */
+  --bg: #F5F7FB;                              /* nền trang */
+  --surface: #FFFFFF;                         /* thẻ, khung, ô nhập */
+  --surface-raised: #FFFFFF;                  /* thanh trên cùng, vùng code, footer lúc chờ */
+  --stage: #EAF2FE;                           /* nền của hình tương tác và khung 3D */
+  --track: #E1E7F0;                           /* rãnh thanh tiến độ, nút bị khóa */
+  --text: #14191C;                            /* chữ chính */
+  --text-muted: #525E66;                      /* chữ phụ */
+  --text-faint: #626E76;                      /* chữ mờ, biểu tượng phụ */
+  --line: rgba(20,25,28,.1);                  /* viền nhẹ */
+  --line-strong: rgba(20,25,28,.24);          /* viền khung, nút phụ */
+  --tab-active: #E3ECFD;                      /* nền tab đang chọn ở trang tài khoản */
+  /* Thương hiệu, nút chính */
+  --brand: #0B7282;                           /* nút chính, lựa chọn đang chọn */
+  --brand-deep: #07515D;                      /* bóng dưới của nút chính */
+  --brand-text: #0B6A79;                      /* chữ màu thương hiệu, viền focus */
+  --brand-tint: #E2F1F3;                      /* nền lựa chọn đang chọn, nền gợi ý */
+  --on-brand: #FFFFFF;                        /* chữ trên nút chính */
+  /* Phản hồi */
+  --ok-text: #0B6B4B;                         /* chữ Đúng rồi, Đạt */
+  --ok-bg: #DCF2E8;                           /* nền dải đúng */
+  --retry-text: #8F4400;                      /* chữ Thử lại, Chưa tới */
+  --retry-bg: #FCEBD9;                        /* nền dải thử lại */
+  /* Đại lượng vật lý: mỗi đại lượng một màu trên mọi màn */
+  --force: #EE7A1A;                           /* lực, vật nặng, cờ */
+  --force-text: #A84508;                      /* chữ về lực */
+  --torque: #7449C9;                          /* mô-men */
+  --torque-text: #5F37B0;                     /* chữ về mô-men */
+  --distance: #2F6BD8;                        /* khoảng cách */
+  --distance-text: #2453B0;                   /* chữ số khoảng cách trên hình */
+  --distance-symbol: #2453B0;                 /* ký hiệu khoảng cách trong công thức */
+  /* Hình vẽ robot 2D */
+  --robot-link: #1C8CA0;                      /* thanh nối */
+  --robot-motor: #0B4A56;                     /* thân động cơ */
+  --robot-detail: #9BE3EC;                    /* chi tiết sáng */
+  /* Mốc học và sao */
+  --star: #F7B51E;                            /* mốc đã xong, sao đạt được */
+  --star-deep: #BF7F08;                       /* cạnh dưới */
+  --star-now: #F2701D;                        /* mốc đang học và vòng tròn */
+  --star-now-deep: #A9430A;                   /* cạnh dưới */
+  --star-later: #D9E0EC;                      /* mốc chưa mở */
+  --star-later-deep: #B7C2D4;                 /* cạnh dưới */
+  /* Khối lệnh */
+  --block-start: #1B7F53;                     /* khởi động, chờ, dừng */
+  --block-move: #2F6BD8;                      /* đi, đặt vận tốc */
+  --block-turn: #7449C9;                      /* xoay */
+  /* Đồ thị */
+  --series-1: #2F6BD8;                        /* đường chính */
+  --series-2: #D9661A;                        /* đường thứ hai */
+  --series-3: #7449C9;                        /* đường thứ ba */
+  /* Bảng kiểm định */
+  --heat-good: #1B7F53;                       /* 9 hoặc 10 lần không ngã */
+  --heat-good-text: #FFFFFF;
+  --heat-mid: #FFE2A8;                        /* 1 đến 8 lần */
+  --heat-mid-text: #633C00;
+  --heat-bad: #FBDCD5;                        /* 0 lần */
+  --heat-bad-text: #9C2A15;
+}
+
+/* Nền tối giữ một màu thương hiệu, nên mọi chương dùng chung giá trị. */
+[data-hue], [data-kind] {
+  --hue: var(--brand);
+  --hue-tint: var(--brand-tint);
+  --hue-text: var(--brand-text);
+  --hue-deep: var(--brand-deep);
+  --hue-border: var(--line-strong);
+  --hue-card: var(--bg);
+  --hue-icon-bg: transparent;
+  --hue-chip-bg: transparent;
+  --hue-chip-text: var(--text-muted);
+}
+
+/* Nền sáng: mỗi chương và mỗi loại bài một màu. */
+
+:root[data-theme="light"] [data-hue="1"] { --hue: #0E8C9E; --hue-tint: #DCF2F5; --hue-text: #0A6575; --hue-deep: #0A6575; --hue-border: #0E8C9E; --hue-card: #DCF2F5; --hue-icon-bg: #DCF2F5; --hue-chip-bg: #DCF2F5; --hue-chip-text: #0A6575; }
+
+:root[data-theme="light"] [data-hue="2"] { --hue: #2F6BD8; --hue-tint: #E3ECFD; --hue-text: #2453B0; --hue-deep: #2453B0; --hue-border: #2F6BD8; --hue-card: #E3ECFD; --hue-icon-bg: #E3ECFD; --hue-chip-bg: #E3ECFD; --hue-chip-text: #2453B0; }
+
+:root[data-theme="light"] [data-hue="3"] { --hue: #7449C9; --hue-tint: #ECE6FB; --hue-text: #5F37B0; --hue-deep: #5F37B0; --hue-border: #7449C9; --hue-card: #ECE6FB; --hue-icon-bg: #ECE6FB; --hue-chip-bg: #ECE6FB; --hue-chip-text: #5F37B0; }
+
+:root[data-theme="light"] [data-hue="4"] { --hue: #CF3F74; --hue-tint: #FCE4ED; --hue-text: #A32455; --hue-deep: #A32455; --hue-border: #CF3F74; --hue-card: #FCE4ED; --hue-icon-bg: #FCE4ED; --hue-chip-bg: #FCE4ED; --hue-chip-text: #A32455; }
+
+:root[data-theme="light"] [data-hue="5"] { --hue: #D9661A; --hue-tint: #FDEAD9; --hue-text: #94420A; --hue-deep: #A24A0D; --hue-border: #D9661A; --hue-card: #FDEAD9; --hue-icon-bg: #FDEAD9; --hue-chip-bg: #FDEAD9; --hue-chip-text: #94420A; }
+
+:root[data-theme="light"] [data-kind="all"] { --hue: #0E8C9E; --hue-tint: #DCF2F5; --hue-text: #0A6575; --hue-deep: #0A6575; --hue-border: #0E8C9E; --hue-card: #DCF2F5; --hue-icon-bg: #DCF2F5; --hue-chip-bg: #DCF2F5; --hue-chip-text: #0A6575; }
+
+:root[data-theme="light"] [data-kind="theory"] { --hue: #2F6BD8; --hue-tint: #E3ECFD; --hue-text: #2453B0; --hue-deep: #2453B0; --hue-border: #2F6BD8; --hue-card: #E3ECFD; --hue-icon-bg: #E3ECFD; --hue-chip-bg: #E3ECFD; --hue-chip-text: #2453B0; }
+
+:root[data-theme="light"] [data-kind="lab2d"] { --hue: #7449C9; --hue-tint: #ECE6FB; --hue-text: #5F37B0; --hue-deep: #5F37B0; --hue-border: #7449C9; --hue-card: #ECE6FB; --hue-icon-bg: #ECE6FB; --hue-chip-bg: #ECE6FB; --hue-chip-text: #5F37B0; }
+
+:root[data-theme="light"] [data-kind="lab3d"] { --hue: #D9661A; --hue-tint: #FDEAD9; --hue-text: #94420A; --hue-deep: #A24A0D; --hue-border: #D9661A; --hue-card: #FDEAD9; --hue-icon-bg: #FDEAD9; --hue-chip-bg: #FDEAD9; --hue-chip-text: #94420A; }
+
+/* Thanh trượt: đặt --range-color theo đại lượng đang chỉnh. Nền tối mặc định dùng --brand. */
+:root[data-theme="light"] [data-range="distance"], :root[data-theme="light"] [data-range="up"] { --range-color: #2F6BD8; }
+:root[data-theme="light"] [data-range="spin"] { --range-color: #7449C9; }
+:root[data-theme="light"] [data-range="force"] { --range-color: #D9661A; }
+
+:root {
+  --font: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, monospace;
+  --radius-field: 8px; --radius-panel: 12px; --radius-option: 16px; --radius-row: 22px; --radius-card: 24px; --radius-dock: 36px; --radius-pill: 54px;
+  --shadow-button: 0 4px 0 var(--brand-deep); --shadow-button-quiet: 0 3px 0 var(--line-strong);
+}

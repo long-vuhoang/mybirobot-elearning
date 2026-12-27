@@ -1,0 +1,1 @@
+{ "name": "grader", "version": "0.0.0", "private": true, "type": "module", "dependencies": { "lessons": "1.0.0", "mybirobot-sdk": "1.0.0", "sim-core": "1.0.0" } }

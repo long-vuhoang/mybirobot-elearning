@@ -1,0 +1,7 @@
+Robot chân: mô hình (packages/sim-core/assets/biped.xml) và policy (walk_*.onnx, walk_policy.json) lấy từ
+https://github.com/long-vuhoang/Mybipedal-deploy. README của repo đó ghi giấy phép MulanPSL-2.0.
+
+Robot tay: mô hình (packages/sim-core/assets/arms.xml), thông số động cơ, kích thước cube và khay lấy từ
+https://github.com/long-vuhoang/mybimanual_isaac_lab (Apache-2.0), vốn dựa trên OpenArm Isaac Lab, Copyright 2025 Enactic, Inc.
+
+examples/minimal-web/public/blockly-media chép từ gói npm blockly (Apache-2.0).

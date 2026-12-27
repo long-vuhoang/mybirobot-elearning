@@ -1,0 +1,42 @@
+{
+ "id": "thpt.c4.b3",
+ "title": "Viết hàm phần thưởng",
+ "kind": "lab2d",
+ "sources": [
+  {
+   "title": "Gymnasium: Pendulum",
+   "url": "https://gymnasium.farama.org/environments/classic_control/pendulum/"
+  }
+ ],
+ "env": "pendulum",
+ "mode": "code",
+ "task": "Động cơ yếu, không đẩy thẳng lên được. Hãy đặt phần thưởng để con lắc tự tìm cách lên đỉnh và đứng yên.",
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "start": {
+  "code": "function reward({ angle, speed, torque }) {\n  // mỗi số hạng nằm trong khoảng 0 đến 1\n  const height = ((1 + Math.cos(angle)) / 2) ** 2;\n  const spin = (speed / 8) ** 2;\n  const effort = (torque / 2) ** 2;\n\n  return 1.0 * height\n       + 0.4 * spin\n       - 0.1 * effort;\n}"
+ },
+ "stars": [
+  [
+   {
+    "rule": "winsAtLeast",
+    "wins": 5
+   }
+  ],
+  [
+   {
+    "rule": "winsAtLeast",
+    "wins": 8
+   }
+  ],
+  [
+   {
+    "rule": "meanTorqueAtMost",
+    "nm": 0.9
+   }
+  ]
+ ]
+}

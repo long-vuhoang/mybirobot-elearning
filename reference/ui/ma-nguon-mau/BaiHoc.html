@@ -1,0 +1,752 @@
+<!doctype html>
+<!-- Mã nguồn màn mẫu, chỉ để đọc bố cục, số đo và câu chữ. Tệp này không tự chạy: nó cần bộ chạy riêng của canvas thiết kế.
+     Tên biến màu ở đây là tên rút gọn, tên dùng khi dựng nằm trong ../tokens.css. -->
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <title>Bài lý thuyết</title>
+  <script src="./support.js"></script>
+</head>
+
+<body>
+  <x-dc>
+    <helmet>
+      <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+      <style>
+        body {
+          margin: 0
+        }
+
+        .mb {
+          --bg: #131618;
+          --card: #1B2023;
+          --ink: #FFFFFF;
+          --dim: #AEB7BC;
+          --faint: #929DA4;
+          --line: rgba(255, 255, 255, .08);
+          --line2: rgba(255, 255, 255, .22);
+          --soft: #262D31;
+          --teal: #45BCCD;
+          --deep: #1C7484;
+          --tt: #66D0DF;
+          --tint: #0D232A;
+          --org: #F08A2C;
+          --ot: #FFA55C;
+          --ok: #66D6A8;
+          --okbg: #10291F;
+          --no: #FFB478;
+          --nobg: #32200F;
+          --on: #06181C;
+          --arm: #2397A9;
+          --hub: #0C3F4A;
+          --sky: #86DBE6;
+          --pan: var(--bg);
+          --stage: var(--bg);
+          --star: #F6BE45;
+          --starD: #A8741A;
+          --nowS: #F08A2C;
+          --nowD: #9C4F0E;
+          --latS: #3A464D;
+          --latD: #262F34;
+          --qT: var(--teal);
+          --qTk: var(--tt);
+          --qD: var(--dim);
+          --qDk: var(--ink);
+          --qDf: var(--ot);
+          --tabOn: rgba(255, 255, 255, .22);
+          --bS: #13798A;
+          --bM: #13798A;
+          --bT: #13798A;
+          --g1: var(--tt);
+          --g2: var(--org);
+          --g3: var(--faint);
+          --hmA: var(--deep);
+          --hmAk: #FFFFFF;
+          --hmB: var(--tint);
+          --hmBk: var(--ink);
+          --hmC: var(--nobg);
+          --hmCk: var(--no);
+          container-type: inline-size;
+          background: var(--bg);
+          color: var(--ink);
+          font: 400 16px/1.5 'Be Vietnam Pro', system-ui, sans-serif
+        }
+
+        .mb.light {
+          --bg: #F5F7FB;
+          --card: #FFFFFF;
+          --ink: #14191C;
+          --dim: #525E66;
+          --faint: #626E76;
+          --line: rgba(20, 25, 28, .1);
+          --line2: rgba(20, 25, 28, .24);
+          --soft: #E1E7F0;
+          --teal: #0B7282;
+          --deep: #07515D;
+          --tt: #0B6A79;
+          --tint: #E2F1F3;
+          --org: #EE7A1A;
+          --ot: #A84508;
+          --ok: #0B6B4B;
+          --okbg: #DCF2E8;
+          --no: #8F4400;
+          --nobg: #FCEBD9;
+          --on: #FFFFFF;
+          --arm: #1C8CA0;
+          --hub: #0B4A56;
+          --sky: #9BE3EC;
+          --pan: #FFFFFF;
+          --stage: #EAF2FE;
+          --star: #F7B51E;
+          --starD: #BF7F08;
+          --nowS: #F2701D;
+          --nowD: #A9430A;
+          --latS: #D9E0EC;
+          --latD: #B7C2D4;
+          --qT: #7449C9;
+          --qTk: #5F37B0;
+          --qD: #2F6BD8;
+          --qDk: #2453B0;
+          --qDf: #2453B0;
+          --tabOn: #E3ECFD;
+          --bS: #1B7F53;
+          --bM: #2F6BD8;
+          --bT: #7449C9;
+          --g1: #2F6BD8;
+          --g2: #D9661A;
+          --g3: #7449C9;
+          --hmA: #1B7F53;
+          --hmAk: #FFFFFF;
+          --hmB: #FFE2A8;
+          --hmBk: #633C00;
+          --hmC: #FBDCD5;
+          --hmCk: #9C2A15;
+        }
+
+        .mb,
+        .mb * {
+          box-sizing: border-box
+        }
+
+        .mb a {
+          color: inherit;
+          text-decoration: none
+        }
+
+        .mb button,
+        .mb input,
+        .mb select,
+        .mb textarea {
+          font: inherit;
+          color: inherit
+        }
+
+        .mb button {
+          cursor: pointer
+        }
+
+        .mb :focus-visible {
+          outline: 3px solid var(--tt);
+          outline-offset: 3px
+        }
+
+        .mb .b1,
+        .mb .b2 {
+          min-height: 48px;
+          padding: 12px 26px;
+          border-radius: 54px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          font-weight: 600;
+          line-height: 1.25;
+          white-space: nowrap
+        }
+
+        .mb .b1 {
+          border: 0;
+          background: var(--teal);
+          color: var(--on);
+          box-shadow: 0 4px 0 var(--deep)
+        }
+
+        .mb .b2 {
+          border: 2px solid var(--line2);
+          background: var(--pan);
+          color: var(--ink);
+          box-shadow: 0 3px 0 var(--line2)
+        }
+
+        .mb .b1:active,
+        .mb .b2:active {
+          transform: translateY(3px);
+          box-shadow: none
+        }
+
+        .mb .b1:disabled {
+          background: var(--soft);
+          color: var(--faint);
+          box-shadow: none;
+          cursor: default
+        }
+
+        .mb .ib {
+          width: 44px;
+          height: 44px;
+          display: grid;
+          place-items: center;
+          flex: none;
+          padding: 0;
+          border: 0;
+          border-radius: 50%;
+          background: transparent;
+          color: var(--dim)
+        }
+
+        .mb .ib:hover {
+          background: var(--line)
+        }
+
+        .mb .cd {
+          border: 2px solid var(--line);
+          border-radius: 24px;
+          background: var(--pan)
+        }
+
+        .mb .cd:hover,
+        .mb .op:hover {
+          border-color: var(--line2)
+        }
+
+        .mb .fr {
+          border: 2px solid var(--line2);
+          border-radius: 24px;
+          background: var(--pan);
+          overflow: hidden
+        }
+
+        .mb input[type=range] {
+          -webkit-appearance: none;
+          appearance: none;
+          height: 44px;
+          margin: 0;
+          background: transparent;
+          cursor: grab
+        }
+
+        .mb input[type=range]::-webkit-slider-runnable-track {
+          height: 8px;
+          border-radius: 4px;
+          background: var(--soft)
+        }
+
+        .mb input[type=range]::-webkit-slider-thumb {
+          -webkit-appearance: none;
+          width: 32px;
+          height: 32px;
+          margin-top: -12px;
+          border-radius: 50%;
+          background: var(--rg, var(--teal));
+          border: 4px solid var(--pan);
+          box-shadow: 0 0 0 2px var(--rg, var(--teal))
+        }
+
+        .mb input[type=range]::-moz-range-track {
+          height: 8px;
+          border-radius: 4px;
+          background: var(--soft)
+        }
+
+        .mb input[type=range]::-moz-range-thumb {
+          width: 24px;
+          height: 24px;
+          border-radius: 50%;
+          background: var(--rg, var(--teal));
+          border: 4px solid var(--pan)
+        }
+
+        .mb .c1,
+        .mb .c2,
+        .mb .c3,
+        .mb .c4,
+        .mb .c5,
+        .mb .k0,
+        .mb .kL,
+        .mb .k2,
+        .mb .k3 {
+          --hs: var(--teal);
+          --ht: var(--tint);
+          --hk: var(--tt);
+          --hd: var(--deep);
+          --hl: var(--line2);
+          --hc: var(--bg);
+          --hi: transparent;
+          --pb: transparent;
+          --pk: var(--dim)
+        }
+
+        .mb.light .c1 {
+          --hs: #0E8C9E;
+          --ht: #DCF2F5;
+          --hk: #0A6575;
+          --hd: #0A6575;
+          --hl: #0E8C9E;
+          --hc: #DCF2F5;
+          --hi: #DCF2F5;
+          --pb: #DCF2F5;
+          --pk: #0A6575
+        }
+
+        .mb.light .c2 {
+          --hs: #2F6BD8;
+          --ht: #E3ECFD;
+          --hk: #2453B0;
+          --hd: #2453B0;
+          --hl: #2F6BD8;
+          --hc: #E3ECFD;
+          --hi: #E3ECFD;
+          --pb: #E3ECFD;
+          --pk: #2453B0
+        }
+
+        .mb.light .c3 {
+          --hs: #7449C9;
+          --ht: #ECE6FB;
+          --hk: #5F37B0;
+          --hd: #5F37B0;
+          --hl: #7449C9;
+          --hc: #ECE6FB;
+          --hi: #ECE6FB;
+          --pb: #ECE6FB;
+          --pk: #5F37B0
+        }
+
+        .mb.light .c4 {
+          --hs: #CF3F74;
+          --ht: #FCE4ED;
+          --hk: #A32455;
+          --hd: #A32455;
+          --hl: #CF3F74;
+          --hc: #FCE4ED;
+          --hi: #FCE4ED;
+          --pb: #FCE4ED;
+          --pk: #A32455
+        }
+
+        .mb.light .c5 {
+          --hs: #D9661A;
+          --ht: #FDEAD9;
+          --hk: #94420A;
+          --hd: #A24A0D;
+          --hl: #D9661A;
+          --hc: #FDEAD9;
+          --hi: #FDEAD9;
+          --pb: #FDEAD9;
+          --pk: #94420A
+        }
+
+        .mb.light .k0 {
+          --hs: #0E8C9E;
+          --ht: #DCF2F5;
+          --hk: #0A6575;
+          --hd: #0A6575;
+          --hl: #0E8C9E;
+          --hc: #DCF2F5;
+          --hi: #DCF2F5;
+          --pb: #DCF2F5;
+          --pk: #0A6575
+        }
+
+        .mb.light .kL {
+          --hs: #2F6BD8;
+          --ht: #E3ECFD;
+          --hk: #2453B0;
+          --hd: #2453B0;
+          --hl: #2F6BD8;
+          --hc: #E3ECFD;
+          --hi: #E3ECFD;
+          --pb: #E3ECFD;
+          --pk: #2453B0
+        }
+
+        .mb.light .k2 {
+          --hs: #7449C9;
+          --ht: #ECE6FB;
+          --hk: #5F37B0;
+          --hd: #5F37B0;
+          --hl: #7449C9;
+          --hc: #ECE6FB;
+          --hi: #ECE6FB;
+          --pb: #ECE6FB;
+          --pk: #5F37B0
+        }
+
+        .mb.light .k3 {
+          --hs: #D9661A;
+          --ht: #FDEAD9;
+          --hk: #94420A;
+          --hd: #A24A0D;
+          --hl: #D9661A;
+          --hc: #FDEAD9;
+          --hi: #FDEAD9;
+          --pb: #FDEAD9;
+          --pk: #94420A
+        }
+
+        .mb .rD {
+          --rg: var(--teal)
+        }
+
+        .mb .r1,
+        .mb .r2 {
+          --rg: var(--teal);
+          --rk: var(--teal)
+        }
+
+        .mb .r3 {
+          --rg: var(--teal)
+        }
+
+        .mb.light .rD {
+          --rg: #2F6BD8
+        }
+
+        .mb.light .r1 {
+          --rg: #2F6BD8;
+          --rk: #2453B0
+        }
+
+        .mb.light .r2 {
+          --rg: #7449C9;
+          --rk: #5F37B0
+        }
+
+        .mb.light .r3 {
+          --rg: #D9661A
+        }
+
+        @media (max-width:720px) {
+          .mb .lg {
+            display: none !important
+          }
+
+          .mb .nv {
+            gap: 18px !important
+          }
+
+          .mb .pt {
+            padding-top: 60px !important
+          }
+
+          .mb.st {
+            height: auto !important;
+            overflow: visible !important
+          }
+
+          .mb .st {
+            position: relative !important;
+            height: auto !important;
+            min-height: auto !important;
+            max-width: 100% !important;
+            flex-shrink: 0 !important;
+            overflow: visible !important
+          }
+        }
+
+        @media (max-width:1000px) {
+          .mb.lab {
+            height: auto !important;
+            overflow: visible !important
+          }
+
+          .mb.lab .st {
+            position: relative !important;
+            height: auto !important;
+            min-height: auto !important;
+            max-width: 100% !important;
+            flex-shrink: 0 !important;
+            overflow: visible !important
+          }
+        }
+      </style>
+    </helmet>
+    <div class="{{rootClass}} st"
+      style="height: 100vh; min-height: 100vh; padding: 0 10px 10px; display: flex; flex-direction: column; overflow: hidden; font-size: {{base}}">
+      <header
+        style="flex: none; height: 56px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 0 6px">
+        <a class="ib" href="{{exitHref}}" aria-label="Thoát, tiến độ đã được lưu"><svg width="22" height="22"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"
+            aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg></a>
+        <div role="progressbar" aria-label="Tiến độ bài học" aria-valuenow="{{stepNo}}" aria-valuemin="0"
+          aria-valuemax="{{stepAll}}" style="display: flex; justify-content: center; gap: 12px"><sc-for list="{{bars}}"
+            as="b" hint-placeholder-count="5"><span
+              style="width: {{b.w}}; height: 12px; border-radius: 6px; background: {{b.bg}}; box-shadow: {{b.ring}}"></span></sc-for>
+        </div>
+        <button class="ib" type="button" onClick="{{toggleTheme}}" aria-label="Đổi nền sáng hoặc tối"><svg width="20"
+            height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="8"></circle>
+            <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path>
+          </svg></button>
+      </header>
+      <div class="fr st" style="flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column">
+        <sc-if value="{{pen}}" hint-placeholder-val="{{ false }}"><canvas ref="{{padRef}}" onPointerDown="{{padDown}}"
+            onPointerMove="{{padMove}}" onPointerUp="{{padUp}}" onPointerLeave="{{padUp}}" aria-label="Giấy nháp"
+            style="position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; touch-action: none; cursor: crosshair"></canvas></sc-if>
+        <button class="ib" type="button" onClick="{{togglePen}}" aria-pressed="{{pen}}" aria-label="{{penLabel}}"
+          style="position: absolute; left: 12px; top: 12px; z-index: 3; background: {{penBg}}; color: {{penInk}}"><svg
+            width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200"
+            stroke-linejoin="round" aria-hidden="true">
+            <path
+              d="M4 20l1.200-4.800L16.500 3.900a1.800 1.800 0 0 1 2.600 0l1 1a1.800 1.800 0 0 1 0 2.600L8.800 18.800z">
+            </path>
+          </svg></button>
+        <main class="st" style="flex: 1; min-height: 0; overflow-y: auto">
+          <div class="pt"
+            style="min-height: 100%; max-width: 728px; margin: 0 auto; padding: 28px 24px; display: flex; flex-direction: column; justify-content: center; gap: 24px">
+            <div>
+              <h1 style="margin: 0; font-size: {{titleSize}}; line-height: 1.35; font-weight: 700; text-wrap: pretty">
+                {{title}}</h1><sc-if value="{{hasNote}}" hint-placeholder-val="{{ true }}">
+                <p style="margin: 6px 0 0; color: var(--dim)">{{note}}</p>
+              </sc-if>
+            </div>
+
+            <sc-if value="{{isCompare}}" hint-placeholder-val="{{ false }}">
+              <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px">
+                <sc-for list="{{pics}}" as="o" hint-placeholder-count="2"><button class="op" type="button"
+                    onClick="{{o.pick}}" aria-pressed="{{o.on}}"
+                    style="padding: 22px 20px 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; border: 2px solid {{o.border}}; border-radius: 22px; background: {{o.bg}}"><svg
+                      viewBox="0 0 340 170"
+                      style="width: 100%; display: block; border-radius: 14px; background: var(--stage)"
+                      aria-hidden="true">
+                      <path d="M52 56 L322 65 L322 79 L52 88 Z" fill="var(--arm)"></path>
+                      <circle cx="52" cy="72" r="36" fill="var(--hub)"></circle>
+                      <circle cx="52" cy="72" r="20" fill="none" stroke="var(--sky)" stroke-width="4"></circle>
+                      <circle cx="52" cy="72" r="6" fill="var(--sky)"></circle>
+                      <path d="{{o.rope}}" stroke="var(--dim)" stroke-width="3"></path>
+                      <rect x="{{o.bx}}" y="112" width="46" height="46" rx="7" fill="var(--org)"></rect>
+                    </svg><span style="font-weight: 600">{{o.label}}</span></button></sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isSlide}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 12px">
+                <svg viewBox="0 0 800 306"
+                  style="width: 100%; display: block; border-radius: 20px; background: var(--stage)" role="img"
+                  aria-label="{{stageLabel}}">
+                  <path d="M120 94 L716 110 L716 132 L120 150 Z" fill="var(--arm)"></path>
+                  <path d="M150 108 L690 117" stroke="var(--sky)" stroke-width="3" stroke-linecap="round"></path>
+                  <path d="M712 104 l42 -6 0 14 -20 5 0 9 20 5 0 14 -42 -6 z" fill="var(--sky)"></path>
+                  <circle cx="120" cy="122" r="60" fill="var(--hub)"></circle>
+                  <circle cx="120" cy="122" r="36" fill="none" stroke="{{motorColor}}" stroke-width="7"></circle>
+                  <circle cx="120" cy="122" r="11" fill="{{motorColor}}"></circle>
+                  <g fill="var(--sky)">
+                    <circle cx="120" cy="74" r="4"></circle>
+                    <circle cx="120" cy="170" r="4"></circle>
+                    <circle cx="72" cy="122" r="4"></circle>
+                    <circle cx="168" cy="122" r="4"></circle>
+                  </g>
+                  <path d="{{arc}}" fill="none" stroke="var(--org)" stroke-width="{{arcW}}" stroke-linecap="round">
+                  </path>
+                  <path d="{{arcHead}}" fill="var(--org)"></path>
+                  <path d="{{rope}}" stroke="var(--dim)" stroke-width="4"></path>
+                  <rect x="{{boxX}}" y="178" width="64" height="64" rx="10" fill="var(--org)"></rect><text x="{{boxCx}}"
+                    y="217" text-anchor="middle" font-size="19" font-weight="700" fill="#241202">{{massText}}</text>
+                  <sc-if value="{{showDim}}" hint-placeholder-val="{{ true }}">
+                    <path d="{{dimLine}}" fill="none" stroke="var(--qD)" stroke-width="2.500"></path><text x="{{dimX}}"
+                      y="294" text-anchor="middle" font-size="22" font-weight="600" fill="var(--qDk)">{{dimText}}</text>
+                  </sc-if>
+                </svg>
+                <input class="rD" style="margin-left: calc(24.4% - 16px); width: calc(65.6% + 32px)" type="range"
+                  min="5" max="40" step="{{slideStep}}" value="{{val}}" onInput="{{onVal}}" onChange="{{onVal}}"
+                  aria-label="Khoảng cách từ khuỷu tới vật">
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <div style="display: flex; justify-content: space-between; gap: 16px; font-weight: 600">
+                    <span>{{barLabel}}</span><span
+                      style="color: {{barInk}}; font-variant-numeric: tabular-nums">{{barText}}</span>
+                  </div>
+                  <div style="position: relative; height: 18px; border-radius: 9px; background: var(--soft)">
+                    <div style="height: 100%; width: {{barPct}}; border-radius: 9px; background: {{barColor}}"></div>
+                    <span aria-hidden="true"
+                      style="position: absolute; left: 62.5%; top: -5px; bottom: -5px; width: 3px; border-radius: 2px; background: var(--ink)"></span>
+                  </div>
+                  <span style="padding-left: 62.5%; font-size: 14px; color: var(--dim)">{{limitText}}</span>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isAngle}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <svg viewBox="0 0 800 330"
+                  style="width: 100%; display: block; border-radius: 20px; background: var(--stage)" role="img"
+                  aria-label="{{stageLabel}}">
+                  <path d="M170 60 V300" stroke="var(--line2)" stroke-width="2" stroke-dasharray="6 7"></path>
+                  <path d="{{armPath}}" stroke="var(--arm)" stroke-width="26" stroke-linecap="round"></path>
+                  <circle cx="170" cy="70" r="38" fill="var(--hub)"></circle>
+                  <circle cx="170" cy="70" r="21" fill="none" stroke="var(--sky)" stroke-width="5"></circle>
+                  <circle cx="{{tipX}}" cy="{{tipY}}" r="25" fill="var(--org)"></circle>
+                  <path d="{{gravPath}}" stroke="var(--ot)" stroke-width="5" stroke-linecap="round" fill="none"></path>
+                  <text x="{{gravX}}" y="{{gravY}}" font-size="20" font-weight="600" fill="var(--ot)">mg</text>
+                  <g>
+                    <path d="M440 280 H770 M440 280 V50" stroke="var(--faint)" stroke-width="2" fill="none"></path>
+                    <path d="{{curve}}" fill="none" stroke="var(--qT)" stroke-width="4"></path>
+                    <path d="{{drop}}" stroke="var(--dim)" stroke-width="2" stroke-dasharray="4 5"></path>
+                    <circle cx="{{dotX}}" cy="{{dotY}}" r="10" fill="var(--org)"></circle><text x="440" y="308"
+                      font-size="18" fill="var(--dim)" text-anchor="middle">0°</text><text x="605" y="308"
+                      font-size="18" fill="var(--dim)" text-anchor="middle">90°</text><text x="770" y="308"
+                      font-size="18" fill="var(--dim)" text-anchor="middle">180°</text><text x="454" y="60"
+                      font-size="18" fill="var(--dim)">Mô-men (N·m)</text>
+                  </g>
+                </svg>
+                <input style="width: 100%" type="range" min="0" max="180" step="5" value="{{ang}}" onInput="{{onAng}}"
+                  onChange="{{onAng}}" aria-label="Góc cánh tay so với phương thẳng đứng">
+                <div
+                  style="display: flex; justify-content: space-between; font-weight: 600; font-variant-numeric: tabular-nums">
+                  <span>Góc {{ang}}°</span><span style="color: var(--qTk)">{{angText}}</span>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isRobot}}" hint-placeholder-val="{{ false }}">
+              <div style="position: relative; height: 330px; aspect-ratio: 420 / 826; margin: 0 auto"><img
+                  src="{{robotImg}}" alt="Robot MyBipedal nhìn từ bên cạnh"
+                  style="height: 100%; width: 100%; object-fit: contain"><svg viewBox="0 0 420 826"
+                  style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true">
+                  <circle cx="{{markX}}" cy="{{markY}}" r="58" fill="none" stroke="var(--org)" stroke-width="10">
+                  </circle>
+                </svg></div>
+            </sc-if>
+
+            <sc-if value="{{isFormula}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 12px">
+                <sc-for list="{{formula}}" as="f" hint-placeholder-count="5">
+                  <div
+                    style="min-width: {{f.w}}; padding: {{f.pad}}; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 18px; background: {{f.bg}}">
+                    <strong
+                      style="font-size: 38px; line-height: 1.25; font-weight: 700; color: {{f.color}}">{{f.s}}</strong><span
+                      style="font-size: 15px; color: var(--dim)">{{f.n}}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{hasOpts}}" hint-placeholder-val="{{ false }}">
+              <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min({{optMin}}, 100%), 1fr)); gap: 12px">
+                <sc-for list="{{opts}}" as="o" hint-placeholder-count="3"><button class="op" type="button"
+                    onClick="{{o.pick}}" aria-pressed="{{o.on}}"
+                    style="min-height: 58px; padding: 12px 18px; border: 2px solid {{o.border}}; border-radius: 16px; background: {{o.bg}}; font-weight: 500">{{o.label}}</button></sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </main>
+        <footer aria-live="polite" style="flex: none; position: relative; z-index: 4; background: {{sheetBg}}">
+          <sc-if value="{{idle}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 8px 20px 26px">
+              <button class="b2" type="button" onClick="{{dontKnow}}">Em/Bạn chưa biết/Mình chưa biết</button><button
+                class="b1" type="button" onClick="{{check}}" disabled="{{notReady}}" style="min-width: 270px">Kiểm
+                tra</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{showSheet}}" hint-placeholder-val="{{ false }}">
+            <div
+              style="max-width: 800px; margin: 0 auto; min-height: 104px; padding: 20px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px">
+              <div style="flex: 1 1 320px; min-width: 0; display: flex; gap: 14px"><svg width="28" height="28"
+                  viewBox="0 0 24 24" fill="none" stroke="{{sheetInk}}" stroke-width="2.400" stroke-linecap="round"
+                  stroke-linejoin="round" style="flex: none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="{{sheetIcon}}"></path>
+                </svg>
+                <div><strong
+                    style="font-size: 18px; line-height: 1.5; font-weight: 700; color: {{sheetInk}}">{{sheetTitle}}</strong>
+                  <p style="margin: 2px 0 0; font-size: 16px; text-wrap: pretty">{{sheetText}}</p>
+                </div>
+              </div>
+              <sc-if value="{{canNext}}" hint-placeholder-val="{{ false }}"><button class="b1" type="button"
+                  onClick="{{next}}" style="min-width: 180px">Tiếp tục</button></sc-if>
+              <sc-if value="{{atEnd}}" hint-placeholder-val="{{ false }}"><a class="b1" href="KetQua.dc.html"
+                  style="min-width: 180px">Hoàn thành bài</a></sc-if>
+              <sc-if value="{{canRetry}}" hint-placeholder-val="{{ false }}"><button class="b2" type="button"
+                  onClick="{{retry}}" style="min-width: 180px">Thử lại</button></sc-if>
+            </div>
+          </sc-if>
+        </footer>
+      </div>
+    </div>
+  </x-dc>
+  <script type="text/x-dc" data-dc-script
+    data-props='{"level":{"editor":"enum","options":["tieuhoc","thcs","thpt"],"default":"thcs"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"start":{"editor":"int","default":2,"min":0,"max":4},"solved":{"editor":"boolean","default":false},"$preview":{"width":1280,"height":860}}'>
+const LESSONS = {
+  thcs: { exit: 'LoTrinh.dc.html', steps: [
+    { t: 'compare', guess: true, title: 'Hai cánh tay robot cầm cùng một vật 2 kg. Động cơ khuỷu nào phải gắng sức hơn?', pics: [['Vật ở gần khuỷu', 12], ['Vật ở xa khuỷu', 36]], ans: 1, yes: 'Cùng một vật, càng xa khuỷu thì càng khó giữ. Bước sau em sẽ đo xem khó hơn bao nhiêu.', no: 'Thử duỗi tay cầm một chai nước rồi co tay lại. Tư thế nào mỏi hơn?' },
+    { t: 'slide', kg: 2, title: 'Kéo vật từ 10 cm ra 20 cm. Mô-men ở khuỷu thay đổi thế nào?', opts: ['Giữ nguyên', 'Tăng gấp đôi', 'Tăng gấp bốn'], ans: 1, from: 10, yes: 'Xa gấp đôi thì mô-men gấp đôi: từ 2 N·m lên 4 N·m.', no: 'Đọc số mô-men ở mốc 10 cm, rồi ở mốc 20 cm, và so sánh hai số đó.' },
+    { t: 'slide', kg: 2, title: 'Động cơ khuỷu giữ lâu được tối đa 5 N·m. Đưa vật ra xa nhất mà động cơ vẫn giữ được.', goal: [25, 25], from: 10, yes: 'Ở 25 cm, mô-men đúng bằng 5 N·m. Xa thêm chút nữa là động cơ quá sức.', far: 'Mô-men đã vượt vạch 5 N·m. Kéo vật lại gần khuỷu hơn.', near: 'Động cơ vẫn còn sức. Thử đưa vật ra xa thêm.' },
+    { t: 'formula', title: 'Vật 1 kg nặng khoảng 10 N, cách khuỷu 0,4 m. Mô-men là bao nhiêu?', f: [['M', 'mô-men (N·m)'], ['='], ['F', 'lực (N)'], ['×'], ['d', 'cánh tay đòn (m)']], opts: ['0,4 N·m', '4 N·m', '25 N·m', '40 N·m'], ans: 1, yes: '10 N × 0,4 m = 4 N·m. Em/Bạn vừa dùng công thức mô-men.', no: 'Nhân lực với cánh tay đòn: 10 × 0,4.' },
+    { t: 'robot', title: 'MyBipedal có ba loại động cơ, khỏe nhất là loại 17 N·m. Nên đặt loại này ở khớp nào?', mark: [70, 205], opts: ['Hông, đá chân trước sau', 'Gối', 'Hông, xoay chân'], ans: 0, yes: 'Khớp hông phải nâng cả chân, nên cánh tay đòn dài nhất. Robot thật cũng lắp như vậy.', no: 'Khớp nào phải nâng nhiều bộ phận nhất và ở xa bàn chân nhất?' }
+  ] },
+  tieuhoc: { exit: 'LoTrinhTieuHoc.dc.html', steps: [
+    { t: 'compare', guess: true, title: 'Hai quả tạ nặng bằng nhau. Cánh tay nào mỏi hơn?', pics: [['Tạ ở gần', 12], ['Tạ ở xa', 36]], ans: 1, yes: 'Tạ càng xa thì tay càng mỏi. Robot cũng vậy!', no: 'Em/Bạn thử cầm cặp sách sát người, rồi duỗi thẳng tay ra xem.' },
+    { t: 'slide', kid: true, kg: 2, title: 'Kéo quả tạ đến chỗ động cơ thấy nhẹ nhất.', goal: [5, 8], from: 30, yes: 'Càng gần khớp thì động cơ càng đỡ mệt.', far: 'Vẫn còn nặng. Kéo quả tạ lại gần khớp tròn hơn nữa.', near: '' },
+    { t: 'choice', title: 'Robot cần bê một thùng hàng nặng. Nó nên làm gì?', opts: ['Ôm thùng sát vào người', 'Duỗi thẳng tay ra xa'], ans: 0, yes: 'Ôm sát người thì các động cơ ở vai và khuỷu đỡ mệt nhất.', no: 'Nhớ lại quả tạ: để gần hay để xa thì nhẹ hơn?' },
+    { t: 'choice', title: 'Bạn nào bê ghế đúng cách?', opts: ['An bê ghế sát bụng', 'Bình giơ ghế ra trước mặt'], ans: 0, yes: 'Robot và người giống nhau: vật càng gần thì càng nhẹ tay.', no: 'Vật để xa sẽ làm tay mỏi nhanh hơn.' }
+  ] },
+  thpt: { exit: 'LoTrinhTHPT.dc.html', steps: [
+    { t: 'choice', guess: true, title: 'Một cánh tay có vật nặng ở đầu quay quanh vai. Giữ yên ở góc nào thì tốn mô-men nhất?', opts: ['Buông thẳng xuống, 0°', 'Xiên, 45°', 'Nằm ngang, 90°'], ans: 2, yes: 'Ở 90°, trọng lực vuông góc với cánh tay nên cánh tay đòn dài nhất.', no: 'Cánh tay đòn là khoảng cách từ vai tới đường thẳng chứa trọng lực. Góc nào làm nó dài nhất?' },
+    { t: 'angle', title: 'Xoay cánh tay và xem đồ thị. Ở góc nào thì mô-men bằng một nửa giá trị lớn nhất?', opts: ['30°', '45°', '60°'], ans: 0, yes: 'sin 30° = 0,5 nên τ = m·g·l·sin θ giảm còn một nửa.', no: 'Kéo thanh trượt tới từng góc và đọc số mô-men. Giá trị lớn nhất nằm ở 90°.' },
+    { t: 'formula', title: 'Cánh tay dài 0,3 m mang vật 1,2 kg, đang ở góc 30°. Lấy g = 9,8 m/s². Mô-men là bao nhiêu?', f: [['τ', 'N·m'], ['='], ['m·g', 'trọng lượng'], ['×'], ['l·sin θ', 'cánh tay đòn']], opts: ['0,18 N·m', '1,76 N·m', '3,53 N·m'], ans: 1, yes: '1,2 × 9,8 × 0,3 × 0,5 ≈ 1,76 N·m.', no: 'Đừng quên nhân với sin 30° = 0,5.' },
+    { t: 'choice', title: 'Trong học tăng cường, ta phạt mô-men lớn. Robot hai tay sẽ có xu hướng làm gì?', opts: ['Giữ tay co gần thân', 'Duỗi tay ngang vai', 'Vung tay nhanh hơn'], ans: 0, yes: 'Tay co làm l·sin θ nhỏ lại, nên bị phạt ít hơn. Phạt quá nặng thì robot lười không với tới vật.', no: 'Tư thế nào có cánh tay đòn ngắn nhất?' }
+  ] }
+};
+const vn = (x, d = 1) => x.toFixed(d).replace('.', ',').replace(/,0$/, '');
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const L = LESSONS[p.level ?? 'thcs'], i = Math.min(p.start ?? 2, L.steps.length - 1), s = L.steps[i];
+    this.state = { i, pick: p.solved ? s.ans ?? null : null, checked: !!p.solved, val: p.solved && s.goal ? s.goal[0] : s.from ?? 20, ang: 60, moved: !!p.solved, theme: null, hint: false, pen: false };
+  }
+  go(i) { const s = LESSONS[this.props.level ?? 'thcs'].steps[i]; this.setState({ i, pick: null, checked: false, val: s.from ?? 20, ang: 60, moved: false, hint: false }); }
+  draw(e, go) { const el = this.pad, n = e.nativeEvent ?? e; if (!el) return; const c = el.getContext('2d'), k = el.width / (el.clientWidth || 1), x = n.offsetX * k, y = n.offsetY * k; if (go) { this.pt = [x, y]; return; } if (!this.pt) return; c.strokeStyle = '#F08A2C'; c.lineWidth = 4 * k; c.lineCap = 'round'; c.beginPath(); c.moveTo(...this.pt); c.lineTo(x, y); c.stroke(); this.pt = [x, y]; }
+  renderVals() {
+    const lv = this.props.level ?? 'thcs', kid = lv === 'tieuhoc', L = LESSONS[lv], S = this.state, s = L.steps[S.i], n = L.steps.length;
+    const theme = S.theme ?? this.props.theme ?? 'dark';
+    const right = s.goal ? S.val >= s.goal[0] && S.val <= s.goal[1] : S.pick === s.ans;
+    const ready = s.goal ? S.moved : S.pick !== null, done = S.checked && (right || s.guess), last = S.i === n - 1;
+    const optOf = (label, k) => { const on = S.pick === k; return { label, on, pick: () => { if (!done) this.setState({ pick: k, checked: false, hint: false }); }, border: on ? (S.checked ? (k === s.ans ? 'var(--ok)' : 'var(--no)') : 'var(--teal)') : 'var(--line2)', bg: on ? (S.checked ? (k === s.ans ? 'var(--okbg)' : 'var(--nobg)') : 'var(--tint)') : 'transparent' }; };
+    const d = S.val, M = (s.kg ?? 2) * 10 * d / 100, over = M > 5.001, x = 120 + d * 15, r = 78, a = Math.min(2.2, .5 + M * .22), a0 = -1.9, a1 = a0 + a, px = (q, R) => 120 + R * Math.cos(q), py = (q, R) => 122 + R * Math.sin(q), W = 4 + M * 1.1;
+    const th = S.ang * Math.PI / 180, tau = 1.2 * 9.8 * .3 * Math.sin(th), tipX = 170 + 190 * Math.sin(th), tipY = 70 + 190 * Math.cos(th) * .98, gx = q => 440 + q / 180 * 330, gy = t => 280 - t / 3.8 * 210;
+    let curve = ''; for (let q = 0; q <= 180; q += 5) curve += `${q ? 'L' : 'M'}${gx(q).toFixed(1)} ${gy(1.2 * 9.8 * .3 * Math.sin(q * Math.PI / 180)).toFixed(1)}`;
+    const effort = M < 1.8 ? 'Nhẹ' : over ? 'Quá nặng' : M < 3.5 ? 'Hơi nặng' : 'Nặng';
+    const sheet = S.hint ? 'hint' : !S.checked ? null : right ? 'ok' : 'no';
+    return {
+      rootClass: theme === 'light' ? 'mb light' : 'mb', toggleTheme: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' }), base: kid ? '18px' : '16px', titleSize: kid ? '28px' : '21px', exitHref: L.exit,
+      stepNo: S.i, stepAll: n, bars: L.steps.map((_, k) => { const d = k < S.i || (k === S.i && done), c = k === S.i && !done; return { w: c ? '22px' : '18px', bg: d ? 'var(--teal)' : c ? 'var(--faint)' : 'var(--soft)', ring: c ? '0 0 0 3px var(--bg), 0 0 0 5px var(--line2)' : 'none' }; }),
+      title: s.title, isCompare: s.t === 'compare', isSlide: s.t === 'slide', isAngle: s.t === 'angle', isRobot: s.t === 'robot', isFormula: s.t === 'formula',
+      pics: s.pics ? s.pics.map(([label, q], k) => ({ ...optOf(label, k), rope: `M${52 + q * 7} 74 V114`, bx: 30 + q * 7 })) : [],
+      hasOpts: !!s.opts, opts: (s.opts ?? []).map(optOf), optMin: (s.opts ?? []).length > 3 ? '150px' : (s.opts ?? []).length === 3 ? '190px' : '240px',
+      val: d, slideStep: kid ? 1 : 5, onVal: e => this.setState({ val: +e.target.value, moved: true, checked: false }),
+      stageLabel: s.t === 'angle' ? `Cánh tay ở góc ${S.ang} độ, mô-men ${vn(tau, 2)} N·m` : `Vật cách khuỷu ${d} cm, mô-men ${vn(M)} N·m`,
+      motorColor: over ? 'var(--org)' : 'var(--sky)', arc: `M${px(a0, r)} ${py(a0, r)} A${r} ${r} 0 0 1 ${px(a1, r)} ${py(a1, r)}`, arcW: W,
+      arcHead: `M${px(a1, r - 8 - W)} ${py(a1, r - 8 - W)} L${px(a1, r + 8 + W)} ${py(a1, r + 8 + W)} L${px(a1 + .2 + W * .012, r)} ${py(a1 + .2 + W * .012, r)}Z`,
+      rope: `M${x} 122 V182`, boxX: x - 32, boxCx: x, massText: kid ? '' : `${s.kg ?? 2} kg`, showDim: !kid, dimLine: `M120 262 H${x} M120 254 V270 M${x} 254 V270`, dimX: Math.max(160, (120 + x) / 2), dimText: `${d} cm`,
+      barLabel: kid ? 'Động cơ thấy' : 'Mô-men ở khuỷu', barText: kid ? effort : `${vn(M)} N·m`, barInk: over ? 'var(--ot)' : 'var(--ink)', barPct: `${Math.min(100, M / 8 * 100)}%`, barColor: over ? 'var(--org)' : 'var(--qT)', limitText: kid ? 'Quá sức từ đây' : 'Giữ lâu tối đa 5 N·m',
+      ang: S.ang, onAng: e => this.setState({ ang: +e.target.value }), armPath: `M170 70 L${tipX} ${tipY}`, tipX, tipY, gravPath: `M${tipX} ${tipY + 28} v44 m-9 -11 l9 11 l9 -11`, gravX: tipX + 16, gravY: Math.min(tipY + 62, 322), curve, drop: `M${gx(S.ang)} 280 V${gy(tau)}`, dotX: gx(S.ang), dotY: gy(tau), angText: `${vn(tau, 2)} N·m`,
+      robotImg: `../hinh-minh-hoa/${theme === 'dark' ? 'biped-dark.webp' : 'biped-light.webp'}`, markX: S.pick === 1 ? 128 : S.pick === 2 ? 108 : 70, markY: S.pick === 1 ? 525 : S.pick === 2 ? 390 : 205,
+      formula: (s.f ?? []).map(([c, nm]) => ({ s: c, n: nm ?? '', w: nm ? '130px' : '20px', pad: nm ? '14px 20px' : '14px 0', bg: nm ? 'var(--soft)' : 'transparent', color: nm ? (c === 'M' || c === 'τ' ? 'var(--qTk)' : c[0] === 'd' || c[0] === 'l' ? 'var(--qDf)' : 'var(--ot)') : 'var(--dim)' })),
+      showSheet: !!sheet, idle: !sheet, hasNote: !sheet || S.checked, note: s.guess ? 'Cứ đoán thử, câu này không tính điểm.' : s.goal ? 'Kéo nút tròn để di chuyển vật.' : s.t === 'slide' || s.t === 'angle' ? 'Kéo nút tròn để thử, rồi chọn câu trả lời.' : s.t === 'robot' ? 'Bấm từng câu trả lời để xem khớp đó nằm ở đâu.' : 'Chọn một câu trả lời.',
+      sheetBg: sheet === 'ok' ? 'var(--okbg)' : sheet === 'no' ? 'var(--nobg)' : sheet === 'hint' ? 'var(--tint)' : 'transparent', sheetLine: 'transparent', sheetInk: sheet === 'ok' ? 'var(--ok)' : sheet === 'hint' ? 'var(--tt)' : 'var(--no)', sheetIcon: sheet === 'ok' ? 'M7.500 12.300l3 3 6-6.300' : sheet === 'hint' ? 'M9.400 9.500a2.700 2.700 0 1 1 3.900 2.400c-.8.5-1.300 1-1.300 2M12 17v.1' : 'M12 7v6M12 16.500v.1',
+      sheetTitle: sheet === 'hint' ? 'Gợi ý' : right ? 'Đúng rồi' : s.guess ? 'Chưa phải, nhưng đoán là để học' : 'Gần đúng rồi, thử lại nhé', sheetText: sheet !== 'hint' && right ? s.yes : s.goal ? (S.val > s.goal[1] ? s.far : s.near || s.far) : s.no,
+      canCheck: !S.checked, notReady: !ready, checkBg: ready ? 'var(--teal)' : 'var(--soft)', checkInk: ready ? 'var(--on)' : 'var(--dim)', check: () => ready && this.setState({ checked: true }), dontKnow: () => this.setState({ hint: true }),
+      pen: S.pen, togglePen: () => this.setState({ pen: !S.pen }), penLabel: S.pen ? 'Xóa và cất giấy nháp' : 'Mở giấy nháp', penBg: S.pen ? 'var(--org)' : 'transparent', penInk: S.pen ? '#241202' : 'var(--dim)', padRef: el => { if (el && el !== this.pad) { el.width = el.clientWidth * 2; el.height = el.clientHeight * 2; } this.pad = el; }, padDown: e => this.draw(e, true), padMove: e => this.draw(e), padUp: () => { this.pt = null; },
+      canNext: !S.hint && done && !last, next: () => this.go(S.i + 1), atEnd: !S.hint && done && last, canRetry: S.hint || (S.checked && !done), retry: () => this.setState(S.hint ? { hint: false } : { checked: false, pick: null, moved: false })
+    };
+  }
+}
+</script>
+</body>
+
+</html>

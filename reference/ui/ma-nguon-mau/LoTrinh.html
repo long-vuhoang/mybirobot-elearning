@@ -1,0 +1,151 @@
+<!doctype html>
+<!-- Mã nguồn màn mẫu, chỉ để đọc bố cục, số đo và câu chữ. Tệp này không tự chạy: nó cần bộ chạy riêng của canvas thiết kế.
+     Tên biến màu ở đây là tên rút gọn, tên dùng khi dựng nằm trong ../tokens.css. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lộ trình học</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+body{margin:0}
+.mb{--bg:#131618;--card:#1B2023;--ink:#FFFFFF;--dim:#AEB7BC;--faint:#929DA4;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.22);--soft:#262D31;--teal:#45BCCD;--deep:#1C7484;--tt:#66D0DF;--tint:#0D232A;--org:#F08A2C;--ot:#FFA55C;--ok:#66D6A8;--okbg:#10291F;--no:#FFB478;--nobg:#32200F;--on:#06181C;--arm:#2397A9;--hub:#0C3F4A;--sky:#86DBE6;--pan:var(--bg);--stage:var(--bg);--star:#F6BE45;--starD:#A8741A;--nowS:#F08A2C;--nowD:#9C4F0E;--latS:#3A464D;--latD:#262F34;--qT:var(--teal);--qTk:var(--tt);--qD:var(--dim);--qDk:var(--ink);--qDf:var(--ot);--tabOn:rgba(255,255,255,.22);--bS:#13798A;--bM:#13798A;--bT:#13798A;--g1:var(--tt);--g2:var(--org);--g3:var(--faint);--hmA:var(--deep);--hmAk:#FFFFFF;--hmB:var(--tint);--hmBk:var(--ink);--hmC:var(--nobg);--hmCk:var(--no);container-type:inline-size;background:var(--bg);color:var(--ink);font:400 16px/1.5 'Be Vietnam Pro',system-ui,sans-serif}
+.mb.light{--bg:#F5F7FB;--card:#FFFFFF;--ink:#14191C;--dim:#525E66;--faint:#626E76;--line:rgba(20,25,28,.1);--line2:rgba(20,25,28,.24);--soft:#E1E7F0;--teal:#0B7282;--deep:#07515D;--tt:#0B6A79;--tint:#E2F1F3;--org:#EE7A1A;--ot:#A84508;--ok:#0B6B4B;--okbg:#DCF2E8;--no:#8F4400;--nobg:#FCEBD9;--on:#FFFFFF;--arm:#1C8CA0;--hub:#0B4A56;--sky:#9BE3EC;--pan:#FFFFFF;--stage:#EAF2FE;--star:#F7B51E;--starD:#BF7F08;--nowS:#F2701D;--nowD:#A9430A;--latS:#D9E0EC;--latD:#B7C2D4;--qT:#7449C9;--qTk:#5F37B0;--qD:#2F6BD8;--qDk:#2453B0;--qDf:#2453B0;--tabOn:#E3ECFD;--bS:#1B7F53;--bM:#2F6BD8;--bT:#7449C9;--g1:#2F6BD8;--g2:#D9661A;--g3:#7449C9;--hmA:#1B7F53;--hmAk:#FFFFFF;--hmB:#FFE2A8;--hmBk:#633C00;--hmC:#FBDCD5;--hmCk:#9C2A15;}
+.mb,.mb *{box-sizing:border-box}
+.mb a{color:inherit;text-decoration:none}
+.mb button,.mb input,.mb select,.mb textarea{font:inherit;color:inherit}
+.mb button{cursor:pointer}
+.mb :focus-visible{outline:3px solid var(--tt);outline-offset:3px}
+.mb .b1,.mb .b2{min-height:48px;padding:12px 26px;border-radius:54px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;line-height:1.25;white-space:nowrap}
+.mb .b1{border:0;background:var(--teal);color:var(--on);box-shadow:0 4px 0 var(--deep)}
+.mb .b2{border:2px solid var(--line2);background:var(--pan);color:var(--ink);box-shadow:0 3px 0 var(--line2)}
+.mb .b1:active,.mb .b2:active{transform:translateY(3px);box-shadow:none}
+.mb .b1:disabled{background:var(--soft);color:var(--faint);box-shadow:none;cursor:default}
+.mb .ib{width:44px;height:44px;display:grid;place-items:center;flex:none;padding:0;border:0;border-radius:50%;background:transparent;color:var(--dim)}
+.mb .ib:hover{background:var(--line)}
+.mb .cd{border:2px solid var(--line);border-radius:24px;background:var(--pan)}
+.mb .cd:hover,.mb .op:hover{border-color:var(--line2)}
+.mb .fr{border:2px solid var(--line2);border-radius:24px;background:var(--pan);overflow:hidden}
+.mb input[type=range]{-webkit-appearance:none;appearance:none;height:44px;margin:0;background:transparent;cursor:grab}
+.mb input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--soft)}
+.mb input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:var(--rg,var(--teal));border:4px solid var(--pan);box-shadow:0 0 0 2px var(--rg,var(--teal))}
+.mb input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--soft)}
+.mb input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--rg,var(--teal));border:4px solid var(--pan)}
+.mb .c1,.mb .c2,.mb .c3,.mb .c4,.mb .c5,.mb .k0,.mb .kL,.mb .k2,.mb .k3{--hs:var(--teal);--ht:var(--tint);--hk:var(--tt);--hd:var(--deep);--hl:var(--line2);--hc:var(--bg);--hi:transparent;--pb:transparent;--pk:var(--dim)}
+.mb.light .c1{--hs:#0E8C9E;--ht:#DCF2F5;--hk:#0A6575;--hd:#0A6575;--hl:#0E8C9E;--hc:#DCF2F5;--hi:#DCF2F5;--pb:#DCF2F5;--pk:#0A6575}
+.mb.light .c2{--hs:#2F6BD8;--ht:#E3ECFD;--hk:#2453B0;--hd:#2453B0;--hl:#2F6BD8;--hc:#E3ECFD;--hi:#E3ECFD;--pb:#E3ECFD;--pk:#2453B0}
+.mb.light .c3{--hs:#7449C9;--ht:#ECE6FB;--hk:#5F37B0;--hd:#5F37B0;--hl:#7449C9;--hc:#ECE6FB;--hi:#ECE6FB;--pb:#ECE6FB;--pk:#5F37B0}
+.mb.light .c4{--hs:#CF3F74;--ht:#FCE4ED;--hk:#A32455;--hd:#A32455;--hl:#CF3F74;--hc:#FCE4ED;--hi:#FCE4ED;--pb:#FCE4ED;--pk:#A32455}
+.mb.light .c5{--hs:#D9661A;--ht:#FDEAD9;--hk:#94420A;--hd:#A24A0D;--hl:#D9661A;--hc:#FDEAD9;--hi:#FDEAD9;--pb:#FDEAD9;--pk:#94420A}
+.mb.light .k0{--hs:#0E8C9E;--ht:#DCF2F5;--hk:#0A6575;--hd:#0A6575;--hl:#0E8C9E;--hc:#DCF2F5;--hi:#DCF2F5;--pb:#DCF2F5;--pk:#0A6575}
+.mb.light .kL{--hs:#2F6BD8;--ht:#E3ECFD;--hk:#2453B0;--hd:#2453B0;--hl:#2F6BD8;--hc:#E3ECFD;--hi:#E3ECFD;--pb:#E3ECFD;--pk:#2453B0}
+.mb.light .k2{--hs:#7449C9;--ht:#ECE6FB;--hk:#5F37B0;--hd:#5F37B0;--hl:#7449C9;--hc:#ECE6FB;--hi:#ECE6FB;--pb:#ECE6FB;--pk:#5F37B0}
+.mb.light .k3{--hs:#D9661A;--ht:#FDEAD9;--hk:#94420A;--hd:#A24A0D;--hl:#D9661A;--hc:#FDEAD9;--hi:#FDEAD9;--pb:#FDEAD9;--pk:#94420A}
+.mb .rD{--rg:var(--teal)}.mb .r1,.mb .r2{--rg:var(--teal);--rk:var(--teal)}.mb .r3{--rg:var(--teal)}
+.mb.light .rD{--rg:#2F6BD8}.mb.light .r1{--rg:#2F6BD8;--rk:#2453B0}.mb.light .r2{--rg:#7449C9;--rk:#5F37B0}.mb.light .r3{--rg:#D9661A}
+@media (max-width:720px){.mb .lg{display:none!important}.mb .nv{gap:18px!important}.mb .pt{padding-top:60px!important}.mb.st{height:auto!important;overflow:visible!important}.mb .st{position:relative!important;height:auto!important;min-height:auto!important;max-width:100%!important;flex-shrink:0!important;overflow:visible!important}}
+@media (max-width:1000px){.mb.lab{height:auto!important;overflow:visible!important}.mb.lab .st{position:relative!important;height:auto!important;min-height:auto!important;max-width:100%!important;flex-shrink:0!important;overflow:visible!important}}
+</style>
+</helmet>
+<div class="{{rootClass}} st" style="height: 100vh; display: flex; flex-direction: column; overflow: hidden">
+  <header style="position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line2)">
+    <div style="max-width: 1216px; margin: 0 auto; height: 64px; padding: 0 24px; display: flex; align-items: center; gap: clamp(14px, 3cqw, 36px)">
+      <a href="{{homeHref}}" aria-label="MyBiRobot, về trang chủ" style="display: flex; align-items: center; gap: 10px"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="var(--tt)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="14" height="11" rx="3"></rect><path d="M11 14 8 21l3 7H7M21 14l3 7-3 7h4"></path></svg><strong class="lg" style="font-size: 18px; font-weight: 700">MyBiRobot</strong></a>
+      <nav class="nv" aria-label="Chính" style="align-self: stretch; display: flex; gap: 28px; white-space: nowrap">
+        <a href="{{homeHref}}" style="display: flex; align-items: center; gap: 8px; border-bottom: 3px solid transparent; border-top: 3px solid transparent; color: var(--dim)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.500L12 4l8 6.500V20h-5.500v-6h-5v6H4z"></path></svg>Trang chủ</a>
+        <a href="{{pathHref}}" style="display: flex; align-items: center; gap: 8px; border-bottom: 3px solid var(--ink); border-top: 3px solid transparent; color: var(--ink)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="5.500" r="2.500"></circle><circle cx="16.500" cy="12" r="2.500"></circle><circle cx="7" cy="18.500" r="2.500"></circle><path d="M9 7l5.500 3.700M14.500 13.300L9 17"></path></svg>Lộ trình</a>
+      </nav>
+      <div style="margin-left: auto; align-self: stretch; display: flex; align-items: center; gap: clamp(0px, 1.2cqw, 14px)">
+      <span class="lg" style="padding: 8px 16px; border: 2px solid var(--line2); border-radius: 54px; font-weight: 500; line-height: 1.25">{{klass}}</span>
+      <a href="TaiKhoan.dc.html" aria-label="Tài khoản" style="align-self: stretch; min-width: 44px; justify-content: center; display: flex; align-items: center; gap: 8px; border-bottom: 3px solid transparent; border-top: 3px solid transparent; color: var(--dim)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.500 20c1.200-4 4-6 7.500-6s6.300 2 7.500 6"></path></svg><span class="lg">Tài khoản</span></a>
+      <button class="ib" type="button" onClick="{{toggleTheme}}" aria-label="Đổi nền sáng hoặc tối"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path></svg></button>
+      </div>
+    </div>
+  </header>
+  <div class="st" style="flex: 1; min-height: 0; width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 40px">
+    <aside style="flex: 1 1 340px; min-width: 0; max-width: 487px; padding-top: 32px">
+      <div style="padding: 32px; border: 2px solid var(--line2); border-radius: 20px; background: var(--pan); display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
+        <span class="{{nowHue}}" style="padding: 10px; border-radius: 24px; background: var(--hi); display: block"><img src="{{coursePic}}" alt="" style="width: 116px; height: 116px; display: block; object-fit: contain"></span>
+        <h1 style="margin: 12px 0 0; font-size: 24px; line-height: 30px; font-weight: 700">{{course}}</h1>
+        <p style="margin: 0; color: var(--dim); text-wrap: pretty">{{about}}</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px"><span>{{all}} bài học</span><span>{{labs}} bài thực hành</span></div>
+        <div style="width: 100%; margin-top: 10px; display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--dim)"><div role="progressbar" aria-label="Tiến độ cả lộ trình" aria-valuenow="{{done}}" aria-valuemin="0" aria-valuemax="{{all}}" style="flex: 1; display: flex; gap: 4px"><sc-for list="{{segs}}" as="g" hint-placeholder-count="5"><span class="{{g.hue}}" style="flex: {{g.n}} 1 0; height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden"><span style="display: block; height: 100%; width: {{g.pct}}; border-radius: 4px; background: var(--hs)"></span></span></sc-for></div><span>{{done}}/{{all}}</span></div>
+      </div>
+    </aside>
+    <div class="st" style="flex: 2 1 364px; min-width: 0; max-width: 488px; height: 100%; position: relative">
+      <main class="st" ref="{{scrollRef}}" style="height: 100%; overflow-y: auto; padding: 0 16px 230px; scrollbar-width: none">
+        <sc-for list="{{chapters}}" as="c" hint-placeholder-count="3">
+          <section class="{{c.hue}}" style="height: {{c.height}}">
+            <div style="position: sticky; top: 0; z-index: 2; padding: 32px 0 10px; background: var(--bg)">
+              <div style="height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 2px solid {{c.line}}; border-radius: 20px; background: var(--hc); box-shadow: 0 4px 0 {{c.shade}}"><span style="font-size: 12.500px; line-height: 1.3; font-weight: 700; color: {{c.noInk}}">Chương {{c.no}}</span><h2 style="margin: 0; font-size: 16px; line-height: 1.4; font-weight: 500">{{c.name}}</h2></div>
+            </div>
+            <div style="position: relative; height: {{c.body}}">
+              <svg style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible" aria-hidden="true"><path d="{{c.linkAll}}" fill="none" stroke="var(--soft)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{c.linkDone}}" fill="none" stroke="var(--hs)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></path><path d="{{c.ring}}" fill="var(--bg)" stroke="var(--nowS)" stroke-width="4"></path></svg>
+              <sc-for list="{{c.lessons}}" as="l" hint-placeholder-count="5">
+                <button type="button" onClick="{{l.pick}}" aria-pressed="{{l.on}}" aria-label="{{l.aria}}" style="position: absolute; left: {{l.left}}; top: {{l.top}}; display: flex; align-items: center; gap: {{l.gap}}; padding: 0; border: 0; border-radius: 16px; background: transparent; text-align: left; color: {{l.ink}}"><svg width="{{l.size}}" height="{{l.size}}" viewBox="0 0 100 100" stroke-width="13" stroke-linejoin="round" style="flex: none; display: block" aria-hidden="true"><path d="M50.0 15.0L60.9 36.0L84.2 39.9L67.6 56.7L71.2 80.1L50.0 69.5L28.8 80.1L32.4 56.7L15.8 39.9L39.1 36.0Z" transform="translate(0 7)" fill="{{l.deep}}" stroke="{{l.deep}}"></path><path d="M50.0 15.0L60.9 36.0L84.2 39.9L67.6 56.7L71.2 80.1L50.0 69.5L28.8 80.1L32.4 56.7L15.8 39.9L39.1 36.0Z" fill="{{l.face}}" stroke="{{l.face}}"></path></svg><span style="max-width: 190px; line-height: 1.35; font-weight: {{l.weight}}; text-wrap: balance">{{l.name}}<span style="display: block; margin-top: 2px; font-size: 13.500px; font-weight: 400; color: var(--dim)">{{l.kind}}</span></span></button>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+      </main>
+      <div class="st" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 0 16px 24px; background: var(--bg)"><div style="padding: 22px 16px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; border: 2px solid var(--line2); border-radius: 36px; background: var(--card)">
+        <div><h3 style="margin: 0; font-size: 20px; line-height: 25px; font-weight: 700">{{selName}}</h3><p style="margin: 6px 0 0; font-size: 14px; color: var(--dim)">{{selNote}}</p></div>
+        <sc-if value="{{selNow}}" hint-placeholder-val="{{ true }}"><a class="b1" href="{{nextHref}}" style="width: 100%">Học tiếp</a></sc-if>
+        <sc-if value="{{selOther}}" hint-placeholder-val="{{ false }}"><button class="b2" type="button" onClick="{{backToNow}}" style="width: 100%; background: var(--card)">Về bài đang học</button></sc-if>
+      </div></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"level":{"editor":"enum","options":["tieuhoc","thcs","thpt"],"default":"thcs"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1280,"height":900}}'>
+/* Mỗi bài: loại|tên|hình. L lý thuyết, 2 thực hành 2D, 3 thực hành 3D, O ôn chương */
+const PIC = {'robot': 'robot.webp', 'arms': 'arms.webp', 'leg': 'leg.webp', 'arm': 'arm.webp', 'gripper': 'gripper.webp', 'foot': 'foot.webp', 'body': 'body.webp', 'motors': 'motors.webp', 'lever': 'lever.webp', 'gears': 'gears.webp', 'spring': 'spring.webp', 'pend': 'pend.webp', 'pendtilt': 'pendtilt.webp', 'star': 'star.webp', 'blocks': 'blocks.webp', 'flag': 'flag.webp', 'fall': 'fall.webp', 'loop': 'loop.webp', 'chart': 'chart.webp', 'sensors': 'sensors.webp', 'cart': 'cart.webp', };
+const COURSE = {
+  tieuhoc: { who: 'Minh An', klass: 'Lớp 5A', course: 'Robot và em', about: 'Robot cử động nhờ đâu, vì sao không ngã, và học từ phần thưởng thế nào.', pic: 'robot', home: 'TrangChuTieuHoc.dc.html', path: 'LoTrinhTieuHoc.dc.html', next: 'BaiHocTieuHoc.dc.html', at: [1, 1], step: [1, 4], ask: 'Cùng một quả tạ, cầm kiểu nào đỡ mỏi tay hơn?', ch: [
+    ['Làm quen robot', 'Robot có những bộ phận nào và bật lên ra sao', 'robot', ['L|Robot giống mình ở đâu?|robot', 'L|Khớp là gì?|leg', '3|Bật robot đúng cách|body', '3|Robot chào bạn|arms', 'O|Ôn chương 1|star']],
+    ['Nặng, nhẹ, gần, xa', 'Vì sao cầm vật ở xa lại mỏi tay', 'lever', ['L|Bập bênh|lever', 'L|Cầm gần hay cầm xa?|arm', 'L|Đứng sao cho khỏi ngã?|foot', '2|Giữ thăng bằng cây gậy|pendtilt', 'O|Ôn chương 2|star']],
+    ['Động cơ và bánh răng', 'Cái gì làm khớp robot quay', 'gears', ['L|Cái gì làm robot cử động?|motors', 'L|Quay nhanh hay quay khỏe?|gears', '3|Đưa tay, kẹp, mở|gripper', '3|Nhặt khối vuông|arm', 'O|Ôn chương 3|star']],
+    ['Ra lệnh cho robot', 'Ghép khối lệnh để robot đi đúng chỗ', 'blocks', ['L|Làm theo thứ tự|blocks', '3|Đi tới lá cờ|flag', '3|Đi hình vuông|loop', '3|Tới gần thì dừng|robot', 'O|Ôn chương 4|star']],
+    ['Dạy robot bằng sao thưởng', 'Thưởng đúng thì robot học đúng', 'star', ['L|Thử, sai, thử lại|loop', 'L|Thưởng gì thì được nấy|star', '2|Dạy con lắc đứng lên|pend', '3|Điều gì làm robot ngã?|fall', 'O|Ôn chương 5|star']]] },
+  thcs: { who: 'Hà My', klass: 'Lớp 8A', course: 'Cơ khí và chuyển động', about: 'Mô-men, động cơ, phản hồi và phần thưởng, học trên robot hai chân và robot hai tay.', pic: 'arms', home: 'Main.dc.html', path: 'LoTrinh.dc.html', next: 'BaiHoc.dc.html', at: [1, 1], step: [2, 5], ask: 'Vì sao đưa vật ra xa thì động cơ khuỷu phải gắng sức hơn?', ch: [
+    ['Khớp và góc', 'Đếm khớp, đọc góc và tạo tư thế', 'leg', ['L|Đếm bậc tự do|robot', 'L|Góc dương, góc âm|leg', '3|Khớp xoay bao nhiêu?|foot', '3|Tự nghĩ ra tư thế|arms', 'O|Ôn chương 1|star']],
+    ['Mô-men và động cơ', 'Tính lực quay ở khớp và chọn đúng động cơ', 'lever', ['L|Lực làm quay|lever', 'L|Cánh tay đòn của robot|arm', 'L|Chọn động cơ cho khớp|motors', 'L|Tỉ số truyền|gears', '3|Nâng khay bằng hai tay|arms', 'O|Ôn chương 2|star']],
+    ['Giữ khớp và phản hồi', 'Đo, so với đích, sửa, rồi lặp lại', 'spring', ['L|Lò xo và giảm chấn|spring', 'L|Robot cảm thấy gì?|sensors', '3|Lệnh khác kết quả|chart', '3|Tự sửa đường đi|loop', 'O|Ôn chương 3|star']],
+    ['Thăng bằng', 'Trọng tâm, bàn chân và con lắc ngược', 'pendtilt', ['L|Trọng tâm và bàn chân|foot', 'L|Con lắc ngược|pendtilt', '2|Tự tay giữ con lắc|cart', 'O|Ôn chương 4|star']],
+    ['Phần thưởng', 'Dạy robot bằng điểm thay vì ra lệnh', 'star', ['L|Chấm điểm cho robot|star', '2|Dựng con lắc lên đỉnh|pend', '3|Phòng phá hoại|fall', '3|Bác sĩ robot|body', 'O|Ôn chương 5|star']]] },
+  thpt: { who: 'Quang Huy', klass: 'Lớp 11B', course: 'Điều khiển và học tăng cường', about: 'Từ mô-men của một khớp tới việc tinh chỉnh phần thưởng và kiểm định policy.', pic: 'robot', home: 'TrangChuTHPT.dc.html', path: 'LoTrinhTHPT.dc.html', next: 'Lab2DCode.dc.html', at: [3, 2], step: [1, 3], ask: 'Thưởng gì để con lắc tự dựng lên đỉnh và đứng yên?', ch: [
+    ['Động lực học một khớp', 'Trọng lực, quán tính và gia tốc góc', 'lever', ['L|Moment lực và trọng lực|arm', 'L|Quán tính và gia tốc góc|gears', '3|Từ khối lệnh sang code|blocks', 'O|Ôn chương 1|star']],
+    ['Điều khiển khớp', 'Tự viết bộ điều khiển PD', 'spring', ['L|Bộ điều khiển PD|spring', '2|Viết PD cho con lắc|pendtilt', '3|Bộ điều khiển đi tới đích|flag', 'O|Ôn chương 2|star']],
+    ['Nền tảng học tăng cường', 'Từ Q-learning tới PPO', 'loop', ['L|Trạng thái, hành động, phần thưởng|loop', 'L|Q-learning|sensors', '2|Tự train con lắc|pend', 'L|Policy gradient và PPO|chart', 'O|Ôn chương 3|star']],
+    ['Thiết kế phần thưởng', 'Cân nhiều mục tiêu và tìm lỗ hổng', 'star', ['L|Cộng mục tiêu bằng trọng số|star', 'L|Lỗ hổng phần thưởng|fall', '2|Viết hàm phần thưởng|pend', '2|Con lắc trên xe|cart', 'L|Phần thưởng của robot hai chân|robot', 'L|Phần thưởng của robot hai tay|arms', 'O|Ôn chương 4|star']],
+    ['Từ mô phỏng ra robot thật', 'Thử policy trước khi đưa ra ngoài', 'robot', ['L|Robot thấy 42 con số|sensors', '3|Kiểm định policy|fall', '3|Đồ án: thế giới lạ|robot', 'O|Ôn chương 5|star']]] }
+};
+const KIND = { L: 'Lý thuyết', 2: 'Thực hành 2D', 3: 'Thực hành 3D', O: 'Tính điểm chương' };
+const pic = k => `../hinh-minh-hoa/${PIC[k]}`;
+const R = 128, TOP = 114;
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { theme: null, sel: null }; }
+  jump(el) { const C = COURSE[this.props.level ?? 'thcs'], [ci, li] = C.at; let y = 0; for (let i = 0; i < ci; i++) y += TOP + C.ch[i][3].length * R + 24; el.scrollTop = y + Math.max(0, li * R - 128); }
+  renderVals() {
+    const lv = this.props.level ?? 'thcs', C = COURSE[lv], S = this.state, [ci, li] = C.at, sel = S.sel ?? [ci, li], light = (S.theme ?? this.props.theme ?? 'dark') === 'light';
+    let done = 0, all = 0, labs = 0;
+    const chapters = C.ch.map(([name, , , ls], i) => {
+      const n = ls.length, d = i < ci ? n : i === ci ? li : 0; done += d; all += n;
+      const P = ls.map((_, k) => [104 + 60 * Math.sin(k * 1.2 + i), 56 + k * R]), path = a => a.map((q, k) => `${k ? 'L' : 'M'}${q[0].toFixed(1)} ${q[1]}`).join('');
+      return { no: i + 1, name, hue: `c${i + 1}`, line: i === ci ? 'var(--hd)' : 'var(--hl)', shade: i === ci ? 'var(--hd)' : 'var(--hl)', noInk: i === ci || light ? 'var(--hk)' : 'var(--dim)', height: `${TOP + n * R + 24}px`, body: `${n * R}px`, linkAll: path(P), linkDone: d ? path(P.slice(0, Math.min(n, d + (i === ci ? 1 : 0)))) : 'M0 0',
+        ring: i === ci ? `M${P[li][0] - 56} ${P[li][1] + 2}a56 56 0 1 0 112 0a56 56 0 1 0-112 0` : 'M0 0',
+        lessons: ls.map((s, k) => { const [t, nm] = s.split('|'), st = k < d ? 'done' : i === ci && k === li ? 'now' : 'later', on = sel[0] === i && sel[1] === k, w = t === 'O' ? 96 : st === 'now' ? 84 : 76; if (t === '2' || t === '3') labs++;
+          return { name: nm, on, pick: () => this.setState({ sel: [i, k] }), aria: `${nm}, ${KIND[t]}, ${st === 'done' ? 'đã xong' : st === 'now' ? 'đang học' : 'chưa mở'}`, kind: t === 'O' ? 'Ôn chương' : KIND[t], face: st === 'done' ? 'var(--star)' : st === 'now' ? 'var(--nowS)' : 'var(--latS)', deep: st === 'done' ? 'var(--starD)' : st === 'now' ? 'var(--nowD)' : 'var(--latD)', size: `${w}`, gap: `${74 - w / 2}px`, left: `${P[k][0] - w / 2}px`, top: `${P[k][1] - w / 2}px`, ink: st === 'later' && !on ? 'var(--faint)' : 'var(--ink)', weight: st === 'now' || on ? 600 : 400 }; }) };
+    });
+    const [t, nm] = C.ch[sel[0]][3][sel[1]].split('|'), isNow = sel[0] === ci && sel[1] === li, isDone = sel[0] < ci || (sel[0] === ci && sel[1] < li);
+    return { rootClass: light ? 'mb light' : 'mb', toggleTheme: () => this.setState({ theme: light ? 'dark' : 'light' }), nowHue: `c${ci + 1}`, segs: C.ch.map((c, i) => ({ hue: `c${i + 1}`, n: c[3].length, pct: i < ci ? '100%' : i === ci ? `${li / c[3].length * 100}%` : '0%' })), klass: C.klass, homeHref: C.home, pathHref: C.path, nextHref: C.next, course: C.course, about: C.about, coursePic: pic(C.pic), done, all, labs, donePct: `${done / all * 100}%`, chapters,
+      scrollRef: el => { if (el && !this.jumped) { this.jumped = true; this.sc = el; this.jump(el); } }, selName: nm, selNow: isNow, selOther: !isNow, selNote: isNow ? `${KIND[t]}, đang ở bước ${C.step[0] + 1} trên ${C.step[1]}` : isDone ? `${KIND[t]}, đã xong` : `${KIND[t]}. Làm xong các bài trước để mở`, backToNow: () => { this.setState({ sel: null }); if (this.sc) this.jump(this.sc); } };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{
+ "level": "thcs",
+ "title": "Cơ khí và chuyển động",
+ "about": "Mô-men, động cơ, phản hồi và phần thưởng, học trên robot hai chân và robot hai tay.",
+ "picture": "arms",
+ "chapters": [
+  {
+   "id": "thcs.c1",
+   "title": "Khớp và góc",
+   "about": "Đếm khớp, đọc góc và tạo tư thế",
+   "picture": "leg",
+   "lessons": [
+    { "id": "thcs.c1.b1", "title": "Đếm bậc tự do", "kind": "theory", "picture": "robot", "status": "needs-content" },
+    { "id": "thcs.c1.b2", "title": "Góc dương, góc âm", "kind": "theory", "picture": "leg", "status": "needs-content" },
+    { "id": "thcs.c1.b3", "title": "Khớp xoay bao nhiêu?", "kind": "lab3d", "picture": "foot", "sdkLesson": "2.1", "status": "needs-content", "sdkReady": true },
+    { "id": "thcs.c1.b4", "title": "Tự nghĩ ra tư thế", "kind": "lab3d", "picture": "arms", "sdkLesson": "T5", "status": "needs-content", "sdkReady": true },
+    { "id": "thcs.c1.b5", "title": "Ôn chương 1", "kind": "review", "picture": "star", "status": "needs-content" }
+   ]
+  },
+  {
+   "id": "thcs.c2",
+   "title": "Mô-men và động cơ",
+   "about": "Tính lực quay ở khớp và chọn đúng động cơ",
+   "picture": "lever",
+   "lessons": [
+    { "id": "thcs.c2.b1", "title": "Lực làm quay", "kind": "theory", "picture": "lever", "status": "needs-content" },
+    { "id": "thcs.c2.b2", "title": "Cánh tay đòn của robot", "kind": "theory", "picture": "arm", "status": "ready", "ask": "Vì sao đưa vật ra xa thì động cơ khuỷu phải gắng sức hơn?" },
+    { "id": "thcs.c2.b3", "title": "Chọn động cơ cho khớp", "kind": "theory", "picture": "motors", "status": "needs-content" },
+    { "id": "thcs.c2.b4", "title": "Tỉ số truyền", "kind": "theory", "picture": "gears", "status": "needs-content" },
+    { "id": "thcs.c2.b5", "title": "Nâng khay bằng hai tay", "kind": "lab3d", "picture": "arms", "sdkLesson": "T4", "status": "needs-content", "sdkReady": true },
+    { "id": "thcs.c2.b6", "title": "Ôn chương 2", "kind": "review", "picture": "star", "status": "needs-content" }
+   ]
+  },
+  {
+   "id": "thcs.c3",
+   "title": "Giữ khớp và phản hồi",
+   "about": "Đo, so với đích, sửa, rồi lặp lại",
+   "picture": "spring",
+   "lessons": [
+    { "id": "thcs.c3.b1", "title": "Lò xo và giảm chấn", "kind": "theory", "picture": "spring", "sdkLesson": "2.2", "status": "needs-content" },
+    { "id": "thcs.c3.b2", "title": "Robot cảm thấy gì?", "kind": "theory", "picture": "sensors", "sdkLesson": "2.3", "status": "needs-content" },
+    { "id": "thcs.c3.b3", "title": "Lệnh khác kết quả", "kind": "lab3d", "picture": "chart", "sdkLesson": "2.4", "status": "needs-content", "sdkReady": true },
+    { "id": "thcs.c3.b4", "title": "Tự sửa đường đi", "kind": "lab3d", "picture": "loop", "sdkLesson": "2.5", "status": "needs-content", "sdkReady": true },
+    { "id": "thcs.c3.b5", "title": "Ôn chương 3", "kind": "review", "picture": "star", "status": "needs-content" }
+   ]
+  },
+  {
+   "id": "thcs.c4",
+   "title": "Thăng bằng",
+   "about": "Trọng tâm, bàn chân và con lắc ngược",
+   "picture": "pendtilt",
+   "lessons": [
+    { "id": "thcs.c4.b1", "title": "Trọng tâm và bàn chân", "kind": "theory", "picture": "foot", "status": "needs-content" },
+    { "id": "thcs.c4.b2", "title": "Con lắc ngược", "kind": "theory", "picture": "pendtilt", "status": "needs-content" },
+    { "id": "thcs.c4.b3", "title": "Tự tay giữ con lắc", "kind": "lab2d", "picture": "cart", "status": "needs-content" },
+    { "id": "thcs.c4.b4", "title": "Ôn chương 4", "kind": "review", "picture": "star", "status": "needs-content" }
+   ]
+  },
+  {
+   "id": "thcs.c5",
+   "title": "Phần thưởng",
+   "about": "Dạy robot bằng điểm thay vì ra lệnh",
+   "picture": "star",
+   "lessons": [
+    { "id": "thcs.c5.b1", "title": "Chấm điểm cho robot", "kind": "theory", "picture": "star", "sdkLesson": "2.6", "status": "needs-content" },
+    { "id": "thcs.c5.b2", "title": "Dựng con lắc lên đỉnh", "kind": "lab2d", "picture": "pend", "status": "ready" },
+    { "id": "thcs.c5.b3", "title": "Phòng phá hoại", "kind": "lab3d", "picture": "fall", "sdkLesson": "2.7", "status": "needs-content", "sdkReady": true },
+    { "id": "thcs.c5.b4", "title": "Bác sĩ robot", "kind": "lab3d", "picture": "body", "sdkLesson": "2.8", "status": "needs-content", "sdkReady": false },
+    { "id": "thcs.c5.b5", "title": "Ôn chương 5", "kind": "review", "picture": "star", "status": "needs-content" }
+   ]
+  }
+ ]
+}

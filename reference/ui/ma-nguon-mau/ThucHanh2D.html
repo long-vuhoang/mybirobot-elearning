@@ -1,0 +1,704 @@
+<!doctype html>
+<!-- Mã nguồn màn mẫu, chỉ để đọc bố cục, số đo và câu chữ. Tệp này không tự chạy: nó cần bộ chạy riêng của canvas thiết kế.
+     Tên biến màu ở đây là tên rút gọn, tên dùng khi dựng nằm trong ../tokens.css. -->
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <title>Thực hành 2D: dạy con lắc</title>
+  <script src="./support.js"></script>
+</head>
+
+<body>
+  <x-dc>
+    <helmet>
+      <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+      <style>
+        body {
+          margin: 0
+        }
+
+        .mb {
+          --bg: #131618;
+          --card: #1B2023;
+          --ink: #FFFFFF;
+          --dim: #AEB7BC;
+          --faint: #929DA4;
+          --line: rgba(255, 255, 255, .08);
+          --line2: rgba(255, 255, 255, .22);
+          --soft: #262D31;
+          --teal: #45BCCD;
+          --deep: #1C7484;
+          --tt: #66D0DF;
+          --tint: #0D232A;
+          --org: #F08A2C;
+          --ot: #FFA55C;
+          --ok: #66D6A8;
+          --okbg: #10291F;
+          --no: #FFB478;
+          --nobg: #32200F;
+          --on: #06181C;
+          --arm: #2397A9;
+          --hub: #0C3F4A;
+          --sky: #86DBE6;
+          --pan: var(--bg);
+          --stage: var(--bg);
+          --star: #F6BE45;
+          --starD: #A8741A;
+          --nowS: #F08A2C;
+          --nowD: #9C4F0E;
+          --latS: #3A464D;
+          --latD: #262F34;
+          --qT: var(--teal);
+          --qTk: var(--tt);
+          --qD: var(--dim);
+          --qDk: var(--ink);
+          --qDf: var(--ot);
+          --tabOn: rgba(255, 255, 255, .22);
+          --bS: #13798A;
+          --bM: #13798A;
+          --bT: #13798A;
+          --g1: var(--tt);
+          --g2: var(--org);
+          --g3: var(--faint);
+          --hmA: var(--deep);
+          --hmAk: #FFFFFF;
+          --hmB: var(--tint);
+          --hmBk: var(--ink);
+          --hmC: var(--nobg);
+          --hmCk: var(--no);
+          container-type: inline-size;
+          background: var(--bg);
+          color: var(--ink);
+          font: 400 16px/1.5 'Be Vietnam Pro', system-ui, sans-serif
+        }
+
+        .mb.light {
+          --bg: #F5F7FB;
+          --card: #FFFFFF;
+          --ink: #14191C;
+          --dim: #525E66;
+          --faint: #626E76;
+          --line: rgba(20, 25, 28, .1);
+          --line2: rgba(20, 25, 28, .24);
+          --soft: #E1E7F0;
+          --teal: #0B7282;
+          --deep: #07515D;
+          --tt: #0B6A79;
+          --tint: #E2F1F3;
+          --org: #EE7A1A;
+          --ot: #A84508;
+          --ok: #0B6B4B;
+          --okbg: #DCF2E8;
+          --no: #8F4400;
+          --nobg: #FCEBD9;
+          --on: #FFFFFF;
+          --arm: #1C8CA0;
+          --hub: #0B4A56;
+          --sky: #9BE3EC;
+          --pan: #FFFFFF;
+          --stage: #EAF2FE;
+          --star: #F7B51E;
+          --starD: #BF7F08;
+          --nowS: #F2701D;
+          --nowD: #A9430A;
+          --latS: #D9E0EC;
+          --latD: #B7C2D4;
+          --qT: #7449C9;
+          --qTk: #5F37B0;
+          --qD: #2F6BD8;
+          --qDk: #2453B0;
+          --qDf: #2453B0;
+          --tabOn: #E3ECFD;
+          --bS: #1B7F53;
+          --bM: #2F6BD8;
+          --bT: #7449C9;
+          --g1: #2F6BD8;
+          --g2: #D9661A;
+          --g3: #7449C9;
+          --hmA: #1B7F53;
+          --hmAk: #FFFFFF;
+          --hmB: #FFE2A8;
+          --hmBk: #633C00;
+          --hmC: #FBDCD5;
+          --hmCk: #9C2A15;
+        }
+
+        .mb,
+        .mb * {
+          box-sizing: border-box
+        }
+
+        .mb a {
+          color: inherit;
+          text-decoration: none
+        }
+
+        .mb button,
+        .mb input,
+        .mb select,
+        .mb textarea {
+          font: inherit;
+          color: inherit
+        }
+
+        .mb button {
+          cursor: pointer
+        }
+
+        .mb :focus-visible {
+          outline: 3px solid var(--tt);
+          outline-offset: 3px
+        }
+
+        .mb .b1,
+        .mb .b2 {
+          min-height: 48px;
+          padding: 12px 26px;
+          border-radius: 54px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          font-weight: 600;
+          line-height: 1.25;
+          white-space: nowrap
+        }
+
+        .mb .b1 {
+          border: 0;
+          background: var(--teal);
+          color: var(--on);
+          box-shadow: 0 4px 0 var(--deep)
+        }
+
+        .mb .b2 {
+          border: 2px solid var(--line2);
+          background: var(--pan);
+          color: var(--ink);
+          box-shadow: 0 3px 0 var(--line2)
+        }
+
+        .mb .b1:active,
+        .mb .b2:active {
+          transform: translateY(3px);
+          box-shadow: none
+        }
+
+        .mb .b1:disabled {
+          background: var(--soft);
+          color: var(--faint);
+          box-shadow: none;
+          cursor: default
+        }
+
+        .mb .ib {
+          width: 44px;
+          height: 44px;
+          display: grid;
+          place-items: center;
+          flex: none;
+          padding: 0;
+          border: 0;
+          border-radius: 50%;
+          background: transparent;
+          color: var(--dim)
+        }
+
+        .mb .ib:hover {
+          background: var(--line)
+        }
+
+        .mb .cd {
+          border: 2px solid var(--line);
+          border-radius: 24px;
+          background: var(--pan)
+        }
+
+        .mb .cd:hover,
+        .mb .op:hover {
+          border-color: var(--line2)
+        }
+
+        .mb .fr {
+          border: 2px solid var(--line2);
+          border-radius: 24px;
+          background: var(--pan);
+          overflow: hidden
+        }
+
+        .mb input[type=range] {
+          -webkit-appearance: none;
+          appearance: none;
+          height: 44px;
+          margin: 0;
+          background: transparent;
+          cursor: grab
+        }
+
+        .mb input[type=range]::-webkit-slider-runnable-track {
+          height: 8px;
+          border-radius: 4px;
+          background: var(--soft)
+        }
+
+        .mb input[type=range]::-webkit-slider-thumb {
+          -webkit-appearance: none;
+          width: 32px;
+          height: 32px;
+          margin-top: -12px;
+          border-radius: 50%;
+          background: var(--rg, var(--teal));
+          border: 4px solid var(--pan);
+          box-shadow: 0 0 0 2px var(--rg, var(--teal))
+        }
+
+        .mb input[type=range]::-moz-range-track {
+          height: 8px;
+          border-radius: 4px;
+          background: var(--soft)
+        }
+
+        .mb input[type=range]::-moz-range-thumb {
+          width: 24px;
+          height: 24px;
+          border-radius: 50%;
+          background: var(--rg, var(--teal));
+          border: 4px solid var(--pan)
+        }
+
+        .mb .c1,
+        .mb .c2,
+        .mb .c3,
+        .mb .c4,
+        .mb .c5,
+        .mb .k0,
+        .mb .kL,
+        .mb .k2,
+        .mb .k3 {
+          --hs: var(--teal);
+          --ht: var(--tint);
+          --hk: var(--tt);
+          --hd: var(--deep);
+          --hl: var(--line2);
+          --hc: var(--bg);
+          --hi: transparent;
+          --pb: transparent;
+          --pk: var(--dim)
+        }
+
+        .mb.light .c1 {
+          --hs: #0E8C9E;
+          --ht: #DCF2F5;
+          --hk: #0A6575;
+          --hd: #0A6575;
+          --hl: #0E8C9E;
+          --hc: #DCF2F5;
+          --hi: #DCF2F5;
+          --pb: #DCF2F5;
+          --pk: #0A6575
+        }
+
+        .mb.light .c2 {
+          --hs: #2F6BD8;
+          --ht: #E3ECFD;
+          --hk: #2453B0;
+          --hd: #2453B0;
+          --hl: #2F6BD8;
+          --hc: #E3ECFD;
+          --hi: #E3ECFD;
+          --pb: #E3ECFD;
+          --pk: #2453B0
+        }
+
+        .mb.light .c3 {
+          --hs: #7449C9;
+          --ht: #ECE6FB;
+          --hk: #5F37B0;
+          --hd: #5F37B0;
+          --hl: #7449C9;
+          --hc: #ECE6FB;
+          --hi: #ECE6FB;
+          --pb: #ECE6FB;
+          --pk: #5F37B0
+        }
+
+        .mb.light .c4 {
+          --hs: #CF3F74;
+          --ht: #FCE4ED;
+          --hk: #A32455;
+          --hd: #A32455;
+          --hl: #CF3F74;
+          --hc: #FCE4ED;
+          --hi: #FCE4ED;
+          --pb: #FCE4ED;
+          --pk: #A32455
+        }
+
+        .mb.light .c5 {
+          --hs: #D9661A;
+          --ht: #FDEAD9;
+          --hk: #94420A;
+          --hd: #A24A0D;
+          --hl: #D9661A;
+          --hc: #FDEAD9;
+          --hi: #FDEAD9;
+          --pb: #FDEAD9;
+          --pk: #94420A
+        }
+
+        .mb.light .k0 {
+          --hs: #0E8C9E;
+          --ht: #DCF2F5;
+          --hk: #0A6575;
+          --hd: #0A6575;
+          --hl: #0E8C9E;
+          --hc: #DCF2F5;
+          --hi: #DCF2F5;
+          --pb: #DCF2F5;
+          --pk: #0A6575
+        }
+
+        .mb.light .kL {
+          --hs: #2F6BD8;
+          --ht: #E3ECFD;
+          --hk: #2453B0;
+          --hd: #2453B0;
+          --hl: #2F6BD8;
+          --hc: #E3ECFD;
+          --hi: #E3ECFD;
+          --pb: #E3ECFD;
+          --pk: #2453B0
+        }
+
+        .mb.light .k2 {
+          --hs: #7449C9;
+          --ht: #ECE6FB;
+          --hk: #5F37B0;
+          --hd: #5F37B0;
+          --hl: #7449C9;
+          --hc: #ECE6FB;
+          --hi: #ECE6FB;
+          --pb: #ECE6FB;
+          --pk: #5F37B0
+        }
+
+        .mb.light .k3 {
+          --hs: #D9661A;
+          --ht: #FDEAD9;
+          --hk: #94420A;
+          --hd: #A24A0D;
+          --hl: #D9661A;
+          --hc: #FDEAD9;
+          --hi: #FDEAD9;
+          --pb: #FDEAD9;
+          --pk: #94420A
+        }
+
+        .mb .rD {
+          --rg: var(--teal)
+        }
+
+        .mb .r1,
+        .mb .r2 {
+          --rg: var(--teal);
+          --rk: var(--teal)
+        }
+
+        .mb .r3 {
+          --rg: var(--teal)
+        }
+
+        .mb.light .rD {
+          --rg: #2F6BD8
+        }
+
+        .mb.light .r1 {
+          --rg: #2F6BD8;
+          --rk: #2453B0
+        }
+
+        .mb.light .r2 {
+          --rg: #7449C9;
+          --rk: #5F37B0
+        }
+
+        .mb.light .r3 {
+          --rg: #D9661A
+        }
+
+        @media (max-width:720px) {
+          .mb .lg {
+            display: none !important
+          }
+
+          .mb .nv {
+            gap: 18px !important
+          }
+
+          .mb .pt {
+            padding-top: 60px !important
+          }
+
+          .mb.st {
+            height: auto !important;
+            overflow: visible !important
+          }
+
+          .mb .st {
+            position: relative !important;
+            height: auto !important;
+            min-height: auto !important;
+            max-width: 100% !important;
+            flex-shrink: 0 !important;
+            overflow: visible !important
+          }
+        }
+
+        @media (max-width:1000px) {
+          .mb.lab {
+            height: auto !important;
+            overflow: visible !important
+          }
+
+          .mb.lab .st {
+            position: relative !important;
+            height: auto !important;
+            min-height: auto !important;
+            max-width: 100% !important;
+            flex-shrink: 0 !important;
+            overflow: visible !important
+          }
+        }
+      </style>
+    </helmet>
+    <div class="{{rootClass}} st lab"
+      style="height: 100vh; min-height: 100vh; padding: 0 10px 10px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; font-size: {{base}}">
+      <header
+        style="flex: none; height: 56px; margin-bottom: -10px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; padding: 0 6px">
+        <a class="ib" href="{{exitHref}}" aria-label="Thoát, tiến độ đã được lưu"><svg width="22" height="22"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"
+            aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg></a>
+        <h1 style="margin: 0; font-size: 16px; font-weight: 600; text-align: center">{{title}}</h1>
+        <button class="ib" type="button" onClick="{{toggleTheme}}" aria-label="Đổi nền sáng hoặc tối"><svg width="20"
+            height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="8"></circle>
+            <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path>
+          </svg></button>
+      </header>
+      <div class="st" style="flex: 1; min-height: 0; display: flex; flex-wrap: wrap; gap: 10px">
+        <section class="fr st" aria-label="Con lắc"
+          style="background: var(--stage); flex: 999 1 520px; min-width: 0; height: 100%; padding: 24px 28px 20px; display: flex; flex-direction: column; gap: 10px">
+          <h2
+            style="margin: 0; font-size: 1.12em; line-height: 1.4; font-weight: 700; max-width: 34em; text-wrap: pretty">
+            {{task}}</h2>
+          <svg viewBox="0 0 560 396" style="width: 100%; flex: 1; min-height: 260px; display: block" role="img"
+            aria-label="{{stageLabel}}">
+            <path d="M280 200 L225.200 20.700 A187.500 187.500 0 0 1 334.800 20.700 Z" fill="var(--okbg)"></path>
+            <path d="M225.200 20.700 A187.500 187.500 0 0 1 334.800 20.700" fill="none" stroke="var(--ok)"
+              stroke-width="3" stroke-dasharray="7 7"></path><text x="350" y="30" font-size="16" fill="var(--ok)"
+              font-weight="600">Đích</text>
+            <g ref="{{armRef}}" transform="rotate(180 280 200)">
+              <path d="M267 200 L272 52 L288 52 L293 200 Z" fill="var(--arm)"></path>
+              <path d="M280 160 V80" stroke="var(--sky)" stroke-width="3" stroke-linecap="round"></path>
+              <circle cx="280" cy="48" r="26" fill="var(--org)"></circle>
+            </g>
+            <circle cx="280" cy="200" r="38" fill="var(--hub)"></circle>
+            <circle cx="280" cy="200" r="22" fill="none" stroke="var(--sky)" stroke-width="5"></circle>
+            <circle cx="280" cy="200" r="7" fill="var(--sky)"></circle>
+            <path ref="{{arcRef}}" d="" fill="none" stroke="var(--org)" stroke-width="7" stroke-linecap="round"></path>
+          </svg>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; justify-content: space-between; gap: 2px 16px; flex-wrap: wrap"><strong
+                style="font-weight: 600">{{testTitle}}</strong><span
+                style="color: var(--dim); font-variant-numeric: tabular-nums">{{testNote}}</span></div>
+            <div role="img" aria-label="{{testTitle}}"
+              style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px"><sc-for
+                list="{{dials}}" as="d" hint-placeholder-count="10"><svg viewBox="0 0 48 48"
+                  style="width: 100%; max-height: 50px">
+                  <circle cx="24" cy="24" r="21" fill="{{d.bg}}" stroke="{{d.line}}" stroke-width="2.500"></circle>
+                  <path d="{{d.arm}}" stroke="{{d.ink}}" stroke-width="4" stroke-linecap="round"></path>
+                  <circle cx="{{d.x}}" cy="{{d.y}}" r="4.500" fill="{{d.ink}}"></circle>
+                </svg></sc-for></div>
+          </div>
+        </section>
+        <section class="fr st" aria-label="Phần thưởng"
+          style="flex: 1 1 {{panelW}}; min-width: 0; height: 100%; padding: 24px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto">
+          <h2 style="margin: 0; font-size: 1.12em; line-height: 1.4; font-weight: 700">{{panelTitle}}</h2>
+          <sc-if value="{{isCards}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 12px"><sc-for list="{{cards}}" as="c"
+                hint-placeholder-count="3"><button class="op {{c.hue}}" type="button" onClick="{{c.pick}}"
+                  aria-pressed="{{c.on}}"
+                  style="min-height: 88px; padding: 12px 20px; display: flex; align-items: center; gap: 20px; text-align: left; border: 2px solid {{c.border}}; border-radius: 22px; background: {{c.bg}}; font-weight: 600"><svg
+                    width="50" height="50" viewBox="0 0 48 48" fill="none" stroke="var(--hk)" stroke-width="4"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="{{c.icon}}"></path>
+                  </svg>{{c.label}}</button></sc-for></div>
+          </sc-if>
+          <sc-if value="{{isSliders}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 6px"><sc-for list="{{sliders}}" as="s"
+                hint-placeholder-count="3"><label class="{{s.hue}}" style="display: block"><span
+                    style="display: flex; justify-content: space-between; gap: 12px"><span
+                      style="font-weight: 600">{{s.name}}</span><span
+                      style="color: {{s.color}}; font-variant-numeric: tabular-nums">{{s.text}}</span></span><input
+                    style="width: 100%" type="range" min="{{s.min}}" max="{{s.max}}" step="0.1" value="{{s.v}}"
+                    onInput="{{s.set}}" onChange="{{s.set}}"></label></sc-for></div>
+          </sc-if>
+          <sc-if value="{{isCode}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 10px"><textarea value="{{code}}"
+                onInput="{{onCode}}" onChange="{{onCode}}" spellcheck="false" aria-label="Hàm phần thưởng" rows="11"
+                wrap="off"
+                style="width: 100%; resize: vertical; white-space: pre; overflow-x: auto; border: 2px solid var(--line2); border-radius: 16px; padding: 14px 16px; background: var(--card); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; line-height: 1.6"></textarea><span
+                style="font-size: 14px; color: var(--dim)">angle: lệch khỏi đỉnh (rad). speed: rad/s. torque:
+                N·m.</span><sc-if value="{{codeError}}" hint-placeholder-val="{{ false }}"><span role="alert"
+                  style="font-size: 15px; color: var(--no); font-weight: 600">{{codeError}}</span></sc-if></div>
+          </sc-if>
+          <button class="b1" type="button" onClick="{{train}}" disabled="{{busy}}">{{btnText}}</button>
+          <sc-if value="{{showCurve}}" hint-placeholder-val="{{ true }}">
+            <div style="margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--dim)">
+                <span>{{curveTitle}}</span><span
+                  style="font-variant-numeric: tabular-nums; white-space: nowrap">{{epText}}</span></div>
+              <svg viewBox="0 0 360 120" style="width: 100%; display: block" role="img" aria-label="{{curveTitle}}">
+                <path d="M26 8 H356 M26 56 H356 M26 104 H356" stroke="var(--line2)" stroke-width="1"></path>
+                <g font-size="12" fill="var(--dim)" text-anchor="end"><text x="19" y="12">10</text><text x="19"
+                    y="60">5</text><text x="19" y="108">0</text></g>
+                <path d="{{curve3}}" fill="none" stroke="var(--g3)" stroke-width="2" stroke-linejoin="round"></path>
+                <path d="{{curve2}}" fill="none" stroke="var(--g2)" stroke-width="2" stroke-linejoin="round"></path>
+                <path d="{{curve1}}" fill="none" stroke="var(--g1)" stroke-width="3" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+          </sc-if>
+        </section>
+      </div>
+      <footer aria-live="polite"
+        style="flex: none; min-height: 96px; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; border-radius: 24px; background: {{sheetBg}}">
+        <div style="display: flex; gap: 6px" role="img" aria-label="{{starLabel}}"><sc-for list="{{stars}}" as="s"
+            hint-placeholder-count="3"><svg width="34" height="34" viewBox="0 0 24 24" fill="{{s.fill}}"
+              stroke="{{s.line}}" stroke-width="1.600" stroke-linejoin="round" aria-hidden="true">
+              <path
+                d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z">
+              </path>
+            </svg></sc-for></div>
+        <div style="flex: 1 1 360px; min-width: 0"><strong
+            style="font-size: 18px; font-weight: 700; color: {{sheetInk}}">{{sheetTitle}}</strong>
+          <p style="margin: 2px 0 0; font-size: 16px; text-wrap: pretty">{{sheetText}}</p>
+        </div>
+        <sc-if value="{{passed}}" hint-placeholder-val="{{ false }}"><a class="b1" href="KetQua.dc.html"
+            style="min-width: 160px">Nộp bài</a></sc-if>
+      </footer>
+    </div>
+  </x-dc>
+  <script type="text/x-dc" data-dc-script
+    data-props='{"level":{"editor":"enum","options":["tieuhoc","thcs","thpt"],"default":"thcs"},"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"demo":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":860}}'>
+/* Q-learning dạng bảng, chạy trên CPU của trình duyệt. Vật lý theo Gymnasium Pendulum-v1.
+   sin, cos tự viết bằng cộng và nhân để mọi trình duyệt ra cùng một kết quả với cùng seed. */
+const NT = 48, NW = 41, ACT = [-2, -1, 0, 1, 2], NA = 5, DT = 0.05, WM = 8, TOTAL = 3000, PI = Math.PI;
+const sinT = x => { const z = x * x; return x * (1 - z / 6 * (1 - z / 20 * (1 - z / 42 * (1 - z / 72 * (1 - z / 110 * (1 - z / 156)))))); };
+const sin = x => x > PI / 2 ? sinT(PI - x) : x < -PI / 2 ? sinT(-PI - x) : sinT(x), cos = x => sinT(PI / 2 - Math.abs(x));
+const wrap = a => { a = (a + PI) % (2 * PI); if (a < 0) a += 2 * PI; return a - PI; };
+const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const cellOf = (t, w) => { let i = Math.round((t + PI) / (2 * PI) * NT); if (i >= NT) i = 0; const x = Math.max(-1, Math.min(1, w / WM)); return (Math.round((Math.sign(x) * Math.sqrt(Math.abs(x)) + 1) / 2 * (NW - 1)) * NT + i) * NA; };
+const step = (t, w, u) => { let v = w + (15 * sin(t) + 3 * u) * DT; v = Math.max(-WM, Math.min(WM, v)); return [wrap(t + v * DT), v]; };
+class Learner {
+  constructor(reward, seed) { this.reward = reward; this.q = new Float32Array(NT * NW * NA); this.r = rng(seed); this.ep = 0; this.d1 = 1; this.d2 = 1; this.top = null; }
+  best(c) { let b = 0, v = this.q[c]; for (let a = 1; a < NA; a++) if (this.q[c + a] > v) { v = this.q[c + a]; b = a; } return b; }
+  episode() {
+    const { q, r } = this; let t = r() * 2 * PI - PI, w = (r() * 2 - 1) * (r() < 0.5 ? 1 : WM);
+    const eps = Math.max(0.05, 0.6 * this.d1), al = Math.max(0.08, 0.5 * this.d2); this.d1 *= 0.99966672; this.d2 *= 0.99983335;
+    let c = cellOf(t, w), a = r() < eps ? r() * NA | 0 : this.best(c);
+    for (let k = 0; k < 200; k++) { let R = 0, G = 1, n = 0, c2 = c; do { const u = ACT[a]; R += G * this.reward(t, w, u); [t, w] = step(t, w, u); G *= 0.985; c2 = cellOf(t, w); n++; } while (c2 === c && n < 4); const b = this.best(c2); q[c + a] += al * (R + G * q[c2 + b] - q[c + a]); c = c2; a = r() < eps ? r() * NA | 0 : b; }
+    this.ep++;
+  }
+  run(t0, T = 200) { const o = []; let t = t0, w = 0; for (let i = 0; i < T; i++) { const u = ACT[this.best(cellOf(t, w))]; o.push([t, w, u]); [t, w] = step(t, w, u); } return o; }
+  test() { return Array.from({ length: 10 }, (_, i) => { const o = this.run(PI - 0.5 + i * 0.1); return { ok: o.slice(160).every(s => Math.abs(s[0]) < 0.3), end: o[199][0], o }; }); }
+  check() { const n = this.test().filter(r => r.ok).length; if (!this.top || n >= this.top.n) this.top = { n, q: this.q.slice() }; return n; }
+  keepBest() { this.q = this.top.q; }
+}
+const weights = p => (t, w, u) => p.up * (1 + cos(t)) * (1 + cos(t)) / 4 + p.spin * w * w / 64 - p.force * u * u / 4;
+const CARDS = [
+  { label: 'Quay thật nhanh', p: { up: 0, spin: 1, force: 0 }, icon: 'M38 16a16 16 0 1 0 2 12M40 8v9h-9' },
+  { label: 'Nằm yên', p: { up: 0, spin: -1, force: 1 }, icon: 'M24 10v20M24 38a4 4 0 1 0 0-8a4 4 0 1 0 0 8M14 8h20' },
+  { label: 'Hướng lên trên', p: { up: 1, spin: 0, force: 0 }, icon: 'M24 38V18M24 18a4 4 0 1 0 0-8a4 4 0 1 0 0 8M14 40h20' }
+];
+const CODE = 'function reward({ angle, speed, torque }) {\n  // mỗi số hạng nằm trong khoảng 0 đến 1\n  const height = ((1 + Math.cos(angle)) / 2) ** 2;\n  const spin = (speed / 8) ** 2;\n  const effort = (torque / 2) ** 2;\n\n  return 1.0 * height\n       + 0.4 * spin\n       - 0.1 * effort;\n}';
+const vn = (x, d = 1) => x.toFixed(d).replace('.', ',').replace('-', '−');
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.arm = null; this.arcEl = null;
+    this.state = { p: { up: 0.2, spin: 0.6, force: 0 }, card: 2, code: CODE, err: '', ep: 0, busy: false, curves: [[], [], []], res: null, theme: null };
+  }
+  componentDidMount() { if (this.props.demo ?? true) this.trainAll(true); this.mq = matchMedia('(prefers-reduced-motion: reduce)'); }
+  componentWillUnmount() { this.dead = true; cancelAnimationFrame(this.raf); cancelAnimationFrame(this.traf); }
+  makeReward() {
+    const lv = this.props.level ?? 'thcs';
+    if (lv === 'tieuhoc') return weights(CARDS[this.state.card].p);
+    if (lv === 'thcs') return weights(this.state.p);
+    const f = new Function(`${this.state.code}\nreturn reward;`)(), a = { angle: 0, speed: 0, torque: 0 };
+    const g = (t, w, u) => { a.angle = t; a.speed = w; a.torque = u; return f(a); };
+    for (const s of [[0, 0, 0], [3, 5, 2], [-1, -8, -2]]) if (!Number.isFinite(g(...s))) throw new Error('Hàm phải trả về một con số ở mọi trạng thái.');
+    return g;
+  }
+  trainAll(now) {
+    let reward; try { reward = this.makeReward(); } catch (e) { this.setState({ err: `Chưa chạy được: ${e.message}` }); return; }
+    cancelAnimationFrame(this.raf); cancelAnimationFrame(this.traf);
+    const seeds = (this.props.level ?? 'thcs') === 'thpt' ? [1, 2, 3] : [1], Ls = seeds.map(s => new Learner(reward, s)), curves = [[], [], []];
+    const chunk = () => Ls.forEach((L, k) => { for (let e = 0; e < 100; e++) L.episode(); curves[k].push(L.check()); });
+    const finish = () => { Ls.forEach(L => L.keepBest()); const T = Ls.map(L => L.test()); let u = 0, w = 0, top = -1, n = 0; for (const r of T[0]) for (const s of r.o) { u += Math.abs(s[2]); w += Math.abs(s[1]); top = Math.max(top, cos(s[0])); n++; }
+      this.setState({ busy: false, ep: TOTAL, curves: curves.map(c => c.slice()), res: { dials: T[0].map(r => ({ ok: r.ok, end: r.end })), wins: T.map(t => t.filter(r => r.ok).length), effort: u / n, spin: w / n, top } }); if (now) this.show(T[0][2].o[T[0][2].ok ? 199 : 30]); else this.replay(T[0][2].o); };
+    if (now) { while (Ls[0].ep < TOTAL) chunk(); finish(); return; }
+    this.setState({ busy: true, err: '', res: null, ep: 0, curves });
+    const tick = () => { if (this.dead) return; chunk(); if (Ls[0].ep >= TOTAL) { finish(); return; } this.setState({ ep: Ls[0].ep, curves: curves.map(c => c.slice()) }); this.show(Ls[0].run(PI - 0.3, 60)[59]); this.traf = requestAnimationFrame(() => { this.traf = requestAnimationFrame(tick); }); };
+    this.traf = requestAnimationFrame(tick);
+  }
+  show([t, , u]) {
+    if (this.arm) this.arm.setAttribute('transform', `rotate(${(t * 180 / PI).toFixed(1)} 280 200)`);
+    if (this.arcEl) { const a = -PI / 2 + t, b = a + u * 0.42, r = 54; this.arcEl.setAttribute('d', u ? `M${280 + r * Math.cos(a)} ${200 + r * Math.sin(a)} A${r} ${r} 0 0 ${u > 0 ? 1 : 0} ${280 + r * Math.cos(b)} ${200 + r * Math.sin(b)}` : ''); }
+  }
+  replay(o) {
+    cancelAnimationFrame(this.raf);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.show(o[199]); return; }
+    const t0 = performance.now();
+    const f = now => { if (this.dead || now - t0 > 36000) return; const k = (Math.max(0, now - t0) / 1000) % 12, i = Math.min(199, k / DT), j = Math.min(198, i | 0), a = o[j], b = o[j + 1], z = Math.min(1, i - j); this.show([a[0] + wrap(b[0] - a[0]) * z, 0, a[2]]); this.raf = requestAnimationFrame(f); };
+    this.raf = requestAnimationFrame(f);
+  }
+  renderVals() {
+    const lv = this.props.level ?? 'thcs', S = this.state, R = S.res, theme = S.theme ?? this.props.theme ?? 'dark', kid = lv === 'tieuhoc', pro = lv === 'thpt';
+    const wins = R ? Math.min(...R.wins) : 0, stars = !R ? 0 : kid ? (wins >= 8 ? 3 : 0) : wins < 5 ? 0 : wins < 8 ? 1 : R.effort > 0.9 ? 2 : 3;
+    const line = c => c.length ? c.map((y, i) => `${i ? 'L' : 'M'}${(26 + (i + 1) / 30 * 330).toFixed(1)} ${(104 - y * 9.6).toFixed(1)}`).join('') : 'M0 0';
+    let title = '', text = '';
+    if (S.busy) { title = 'Đang học'; text = 'Con lắc thử, nhận thưởng, rồi thử lại.'; }
+    else if (!R) { title = kid ? 'Chọn một phần thưởng' : 'Đặt phần thưởng rồi bấm Huấn luyện'; text = 'Em/Bạn được thử bao nhiêu lần cũng được.'; }
+    else if (stars === 0 && R.spin > 3.5) { title = 'Con lắc quay tít, không chịu dừng'; text = kid ? 'Em/Bạn thưởng cho quay nhanh nên nó cứ quay mãi. Em/Bạn muốn nó làm gì?' : 'Nó làm đúng điều được thưởng: quay càng nhanh càng nhiều điểm. Hãy thưởng cho thứ em thật sự muốn.'; }
+    else if (stars === 0 && R.top < 0) { title = 'Con lắc nằm im'; text = kid ? 'Em/Bạn thưởng cho nằm yên nên nó không thèm nhúc nhích.' : 'Cử động nào cũng bị trừ điểm, nên đứng yên ở dưới là có lợi nhất. Giảm bớt phần phạt.'; }
+    else if (stars === 0) { title = `Mới đứng vững ${wins} trên 10 lần`; text = 'Con lắc đã lên được gần đỉnh. Tăng phần thưởng hướng lên, hoặc giảm phần phạt.'; }
+    else if (stars === 1) { title = `Đứng vững ${wins} trên 10 lần`; text = 'Đạt yêu cầu. Muốn thêm sao, cần ít nhất 8 lần.'; }
+    else if (stars === 2) { title = `Đứng vững ${wins} trên 10 lần`; text = `Còn tốn lực: trung bình ${vn(R.effort, 2)} N·m. Sao thứ ba cần dưới 0,9 N·m.`; }
+    else { title = kid ? 'Con lắc đứng lên rồi!' : pro ? `Cả ba lần huấn luyện đều đứng vững từ ${wins} trên 10` : `Đứng vững ${wins} trên 10 lần, lại ít tốn lực`; text = kid ? 'Em/Bạn thưởng đúng điều em muốn, nên con lắc học đúng điều đó.' : 'Robot hai chân đứng thẳng cũng giống con lắc này: thưởng thân thẳng, phạt mô-men quá lớn.'; }
+    const sl = (k, name, min, max) => { const v = S.p[k]; return { name, min, max, v, hue: k === 'up' ? 'r1' : k === 'spin' ? 'r2' : 'r3', set: e => this.setState({ p: { ...S.p, [k]: +e.target.value } }), color: v === 0 ? 'var(--dim)' : k === 'force' || v < 0 ? 'var(--ot)' : 'var(--rk)', text: v === 0 ? 'không tính' : k === 'force' ? `phạt ${vn(v)}` : v < 0 ? `phạt ${vn(-v)}` : `thưởng ${vn(v)}` }; };
+    return {
+      rootClass: theme === 'light' ? 'mb light' : 'mb', toggleTheme: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' }), base: kid ? '18px' : '16px',
+      exitHref: kid ? 'LoTrinhTieuHoc.dc.html' : pro ? 'LoTrinhTHPT.dc.html' : 'LoTrinh.dc.html', title: kid ? 'Dạy con lắc đứng lên' : pro ? 'Viết hàm phần thưởng' : 'Dựng con lắc lên đỉnh',
+      task: kid ? 'Chọn điều em muốn thưởng, rồi xem con lắc học được gì.' : 'Động cơ yếu, không đẩy thẳng lên được. Hãy đặt phần thưởng để con lắc tự tìm cách lên đỉnh và đứng yên.',
+      armRef: el => { this.arm = el; }, arcRef: el => { this.arcEl = el; }, stageLabel: 'Con lắc gắn trên động cơ, đích là vùng ở trên đỉnh',
+      testTitle: R ? `10 lần thử: đứng vững ${R.wins[0]} lần` : '10 lần thử', testNote: R && !kid ? `Lực trung bình ${vn(R.effort, 2)} N·m` : '',
+      dials: Array.from({ length: 10 }, (_, i) => { const d = R?.dials[i], a = d ? d.end : PI, x = 24 + 14 * Math.sin(a), y = 24 - 14 * Math.cos(a); return { x, y, arm: `M24 24L${x} ${y}`, bg: d?.ok ? 'var(--okbg)' : 'transparent', line: d?.ok ? 'var(--ok)' : 'var(--line2)', ink: !d ? 'var(--line2)' : d.ok ? 'var(--ok)' : 'var(--dim)' }; }),
+      panelTitle: kid ? 'Thưởng một sao khi con lắc…' : pro ? 'Phần thưởng mỗi bước' : 'Mỗi bước, con lắc được bao nhiêu điểm?', panelW: pro ? '520px' : '400px', showCurve: !kid, isCards: kid, isSliders: lv === 'thcs', isCode: pro,
+      cards: CARDS.map((c, k) => ({ hue: ['c3', 'c5', 'c2'][k], label: c.label, icon: c.icon, on: S.card === k, pick: () => this.setState({ card: k }), border: S.card === k ? 'var(--hs)' : 'var(--line2)', bg: S.card === k ? 'var(--ht)' : 'transparent' })),
+      sliders: [sl('up', 'Hướng lên trên', 0, 1), sl('spin', 'Quay nhanh', -1, 1), sl('force', 'Dùng nhiều lực', 0, 1)],
+      code: S.code, onCode: e => this.setState({ code: e.target.value, err: '' }), codeError: S.err,
+      train: () => this.trainAll(false), busy: S.busy, btnBg: S.busy ? 'var(--soft)' : 'var(--teal)', btnInk: S.busy ? 'var(--dim)' : 'var(--on)', btnText: S.busy ? 'Đang huấn luyện…' : R ? 'Huấn luyện lại' : kid ? 'Dạy con lắc' : 'Huấn luyện',
+      curveTitle: pro ? 'Số lần đứng vững, 3 seed' : 'Số lần đứng vững', epText: `${S.ep.toLocaleString('vi-VN')} lượt tập`, curve1: line(S.curves[0]), curve2: line(S.curves[1]), curve3: line(S.curves[2]),
+      stars: [1, 2, 3].map(k => ({ fill: k <= stars ? 'var(--star)' : 'none', line: k <= stars ? 'var(--star)' : 'var(--faint)' })), starLabel: `${stars} trên 3 sao`,
+      passed: stars > 0 && !S.busy, sheetTitle: title, sheetText: text, sheetInk: !R || S.busy ? 'var(--ink)' : stars ? 'var(--ok)' : 'var(--no)', sheetBg: !R || S.busy ? 'var(--card)' : stars ? 'var(--okbg)' : 'var(--nobg)', sheetLine: !R || S.busy ? 'var(--line)' : 'transparent'
+    };
+  }
+}
+</script>
+</body>
+
+</html>

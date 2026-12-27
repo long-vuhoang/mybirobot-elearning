@@ -1,0 +1,9 @@
+{
+ "id": "walk-default",
+ "title": "Đi bộ (có sẵn trong SDK)",
+ "robot": "biped",
+ "version": "1",
+ "providedBy": "mybirobot_sdk, rl_walk_actor1",
+ "files": null,
+ "verify": "verify.json"
+}

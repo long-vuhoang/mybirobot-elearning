@@ -1,0 +1,73 @@
+{
+ "level": "lop5",
+ "title": "Robot và em",
+ "about": "Robot cử động nhờ đâu, vì sao không ngã, và học từ phần thưởng thế nào.",
+ "picture": "robot",
+ "chapters": [
+  {
+   "id": "lop5.c1",
+   "title": "Làm quen robot",
+   "about": "Robot có những bộ phận nào và bật lên ra sao",
+   "picture": "robot",
+   "lessons": [
+    { "id": "lop5.c1.b1", "title": "Robot giống mình ở đâu?", "kind": "theory", "picture": "robot", "sdkLesson": "1.1", "status": "needs-content" },
+    { "id": "lop5.c1.b2", "title": "Khớp là gì?", "kind": "theory", "picture": "leg", "status": "needs-content" },
+    { "id": "lop5.c1.b3", "title": "Bật robot đúng cách", "kind": "lab3d", "picture": "body", "sdkLesson": "1.2", "status": "needs-content", "sdkReady": true },
+    { "id": "lop5.c1.b4", "title": "Robot chào bạn", "kind": "lab3d", "picture": "arms", "sdkLesson": "T1", "status": "needs-content", "sdkReady": true },
+    { "id": "lop5.c1.b5", "title": "Ôn chương 1", "kind": "review", "picture": "star", "status": "needs-content" }
+   ]
+  },
+  {
+   "id": "lop5.c2",
+   "title": "Nặng, nhẹ, gần, xa",
+   "about": "Vì sao cầm vật ở xa lại mỏi tay",
+   "picture": "lever",
+   "lessons": [
+    { "id": "lop5.c2.b1", "title": "Bập bênh", "kind": "theory", "picture": "lever", "status": "needs-content" },
+    { "id": "lop5.c2.b2", "title": "Cầm gần hay cầm xa?", "kind": "theory", "picture": "arm", "status": "ready", "ask": "Cùng một quả tạ, cầm kiểu nào đỡ mỏi tay hơn?" },
+    { "id": "lop5.c2.b3", "title": "Đứng sao cho khỏi ngã?", "kind": "theory", "picture": "foot", "status": "needs-content" },
+    { "id": "lop5.c2.b4", "title": "Giữ thăng bằng cây gậy", "kind": "lab2d", "picture": "pendtilt", "status": "needs-content" },
+    { "id": "lop5.c2.b5", "title": "Ôn chương 2", "kind": "review", "picture": "star", "status": "needs-content" }
+   ]
+  },
+  {
+   "id": "lop5.c3",
+   "title": "Động cơ và bánh răng",
+   "about": "Cái gì làm khớp robot quay",
+   "picture": "gears",
+   "lessons": [
+    { "id": "lop5.c3.b1", "title": "Cái gì làm robot cử động?", "kind": "theory", "picture": "motors", "status": "needs-content" },
+    { "id": "lop5.c3.b2", "title": "Quay nhanh hay quay khỏe?", "kind": "theory", "picture": "gears", "status": "needs-content" },
+    { "id": "lop5.c3.b3", "title": "Đưa tay, kẹp, mở", "kind": "lab3d", "picture": "gripper", "sdkLesson": "T2", "status": "needs-content", "sdkReady": true },
+    { "id": "lop5.c3.b4", "title": "Nhặt khối vuông", "kind": "lab3d", "picture": "arm", "sdkLesson": "T3", "status": "needs-content", "sdkReady": true },
+    { "id": "lop5.c3.b5", "title": "Ôn chương 3", "kind": "review", "picture": "star", "status": "needs-content" }
+   ]
+  },
+  {
+   "id": "lop5.c4",
+   "title": "Ra lệnh cho robot",
+   "about": "Ghép khối lệnh để robot đi đúng chỗ",
+   "picture": "blocks",
+   "lessons": [
+    { "id": "lop5.c4.b1", "title": "Làm theo thứ tự", "kind": "theory", "picture": "blocks", "status": "needs-content" },
+    { "id": "lop5.c4.b2", "title": "Đi tới lá cờ", "kind": "lab3d", "picture": "flag", "sdkLesson": "1.3", "status": "ready", "sdkReady": true },
+    { "id": "lop5.c4.b3", "title": "Đi hình vuông", "kind": "lab3d", "picture": "loop", "sdkLesson": "1.4", "status": "needs-content", "sdkReady": true },
+    { "id": "lop5.c4.b4", "title": "Tới gần thì dừng", "kind": "lab3d", "picture": "robot", "sdkLesson": "1.5", "status": "needs-content", "sdkReady": true },
+    { "id": "lop5.c4.b5", "title": "Ôn chương 4", "kind": "review", "picture": "star", "status": "needs-content" }
+   ]
+  },
+  {
+   "id": "lop5.c5",
+   "title": "Dạy robot bằng sao thưởng",
+   "about": "Thưởng đúng thì robot học đúng",
+   "picture": "star",
+   "lessons": [
+    { "id": "lop5.c5.b1", "title": "Thử, sai, thử lại", "kind": "theory", "picture": "loop", "status": "needs-content" },
+    { "id": "lop5.c5.b2", "title": "Thưởng gì thì được nấy", "kind": "theory", "picture": "star", "status": "needs-content" },
+    { "id": "lop5.c5.b3", "title": "Dạy con lắc đứng lên", "kind": "lab2d", "picture": "pend", "status": "ready" },
+    { "id": "lop5.c5.b4", "title": "Điều gì làm robot ngã?", "kind": "lab3d", "picture": "fall", "sdkLesson": "1.6", "status": "needs-content", "sdkReady": true },
+    { "id": "lop5.c5.b5", "title": "Ôn chương 5", "kind": "review", "picture": "star", "status": "needs-content" }
+   ]
+  }
+ ]
+}

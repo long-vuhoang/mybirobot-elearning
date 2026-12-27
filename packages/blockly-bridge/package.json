@@ -1,0 +1,1 @@
+{ "name": "blockly-bridge", "version": "1.0.0", "private": true, "type": "module", "exports": { ".": "./src/index.ts" }, "dependencies": { "blockly": "13.5.1", "mybirobot-sdk": "1.0.0" } }
