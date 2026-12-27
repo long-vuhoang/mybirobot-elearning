@@ -1,0 +1,328 @@
+{
+ "id": "thcs.c3.b5",
+ "title": "Ôn chương 3",
+ "kind": "review",
+ "sources": [],
+ "bank": [
+  {
+   "id": "q01",
+   "title": "Kp của khớp giống tính chất nào của lò xo?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Màu sắc",
+    "Độ cứng",
+    "Chiều dài"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Kp lớn thì khớp kéo về đích mạnh, giống lò xo cứng.",
+    "wrong": "Kp lớn thì khớp kéo về đích mạnh, giống lò xo cứng."
+   },
+   "lessonId": "thcs.c3.b1"
+  },
+  {
+   "id": "q02",
+   "title": "Kd dùng để làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Hãm bớt để khớp không lắc",
+    "Đo góc",
+    "Làm khớp cứng hơn"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Kd chống lại tốc độ, nên khớp dừng êm.",
+    "wrong": "Kd chống lại tốc độ, nên khớp dừng êm."
+   },
+   "lessonId": "thcs.c3.b1"
+  },
+  {
+   "id": "q03",
+   "title": "Khớp cứ lắc qua lắc lại quanh đích. Nên chỉnh gì trước?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Tăng Kp",
+    "Tăng Kd",
+    "Giảm Kd"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Thiếu hãm thì khớp dao động.",
+    "wrong": "Thiếu hãm thì khớp dao động."
+   },
+   "lessonId": "thcs.c3.b1"
+  },
+  {
+   "id": "q04",
+   "title": "Khớp gối võng xuống khi robot đứng. Nên chỉnh gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Giảm Kp",
+    "Đặt Kp bằng 0",
+    "Tăng Kp"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Cứng hơn thì võng ít hơn.",
+    "wrong": "Cứng hơn thì võng ít hơn."
+   },
+   "lessonId": "thcs.c3.b1"
+  },
+  {
+   "id": "q05",
+   "title": "Đặt Kp và Kd cùng bằng 0 thì khớp thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Tự quay mãi",
+    "Cứng nhất",
+    "Mềm, xoay tay được"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Không có gì kéo về đích. Robot dùng trạng thái này khi nghỉ.",
+    "wrong": "Không có gì kéo về đích. Robot dùng trạng thái này khi nghỉ."
+   },
+   "lessonId": "thcs.c3.b1"
+  },
+  {
+   "id": "q06",
+   "title": "IMU trên robot đo gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Nhiệt độ phòng",
+    "Quãng đường đã đi",
+    "Độ nghiêng và tốc độ xoay của thân"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Nhờ đó robot biết mình đang nghiêng về đâu.",
+    "wrong": "Nhờ đó robot biết mình đang nghiêng về đâu."
+   },
+   "lessonId": "thcs.c3.b2"
+  },
+  {
+   "id": "q07",
+   "title": "Lắp IMU ngược mà không báo cho phần mềm. Khi robot chúi ra trước thì sao?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Nó đứng vững hơn",
+    "Không ảnh hưởng",
+    "Nó tưởng đang ngả ra sau và sửa sai chiều"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Sai một dấu là robot ngã ngay khi bắt đầu đi.",
+    "wrong": "Sai một dấu là robot ngã ngay khi bắt đầu đi."
+   },
+   "lessonId": "thcs.c3.b2"
+  },
+  {
+   "id": "q08",
+   "title": "Robot ra quyết định 50 lần mỗi giây. Mỗi quyết định cách nhau bao lâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "0,02 giây",
+    "0,5 giây",
+    "50 giây"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "1 ÷ 50 = 0,02 giây.",
+    "wrong": "1 ÷ 50 = 0,02 giây."
+   },
+   "lessonId": "thcs.c3.b2"
+  },
+  {
+   "id": "q09",
+   "title": "Nếu robot chỉ đo một lần mỗi giây thì sao?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Đi êm hơn",
+    "Đo chính xác hơn",
+    "Ngã trước khi kịp biết"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Ngã xảy ra trong chưa tới một giây, nên phải đo rất dày.",
+    "wrong": "Ngã xảy ra trong chưa tới một giây, nên phải đo rất dày."
+   },
+   "lessonId": "thcs.c3.b2"
+  },
+  {
+   "id": "q10",
+   "title": "Đặt vận tốc 50 cm/s trong 4 giây. Theo tính toán, robot đi được bao xa?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "12,5 cm",
+    "50 cm",
+    "200 cm"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "50 × 4 = 200 cm. Chạy thật thường ngắn hơn một chút.",
+    "wrong": "50 × 4 = 200 cm. Chạy thật thường ngắn hơn một chút."
+   },
+   "lessonId": "thcs.c3.b3"
+  },
+  {
+   "id": "q11",
+   "title": "Tính ra 200 cm nhưng robot chỉ đi 160 cm. Khoảng chênh 40 cm gọi là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Sai số",
+    "Vận tốc",
+    "Gia tốc"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Sai số là phần khác nhau giữa điều mình muốn và điều xảy ra.",
+    "wrong": "Sai số là phần khác nhau giữa điều mình muốn và điều xảy ra."
+   },
+   "lessonId": "thcs.c3.b3"
+  },
+  {
+   "id": "q12",
+   "title": "Robot luôn đi được 80% quãng đường tính toán. Muốn đi 200 cm thì đặt lệnh cho bao nhiêu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "160 cm",
+    "200 cm",
+    "250 cm"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "200 ÷ 0,8 = 250 cm. Đo sai số trước rồi mới bù.",
+    "wrong": "200 ÷ 0,8 = 250 cm. Đo sai số trước rồi mới bù."
+   },
+   "lessonId": "thcs.c3.b3"
+  },
+  {
+   "id": "q13",
+   "title": "Vòng phản hồi gồm các bước nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Ra lệnh một lần rồi thôi",
+    "Đo, so với đích, sửa, lặp lại",
+    "Sửa trước, đo sau"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Nhờ lặp lại, sai số nhỏ dần.",
+    "wrong": "Nhờ lặp lại, sai số nhỏ dần."
+   },
+   "lessonId": "thcs.c3.b4"
+  },
+  {
+   "id": "q14",
+   "title": "Vì sao nhìn cờ rồi sửa hướng tốt hơn tính trước cả đường?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Vì chạy nhanh hơn",
+    "Vì không cần cảm biến",
+    "Sai số tới đâu sửa tới đó"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Tính trước thì sai số cộng dồn mà không ai sửa.",
+    "wrong": "Tính trước thì sai số cộng dồn mà không ai sửa."
+   },
+   "lessonId": "thcs.c3.b4"
+  },
+  {
+   "id": "q15",
+   "title": "Cờ lệch sang trái 40°. Robot nên làm gì trước?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Xoay phải",
+    "Đi thẳng",
+    "Xoay trái"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Xoay cho đúng hướng rồi mới đi.",
+    "wrong": "Xoay cho đúng hướng rồi mới đi."
+   },
+   "lessonId": "thcs.c3.b4"
+  },
+  {
+   "id": "q16",
+   "title": "Robot xoay qua xoay lại mãi không chịu đi. Cách sửa nào hợp lý?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Xoay nhanh hơn nữa",
+    "Cho phép lệch một góc nhỏ vẫn đi thẳng",
+    "Bắt phải đúng 0° mới đi"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Đòi đúng tuyệt đối thì robot sửa mãi không xong.",
+    "wrong": "Đòi đúng tuyệt đối thì robot sửa mãi không xong."
+   },
+   "lessonId": "thcs.c3.b4"
+  }
+ ]
+}

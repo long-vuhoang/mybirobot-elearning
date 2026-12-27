@@ -5,7 +5,7 @@
     "sources": [
         {
             "title": "PhET: Cân bằng",
-            "url": "https://phet.colorado.edu/vi/search?q=Torque"
+            "url": "https://phet.colorado.edu/vi/simulations/balancing-act"
         }
     ],
     "steps": [
@@ -29,7 +29,7 @@
             },
             "feedback": {
                 "correct": "Tạ càng xa thì tay càng mỏi. Robot cũng vậy!",
-                "wrong": "Em/Bạn thử cầm cặp sách sát người, rồi duỗi thẳng tay ra xem."
+                "wrong": "Em thử cầm cặp sách sát người, rồi duỗi thẳng tay ra xem."
             }
         },
         {

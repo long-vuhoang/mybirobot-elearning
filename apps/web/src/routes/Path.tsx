@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Button, CourseBar, MilestoneStar } from 'ui';
 import { Link } from 'wouter';
 import { useHistoryState } from 'wouter/use-browser-location';
+import { confetti } from '../celebrate.ts';
 import { doneIn, findLesson, hueOf, isLab, lessonsOf } from '../data/course.ts';
 import { prefetchLesson, useCourse } from '../data/index.tsx';
 import { pictureUrl } from '../pictures.ts';
@@ -27,7 +28,7 @@ export function Path({ level }: { level: Level }) {
 function PathScreen({ course, progress }: { course: Course; progress: Progress }) {
   const all = lessonsOf(course), current = progress.next?.lessonId ?? all.at(-1)!.id;
   const [selected, setSelected] = useState(current);
-  const justDone = (useHistoryState() as { justDone?: string } | null)?.justDone;
+  const arrived = useHistoryState() as { finished?: string; first?: boolean } | null, [finished] = useState(arrived), justDone = finished?.first ? finished.finished : undefined;
   const scroller = useRef<HTMLElement>(null), currentStar = useRef<HTMLButtonElement>(null);
   const done = all.filter((lesson) => progress.lessons[lesson.id]?.status === 'done').length;
 
@@ -42,6 +43,16 @@ function PathScreen({ course, progress }: { course: Course; progress: Progress }
     target.scrollTo({ top: target.scrollTop + top - (inner ? box.getBoundingClientRect().top : TOPBAR), behavior: reduced ? 'auto' : behavior });
   }, []);
   useLayoutEffect(() => showCurrent('auto'), [showCurrent]);
+  // Vừa xong bài thì tung một ít pháo giấy, một lần. Tải lại trang không tung nữa.
+  const celebrated = useRef(false), finishedId = finished?.finished;
+  useEffect(() => {
+    if (!finishedId || celebrated.current) return;
+    celebrated.current = true;
+    history.replaceState(null, '');
+    const star = scroller.current?.querySelector(`[data-lesson="${finishedId}"] .milestone`), box = star?.getBoundingClientRect();
+    const seen = star && box && box.top > 0 && box.bottom < innerHeight ? star : currentStar.current;
+    if (seen) confetti(seen);
+  }, [finishedId]);
   useEffect(() => { const lesson = findLesson(course, current)?.lesson; if (lesson?.kind === 'theory' && lesson.status === 'ready') void prefetchLesson(lesson.id); }, [course, current]);
 
   return (
@@ -71,7 +82,7 @@ function PathScreen({ course, progress }: { course: Course; progress: Progress }
                   {chapter.lessons.map((lesson, k) => {
                     const { x, y } = points[k]!, status = progress.lessons[lesson.id]?.status ?? 'locked', size = lesson.kind === 'review' ? 96 : status === 'current' ? 84 : 76;
                     return (
-                      <button key={lesson.id} type="button" ref={lesson.id === current ? currentStar : undefined} className="path-star" data-status={status} data-just-done={lesson.id === justDone || undefined}
+                      <button key={lesson.id} type="button" ref={lesson.id === current ? currentStar : undefined} className="path-star" data-lesson={lesson.id} data-status={status} data-just-done={lesson.id === justDone || undefined}
                         aria-pressed={lesson.id === selected} onClick={() => setSelected(lesson.id)}
                         style={{ left: x - size / 2, top: y - size / 2, gap: NAME_OFFSET - size / 2, maxWidth: `calc(100% - ${Math.round(x - size / 2)}px)` }}>
                         <MilestoneStar state={status} size={size} /><span>{lesson.title}<span className="sr-only">, </span><small>{TEXT.kind[lesson.kind]}</small><span className="sr-only">, {TEXT.state[status]}</span></span>

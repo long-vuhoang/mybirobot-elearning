@@ -21,6 +21,8 @@ const lessonBase = { id, title: text, sources: z.array(sourceSchema) };
 
 // ───────────── Bài lý thuyết ─────────────
 export const quantitySchema = z.enum(['force', 'distance', 'torque']);
+const showSchema = z.enum(['numbers', 'words']);
+const n = z.number();
 export const widgetSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('none') }),
   z.strictObject({ type: z.literal('image'), src: text, alt: text }),
@@ -32,6 +34,22 @@ export const widgetSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('armAngle'), massKg: z.number(), lengthM: z.number(), fromDeg: z.number(), stepDeg: z.number() }),
   z.strictObject({ type: z.literal('formula'), terms: z.array(z.strictObject({ symbol: text, meaning: text.optional(), quantity: quantitySchema.optional() })) }),
   z.strictObject({ type: z.literal('robotJoint'), robot: z.enum(['biped', 'arms']), marks: z.array(z.strictObject({ x: z.number(), y: z.number() })) }),
+  z.strictObject({ type: z.literal('seesaw'), leftKg: n, leftCm: n, rightKg: n, fromCm: n, minCm: n, maxCm: n, stepCm: n, show: showSchema }),
+  z.strictObject({ type: z.literal('gears'), driverTeeth: n, fromTeeth: n, minTeeth: n, maxTeeth: n, stepTeeth: n, motorNm: n, motorRpm: n, show: showSchema }),
+  z.strictObject({ type: z.literal('spring'), adjust: z.enum(['kp', 'kd']), fixed: n, targetDeg: n, loadNm: n, from: n, min: n, max: n, step: n }),
+  z.strictObject({ type: z.literal('lean'), footCm: n, heightCm: n, fromCm: n, minCm: n, maxCm: n, stepCm: n, show: showSchema }),
+  z.strictObject({ type: z.literal('joint'), part: z.enum(['hip', 'knee', 'elbow']), fromDeg: n, minDeg: n, maxDeg: n, stepDeg: n, ghostDeg: n.optional(), show: showSchema }),
+  z.strictObject({
+    type: z.literal('score'), terms: z.array(z.strictObject({ label: text, weight: n, penalty: z.boolean().optional() })),
+    rows: z.array(z.strictObject({ label: text, values: z.array(n) })), adjust: count, from: n, min: n, max: n, step: n,
+  }),
+  z.strictObject({ type: z.literal('qline'), cells: count, alpha: n, gamma: n, maxRuns: count, show: showSchema }),
+  z.strictObject({ type: z.literal('route'), goal: z.strictObject({ x: n, y: n }), programs: z.array(z.array(z.enum(['start', 'forward', 'left', 'right']))) }),
+  z.strictObject({
+    type: z.literal('relation'), input: z.strictObject({ label: text, unit: text, from: n, min: n, max: n, step: n }),
+    output: z.strictObject({ label: text, unit: text, factor: n, power: n, base: n.optional(), digits: count }),
+    limit: z.strictObject({ value: n, label: text }).optional(),
+  }),
 ]);
 export const stepSchema = z.strictObject({
   id, title: text, guess: z.boolean().optional(), widget: widgetSchema, options: z.array(text).optional(),
@@ -94,7 +112,7 @@ export const policyVerifySchema = z.strictObject({
 
 // ───────────── API ─────────────
 export const roleSchema = z.enum(['student', 'teacher', 'school_admin']);
-export const settingsSchema = z.strictObject({ theme: z.enum(['dark', 'light']), textSize: z.enum(['normal', 'large']), motion: z.enum(['full', 'reduced']) });
+export const settingsSchema = z.strictObject({ theme: z.enum(['dark', 'light']), textSize: z.enum(['normal', 'large']), motion: z.enum(['full', 'reduced']), sound: z.enum(['on', 'off']) });
 export const meSchema = z.strictObject({
   id, displayName: text, username: text, role: roleSchema, school: z.strictObject({ code: text, name: text }),
   class: z.strictObject({ id, name: text, grade: count, level: levelSchema }).nullable(), settings: settingsSchema,
@@ -105,6 +123,7 @@ export const progressSchema = z.strictObject({
   level: levelSchema, contentVersion: text,
   next: z.strictObject({ lessonId: id, stepIndex: count, steps: count }).nullable(),
   lessons: z.record(z.string(), z.strictObject({ status: lessonStatusSchema, stars: starCount.nullable() })),
+  streak: z.strictObject({ days: count, today: z.boolean(), week: z.array(z.boolean()) }),
   chapters: z.record(z.string(), z.strictObject({ correct: count.nullable(), questions: count, stars: count, maxStars: count, score: z.number().nullable(), label: text })),
 });
 export const stepAttemptSchema = z.strictObject({ stepId: id, answer: z.number(), correct: z.boolean(), usedHint: z.boolean(), at: text });

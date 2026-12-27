@@ -1,0 +1,132 @@
+{
+ "id": "thpt.c5.b1",
+ "title": "Robot thấy 42 con số",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "Mybipedal-deploy: cấu hình robot thật",
+   "url": "https://github.com/long-vuhoang/Mybipedal-deploy"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Policy đi bộ của MyBipedal có nhìn bằng camera không?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "sensors",
+    "alt": "Các cảm biến của robot"
+   },
+   "options": [
+    "Không, chỉ dùng số đo từ thân và các khớp",
+    "Có, 50 ảnh mỗi giây",
+    "Có, nhưng chỉ khi rẽ"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Nó đi mà không nhìn đường, giống như bạn đi trong bóng tối và chỉ dựa vào cảm giác ở chân.",
+    "wrong": "42 con số thì có đủ để chứa một bức ảnh không?"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Trong 42 số có góc, vận tốc và lệnh trước đó của 10 khớp. Ba nhóm này chiếm bao nhiêu số?",
+   "widget": {
+    "type": "image",
+    "src": "robot",
+    "alt": "Robot hai chân MyBipedal"
+   },
+   "options": [
+    "10 số",
+    "20 số",
+    "30 số"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "3 × 10 = 30. Còn lại là 3 số tốc độ xoay thân, 3 số hướng trọng lực và 6 số về nhịp bước.",
+    "wrong": "Mỗi nhóm có một số cho mỗi khớp."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Mạng ước lượng vận tốc nhận 420 số, gồm nhiều khung 42 số liên tiếp. Kéo tới đúng số khung.",
+   "widget": {
+    "type": "relation",
+    "input": {
+     "label": "Số khung",
+     "unit": "khung",
+     "from": 1,
+     "min": 1,
+     "max": 15,
+     "step": 1
+    },
+    "output": {
+     "label": "Số đầu vào",
+     "unit": "số",
+     "factor": 42,
+     "power": 1,
+     "digits": 0
+    },
+    "limit": {
+     "value": 420,
+     "label": "420 số"
+    }
+   },
+   "answer": {
+    "min": 10,
+    "max": 10
+   },
+   "feedback": {
+    "correct": "10 khung, tức là 0,2 giây vừa qua. Nhìn chuỗi thời gian thì đoán được vận tốc.",
+    "wrong": "Chưa đủ 420 số. Thêm khung.",
+    "tooLow": "Chưa đủ 420 số. Thêm khung.",
+    "tooHigh": "Nhiều hơn 420 số. Bớt khung."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Lúc train, vận tốc khớp được nhân 0,05 trước khi vào mạng. Khi chạy thật mà quên thì sao?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Robot chạy nhanh gấp 20 lần",
+    "Mạng thấy số lớn gấp 20 lần, robot dễ ngã",
+    "Không ảnh hưởng"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Policy không hề sai, nhưng đầu vào sai thang. Lỗi này rất hay gặp khi đưa policy ra robot thật.",
+    "wrong": "1 ÷ 0,05 bằng bao nhiêu?"
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Policy ra quyết định mỗi 20 ms. Tín hiệu tới chậm 30 ms nghĩa là chậm mấy nhịp?",
+   "widget": {
+    "type": "image",
+    "src": "fall",
+    "alt": "Robot đang nghiêng về phía trước"
+   },
+   "options": [
+    "0,6 nhịp",
+    "1,5 nhịp",
+    "3 nhịp"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "30 ÷ 20 = 1,5 nhịp. Với policy này, chừng đó đã đủ làm robot ngã.",
+    "wrong": "Chia thời gian chậm cho độ dài một nhịp."
+   }
+  }
+ ]
+}

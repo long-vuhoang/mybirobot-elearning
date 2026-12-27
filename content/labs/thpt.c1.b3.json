@@ -1,0 +1,17 @@
+{
+ "id": "thpt.c1.b3",
+ "title": "Từ khối lệnh sang code",
+ "kind": "lab3d",
+ "sources": [],
+ "sdkLesson": "3.1",
+ "task": "Chương trình cho sẵn thiếu await ở một chỗ. Tìm và sửa, rồi cho robot đi hết hình vuông cạnh 50 cm.",
+ "stars": [
+  [
+   {
+    "rule": "sdkChecks"
+   }
+  ],
+  [],
+  []
+ ]
+}

@@ -7,7 +7,7 @@ Dành cho người soạn bài. Lấy ý và trình tự từ các nguồn này,
 | Chương | Nguồn |
 |---|---|
 | 1. Làm quen robot | [TeachEngineering: Are We Like Robots?](https://www.teachengineering.org/lessons/view/umo_robots_less) |
-| 2. Nặng, nhẹ, gần, xa | [PhET: Cân bằng](https://phet.colorado.edu/vi/search?q=Torque) |
+| 2. Nặng, nhẹ, gần, xa | [PhET: Cân bằng](https://phet.colorado.edu/vi/simulations/balancing-act) |
 | 3. Động cơ và bánh răng | [TeachEngineering: động cơ](https://www.teachengineering.org/lessons/view/umo_sensorswork_lesson02), [VEX IQ: Mad Box](https://education.vex.com/stemlabs/iq/stem-labs/mad-box/mad-box-preview) |
 | 4. Ra lệnh cho robot | [Code.org: CS Fundamentals](https://code.org/csf) |
 | 5. Dạy robot bằng sao thưởng | [OpenAI: thưởng nhầm](https://openai.com/blog/faulty-reward-functions/) |

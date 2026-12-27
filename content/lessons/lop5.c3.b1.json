@@ -1,0 +1,111 @@
+{
+ "id": "lop5.c3.b1",
+ "title": "Cái gì làm robot cử động?",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "TeachEngineering: What Is a Motor and How Does a Rotation Sensor Work?",
+   "url": "https://www.teachengineering.org/lessons/view/umo_sensorswork_lesson02"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Quạt điện, máy giặt và robot đều có chung một thứ để quay được. Đó là gì?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "motors",
+    "alt": "Ba động cơ của robot"
+   },
+   "options": [
+    "Bánh xe",
+    "Lò xo",
+    "Động cơ điện"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Động cơ điện có ở khắp nơi trong nhà em.",
+    "wrong": "Thứ này nằm bên trong, có điện là quay."
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Động cơ điện nhận điện vào. Nó biến điện thành gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Chuyển động quay",
+    "Nước lạnh",
+    "Giấy"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Điện đi vào, trục của động cơ quay. Khớp robot nối với trục đó nên quay theo.",
+    "wrong": "Nghĩ tới cánh quạt khi em bật công tắc."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Bánh xe quay 1 vòng thì xe đi được 20 cm. Kéo số vòng để xe đi đúng 100 cm.",
+   "widget": {
+    "type": "relation",
+    "input": {
+     "label": "Số vòng quay",
+     "unit": "vòng",
+     "from": 1,
+     "min": 1,
+     "max": 8,
+     "step": 1
+    },
+    "output": {
+     "label": "Quãng đường",
+     "unit": "cm",
+     "factor": 20,
+     "power": 1,
+     "digits": 0
+    },
+    "limit": {
+     "value": 100,
+     "label": "Đích 100 cm"
+    }
+   },
+   "answer": {
+    "min": 5,
+    "max": 5
+   },
+   "feedback": {
+    "correct": "5 vòng, mỗi vòng 20 cm, là 100 cm.",
+    "wrong": "Xe chưa tới đích. Cho bánh xe quay thêm.",
+    "tooLow": "Xe chưa tới đích. Cho bánh xe quay thêm.",
+    "tooHigh": "Xe chạy quá đích rồi. Bớt vòng quay đi."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Robot làm sao biết khớp của nó đã quay được bao nhiêu?",
+   "widget": {
+    "type": "image",
+    "src": "sensors",
+    "alt": "Các cảm biến của robot"
+   },
+   "options": [
+    "Có cảm biến đo góc trong động cơ",
+    "Nó cúi xuống nhìn",
+    "Nó đoán bừa"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Trong động cơ của robot có cảm biến đếm góc quay.",
+    "wrong": "Nhớ lại bài đầu tiên: bộ phận nào của robot dùng để đo?"
+   }
+  }
+ ]
+}

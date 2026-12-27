@@ -17,6 +17,7 @@
     "build:review": "npm run build:review -w web",
     "review": "npm run build:review && npm run review -w web",
     "check:content": "node content/validate.mjs",
+    "content:print": "node tools/print-content.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"packages/{contracts,scoring,lab2d}/src/*.test.*\" \"apps/web/src/**/*.test.ts\" \"tools/*.test.ts\"",
     "test:build": "node --test apps/web/tests/build.test.ts apps/web/tests/browser.test.ts",

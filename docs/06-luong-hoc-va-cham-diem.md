@@ -6,8 +6,8 @@
 stateDiagram-v2
   [*] --> ChuaTraLoi
   ChuaTraLoi --> DaChon: chọn hoặc kéo
-  ChuaTraLoi --> GoiY: Em chưa biết/Mình chưa biết
-  DaChon --> GoiY: Em chưa biết/Mình chưa biết
+  ChuaTraLoi --> GoiY: xin gợi ý
+  DaChon --> GoiY: xin gợi ý
   GoiY --> ChuaTraLoi: Thử lại
   DaChon --> Dung: Kiểm tra, đúng
   DaChon --> Sai: Kiểm tra, sai
@@ -43,6 +43,10 @@ Chi tiết dễ sai:
 Bài kế tiếp mở khi bài trước xong. Bài đã mở thì không bao giờ khóa lại. Nếu máy chủ chấm lại và bài thực hành còn 0 sao, bài đó về trạng thái chưa xong, còn các bài phía sau vẫn mở.
 
 `next` trong `Progress` là bài chưa xong đầu tiên theo thứ tự lộ trình. Nút Học tiếp luôn dẫn tới `next`, đúng bước đang dở.
+
+## Chuỗi ngày học
+
+Một ngày được tính khi có ít nhất một câu lý thuyết trả lời đúng hoặc một bài thực hành đã nộp, theo giờ Việt Nam. Chuỗi là số ngày liền nhau tính tới hôm nay. Hôm nay chưa học thì chuỗi tới hôm qua vẫn còn; nghỉ trọn một ngày thì bắt đầu lại từ 0. Chuỗi không cộng điểm, không so với bạn khác, và không nhắc nhở kiểu dọa mất chuỗi.
 
 ## Sao của bài thực hành
 

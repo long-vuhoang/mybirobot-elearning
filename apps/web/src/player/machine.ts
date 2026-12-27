@@ -1,5 +1,6 @@
 /** Máy trạng thái của trình phát bài lý thuyết, theo bảng trong docs/06. Hàm thuần, không biết gì về React hay mạng. */
 import type { Step } from 'contracts';
+import { sliderOf } from 'contracts/slider';
 
 export type Status = 'idle' | 'correct' | 'wrong' | 'hint';
 export interface PlayerState {
@@ -21,11 +22,7 @@ export interface Feedback { tone: 'ok' | 'retry' | 'hint'; title: 'correct' | 'g
 /** Câu trả lời bằng cách kéo tới một khoảng, không phải bằng cách chọn. */
 export const answersByDragging = (step: Step): boolean => 'min' in step.answer;
 
-function startValue({ widget }: Step): number {
-  if (widget.type === 'armSlider') return widget.fromCm;
-  if (widget.type === 'armAngle') return widget.fromDeg;
-  return 0;
-}
+const startValue = ({ widget }: Step): number => sliderOf(widget)?.from ?? 0;
 
 export function openStep(steps: Step[], index: number): PlayerState {
   const safe = Math.max(0, Math.min(index, steps.length - 1));
@@ -36,7 +33,8 @@ export const answerOf = (step: Step, state: PlayerState): number | null =>
   answersByDragging(step) ? (state.moved ? state.value : null) : state.choice;
 
 export function isCorrect(step: Step, answer: number): boolean {
-  return 'min' in step.answer ? answer >= step.answer.min && answer <= step.answer.max : answer === step.answer.choice;
+  // Thanh kéo có bước lẻ như 0,05 nên chừa một chút sai số làm tròn.
+  return 'min' in step.answer ? answer >= step.answer.min - 1e-9 && answer <= step.answer.max + 1e-9 : answer === step.answer.choice;
 }
 
 /** Xong bước này chưa: đã đúng, hoặc là câu đoán đã kiểm tra. */

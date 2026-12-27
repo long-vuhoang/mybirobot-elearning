@@ -1,0 +1,40 @@
+{
+ "id": "thcs.c3.b4",
+ "title": "Tự sửa đường đi",
+ "kind": "lab3d",
+ "sources": [],
+ "sdkLesson": "2.5",
+ "task": "Robot này đi bị lệch. Ghép vòng lặp để nó tự nhìn cờ, tự sửa hướng và tới đích.",
+ "stars": [
+  [
+   {
+    "rule": "sdkChecks"
+   }
+  ],
+  [
+   {
+    "rule": "passesWithGoals",
+    "goals": [
+     {
+      "x": 1.4,
+      "y": -0.8,
+      "radius": 0.35
+     },
+     {
+      "x": 1,
+      "y": 1,
+      "radius": 0.35
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "rule": "passesWithFaults",
+    "faults": {
+     "delayMs": 20
+    }
+   }
+  ]
+ ]
+}

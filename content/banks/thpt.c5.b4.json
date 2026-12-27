@@ -1,0 +1,328 @@
+{
+ "id": "thpt.c5.b4",
+ "title": "Ôn chương 5",
+ "kind": "review",
+ "sources": [],
+ "bank": [
+  {
+   "id": "q01",
+   "title": "Policy của MyBipedal nhận bao nhiêu số ở mỗi khung quan sát?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "10",
+    "42",
+    "420"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Mạng ước lượng vận tốc nhận 10 khung, tức là 420 số.",
+    "wrong": "Mạng ước lượng vận tốc nhận 10 khung, tức là 420 số."
+   },
+   "lessonId": "thpt.c5.b1"
+  },
+  {
+   "id": "q02",
+   "title": "Hướng trọng lực khi robot đứng thẳng, viết theo hệ trục của thân, là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "(0, 0, −1)",
+    "(1, 0, 0)",
+    "(0, 0, 1)"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Trục z hướng lên, trọng lực hướng xuống.",
+    "wrong": "Trục z hướng lên, trọng lực hướng xuống."
+   },
+   "lessonId": "thpt.c5.b1"
+  },
+  {
+   "id": "q03",
+   "title": "Đầu ra của policy được nhân 0,25 rồi cộng tư thế đứng. Đầu ra bằng 0 nghĩa là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Tắt động cơ",
+    "Giữ tư thế đứng",
+    "Mọi khớp về 0°"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Policy chỉ học phần chênh so với tư thế đứng.",
+    "wrong": "Policy chỉ học phần chênh so với tư thế đứng."
+   },
+   "lessonId": "thpt.c5.b1"
+  },
+  {
+   "id": "q04",
+   "title": "Đổi chỗ hai nhóm số trong 42 quan sát thì sao?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Robot ngã, dù chương trình không báo lỗi",
+    "Chương trình báo lỗi ngay",
+    "Không ảnh hưởng"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Mạng chỉ thấy các con số, không biết tên của chúng.",
+    "wrong": "Mạng chỉ thấy các con số, không biết tên của chúng."
+   },
+   "lessonId": "thpt.c5.b1"
+  },
+  {
+   "id": "q05",
+   "title": "Lệnh vận tốc tối đa của MyBipedal là 0,5 m/s. Trong 10 giây, robot đi được nhiều nhất bao xa?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "0,5 m",
+    "5 m",
+    "50 m"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "0,5 × 10 = 5 m, thực tế thường ngắn hơn một chút.",
+    "wrong": "0,5 × 10 = 5 m, thực tế thường ngắn hơn một chút."
+   },
+   "lessonId": "thpt.c5.b1"
+  },
+  {
+   "id": "q06",
+   "title": "Policy chạy 50 Hz, vòng giữ khớp chạy 1.000 Hz. Vì sao khác nhau?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Do lỗi cấu hình",
+    "Giữ khớp cần phản ứng nhanh hơn ra quyết định",
+    "Policy quá đơn giản"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "PD chạy dày để khớp êm, policy chạy thưa vì tính toán nặng.",
+    "wrong": "PD chạy dày để khớp êm, policy chạy thưa vì tính toán nặng."
+   },
+   "lessonId": "thpt.c5.b1"
+  },
+  {
+   "id": "q07",
+   "title": "Mỗi mức chạy 10 seed, ngã 7 lần. Tỉ lệ không ngã là bao nhiêu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "7%",
+    "30%",
+    "70%"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "3 trên 10 lần không ngã.",
+    "wrong": "3 trên 10 lần không ngã."
+   },
+   "lessonId": "thpt.c5.b2"
+  },
+  {
+   "id": "q08",
+   "title": "Vì sao phải quét nhiều mức thay vì thử một mức?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Để chạy lâu hơn",
+    "Để có nhiều ảnh",
+    "Để biết policy hỏng từ đâu"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Ngưỡng hỏng cho biết còn bao nhiêu dư địa ngoài đời.",
+    "wrong": "Ngưỡng hỏng cho biết còn bao nhiêu dư địa ngoài đời."
+   },
+   "lessonId": "thpt.c5.b2"
+  },
+  {
+   "id": "q09",
+   "title": "walk-default không ngã ở độ trễ 10 ms, nhưng ở 30 ms thì ngã cả 10 lần. Nên ưu tiên gì khi ra robot thật?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Đo và giảm độ trễ của hệ thống",
+    "Tăng chiều cao bước",
+    "Sơn lại robot"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Độ trễ là điểm yếu nhất của policy này.",
+    "wrong": "Độ trễ là điểm yếu nhất của policy này."
+   },
+   "lessonId": "thpt.c5.b2"
+  },
+  {
+   "id": "q10",
+   "title": "Kết luận nào viết đúng cách?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Policy rất tốt",
+    "Với độ bám từ 0,2 trở lên, 10 trên 10 lần không ngã",
+    "Tôi nghĩ là ổn"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Có điều kiện, có số lần thử, có kết quả.",
+    "wrong": "Có điều kiện, có số lần thử, có kết quả."
+   },
+   "lessonId": "thpt.c5.b2"
+  },
+  {
+   "id": "q11",
+   "title": "Đeo thêm 6 kg vẫn không ngã trong mô phỏng. Ngoài đời có chắc không?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Chắc chắn sẽ ngã",
+    "Chưa chắc, mô phỏng không giống hệt đời thật",
+    "Chắc chắn"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Vị trí đeo, động cơ nóng, sàn không phẳng đều có thể làm khác đi.",
+    "wrong": "Vị trí đeo, động cơ nóng, sàn không phẳng đều có thể làm khác đi."
+   },
+   "lessonId": "thpt.c5.b2"
+  },
+  {
+   "id": "q12",
+   "title": "Đổi ngẫu nhiên ma sát và khối lượng trong lúc train để làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Mạng nhỏ hơn",
+    "Policy quen với nhiều điều kiện",
+    "Train nhanh hơn"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Đời thật khi đó chỉ là một trong nhiều trường hợp đã gặp.",
+    "wrong": "Đời thật khi đó chỉ là một trong nhiều trường hợp đã gặp."
+   },
+   "lessonId": "thpt.c5.b2"
+  },
+  {
+   "id": "q13",
+   "title": "Lần đầu chạy policy mới trên robot thật thì đặt robot ở đâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Ngoài đường",
+    "Treo trên giá, chân không chạm đất",
+    "Trên bàn cao"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Chân đạp vào không khí thì sai dấu hay sai góc cũng chưa gây ngã.",
+    "wrong": "Chân đạp vào không khí thì sai dấu hay sai góc cũng chưa gây ngã."
+   },
+   "lessonId": "thpt.c5.b3"
+  },
+  {
+   "id": "q14",
+   "title": "Robot có hai lỗi ẩn. Nên tìm thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Viết lại toàn bộ",
+    "Cô lập từng nhóm: cảm biến, khớp, độ trễ",
+    "Đổi ngẫu nhiên tới khi hết lỗi"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Mỗi phép thử nên loại được một nhóm nguyên nhân.",
+    "wrong": "Mỗi phép thử nên loại được một nhóm nguyên nhân."
+   },
+   "lessonId": "thpt.c5.b3"
+  },
+  {
+   "id": "q15",
+   "title": "Báo cáo đồ án cần có gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Triệu chứng, phép thử, số liệu, kết luận",
+    "Chỉ ảnh robot",
+    "Chỉ kết luận"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Người đọc phải làm lại được phép thử của bạn.",
+    "wrong": "Người đọc phải làm lại được phép thử của bạn."
+   },
+   "lessonId": "thpt.c5.b3"
+  },
+  {
+   "id": "q16",
+   "title": "Robot thật rung nhẹ ở khớp gối, trong mô phỏng thì không. Nghi ngờ gì trước?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Tên của policy",
+    "Độ trễ và ma sát thật khác mô phỏng",
+    "Màu của gối"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Độ trễ làm phần hãm tác động sai lúc, nên khớp dễ rung.",
+    "wrong": "Độ trễ làm phần hãm tác động sai lúc, nên khớp dễ rung."
+   },
+   "lessonId": "thpt.c5.b3"
+  }
+ ]
+}

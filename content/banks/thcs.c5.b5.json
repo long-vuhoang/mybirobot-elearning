@@ -1,0 +1,328 @@
+{
+ "id": "thcs.c5.b5",
+ "title": "Ôn chương 5",
+ "kind": "review",
+ "sources": [],
+ "bank": [
+  {
+   "id": "q01",
+   "title": "Phần thưởng trong việc dạy robot là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Con số cho biết lần thử tốt tới đâu",
+    "Thời gian nghỉ",
+    "Viên kẹo cho robot"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Robot tìm cách làm con số này lớn nhất.",
+    "wrong": "Robot tìm cách làm con số này lớn nhất."
+   },
+   "lessonId": "thcs.c5.b1"
+  },
+  {
+   "id": "q02",
+   "title": "Thưởng 3 điểm mỗi mét, trừ 10 điểm nếu ngã. Đi 5 m không ngã được mấy điểm?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "5",
+    "15",
+    "25"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "3 × 5 = 15, không ngã nên không bị trừ.",
+    "wrong": "3 × 5 = 15, không ngã nên không bị trừ."
+   },
+   "lessonId": "thcs.c5.b1"
+  },
+  {
+   "id": "q03",
+   "title": "Robot chỉ đứng im để khỏi bị trừ điểm. Nên sửa thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Phạt nặng hơn nữa",
+    "Bỏ thưởng đi xa",
+    "Giảm mức phạt hoặc tăng thưởng đi xa"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Đứng im đang là cách có lợi nhất. Phải làm cho việc đi có lợi hơn.",
+    "wrong": "Đứng im đang là cách có lợi nhất. Phải làm cho việc đi có lợi hơn."
+   },
+   "lessonId": "thcs.c5.b1"
+  },
+  {
+   "id": "q04",
+   "title": "Chỉ thưởng tốc độ, không phạt gì. Robot dễ học kiểu đi nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Lao thật nhanh, rung lắc mạnh",
+    "Đi chậm và êm",
+    "Đứng yên"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Không ai trừ điểm rung lắc nên robot không cần tránh.",
+    "wrong": "Không ai trừ điểm rung lắc nên robot không cần tránh."
+   },
+   "lessonId": "thcs.c5.b1"
+  },
+  {
+   "id": "q05",
+   "title": "Hai cách đi được 12 và 9 điểm. Robot sẽ chọn cách nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Cách 9 điểm",
+    "Cách 12 điểm",
+    "Chọn bừa"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Robot luôn nghiêng về phía nhiều điểm hơn.",
+    "wrong": "Robot luôn nghiêng về phía nhiều điểm hơn."
+   },
+   "lessonId": "thcs.c5.b1"
+  },
+  {
+   "id": "q06",
+   "title": "Động cơ con lắc yếu hơn trọng lực. Nó lên đỉnh bằng cách nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Đu qua lại để tích đà",
+    "Chờ gió",
+    "Đẩy thẳng một mạch"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Mỗi lần đu, động cơ thêm một chút năng lượng.",
+    "wrong": "Mỗi lần đu, động cơ thêm một chút năng lượng."
+   },
+   "lessonId": "thcs.c5.b2"
+  },
+  {
+   "id": "q07",
+   "title": "Trong bài con lắc, thưởng nhiều cho việc quay nhanh thì được gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Con lắc đứng yên ở đỉnh",
+    "Con lắc quay tít, không chịu dừng",
+    "Con lắc nằm im"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Nó làm đúng điều được thưởng.",
+    "wrong": "Nó làm đúng điều được thưởng."
+   },
+   "lessonId": "thcs.c5.b2"
+  },
+  {
+   "id": "q08",
+   "title": "Phạt nhẹ việc dùng nhiều lực để làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Con lắc nặng hơn",
+    "Con lắc quay nhanh hơn",
+    "Con lắc đứng vững mà đỡ tốn sức"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Mức phạt nhỏ khiến nó chọn cách tiết kiệm hơn.",
+    "wrong": "Mức phạt nhỏ khiến nó chọn cách tiết kiệm hơn."
+   },
+   "lessonId": "thcs.c5.b2"
+  },
+  {
+   "id": "q09",
+   "title": "Đường cong học đi lên rồi đi ngang. Điều đó nghĩa là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Máy bị treo",
+    "Robot đã học gần hết mức có thể",
+    "Robot quên hết"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Tập thêm cũng không khá hơn nhiều nếu giữ nguyên phần thưởng.",
+    "wrong": "Tập thêm cũng không khá hơn nhiều nếu giữ nguyên phần thưởng."
+   },
+   "lessonId": "thcs.c5.b2"
+  },
+  {
+   "id": "q10",
+   "title": "Thí nghiệm tốt thì mỗi lần nên đổi mấy thứ?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Một thứ",
+    "Hai thứ",
+    "Càng nhiều càng tốt"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Đổi một thứ thì biết chắc thứ đó gây ra kết quả.",
+    "wrong": "Đổi một thứ thì biết chắc thứ đó gây ra kết quả."
+   },
+   "lessonId": "thcs.c5.b3"
+  },
+  {
+   "id": "q11",
+   "title": "Robot không ngã ở độ bám 0,2 nhưng ngã ở 0,1. Ngưỡng nằm ở đâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Dưới 0,1",
+    "Giữa 0,1 và 0,2",
+    "Trên 0,2"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Muốn biết rõ hơn thì thử thêm các mức ở giữa.",
+    "wrong": "Muốn biết rõ hơn thì thử thêm các mức ở giữa."
+   },
+   "lessonId": "thcs.c5.b3"
+  },
+  {
+   "id": "q12",
+   "title": "Chạy một lần thấy robot không ngã. Đã kết luận là an toàn được chưa?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Không cần chạy lần nào",
+    "Chưa, cần chạy nhiều lần",
+    "Được rồi"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Có thể lần đó may mắn. Mười lần cho kết quả đáng tin hơn.",
+    "wrong": "Có thể lần đó may mắn. Mười lần cho kết quả đáng tin hơn."
+   },
+   "lessonId": "thcs.c5.b3"
+  },
+  {
+   "id": "q13",
+   "title": "Giảm độ cứng khớp còn 50% thì robot dễ bị gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Khớp võng xuống rồi ngã",
+    "Đi nhanh gấp đôi",
+    "Không thay đổi"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Khớp mềm quá thì không đỡ nổi thân.",
+    "wrong": "Khớp mềm quá thì không đỡ nổi thân."
+   },
+   "lessonId": "thcs.c5.b3"
+  },
+  {
+   "id": "q14",
+   "title": "Robot đi lệch sang trái. Đó là triệu chứng hay nguyên nhân?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Không phải cả hai",
+    "Nguyên nhân",
+    "Triệu chứng"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Nguyên nhân có thể là khớp lệch gốc hoặc một động cơ yếu.",
+    "wrong": "Nguyên nhân có thể là khớp lệch gốc hoặc một động cơ yếu."
+   },
+   "lessonId": "thcs.c5.b4"
+  },
+  {
+   "id": "q15",
+   "title": "Bác sĩ robot nên làm gì trước khi thay động cơ?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Thay hết cho nhanh",
+    "Đo và thử từng giả thuyết",
+    "Tắt robot đi"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Mỗi phép thử loại bớt một nguyên nhân.",
+    "wrong": "Mỗi phép thử loại bớt một nguyên nhân."
+   },
+   "lessonId": "thcs.c5.b4"
+  },
+  {
+   "id": "q16",
+   "title": "Kết luận nào có bằng chứng?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Chắc là gối trái",
+    "Gối trái lệch, vì chỉnh lại gối trái thì đi thẳng",
+    "Gối trái trông hơi lạ"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Có thay đổi, có kết quả đo, mới là bằng chứng.",
+    "wrong": "Có thay đổi, có kết quả đo, mới là bằng chứng."
+   },
+   "lessonId": "thcs.c5.b4"
+  }
+ ]
+}

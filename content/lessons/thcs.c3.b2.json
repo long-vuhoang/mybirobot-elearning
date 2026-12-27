@@ -1,0 +1,134 @@
+{
+ "id": "thcs.c3.b2",
+ "title": "Robot cảm thấy gì?",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "Mybipedal-deploy: cấu hình robot thật",
+   "url": "https://github.com/long-vuhoang/Mybipedal-deploy"
+  },
+  {
+   "title": "TeachEngineering: Are We Like Robots?",
+   "url": "https://www.teachengineering.org/lessons/view/umo_robots_less"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Nhắm mắt và đứng yên, em vẫn biết mình đang nghiêng. Nhờ đâu?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "sensors",
+    "alt": "Các cảm biến của robot"
+   },
+   "options": [
+    "Tai trong và cảm giác ở chân",
+    "Nhờ mắt",
+    "Nhờ tóc"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Tai trong báo cho não biết đầu nghiêng hay xoay.",
+    "wrong": "Mắt đã nhắm rồi. Bộ phận nào còn lại báo cho não?"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Robot có IMU, cảm biến đo độ nghiêng và tốc độ xoay của thân. Nó giống bộ phận nào của em?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Tai trong",
+    "Mắt",
+    "Bắp chân"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Nhờ IMU, robot biết mình sắp ngã dù không có camera.",
+    "wrong": "Bộ phận nào giúp em biết mình nghiêng khi nhắm mắt?"
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Bộ não của MyBipedal ra quyết định 50 lần mỗi giây. Kéo tới thời gian vừa đủ cho 20 quyết định.",
+   "widget": {
+    "type": "relation",
+    "input": {
+     "label": "Thời gian",
+     "unit": "giây",
+     "from": 0.1,
+     "min": 0,
+     "max": 1,
+     "step": 0.1
+    },
+    "output": {
+     "label": "Số quyết định",
+     "unit": "lần",
+     "factor": 50,
+     "power": 1,
+     "digits": 0
+    },
+    "limit": {
+     "value": 20,
+     "label": "20 quyết định"
+    }
+   },
+   "answer": {
+    "min": 0.4,
+    "max": 0.4
+   },
+   "feedback": {
+    "correct": "Trong 0,4 giây, gần bằng một cái chớp mắt, robot đã quyết định 20 lần.",
+    "wrong": "Chưa đủ 20 lần. Cho thêm thời gian.",
+    "tooLow": "Chưa đủ 20 lần. Cho thêm thời gian.",
+    "tooHigh": "Nhiều hơn 20 lần rồi. Bớt thời gian lại."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Động cơ được chỉnh 1.000 lần mỗi giây, còn quyết định mới có 50 lần. Giữa hai quyết định, động cơ được chỉnh mấy lần?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "20 lần",
+    "50 lần",
+    "950 lần"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "1.000 ÷ 50 = 20 lần. Quyết định thì thưa, còn giữ khớp thì phải rất dày.",
+    "wrong": "Chia số lần chỉnh cho số quyết định trong một giây."
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Robot đứng vững nhờ một vòng lặp. Thứ tự nào đúng?",
+   "widget": {
+    "type": "image",
+    "src": "loop",
+    "alt": "Hai mũi tên nối thành vòng tròn"
+   },
+   "options": [
+    "So với đích, sửa, đo một lần rồi thôi",
+    "Đo, so với đích, sửa, lặp lại",
+    "Sửa, đo, nghỉ"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Vòng lặp này gọi là phản hồi. Dừng đo là robot ngã.",
+    "wrong": "Muốn sửa đúng thì phải biết mình đang lệch bao nhiêu."
+   }
+  }
+ ]
+}

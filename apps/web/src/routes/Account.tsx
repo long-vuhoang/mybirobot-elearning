@@ -1,7 +1,8 @@
 import type { Me, Settings } from 'contracts';
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Button, Field } from 'ui';
-import { useChangePassword, useLogout, useSaveSettings } from '../data/index.tsx';
+import { chime } from '../celebrate.ts';
+import { useChangePassword, useLogout, useSaveSettings, useVoice } from '../data/index.tsx';
 import { TEXT } from '../text.ts';
 
 const TABS = ['account', 'screen'] as const;
@@ -26,14 +27,14 @@ export function Account({ me }: { me: Me }) {
 }
 
 function Profile({ me }: { me: Me }) {
-  const logout = useLogout();
+  const logout = useLogout(), voice = useVoice();
   const rows = [[TEXT.fullName, me.displayName], [TEXT.classLabel, me.class?.name ?? ''], [TEXT.school, me.school.name], [TEXT.username, me.username]];
   return (
     <>
       <section>
-        <h1>{TEXT.accountTitle}</h1>
+        <h1>{TEXT.accountTitle(voice)}</h1>
         <dl>{rows.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
-        <p className="muted small">{TEXT.accountNote}</p>
+        <p className="muted small">{TEXT.accountNote(voice)}</p>
       </section>
       <hr />
       <PasswordForm />
@@ -59,11 +60,12 @@ function PasswordForm() {
 }
 
 function ScreenSettings({ settings }: { settings: Settings }) {
-  const save = useSaveSettings();
+  const save = useSaveSettings(), voice = useVoice();
   const groups: { key: keyof Settings; hue: number; name: string; note: string; options: [string, Partial<Settings>][] }[] = [
     { key: 'theme', hue: 2, name: TEXT.theme, note: TEXT.themeNote, options: [[TEXT.dark, { theme: 'dark' }], [TEXT.light, { theme: 'light' }]] },
     { key: 'textSize', hue: 3, name: TEXT.textSize, note: TEXT.textSizeNote, options: [[TEXT.normal, { textSize: 'normal' }], [TEXT.large, { textSize: 'large' }]] },
-    { key: 'motion', hue: 5, name: TEXT.motion, note: TEXT.motionNote, options: [[TEXT.full, { motion: 'full' }], [TEXT.reduced, { motion: 'reduced' }]] },
+    { key: 'motion', hue: 5, name: TEXT.motion, note: TEXT.motionNote(voice), options: [[TEXT.full, { motion: 'full' }], [TEXT.reduced, { motion: 'reduced' }]] },
+    { key: 'sound', hue: 1, name: TEXT.sound, note: TEXT.soundNote, options: [[TEXT.on, { sound: 'on' }], [TEXT.off, { sound: 'off' }]] },
   ];
   return (
     <section>
@@ -71,7 +73,7 @@ function ScreenSettings({ settings }: { settings: Settings }) {
       {groups.map(({ key, hue, name, note, options }) => (
         <div key={key} className="setting" data-hue={hue}>
           <div><strong>{name}</strong><p className="muted small">{note}</p></div>
-          <div role="group" aria-label={name}>{options.map(([label, change]) => <button key={label} type="button" aria-pressed={settings[key] === change[key]} onClick={() => save.mutate(change)}>{label}</button>)}</div>
+          <div role="group" aria-label={name}>{options.map(([label, change]) => <button key={label} type="button" aria-pressed={settings[key] === change[key]} onClick={() => { save.mutate(change); if (change.sound === 'on') chime(); }}>{label}</button>)}</div>
         </div>
       ))}
     </section>

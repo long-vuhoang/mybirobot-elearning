@@ -1,6 +1,7 @@
 /** Dữ liệu cho các màn: nội dung tĩnh và API, đều qua bộ nhớ đệm của React Query. */
-import type { Course, Level, Me, Settings, StepAttempt, TheoryLesson } from 'contracts';
+import type { Course, Level, Me, Progress, Settings, StepAttempt, TheoryLesson } from 'contracts';
 import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { VOICES, type Voice } from '../text.ts';
 import { visibleCourse } from './course.ts';
 import { createFakeApi } from './fake.ts';
 
@@ -27,6 +28,9 @@ const meQuery = { queryKey: ['me'], queryFn: () => api.me() };
 const progressQuery = { queryKey: ['progress'], queryFn: () => api.progress() };
 
 export const useMe = () => useQuery(meQuery);
+/** Cách xưng hô theo cấp học của học sinh đang đăng nhập. */
+export const useVoice = (): Voice => VOICES[useMe().data?.class?.level ?? 'thcs'];
+export const useProgress = () => useQuery(progressQuery).data;
 export const useLesson = (id: string) => useQuery(lessonQuery(id));
 /** Tải sẵn bài kế tiếp để bấm Học tiếp là vào ngay. */
 export const prefetchLesson = (id: string): Promise<void> => queryClient.prefetchQuery(lessonQuery(id));
@@ -64,9 +68,13 @@ export function useSaveSettings() {
   });
 }
 
-export const sendAttempt = (lessonId: string, attempt: StepAttempt): void => { void api.sendAttempts(lessonId, [attempt]); };
+export async function sendAttempt(lessonId: string, attempt: StepAttempt): Promise<void> {
+  await api.sendAttempts(lessonId, [attempt]);
+  // Câu đúng đầu tiên trong ngày làm chuỗi ngày học dài thêm.
+  if (attempt.correct && !queryClient.getQueryData<Progress>(progressQuery.queryKey)?.streak.today) await queryClient.invalidateQueries(progressQuery);
+}
 export function saveStep(lessonId: string, stepIndex: number): void {
-  queryClient.setQueryData<Awaited<ReturnType<typeof api.progress>>>(['progress'], (progress) =>
+  queryClient.setQueryData<Progress>(['progress'], (progress) =>
     progress?.next?.lessonId === lessonId ? { ...progress, next: { ...progress.next, stepIndex } } : progress);
   void api.saveStep(lessonId, stepIndex);
 }

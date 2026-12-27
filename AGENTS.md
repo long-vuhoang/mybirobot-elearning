@@ -1,16 +1,15 @@
 # MyBiRobot Học: knowledge để dựng web
 
-Bạn là AI được giao dựng web học robot humanoid cho học sinh lớp 5, THCS và THPT. Tài liệu này là kiến trúc đã chốt, không phải mã nguồn của web. Đọc hết phần này trước khi viết dòng code đầu tiên.
+Bạn là AI được giao dựng web và soạn bài học robot humanoid cho học sinh lớp 5-THCS và THPT. Tài liệu này là kiến trúc đã chốt, không phải mã nguồn của web. Đọc hết phần này trước khi viết dòng code đầu tiên.
 
 ## Bạn dựng gì
 
-Khung web: đăng nhập, trang chủ, lộ trình, trình phát bài lý thuyết, phòng thực hành 2D, phòng thực hành 3D nối với `mybirobot_sdk`, màn kiểm định policy, bài ôn, tính điểm, tài khoản, và phần cho giáo viên.
+Khung web: đăng nhập, trang chủ, lộ trình, trình phát bài lý thuyết, phòng thực hành 2D , phòng thực hành 3D nối với `mybirobot_sdk`, màn kiểm định policy, bài ôn, tính điểm, tài khoản, và phần cho giáo viên. Chủ dự án cũng giao bạn soạn nội dung bài học, để trong tệp JSON theo khuôn ở `docs/04`.
 
 ## Bạn không dựng gì
 
-- Nội dung bài học. Web nhận nội dung qua tệp JSON theo một khuôn cố định. Người khác soạn.
 - Policy. Dự án cung cấp sau. Web chỉ có chỗ cắm.
-- Bài mới trong SDK, điều khiển robot thật, học sinh nộp policy, bảng xếp hạng, XP, chuỗi ngày học, thanh toán.
+- Bài mới trong SDK, điều khiển robot thật, học sinh nộp policy, bảng xếp hạng, XP, thanh toán.
 
 ## Thứ tự đọc
 
@@ -43,15 +42,15 @@ Bạn cần thêm kho `mybirobot_sdk` do dự án đưa riêng. Nó không nằm
 
 ## Luật không được phá
 
-1. Khi hai chỗ nói khác nhau, theo thứ tự: `docs/01`, `reference/contracts.ts`, các tệp `docs` còn lại, ảnh màn hình, mã nguồn màn mẫu.
-2. Không viết nội dung bài học để lấp chỗ trống. Bài chưa có nội dung thì ẩn cả chương chứa nó.
+1. Khi hai chỗ nói khác nhau, theo thứ tự: `docs/01`, `packages/contracts/src/types.ts`, các tệp `docs` còn lại, ảnh màn hình, mã nguồn màn mẫu.
+2. Bài lý thuyết phải dựa trên nguồn có thật và ghi vào `sources`, không viết cho có để lấp chỗ trống. Bài chưa có nội dung thì ẩn cả chương chứa nó.
 3. Không sửa trực tiếp trong các gói của SDK. Việc cần SDK đổi thì ghi vào `SDK-CHANGES.md` và chờ duyệt.
 4. Code học sinh chỉ chạy trong Worker riêng ở trình duyệt, và trong tiến trình cách ly ở máy chủ. Không bao giờ chạy trong trang chính hay trong tiến trình API.
 5. Điểm chính thức luôn do máy chủ tính lại. Số trình duyệt gửi lên chỉ để hiện tạm.
 6. Đáp án của bài ôn chương không được gửi xuống trình duyệt.
 7. Không chấm điểm bằng phần thưởng do học sinh viết. Chấm bằng thước đo riêng.
 8. Lớp 5 không bao giờ thấy điểm số.
-9. Màn học không có gì ngoài bài học: không thông báo, không quảng bá, không số đếm người học.
+9. Màn học không có gì ngoài bài học: không thông báo, không quảng bá, không số đếm người học, không chuỗi ngày học. Tiếng ting ting khi đúng là phản hồi của bài nên được phép.
 10. Màn nào ghi "chưa có thiết kế" thì ghép từ thành phần có sẵn, gửi ảnh cho người duyệt, được duyệt mới làm tiếp.
 
 ## Cách làm việc

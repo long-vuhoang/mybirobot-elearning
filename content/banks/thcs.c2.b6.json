@@ -1,0 +1,328 @@
+{
+ "id": "thcs.c2.b6",
+ "title": "Ôn chương 2",
+ "kind": "review",
+ "sources": [],
+ "bank": [
+  {
+   "id": "q01",
+   "title": "Mô-men của lực phụ thuộc vào những gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Chỉ độ lớn lực",
+    "Độ lớn lực và cánh tay đòn",
+    "Màu của vật"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "M = F × d: đổi một trong hai là mô-men đổi.",
+    "wrong": "M = F × d: đổi một trong hai là mô-men đổi."
+   },
+   "lessonId": "thcs.c2.b1"
+  },
+  {
+   "id": "q02",
+   "title": "Đẩy cửa bằng lực 20 N, cách bản lề 0,8 m. Mô-men là bao nhiêu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "16 N·m",
+    "25 N·m",
+    "160 N·m"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "20 × 0,8 = 16 N·m.",
+    "wrong": "20 × 0,8 = 16 N·m."
+   },
+   "lessonId": "thcs.c2.b1"
+  },
+  {
+   "id": "q03",
+   "title": "Ốc quá chặt, tay em không đủ sức. Cách nào giúp được?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Dùng cờ lê ngắn hơn",
+    "Dùng cờ lê dài hơn",
+    "Nắm sát con ốc"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Cánh tay đòn dài hơn thì cùng lực cho mô-men lớn hơn.",
+    "wrong": "Cánh tay đòn dài hơn thì cùng lực cho mô-men lớn hơn."
+   },
+   "lessonId": "thcs.c2.b1"
+  },
+  {
+   "id": "q04",
+   "title": "Bên trái đòn bẩy: 4 kg cách trục 10 cm. Bên phải: 1 kg cách trục bao xa thì cân bằng?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "4 cm",
+    "10 cm",
+    "40 cm"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Nhẹ bằng một phần tư thì phải ở xa gấp bốn.",
+    "wrong": "Nhẹ bằng một phần tư thì phải ở xa gấp bốn."
+   },
+   "lessonId": "thcs.c2.b1"
+  },
+  {
+   "id": "q05",
+   "title": "Vật 3 kg nặng 30 N, cách khuỷu 0,2 m. Mô-men ở khuỷu là bao nhiêu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "6 N·m",
+    "15 N·m",
+    "150 N·m"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "30 × 0,2 = 6 N·m.",
+    "wrong": "30 × 0,2 = 6 N·m."
+   },
+   "lessonId": "thcs.c2.b2"
+  },
+  {
+   "id": "q06",
+   "title": "Khuỷu giữ được tối đa 5 N·m. Vật 2 kg nặng 20 N để xa nhất bao nhiêu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "10 cm",
+    "25 cm",
+    "40 cm"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "5 ÷ 20 = 0,25 m.",
+    "wrong": "5 ÷ 20 = 0,25 m."
+   },
+   "lessonId": "thcs.c2.b2"
+  },
+  {
+   "id": "q07",
+   "title": "Vật giữ nguyên, em đưa nó lại gần khuỷu còn một nửa. Mô-men thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Không đổi",
+    "Còn một nửa",
+    "Gấp đôi"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Mô-men tỉ lệ với khoảng cách.",
+    "wrong": "Mô-men tỉ lệ với khoảng cách."
+   },
+   "lessonId": "thcs.c2.b2"
+  },
+  {
+   "id": "q08",
+   "title": "MyBipedal dùng loại động cơ 17 N·m ở đâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Khớp xoay chân",
+    "Cảm biến",
+    "Khớp hông đá chân và dạng chân"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Hông phải nâng cả chân nên cần loại khỏe nhất.",
+    "wrong": "Hông phải nâng cả chân nên cần loại khỏe nhất."
+   },
+   "lessonId": "thcs.c2.b3"
+  },
+  {
+   "id": "q09",
+   "title": "Khớp cần 5 N·m. Trong ba loại 6, 14 và 17 N·m, chọn loại nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "6 N·m",
+    "14 N·m",
+    "17 N·m"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Loại 6 đã đủ và nhẹ nhất.",
+    "wrong": "Loại 6 đã đủ và nhẹ nhất."
+   },
+   "lessonId": "thcs.c2.b3"
+  },
+  {
+   "id": "q10",
+   "title": "Lắp động cơ nặng hơn ở cổ chân thì khớp hông thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Không ảnh hưởng",
+    "Phải gắng sức hơn",
+    "Nhẹ việc hơn"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Cổ chân ở xa hông nên thêm chút khối lượng là hông mệt hơn nhiều.",
+    "wrong": "Cổ chân ở xa hông nên thêm chút khối lượng là hông mệt hơn nhiều."
+   },
+   "lessonId": "thcs.c2.b3"
+  },
+  {
+   "id": "q11",
+   "title": "Bánh 20 răng kéo bánh 40 răng. Tỉ số truyền là bao nhiêu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "0,5",
+    "2",
+    "20"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "40 ÷ 20 = 2.",
+    "wrong": "40 ÷ 20 = 2."
+   },
+   "lessonId": "thcs.c2.b4"
+  },
+  {
+   "id": "q12",
+   "title": "Tỉ số truyền bằng 4, động cơ cho 1,5 N·m. Đầu ra được bao nhiêu, bỏ qua ma sát?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "0,375 N·m",
+    "5,5 N·m",
+    "6 N·m"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "1,5 × 4 = 6 N·m.",
+    "wrong": "1,5 × 4 = 6 N·m."
+   },
+   "lessonId": "thcs.c2.b4"
+  },
+  {
+   "id": "q13",
+   "title": "Tỉ số truyền bằng 3, động cơ quay 90 vòng/phút. Đầu ra quay bao nhiêu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "30 vòng/phút",
+    "90 vòng/phút",
+    "270 vòng/phút"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "90 ÷ 3 = 30.",
+    "wrong": "90 ÷ 3 = 30."
+   },
+   "lessonId": "thcs.c2.b4"
+  },
+  {
+   "id": "q14",
+   "title": "Muốn khớp quay nhanh gấp đôi mà giữ nguyên động cơ thì đổi tỉ số truyền thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Giữ nguyên",
+    "Giảm còn một nửa",
+    "Tăng gấp đôi"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Tỉ số nhỏ hơn thì nhanh hơn nhưng yếu hơn.",
+    "wrong": "Tỉ số nhỏ hơn thì nhanh hơn nhưng yếu hơn."
+   },
+   "lessonId": "thcs.c2.b4"
+  },
+  {
+   "id": "q15",
+   "title": "Nâng khay bằng hai tay, một tay lên nhanh hơn. Chuyện gì xảy ra?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Khay nghiêng và đồ trượt xuống",
+    "Khay vẫn phẳng",
+    "Khay nhẹ đi"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Hai tay phải đi cùng nhịp thì khay mới phẳng.",
+    "wrong": "Hai tay phải đi cùng nhịp thì khay mới phẳng."
+   },
+   "lessonId": "thcs.c2.b5"
+  },
+  {
+   "id": "q16",
+   "title": "Khay nặng 0,6 kg được hai tay chia đều. Mỗi tay đỡ bao nhiêu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "0,3 kg",
+    "0,6 kg",
+    "1,2 kg"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Chia đôi khối lượng, nên mỗi khớp cũng nhẹ việc hơn.",
+    "wrong": "Chia đôi khối lượng, nên mỗi khớp cũng nhẹ việc hơn."
+   },
+   "lessonId": "thcs.c2.b5"
+  }
+ ]
+}

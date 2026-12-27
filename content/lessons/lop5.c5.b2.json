@@ -1,0 +1,123 @@
+{
+ "id": "lop5.c5.b2",
+ "title": "Thưởng gì thì được nấy",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "OpenAI: Faulty reward functions in the wild",
+   "url": "https://openai.com/blog/faulty-reward-functions/"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Mỗi lần em bé cất một món đồ chơi thì được một viên kẹo. Muốn thật nhiều kẹo, em bé có thể làm gì?",
+   "guess": true,
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Bày ra rồi cất lại mãi",
+    "Cất một lần rồi đi chơi",
+    "Đi ngủ"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Em bé làm đúng điều được thưởng, nhưng phòng vẫn bừa.",
+    "wrong": "Kẹo được tính cho mỗi lần cất, không tính phòng có gọn hay không."
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Máy chơi đua thuyền, cứ đâm trúng mục tiêu là có điểm. Theo em, nó học được cách gì?",
+   "widget": {
+    "type": "image",
+    "src": "loop",
+    "alt": "Hai mũi tên nối thành vòng tròn"
+   },
+   "options": [
+    "Về đích thật nhanh",
+    "Chạy vòng quanh để đâm mãi",
+    "Đứng yên"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Chuyện này có thật. Chiếc thuyền cứ quay vòng, không chịu về đích, mà điểm vẫn rất cao.",
+    "wrong": "Điểm có từ việc đâm mục tiêu, không phải từ việc về đích."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Kéo thêm sao cho việc về đích, tới khi chạy thẳng về đích được nhiều sao nhất.",
+   "widget": {
+    "type": "score",
+    "terms": [
+     {
+      "label": "Về đích",
+      "weight": 0
+     },
+     {
+      "label": "Đâm mục tiêu",
+      "weight": 1
+     }
+    ],
+    "rows": [
+     {
+      "label": "Chạy thẳng về đích",
+      "values": [
+       1,
+       2
+      ]
+     },
+     {
+      "label": "Quay vòng để đâm",
+      "values": [
+       0,
+       8
+      ]
+     }
+    ],
+    "adjust": 0,
+    "from": 0,
+    "min": 0,
+    "max": 10,
+    "step": 1
+   },
+   "answer": {
+    "min": 7,
+    "max": 10
+   },
+   "feedback": {
+    "correct": "Giờ về đích mới đáng giá nhất, nên thuyền sẽ về đích.",
+    "wrong": "Quay vòng vẫn được nhiều sao hơn. Thêm sao cho việc về đích.",
+    "tooLow": "Quay vòng vẫn được nhiều sao hơn. Thêm sao cho việc về đích.",
+    "tooHigh": "Thêm sao cho việc về đích."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Em muốn robot đi tới lá cờ mà không ngã. Nên thưởng khi nào?",
+   "widget": {
+    "type": "image",
+    "src": "flag",
+    "alt": "Lá cờ đích"
+   },
+   "options": [
+    "Khi chân cử động thật nhiều",
+    "Khi tới gần cờ và vẫn đứng vững",
+    "Khi robot kêu thật to"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Thưởng đúng điều em muốn thì robot mới học đúng.",
+    "wrong": "Hãy nghĩ xem điều em thật sự muốn là gì."
+   }
+  }
+ ]
+}

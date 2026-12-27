@@ -1,0 +1,17 @@
+{
+ "id": "lop5.c1.b4",
+ "title": "Robot chào bạn",
+ "kind": "lab3d",
+ "sources": [],
+ "sdkLesson": "T1",
+ "task": "Cho robot vẫy tay chào em. Thử tay trái, tay phải, rồi cả hai tay.",
+ "stars": [
+  [
+   {
+    "rule": "sdkChecks"
+   }
+  ],
+  [],
+  []
+ ]
+}

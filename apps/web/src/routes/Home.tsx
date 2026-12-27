@@ -1,9 +1,10 @@
-import type { Chapter, Course, Level, LessonRef, Me, Progress } from 'contracts';
+import type { Chapter, Course, Level, LessonRef, Me, Progress, Streak } from 'contracts';
 import { useEffect, useState } from 'react';
 import { CourseBar, Icon } from 'ui';
 import { Link } from 'wouter';
 import { doneIn, findLesson, hueOf, lessonsOf, shortName } from '../data/course.ts';
-import { prefetchLesson, useCourse } from '../data/index.tsx';
+import { prefetchLesson, useCourse, useVoice } from '../data/index.tsx';
+import { dayOf, weekdaysTo } from '../data/streak.ts';
 import { pictureUrl } from '../pictures.ts';
 import { LoadFailed, Notice } from '../Shell.tsx';
 import { TEXT } from '../text.ts';
@@ -19,17 +20,27 @@ export function Home({ me, level }: { me: Me; level: Level }) {
   if (!data.course.chapters.length) return <Notice title={TEXT.noCourse} note={TEXT.noCourseNote} />;
   return (
     <main className="home scalable">
-      <section><h1>{TEXT.hello(shortName(me.displayName))}</h1><CurrentLesson {...data} kid={level === 'lop5'} /></section>
+      <section><div className="hello"><h1>{TEXT.hello(shortName(me.displayName))}</h1><StreakWeek streak={data.progress.streak} /></div><CurrentLesson {...data} kid={level === 'lop5'} /></section>
       <Chapters {...data} />
     </main>
   );
 }
 
+function StreakWeek({ streak: { days, today, week } }: { streak: Streak }) {
+  const weekdays = weekdaysTo(dayOf(new Date()));
+  return (
+    <div className="streak-week">
+      <div><strong>{days ? TEXT.streak(days) : TEXT.streakNone}</strong><p className="muted small">{today ? TEXT.streakToday : days ? TEXT.streakWaiting : TEXT.streakStart}</p></div>
+      <ol>{week.map((studied, i) => <li key={i} data-lit={studied || undefined} aria-current={i === 6 ? 'date' : undefined}><Icon name="flame" size={22} /><span aria-hidden="true">{TEXT.weekDays[weekdays[i]!]}</span><span className="sr-only">{TEXT.weekDays[weekdays[i]!]}: {studied ? TEXT.studied : TEXT.notStudied}</span></li>)}</ol>
+    </div>
+  );
+}
+
 function CurrentLesson({ course, progress, kid }: { course: Course; progress: Progress; kid: boolean }) {
-  const { next } = progress, found = findLesson(course, next?.lessonId);
+  const voice = useVoice(), { next } = progress, found = findLesson(course, next?.lessonId);
   const ready = found?.lesson.kind === 'theory' && found.lesson.status === 'ready' ? found.lesson.id : null;
   useEffect(() => { if (ready) void prefetchLesson(ready); }, [ready]);
-  if (!found || !next) return <div className="card current" data-hue="1"><h2>{TEXT.allDone}</h2></div>;
+  if (!found || !next) return <div className="card current" data-hue="1"><h2>{TEXT.allDone(voice)}</h2></div>;
   const { chapter, chapterIndex, lesson } = found;
   return (
     <div className="card current" data-hue={hueOf(chapterIndex)} data-kid={kid || undefined}>
@@ -52,12 +63,12 @@ function CurrentLesson({ course, progress, kid }: { course: Course; progress: Pr
 
 function Chapters({ course, progress }: { course: Course; progress: Progress }) {
   const currentIndex = findLesson(course, progress.next?.lessonId)?.chapterIndex ?? -1;
-  const [filter, setFilter] = useState<Filter>('all'), [open, setOpen] = useState(currentIndex);
+  const voice = useVoice(), [filter, setFilter] = useState<Filter>('all'), [open, setOpen] = useState(currentIndex);
   const all = lessonsOf(course), done = all.filter((lesson) => progress.lessons[lesson.id]?.status === 'done').length;
   return (
     <section>
       <div className="chapters-head">
-        <h2>{TEXT.yourPath}</h2>
+        <h2>{TEXT.yourPath(voice)}</h2>
         <div role="group" aria-label={TEXT.filterLabel} className="filters">
           {FILTERS.map((id) => <button key={id} type="button" data-kind={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>{TEXT.filters[id]}</button>)}
         </div>

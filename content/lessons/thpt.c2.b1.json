@@ -1,0 +1,152 @@
+{
+ "id": "thpt.c2.b1",
+ "title": "Bộ điều khiển PD",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "Modern Robotics, mục 11.2 đến 11.4: điều khiển PD",
+   "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/page/4"
+  },
+  {
+   "title": "Mybipedal-deploy: cấu hình robot thật",
+   "url": "https://github.com/long-vuhoang/Mybipedal-deploy"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Khớp chỉ có mô-men kéo về đích, τ = Kp·(θđích − θ), không ma sát. Khớp sẽ chuyển động thế nào?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "spring",
+    "alt": "Một chiếc lò xo"
+   },
+   "options": [
+    "Dao động mãi quanh đích",
+    "Quay mãi một chiều",
+    "Dừng ngay tại đích"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Tới đích thì khớp đang có vận tốc nên vọt qua, rồi bị kéo ngược lại, cứ thế mãi.",
+    "wrong": "Khi tới đúng đích, mô-men bằng 0. Vận tốc lúc đó có bằng 0 không?"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Giữ Kd = 2 và tăng Kp từ 20 lên 160. Đáp ứng thay đổi thế nào?",
+   "widget": {
+    "type": "spring",
+    "adjust": "kp",
+    "fixed": 2,
+    "targetDeg": 30,
+    "loadNm": 0,
+    "from": 20,
+    "min": 20,
+    "max": 160,
+    "step": 20
+   },
+   "options": [
+    "Nhanh hơn và không vọt quá",
+    "Chậm hơn và êm hơn",
+    "Tới đích nhanh hơn nhưng vọt quá nhiều hơn"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Tăng Kp mà không tăng Kd thì tỉ số giảm chấn nhỏ đi.",
+    "wrong": "Theo dõi cùng lúc hai thứ: thời điểm chạm đích và số Vọt quá."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Kp = 80. Tìm Kd nhỏ nhất để khớp không còn vọt quá đích.",
+   "widget": {
+    "type": "spring",
+    "adjust": "kd",
+    "fixed": 80,
+    "targetDeg": 30,
+    "loadNm": 0,
+    "from": 0,
+    "min": 0,
+    "max": 8,
+    "step": 0.5
+   },
+   "answer": {
+    "min": 4,
+    "max": 4
+   },
+   "feedback": {
+    "correct": "Kd = 4 là giảm chấn tới hạn của khớp này: nhanh nhất mà không vọt quá.",
+    "wrong": "Khớp vẫn còn vọt quá một chút. Tăng Kd.",
+    "tooLow": "Khớp vẫn còn vọt quá một chút. Tăng Kd.",
+    "tooHigh": "Không vọt quá, nhưng về đích chậm hơn mức cần. Giảm Kd."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Kp = 80, Kd = 2,3. Khớp còn cách đích 0,1 rad và đang tiến về đích với 1 rad/s. Mô-men là bao nhiêu?",
+   "widget": {
+    "type": "formula",
+    "terms": [
+     {
+      "symbol": "τ",
+      "meaning": "N·m",
+      "quantity": "torque"
+     },
+     {
+      "symbol": "="
+     },
+     {
+      "symbol": "Kp·e",
+      "meaning": "kéo về đích"
+     },
+     {
+      "symbol": "−"
+     },
+     {
+      "symbol": "Kd·ω",
+      "meaning": "hãm"
+     }
+    ]
+   },
+   "options": [
+    "5,7 N·m",
+    "8 N·m",
+    "10,3 N·m"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "80 × 0,1 − 2,3 × 1 = 5,7 N·m.",
+    "wrong": "Tính phần kéo về đích, rồi trừ phần hãm."
+   }
+  },
+  {
+   "id": "s5",
+   "title": "PD không bù trọng lực. Khớp gối với Kp = 80 phải đỡ 4 N·m thì lệch bao nhiêu khi đứng yên?",
+   "widget": {
+    "type": "image",
+    "src": "leg",
+    "alt": "Một chân của robot"
+   },
+   "options": [
+    "0,05 rad",
+    "0,5 rad",
+    "20 rad"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "4 ÷ 80 = 0,05 rad, khoảng 2,9°. Đây là sai số tĩnh, tăng Kp thì giảm nhưng không hết.",
+    "wrong": "Khi đứng yên, Kp·e phải đúng bằng tải."
+   }
+  }
+ ]
+}

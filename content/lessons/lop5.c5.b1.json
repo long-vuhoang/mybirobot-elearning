@@ -1,0 +1,102 @@
+{
+ "id": "lop5.c5.b1",
+ "title": "Thử, sai, thử lại",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "Hugging Face Deep RL, bài 1: khung học tăng cường",
+   "url": "https://huggingface.co/learn/deep-rl-course/unit1/rl-framework"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Em tập đi xe đạp. Vì sao càng tập càng ít ngã?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "loop",
+    "alt": "Hai mũi tên nối thành vòng tròn"
+   },
+   "options": [
+    "Vì xe đạp tự học",
+    "Mỗi lần ngã em biết thêm cách tránh",
+    "Vì may mắn"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Thử, sai, nhớ lại, rồi thử cách tốt hơn. Robot cũng học như vậy.",
+    "wrong": "Sau mỗi lần ngã, trong đầu em có gì khác trước?"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Robot đi từ ô đầu tới ngôi sao, tập nhiều lượt. Kéo số lượt. Ô nào sáng lên trước?",
+   "widget": {
+    "type": "qline",
+    "cells": 5,
+    "alpha": 0.5,
+    "gamma": 0.9,
+    "maxRuns": 10,
+    "show": "words"
+   },
+   "options": [
+    "Tất cả cùng lúc",
+    "Ô ngay cạnh ngôi sao",
+    "Ô xuất phát"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Robot nhớ chỗ gần phần thưởng trước, rồi nhớ dần ngược về chỗ xuất phát.",
+    "wrong": "Kéo tới lượt 1 và xem chỉ có ô nào sáng."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Kéo tới khi ô xuất phát cũng sáng. Lúc đó robot đã nhớ hết đường.",
+   "widget": {
+    "type": "qline",
+    "cells": 5,
+    "alpha": 0.5,
+    "gamma": 0.9,
+    "maxRuns": 10,
+    "show": "words"
+   },
+   "answer": {
+    "min": 4,
+    "max": 10
+   },
+   "feedback": {
+    "correct": "Một lần chưa đủ. Robot phải tập nhiều lượt mới nhớ hết đường.",
+    "wrong": "Ô xuất phát vẫn tối. Cho robot tập thêm.",
+    "tooLow": "Ô xuất phát vẫn tối. Cho robot tập thêm.",
+    "tooHigh": "Cho robot tập thêm."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Em dạy robot bước đi. Lúc nào nên tặng sao cho nó?",
+   "widget": {
+    "type": "image",
+    "src": "star",
+    "alt": "Ngôi sao thưởng"
+   },
+   "options": [
+    "Lúc nào cũng tặng",
+    "Khi nó bước mà không ngã",
+    "Khi nó ngã"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Tặng sao đúng lúc thì robot biết việc nào nên làm lại.",
+    "wrong": "Nếu lúc nào cũng có sao, robot có biết việc nào là tốt không?"
+   }
+  }
+ ]
+}

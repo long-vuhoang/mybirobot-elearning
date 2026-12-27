@@ -1,0 +1,49 @@
+{
+ "id": "lop5.c4.b4",
+ "title": "Tới gần thì dừng",
+ "kind": "lab3d",
+ "sources": [],
+ "sdkLesson": "1.5",
+ "task": "Cho robot đi tới khi gần lá cờ thì dừng. Chương trình phải đúng cả khi cờ bị dời chỗ.",
+ "stars": [
+  [
+   {
+    "rule": "sdkChecks"
+   }
+  ],
+  [
+   {
+    "rule": "passesWithGoals",
+    "goals": [
+     {
+      "x": 1.1,
+      "y": 0,
+      "radius": 0.35
+     },
+     {
+      "x": 2,
+      "y": 0,
+      "radius": 0.35
+     }
+    ]
+   }
+  ],
+  [
+   {
+    "rule": "passesWithGoals",
+    "goals": [
+     {
+      "x": 0.8,
+      "y": 0,
+      "radius": 0.35
+     },
+     {
+      "x": 2.4,
+      "y": 0,
+      "radius": 0.35
+     }
+    ]
+   }
+  ]
+ ]
+}

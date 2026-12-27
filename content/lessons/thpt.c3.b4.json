@@ -1,0 +1,140 @@
+{
+ "id": "thpt.c3.b4",
+ "title": "Policy gradient và PPO",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "Hugging Face Deep RL, bài 4: policy gradient",
+   "url": "https://huggingface.co/learn/deep-rl-course/unit4/what-are-policy-based-methods"
+  },
+  {
+   "title": "Hugging Face Deep RL, bài 8: PPO",
+   "url": "https://huggingface.co/learn/deep-rl-course/unit8/clipped-surrogate-objective"
+  },
+  {
+   "title": "mybimanual_isaac_lab: mô phỏng robot hai tay",
+   "url": "https://github.com/long-vuhoang/mybimanual_isaac_lab"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Robot có 42 quan sát. Nếu chia mỗi số thành 10 mức thì bảng Q cần bao nhiêu hàng?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "chart",
+    "alt": "Biểu đồ đường cong học"
+   },
+   "options": [
+    "10 mũ 42 hàng",
+    "420 hàng",
+    "42.000 hàng"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Không máy nào chứa nổi. Vì vậy ta dùng mạng nơ-ron thay cho bảng.",
+    "wrong": "Hai số, mỗi số 10 mức, là 10 × 10 hàng. Ba số thì sao?"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Policy gradient chỉnh mạng thế nào sau khi một hành động cho kết quả tốt hơn mong đợi?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Xóa mạng và học lại",
+    "Giảm xác suất chọn hành động đó",
+    "Tăng xác suất chọn hành động đó"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Policy cho ra xác suất, và ta đẩy xác suất về phía hành động có lợi.",
+    "wrong": "Hành động tốt thì lần sau nên gặp nhiều hơn hay ít hơn?"
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Policy cũ chọn hành động này với xác suất 0,4. Kéo xác suất mới lớn nhất mà tỉ số chưa vượt 1,2.",
+   "widget": {
+    "type": "relation",
+    "input": {
+     "label": "Xác suất mới",
+     "unit": "",
+     "from": 0.4,
+     "min": 0.2,
+     "max": 0.8,
+     "step": 0.04
+    },
+    "output": {
+     "label": "Tỉ số mới ÷ cũ",
+     "unit": "",
+     "factor": 2.5,
+     "power": 1,
+     "digits": 2
+    },
+    "limit": {
+     "value": 1.2,
+     "label": "PPO kẹp ở 1,2"
+    }
+   },
+   "answer": {
+    "min": 0.48,
+    "max": 0.48
+   },
+   "feedback": {
+    "correct": "0,48 ÷ 0,4 = 1,2. Vượt mức này, PPO không thưởng thêm cho việc đi xa hơn.",
+    "wrong": "Tỉ số còn dưới 1,2. Tăng thêm được.",
+    "tooLow": "Tỉ số còn dưới 1,2. Tăng thêm được.",
+    "tooHigh": "Tỉ số đã vượt 1,2. Giảm xuống."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Vì sao PPO không cho policy thay đổi quá nhiều trong một lần cập nhật?",
+   "widget": {
+    "type": "image",
+    "src": "fall",
+    "alt": "Robot đang nghiêng về phía trước"
+   },
+   "options": [
+    "Vì mạng nơ-ron không đổi được",
+    "Một bước quá lớn có thể làm hỏng policy, khó hồi phục",
+    "Để dùng ít điện hơn"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Policy hỏng thì dữ liệu thu về cũng tệ, nên rất khó tự học lại.",
+    "wrong": "Dữ liệu cho lần học sau lấy từ chính policy vừa cập nhật."
+   }
+  },
+  {
+   "id": "s5",
+   "title": "MyBimanual luyện trong 4.096 môi trường mô phỏng cùng lúc. Để làm gì?",
+   "widget": {
+    "type": "image",
+    "src": "arms",
+    "alt": "Robot hai tay MyBimanual"
+   },
+   "options": [
+    "Để có 4.096 policy khác nhau",
+    "Để robot thật chạy nhanh hơn",
+    "Gom thật nhiều kinh nghiệm cho mỗi lần cập nhật"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "PPO chỉ học từ dữ liệu của policy hiện tại, nên cần gom nhanh và nhiều.",
+    "wrong": "Mỗi lần cập nhật cần dữ liệu mới. Làm sao có nhanh?"
+   }
+  }
+ ]
+}

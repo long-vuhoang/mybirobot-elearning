@@ -1,0 +1,145 @@
+{
+ "id": "thcs.c4.b2",
+ "title": "Con lắc ngược",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "MIT Underactuated Robotics, chương 2: con lắc",
+   "url": "https://underactuated.mit.edu/pend.html"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Giữ cây gậy thẳng đứng trên lòng bàn tay. Gậy dài hay gậy ngắn dễ hơn?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "pendtilt",
+    "alt": "Con lắc ngược đang nghiêng"
+   },
+   "options": [
+    "Gậy dài",
+    "Gậy ngắn",
+    "Như nhau"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Gậy dài ngã chậm hơn, nên tay em kịp di chuyển để đỡ.",
+    "wrong": "Thử với cây chổi và với cây bút chì."
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Kéo chiều dài gậy từ 0,25 m lên 1 m, tức là gấp bốn. Thời gian ngã gấp mấy lần?",
+   "widget": {
+    "type": "relation",
+    "input": {
+     "label": "Chiều dài gậy",
+     "unit": "m",
+     "from": 0.25,
+     "min": 0.25,
+     "max": 2,
+     "step": 0.25
+    },
+    "output": {
+     "label": "Thời gian ngã",
+     "unit": "giây",
+     "factor": 1.162,
+     "power": 0.5,
+     "digits": 2
+    }
+   },
+   "options": [
+    "Gấp bốn",
+    "Gấp đôi",
+    "Không đổi"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Từ 0,58 lên 1,16 giây. Dài gấp bốn thì ngã chậm gấp đôi.",
+    "wrong": "Đọc thời gian ngã ở 0,25 m và ở 1 m, rồi chia cho nhau."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Tay em cần 1 giây để kịp đỡ gậy. Tìm cây gậy ngắn nhất mà em vẫn giữ được.",
+   "widget": {
+    "type": "relation",
+    "input": {
+     "label": "Chiều dài gậy",
+     "unit": "m",
+     "from": 0.25,
+     "min": 0.25,
+     "max": 2,
+     "step": 0.25
+    },
+    "output": {
+     "label": "Thời gian ngã",
+     "unit": "giây",
+     "factor": 1.162,
+     "power": 0.5,
+     "digits": 2
+    },
+    "limit": {
+     "value": 1,
+     "label": "Tay cần 1 giây"
+    }
+   },
+   "answer": {
+    "min": 0.75,
+    "max": 0.75
+   },
+   "feedback": {
+    "correct": "Gậy 0,75 m ngã trong 1,01 giây, vừa kịp.",
+    "wrong": "Gậy ngã trước khi tay kịp đỡ. Chọn gậy dài hơn.",
+    "tooLow": "Gậy ngã trước khi tay kịp đỡ. Chọn gậy dài hơn.",
+    "tooHigh": "Giữ được, nhưng vẫn còn cây ngắn hơn mà đủ."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Gậy dựng đúng thẳng đứng thì có thể đứng yên. Chạm rất nhẹ vào thì sao?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Gậy đứng yên ở chỗ mới",
+    "Gậy lệch ngày càng xa",
+    "Gậy tự về thẳng đứng"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Đây là cân bằng không bền: lệch một chút là trọng lực kéo lệch thêm.",
+    "wrong": "So với con lắc treo xuống: chạm nhẹ thì nó làm gì?"
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Robot hai chân giống con lắc ngược. Khi sắp ngã về trước, nó nên làm gì?",
+   "widget": {
+    "type": "image",
+    "src": "robot",
+    "alt": "Robot hai chân MyBipedal"
+   },
+   "options": [
+    "Đứng yên",
+    "Bước chân ra trước để đón",
+    "Nhấc cả hai chân"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Bước ra trước là dời chỗ đỡ tới dưới trọng tâm, như tay em chạy theo cây gậy.",
+    "wrong": "Khi gậy nghiêng về trước, tay em di chuyển về phía nào?"
+   }
+  }
+ ]
+}

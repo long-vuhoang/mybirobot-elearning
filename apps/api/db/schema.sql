@@ -26,7 +26,7 @@ create table users (
   display_name text not null,
   password_hash text not null,                         -- Argon2id
   must_change_password boolean not null default true,
-  settings jsonb not null default '{"theme":"dark","textSize":"normal","motion":"full"}',
+  settings jsonb not null default '{"theme":"dark","textSize":"normal","motion":"full","sound":"on"}',
   disabled_at timestamptz,
   unique (school_id, username),
   check (role <> 'student' or class_id is not null)
@@ -68,6 +68,10 @@ create table step_attempts (
   created_at timestamptz not null default now()
 );
 create index on step_attempts (user_id, lesson_id, step_id, created_at);
+
+-- Chuỗi ngày học không có bảng riêng. Ngày đã học (giờ Việt Nam) lấy từ hai bảng:
+--   select distinct (created_at at time zone 'Asia/Ho_Chi_Minh')::date from step_attempts where user_id = $1 and correct
+--   union select (created_at at time zone 'Asia/Ho_Chi_Minh')::date from submissions where user_id = $1;
 
 -- Bài thực hành đã nộp. Bảng này cũng là hàng đợi của máy chấm.
 create table submissions (

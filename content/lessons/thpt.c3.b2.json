@@ -1,0 +1,139 @@
+{
+ "id": "thpt.c3.b2",
+ "title": "Q-learning",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "Hugging Face Deep RL, bài 2: Q-learning",
+   "url": "https://huggingface.co/learn/deep-rl-course/unit2/q-learning"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Bảng Q có một ô cho mỗi cặp trạng thái và hành động. Con số trong ô cho biết gì?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "chart",
+    "alt": "Biểu đồ đường cong học"
+   },
+   "options": [
+    "Tổng thưởng kỳ vọng nếu làm hành động đó",
+    "Thời gian đã chạy",
+    "Số lần đã ghé qua"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Biết bảng Q thì chọn hành động rất dễ: lấy ô lớn nhất trong hàng.",
+    "wrong": "Con số đó phải giúp chọn hành động tốt."
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Hành lang 5 ô, tới sao được 1 điểm. Kéo tới lượt 1. Những ô nào có giá trị khác 0?",
+   "widget": {
+    "type": "qline",
+    "cells": 5,
+    "alpha": 0.5,
+    "gamma": 0.9,
+    "maxRuns": 10,
+    "show": "numbers"
+   },
+   "options": [
+    "Tất cả các ô",
+    "Chỉ ô xuất phát",
+    "Chỉ ô ngay trước ngôi sao"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Các ô khác chỉ nhìn sang ô kế bên, mà lúc đó ô kế bên vẫn bằng 0.",
+    "wrong": "Kéo thanh về đúng 1 rồi đọc từng ô."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Cần ít nhất mấy lượt để giá trị lan ngược về tới ô xuất phát?",
+   "widget": {
+    "type": "qline",
+    "cells": 5,
+    "alpha": 0.5,
+    "gamma": 0.9,
+    "maxRuns": 10,
+    "show": "numbers"
+   },
+   "answer": {
+    "min": 4,
+    "max": 4
+   },
+   "feedback": {
+    "correct": "Mỗi lượt giá trị lan ngược thêm một ô, nên cần 4 lượt.",
+    "wrong": "Ô xuất phát vẫn bằng 0. Thêm lượt.",
+    "tooLow": "Ô xuất phát vẫn bằng 0. Thêm lượt.",
+    "tooHigh": "Ô xuất phát đã khác 0 từ trước đó. Tìm lượt đầu tiên."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Q = 0,4; α = 0,5; γ = 0,9; phần thưởng 0; Q lớn nhất ở trạng thái sau là 1. Q mới bằng bao nhiêu?",
+   "widget": {
+    "type": "formula",
+    "terms": [
+     {
+      "symbol": "Q",
+      "meaning": "giá trị cũ"
+     },
+     {
+      "symbol": "+"
+     },
+     {
+      "symbol": "α",
+      "meaning": "tốc độ học"
+     },
+     {
+      "symbol": "×"
+     },
+     {
+      "symbol": "(r + γ·Q′ − Q)",
+      "meaning": "sai lệch"
+     }
+    ]
+   },
+   "options": [
+    "0,45",
+    "0,65",
+    "0,9"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "0,4 + 0,5 × (0 + 0,9 × 1 − 0,4) = 0,65.",
+    "wrong": "Tính phần trong ngoặc trước: 0,9 − 0,4."
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Luật ε-greedy với ε = 0,1 làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "10% chọn ô lớn nhất, 90% thử ngẫu nhiên",
+    "10% thử ngẫu nhiên, 90% chọn ô lớn nhất",
+    "Luôn chọn ô lớn nhất"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Thử ngẫu nhiên để tìm đường mới. Lúc đầu ε gần 1, rồi giảm dần khi bảng Q đã đáng tin.",
+    "wrong": "ε là phần dành cho việc khám phá."
+   }
+  }
+ ]
+}

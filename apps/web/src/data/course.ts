@@ -1,9 +1,12 @@
 /** Hàm thuần trên lộ trình, dùng chung cho Trang chủ, Lộ trình và dữ liệu giả. */
-import type { Chapter, Course, LessonRef, Progress } from 'contracts';
+import type { Chapter, Course, LessonKind, LessonRef, Progress } from 'contracts';
 
-/** Bản phát hành ẩn cả chương còn bài chưa có nội dung. Bản phát triển và bản duyệt hiện hết. */
-export function visibleCourse(course: Course, showDrafts: boolean): Course {
-  return showDrafts ? course : { ...course, chapters: course.chapters.filter((chapter) => chapter.lessons.every((lesson) => lesson.status === 'ready')) };
+/** Loại bài web đã có màn để học. Mỗi giai đoạn dựng xong thì thêm loại của giai đoạn đó. */
+export const BUILT_KINDS: readonly LessonKind[] = ['theory'];
+
+/** Bản phát hành ẩn cả chương còn bài chưa có nội dung hoặc chưa có màn để học. Bản phát triển và bản duyệt hiện hết. */
+export function visibleCourse(course: Course, showDrafts: boolean, built = BUILT_KINDS): Course {
+  return showDrafts ? course : { ...course, chapters: course.chapters.filter((chapter) => chapter.lessons.every((lesson) => lesson.status === 'ready' && built.includes(lesson.kind))) };
 }
 
 export const lessonsOf = (course: Course): LessonRef[] => course.chapters.flatMap((chapter) => chapter.lessons);

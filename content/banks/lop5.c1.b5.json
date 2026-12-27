@@ -1,0 +1,328 @@
+{
+ "id": "lop5.c1.b5",
+ "title": "Ôn chương 1",
+ "kind": "review",
+ "sources": [],
+ "bank": [
+  {
+   "id": "q01",
+   "title": "Bộ phận nào của robot làm việc giống cơ bắp của em?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Động cơ",
+    "Pin",
+    "Cảm biến"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Động cơ làm khớp quay, giống cơ kéo xương.",
+    "wrong": "Động cơ làm khớp quay, giống cơ kéo xương."
+   },
+   "lessonId": "lop5.c1.b1"
+  },
+  {
+   "id": "q02",
+   "title": "Bộ phận nào của robot làm việc giống mắt và tai?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Cảm biến",
+    "Động cơ",
+    "Vỏ ngoài"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Cảm biến đo rồi báo tin cho máy tính.",
+    "wrong": "Cảm biến đo rồi báo tin cho máy tính."
+   },
+   "lessonId": "lop5.c1.b1"
+  },
+  {
+   "id": "q03",
+   "title": "Máy tính trong robot giống bộ phận nào của em?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Não",
+    "Xương",
+    "Bàn chân"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Máy tính nhận tin, suy nghĩ rồi ra lệnh.",
+    "wrong": "Máy tính nhận tin, suy nghĩ rồi ra lệnh."
+   },
+   "lessonId": "lop5.c1.b1"
+  },
+  {
+   "id": "q04",
+   "title": "Robot tránh ngã theo thứ tự nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Đo, nghĩ, làm",
+    "Làm, đo, nghĩ",
+    "Nghĩ, làm, đo"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Phải biết chuyện gì đang xảy ra rồi mới nghĩ và làm.",
+    "wrong": "Phải biết chuyện gì đang xảy ra rồi mới nghĩ và làm."
+   },
+   "lessonId": "lop5.c1.b1"
+  },
+  {
+   "id": "q05",
+   "title": "Nếu cảm biến đo độ nghiêng bị hỏng, robot sẽ thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Không biết mình sắp ngã",
+    "Vẫn bình thường",
+    "Đi nhanh hơn"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Không có tin báo về thì máy tính không biết để sửa.",
+    "wrong": "Không có tin báo về thì máy tính không biết để sửa."
+   },
+   "lessonId": "lop5.c1.b1"
+  },
+  {
+   "id": "q06",
+   "title": "Nếu động cơ ở gối bị hỏng, chuyện gì xảy ra?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Gối không tự gập được",
+    "Robot hết pin",
+    "Robot không đo được gì"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Động cơ là thứ làm khớp quay.",
+    "wrong": "Động cơ là thứ làm khớp quay."
+   },
+   "lessonId": "lop5.c1.b1"
+  },
+  {
+   "id": "q07",
+   "title": "Khớp của robot là chỗ nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Chỗ cắm sạc",
+    "Lớp sơn bên ngoài",
+    "Chỗ hai bộ phận nối nhau và quay được"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Nhờ có khớp, chân tay mới gập được.",
+    "wrong": "Nhờ có khớp, chân tay mới gập được."
+   },
+   "lessonId": "lop5.c1.b2"
+  },
+  {
+   "id": "q08",
+   "title": "Gối của robot gập về phía nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Sang bên",
+    "Phía sau",
+    "Phía trước"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Giống đầu gối của em, gối robot chỉ gập ra sau.",
+    "wrong": "Giống đầu gối của em, gối robot chỉ gập ra sau."
+   },
+   "lessonId": "lop5.c1.b2"
+  },
+  {
+   "id": "q09",
+   "title": "Mỗi chân robot có 5 khớp. Hai chân có mấy khớp?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "5",
+    "10",
+    "15"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "5 cộng 5 bằng 10.",
+    "wrong": "5 cộng 5 bằng 10."
+   },
+   "lessonId": "lop5.c1.b2"
+  },
+  {
+   "id": "q10",
+   "title": "Chỗ nào trên người em không phải là khớp?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Giữa cẳng tay",
+    "Khuỷu tay",
+    "Đầu gối"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Giữa cẳng tay là xương thẳng, không gập được.",
+    "wrong": "Giữa cẳng tay là xương thẳng, không gập được."
+   },
+   "lessonId": "lop5.c1.b2"
+  },
+  {
+   "id": "q11",
+   "title": "Robot muốn ngồi xuống thì khớp nào phải gập nhiều?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Khớp gối",
+    "Không khớp nào",
+    "Khớp ngón tay"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Ngồi xuống thì gối gập lại, giống em ngồi xổm.",
+    "wrong": "Ngồi xuống thì gối gập lại, giống em ngồi xổm."
+   },
+   "lessonId": "lop5.c1.b2"
+  },
+  {
+   "id": "q12",
+   "title": "Khối lệnh nào phải đặt đầu tiên?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Chờ",
+    "Khởi động robot",
+    "Đi tới"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Chưa khởi động thì robot không nhận lệnh nào khác.",
+    "wrong": "Chưa khởi động thì robot không nhận lệnh nào khác."
+   },
+   "lessonId": "lop5.c1.b3"
+  },
+  {
+   "id": "q13",
+   "title": "Em cho robot đi khi chưa khởi động. Robot làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Đi bình thường",
+    "Chạy thật nhanh",
+    "Từ chối lệnh"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Robot chỉ nghe lệnh sau khi đã khởi động.",
+    "wrong": "Robot chỉ nghe lệnh sau khi đã khởi động."
+   },
+   "lessonId": "lop5.c1.b3"
+  },
+  {
+   "id": "q14",
+   "title": "Robot chạy các khối lệnh theo thứ tự nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Từ trên xuống dưới",
+    "Ngẫu nhiên",
+    "Từ dưới lên trên"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Khối nằm trên chạy trước, xong mới tới khối dưới.",
+    "wrong": "Khối nằm trên chạy trước, xong mới tới khối dưới."
+   },
+   "lessonId": "lop5.c1.b3"
+  },
+  {
+   "id": "q15",
+   "title": "Khi robot vẫy tay chào, có mấy khớp chuyển động?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Không khớp nào",
+    "Nhiều khớp cùng lúc",
+    "Đúng một khớp"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Một lệnh vẫy tay làm nhiều khớp cử động cùng nhau.",
+    "wrong": "Một lệnh vẫy tay làm nhiều khớp cử động cùng nhau."
+   },
+   "lessonId": "lop5.c1.b4"
+  },
+  {
+   "id": "q16",
+   "title": "Muốn robot vẫy tay trái rồi mới vẫy tay phải, em làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Chỉ dùng một khối",
+    "Đặt khối vẫy phải trên khối vẫy trái",
+    "Đặt khối vẫy trái trên khối vẫy phải"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Khối nào nằm trên thì chạy trước.",
+    "wrong": "Khối nào nằm trên thì chạy trước."
+   },
+   "lessonId": "lop5.c1.b4"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "id": "thcs.c1.b3",
+ "title": "Khớp xoay bao nhiêu?",
+ "kind": "lab3d",
+ "sources": [],
+ "sdkLesson": "2.1",
+ "task": "Robot đang treo trên dây. Cho nó nhấc chân trái: hông −45°, gối −80°.",
+ "stars": [
+  [
+   {
+    "rule": "sdkChecks"
+   }
+  ],
+  [],
+  []
+ ]
+}

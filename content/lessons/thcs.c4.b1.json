@@ -1,0 +1,129 @@
+{
+ "id": "thcs.c4.b1",
+ "title": "Trọng tâm và bàn chân",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "PhET: Cân bằng",
+   "url": "https://phet.colorado.edu/vi/simulations/balancing-act"
+  },
+  {
+   "title": "MIT Underactuated Robotics, chương 2: con lắc",
+   "url": "https://underactuated.mit.edu/pend.html"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Đứng áp lưng và gót chân vào tường, rồi cúi xuống chạm mũi chân. Chuyện gì xảy ra?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "foot",
+    "alt": "Bàn chân của robot"
+   },
+   "options": [
+    "Em bị ngã về phía sau",
+    "Dễ như bình thường",
+    "Em bị ngã về phía trước"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Bình thường khi cúi, mông đưa ra sau để giữ thăng bằng. Tường chặn mất nên em ngã.",
+    "wrong": "Em thử với một bức tường thật, nhớ có bạn đứng đỡ."
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Kéo trọng tâm ra trước từ từ. Robot bắt đầu ngã khi nào?",
+   "widget": {
+    "type": "lean",
+    "footCm": 16,
+    "heightCm": 40,
+    "fromCm": 0,
+    "minCm": -14,
+    "maxCm": 14,
+    "stepCm": 1,
+    "show": "numbers"
+   },
+   "options": [
+    "Ngay khi trọng tâm rời chính giữa",
+    "Khi trọng tâm vượt mép bàn chân",
+    "Khi trọng tâm ra xa 14 cm"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Bàn chân dài 16 cm nên mép trước cách giữa 8 cm. Quá 8 cm là ngã.",
+    "wrong": "Theo dõi số Còn cách mép và xem lúc nào nó hết."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Để an toàn, trọng tâm phải cách mép trước ít nhất 3 cm. Đưa nó ra trước xa nhất có thể.",
+   "widget": {
+    "type": "lean",
+    "footCm": 16,
+    "heightCm": 40,
+    "fromCm": 0,
+    "minCm": -14,
+    "maxCm": 14,
+    "stepCm": 1,
+    "show": "numbers"
+   },
+   "answer": {
+    "min": 5,
+    "max": 5
+   },
+   "feedback": {
+    "correct": "Mép ở 8 cm, trừ 3 cm an toàn, còn 5 cm.",
+    "wrong": "Vẫn còn đưa ra trước thêm được.",
+    "tooLow": "Vẫn còn đưa ra trước thêm được.",
+    "tooHigh": "Còn cách mép chưa tới 3 cm. Kéo lại một chút."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Robot đeo thêm ba lô nặng sau lưng. Trọng tâm chung dời về đâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Về phía sau",
+    "Về phía trước",
+    "Không dời"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Trọng tâm dời về phía có thêm khối lượng. Vì vậy em hay cúi người khi đeo cặp nặng.",
+    "wrong": "Em đeo cặp nặng thì người muốn ngả về phía nào?"
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Lúc MyBipedal nhấc một chân lên để bước, chỗ đỡ của nó còn lại gì?",
+   "widget": {
+    "type": "image",
+    "src": "robot",
+    "alt": "Robot hai chân MyBipedal"
+   },
+   "options": [
+    "Chỉ bàn chân đang chạm đất",
+    "Không còn gì",
+    "Cả hai bàn chân"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Chỗ đỡ nhỏ đi nhiều, nên đi bộ khó hơn đứng yên.",
+    "wrong": "Bàn chân trên không có đỡ được robot không?"
+   }
+  }
+ ]
+}

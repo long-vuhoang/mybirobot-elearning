@@ -1,0 +1,130 @@
+{
+ "id": "thcs.c3.b1",
+ "title": "Lò xo và giảm chấn",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "Modern Robotics, mục 11.2 đến 11.4: điều khiển PD",
+   "url": "https://modernrobotics.northwestern.edu/nu-gm-book-resource/page/4"
+  },
+  {
+   "title": "Mybipedal-deploy: cấu hình robot thật",
+   "url": "https://github.com/long-vuhoang/Mybipedal-deploy"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Khớp robot giữ góc như có lò xo kéo về đích. Lò xo quá mềm thì chuyện gì xảy ra?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "spring",
+    "alt": "Một chiếc lò xo"
+   },
+   "options": [
+    "Khớp quay nhanh hơn",
+    "Khớp cứng đơ",
+    "Khớp võng xuống khi chịu nặng"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Lò xo mềm phải giãn nhiều mới đủ sức đỡ, nên khớp lệch xa đích.",
+    "wrong": "Treo cùng một vật vào dây chun mềm và dây chun cứng thì khác nhau thế nào?"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Khớp đang đỡ vật nặng. Kéo độ cứng Kp từ 20 lên 80. Khớp còn lệch so với đích thế nào?",
+   "widget": {
+    "type": "spring",
+    "adjust": "kp",
+    "fixed": 3,
+    "targetDeg": 30,
+    "loadNm": 4,
+    "from": 20,
+    "min": 20,
+    "max": 120,
+    "step": 10
+   },
+   "options": [
+    "Không đổi",
+    "Lệch nhiều hơn",
+    "Lệch ít đi"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Từ lệch 11,5° còn 2,9°. Cứng hơn thì võng ít hơn.",
+    "wrong": "Đọc số Còn lệch ở Kp 20 rồi ở Kp 80."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Bây giờ khớp vọt quá đích rồi lắc. Tăng độ hãm Kd để vọt quá dưới 1°, nhưng đừng hãm quá tay.",
+   "widget": {
+    "type": "spring",
+    "adjust": "kd",
+    "fixed": 80,
+    "targetDeg": 30,
+    "loadNm": 0,
+    "from": 0,
+    "min": 0,
+    "max": 8,
+    "step": 0.5
+   },
+   "answer": {
+    "min": 3,
+    "max": 5
+   },
+   "feedback": {
+    "correct": "Vừa đủ hãm: khớp tới đích nhanh mà không lắc.",
+    "wrong": "Khớp vẫn vọt quá đích. Tăng Kd thêm.",
+    "tooLow": "Khớp vẫn vọt quá đích. Tăng Kd thêm.",
+    "tooHigh": "Hãm quá tay nên khớp bò về đích rất chậm. Giảm Kd."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Cửa có tay đẩy tự khép êm, không đập vào khung. Bộ phận làm cửa êm giống số nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Kp, độ cứng",
+    "Kd, độ hãm"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Lò xo kéo cửa về là Kp. Bộ phận làm chậm lại là Kd.",
+    "wrong": "Bộ phận đó kéo cửa về, hay làm cửa chậm lại?"
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Trên MyBipedal, Kp ở hông là 80, cổ chân 50, khớp xoay chân 30. Khớp nào cứng nhất?",
+   "widget": {
+    "type": "image",
+    "src": "leg",
+    "alt": "Một chân của robot"
+   },
+   "options": [
+    "Cổ chân",
+    "Hông",
+    "Khớp xoay chân"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Hông phải đỡ nhiều nhất nên cần cứng nhất.",
+    "wrong": "Kp càng lớn thì khớp càng cứng."
+   }
+  }
+ ]
+}

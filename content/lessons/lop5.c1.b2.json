@@ -1,0 +1,109 @@
+{
+ "id": "lop5.c1.b2",
+ "title": "Khớp là gì?",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "TeachEngineering: Are We Like Robots?",
+   "url": "https://www.teachengineering.org/lessons/view/umo_robots_less"
+  },
+  {
+   "title": "Mybipedal-deploy: cấu hình robot thật",
+   "url": "https://github.com/long-vuhoang/Mybipedal-deploy"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Em thử gập đầu gối của mình. Cẳng chân đi về phía nào?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "leg",
+    "alt": "Một chân của robot"
+   },
+   "options": [
+    "Phía nào cũng được",
+    "Chỉ về phía trước",
+    "Chỉ về phía sau"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Đầu gối chỉ gập ra sau. Gối của MyBipedal cũng gập ra sau như vậy.",
+    "wrong": "Em đứng dậy và gập thử một chân xem sao."
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Kéo để gập gối robot. Cái gì đang quay?",
+   "widget": {
+    "type": "joint",
+    "part": "knee",
+    "fromDeg": 0,
+    "minDeg": -90,
+    "maxDeg": 10,
+    "stepDeg": 5,
+    "show": "words"
+   },
+   "options": [
+    "Cẳng chân quay quanh gối",
+    "Cả robot quay tròn",
+    "Đùi dài ra"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Khớp là chỗ hai bộ phận nối với nhau và quay được.",
+    "wrong": "Nhìn xem phần nào đứng yên, phần nào chuyển động."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Gập gối cho cẳng chân trùng với hình màu cam.",
+   "widget": {
+    "type": "joint",
+    "part": "knee",
+    "fromDeg": 0,
+    "minDeg": -90,
+    "maxDeg": 10,
+    "stepDeg": 5,
+    "ghostDeg": -60,
+    "show": "words"
+   },
+   "answer": {
+    "min": -65,
+    "max": -55
+   },
+   "feedback": {
+    "correct": "Trùng rồi. Mỗi tư thế của robot là các khớp dừng ở đúng góc của mình.",
+    "wrong": "Gập hơi quá rồi. Duỗi ra một chút.",
+    "tooLow": "Gập hơi quá rồi. Duỗi ra một chút.",
+    "tooHigh": "Chưa đủ. Kéo cho cẳng chân gập ra sau thêm."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Mỗi chân MyBipedal có 5 khớp. Cả hai chân có bao nhiêu khớp?",
+   "widget": {
+    "type": "image",
+    "src": "robot",
+    "alt": "Robot hai chân MyBipedal"
+   },
+   "options": [
+    "5 khớp",
+    "7 khớp",
+    "10 khớp"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "5 khớp bên trái và 5 khớp bên phải là 10 khớp.",
+    "wrong": "Robot có hai chân giống hệt nhau. Cộng số khớp của hai chân lại."
+   }
+  }
+ ]
+}

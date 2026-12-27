@@ -14,6 +14,8 @@ Kiểu dữ liệu nằm trong `reference/contracts.ts`, lược đồ bảng tr
 | `review_attempts` | Mỗi lần ôn chương: 8 câu được chọn, câu trả lời, số câu đúng |
 | `audit_log` | Việc giáo viên và quản trị đã làm |
 
+Chuỗi ngày học cũng không lưu thành cột. Tính từ ngày của `step_attempts` có câu đúng và của `submissions`, câu truy vấn ở `apps/api/db/schema.sql`.
+
 Điểm chương không lưu thành cột. Tính từ `review_attempts` (lần có nhiều câu đúng nhất) và `lesson_progress.best_stars` bằng `packages/scoring`, để đổi công thức không phải sửa dữ liệu.
 
 Mã bài như `thcs.c2.b2` không được đổi sau khi phát hành, vì tiến độ của học sinh gắn với nó. Đổi tên bài thì được. Thêm bài vào giữa chương thì dùng mã mới, không đánh số lại.
@@ -27,7 +29,7 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `POST /auth/login` | Mọi người | Nhận `schoolCode`, `username`, `password`. Đặt cookie, trả `Me` |
 | `POST /auth/logout` | Đã đăng nhập | Xóa phiên |
 | `GET /me` | Đã đăng nhập | `Me` |
-| `PATCH /me/settings` | Đã đăng nhập | Nền, cỡ chữ, chuyển động |
+| `PATCH /me/settings` | Đã đăng nhập | Nền, cỡ chữ, chuyển động, âm thanh |
 | `POST /me/password` | Đã đăng nhập | Mật khẩu cũ và mới, tối thiểu 8 ký tự. Hủy các phiên khác |
 | `GET /me/progress` | Học sinh | `Progress`, đủ để vẽ Trang chủ và Lộ trình |
 | `PUT /me/lessons/:id/step` | Học sinh | Lưu bước đang dở |

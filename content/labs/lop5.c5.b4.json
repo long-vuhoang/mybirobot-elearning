@@ -1,0 +1,17 @@
+{
+ "id": "lop5.c5.b4",
+ "title": "Điều gì làm robot ngã?",
+ "kind": "lab3d",
+ "sources": [],
+ "sdkLesson": "1.6",
+ "task": "Đoán xem điều gì làm robot ngã. Rồi kéo từng thanh trượt và chạy lại để kiểm tra.",
+ "stars": [
+  [
+   {
+    "rule": "sdkChecks"
+   }
+  ],
+  [],
+  []
+ ]
+}

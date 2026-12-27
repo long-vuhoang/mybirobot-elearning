@@ -1,0 +1,127 @@
+{
+ "id": "thcs.c1.b2",
+ "title": "Góc dương, góc âm",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "Modern Robotics (Lynch, Park), chương 2",
+   "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics"
+  },
+  {
+   "title": "Mybipedal-deploy: cấu hình robot thật",
+   "url": "https://github.com/long-vuhoang/Mybipedal-deploy"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Đưa đùi ra trước 45° và đưa ra sau 45°. Robot có hiểu hai lệnh này là một không?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "leg",
+    "alt": "Một chân của robot"
+   },
+   "options": [
+    "Không, một góc dương, một góc âm",
+    "Có, vì đều là 45°"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Dấu cộng hay trừ cho biết quay về phía nào.",
+    "wrong": "Nếu cùng ghi 45 thì robot biết quay về phía nào?"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Kéo khớp hông của MyBipedal. Đưa đùi ra trước thì góc mang dấu gì?",
+   "widget": {
+    "type": "joint",
+    "part": "hip",
+    "fromDeg": 0,
+    "minDeg": -90,
+    "maxDeg": 90,
+    "stepDeg": 5,
+    "show": "numbers"
+   },
+   "options": [
+    "Dấu âm",
+    "Luôn bằng 0",
+    "Dấu dương"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Với robot này, hông ra trước là góc âm. Mỗi robot có quy ước riêng, phải tra trước khi ra lệnh.",
+    "wrong": "Kéo cho đùi hướng về phía trước rồi đọc số."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Đặt khớp gối ở góc −80°.",
+   "widget": {
+    "type": "joint",
+    "part": "knee",
+    "fromDeg": 0,
+    "minDeg": -90,
+    "maxDeg": 10,
+    "stepDeg": 5,
+    "ghostDeg": -80,
+    "show": "numbers"
+   },
+   "answer": {
+    "min": -80,
+    "max": -80
+   },
+   "feedback": {
+    "correct": "Đúng −80°. Gối gập ra sau nên góc mang dấu âm.",
+    "wrong": "Quá −80° rồi. Duỗi gối ra một chút.",
+    "tooLow": "Quá −80° rồi. Duỗi gối ra một chút.",
+    "tooHigh": "Chưa tới. Gập gối thêm về phía sau."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Gối MyBipedal quay được từ −90° tới 14°. Lệnh nào nằm ngoài giới hạn?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "−120°",
+    "−80°",
+    "10°"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Lệnh −120° vượt giới hạn, nên phần mềm chỉ cho gối dừng ở −90°.",
+    "wrong": "Số nào nhỏ hơn −90 hoặc lớn hơn 14?"
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Khi đứng, MyBipedal gập hông 11°, gối 29°, cổ chân 17°. Vì sao nó không duỗi thẳng chân?",
+   "widget": {
+    "type": "image",
+    "src": "robot",
+    "alt": "Robot hai chân MyBipedal"
+   },
+   "options": [
+    "Gối hơi gập thì nhún được khi có va chạm",
+    "Để robot cao hơn",
+    "Vì khớp không về được 0°"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Gối hơi gập cho chân nhún lên xuống, giống như em khuỵu gối khi nhảy xuống đất.",
+    "wrong": "Em nhảy từ bậc thềm xuống với chân thẳng đơ thì thấy thế nào?"
+   }
+  }
+ ]
+}

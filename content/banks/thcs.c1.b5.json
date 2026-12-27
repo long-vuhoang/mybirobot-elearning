@@ -1,0 +1,328 @@
+{
+ "id": "thcs.c1.b5",
+ "title": "Ôn chương 1",
+ "kind": "review",
+ "sources": [],
+ "bank": [
+  {
+   "id": "q01",
+   "title": "Bậc tự do của robot là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Tốc độ tối đa",
+    "Số động cơ dự phòng",
+    "Số cách chuyển động độc lập"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Mỗi khớp xoay thường góp một bậc tự do.",
+    "wrong": "Mỗi khớp xoay thường góp một bậc tự do."
+   },
+   "lessonId": "thcs.c1.b1"
+  },
+  {
+   "id": "q02",
+   "title": "Ngăn kéo bàn học có mấy bậc tự do?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "1",
+    "2",
+    "6"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Ngăn kéo chỉ trượt ra vào theo một đường.",
+    "wrong": "Ngăn kéo chỉ trượt ra vào theo một đường."
+   },
+   "lessonId": "thcs.c1.b1"
+  },
+  {
+   "id": "q03",
+   "title": "Mỗi chân 5 khớp, mỗi tay 7 khớp. Robot có đủ hai chân hai tay thì có mấy bậc tự do?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "12",
+    "24",
+    "35"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "2 × 5 + 2 × 7 = 24, chưa tính bàn kẹp.",
+    "wrong": "2 × 5 + 2 × 7 = 24, chưa tính bàn kẹp."
+   },
+   "lessonId": "thcs.c1.b1"
+  },
+  {
+   "id": "q04",
+   "title": "Tay robot có 7 khớp trong khi chỉ cần 6. Khớp dư giúp gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Với tới cùng một chỗ bằng nhiều tư thế",
+    "Không để làm gì",
+    "Làm tay nhẹ hơn"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Nhờ vậy khuỷu có thể né vật cản trong khi bàn kẹp vẫn đứng yên.",
+    "wrong": "Nhờ vậy khuỷu có thể né vật cản trong khi bàn kẹp vẫn đứng yên."
+   },
+   "lessonId": "thcs.c1.b1"
+  },
+  {
+   "id": "q05",
+   "title": "Chỉ một khớp khuỷu quay. Bàn kẹp đi theo đường nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Hình vuông",
+    "Cung tròn",
+    "Đường thẳng"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Khoảng cách từ khuỷu tới bàn kẹp không đổi nên đường đi là cung tròn.",
+    "wrong": "Khoảng cách từ khuỷu tới bàn kẹp không đổi nên đường đi là cung tròn."
+   },
+   "lessonId": "thcs.c1.b1"
+  },
+  {
+   "id": "q06",
+   "title": "Với MyBipedal, đưa đùi ra trước thì góc hông mang dấu gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Dương",
+    "Không có dấu",
+    "Âm"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Đây là quy ước của robot này. Robot khác có thể ngược lại.",
+    "wrong": "Đây là quy ước của robot này. Robot khác có thể ngược lại."
+   },
+   "lessonId": "thcs.c1.b2"
+  },
+  {
+   "id": "q07",
+   "title": "Góc gối đang là −80°, em ra lệnh về −30°. Chân làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Duỗi ra bớt",
+    "Đứng yên",
+    "Gập thêm"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "−30° gần 0° hơn, tức là gần thẳng hơn.",
+    "wrong": "−30° gần 0° hơn, tức là gần thẳng hơn."
+   },
+   "lessonId": "thcs.c1.b2"
+  },
+  {
+   "id": "q08",
+   "title": "Từ −20° tới −70° là quay bao nhiêu độ?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "20°",
+    "50°",
+    "90°"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "70 − 20 = 50, cùng về phía âm.",
+    "wrong": "70 − 20 = 50, cùng về phía âm."
+   },
+   "lessonId": "thcs.c1.b2"
+  },
+  {
+   "id": "q09",
+   "title": "Vì sao mỗi khớp có giới hạn góc?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Để không va vào khung hoặc giật đứt dây",
+    "Để robot trông đẹp",
+    "Vì góc không quá 90°"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Vượt giới hạn trên robot thật có thể làm hỏng khớp.",
+    "wrong": "Vượt giới hạn trên robot thật có thể làm hỏng khớp."
+   },
+   "lessonId": "thcs.c1.b2"
+  },
+  {
+   "id": "q10",
+   "title": "Lắp một động cơ ngược chiều mà không đổi dấu trong phần mềm. Khi ra lệnh gập gối thì sao?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Động cơ không quay",
+    "Gối quay ngược lại",
+    "Gối gập bình thường"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Vì vậy phải kiểm tra chiều quay từng khớp trước khi cho robot đứng.",
+    "wrong": "Vì vậy phải kiểm tra chiều quay từng khớp trước khi cho robot đứng."
+   },
+   "lessonId": "thcs.c1.b2"
+  },
+  {
+   "id": "q11",
+   "title": "Lệnh cho gối quay tới −120°, giới hạn là −90°. Gối dừng ở đâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "−120°",
+    "−90°",
+    "0°"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Phần mềm giữ khớp lại ở biên và báo cho em biết.",
+    "wrong": "Phần mềm giữ khớp lại ở biên và báo cho em biết."
+   },
+   "lessonId": "thcs.c1.b3"
+  },
+  {
+   "id": "q12",
+   "title": "Treo robot trên dây khi thử từng khớp để làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Pin lâu hết",
+    "Robot nhẹ hơn khi đi",
+    "Robot không ngã khi khớp quay"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Chân không chạm đất thì thử góc nào cũng an toàn.",
+    "wrong": "Chân không chạm đất thì thử góc nào cũng an toàn."
+   },
+   "lessonId": "thcs.c1.b3"
+  },
+  {
+   "id": "q13",
+   "title": "Nhấc chân trái lên như đang bước. Cặp góc nào hợp lý?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Hông 0°, gối 0°",
+    "Hông −45°, gối −80°",
+    "Hông 45°, gối 14°"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Hông âm đưa đùi ra trước, gối âm gập cẳng chân ra sau.",
+    "wrong": "Hông âm đưa đùi ra trước, gối âm gập cẳng chân ra sau."
+   },
+   "lessonId": "thcs.c1.b3"
+  },
+  {
+   "id": "q14",
+   "title": "Một tư thế của robot được ghi lại bằng gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Danh sách góc của mọi khớp",
+    "Một bức ảnh",
+    "Cân nặng của robot"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Biết đủ các góc là dựng lại được đúng tư thế.",
+    "wrong": "Biết đủ các góc là dựng lại được đúng tư thế."
+   },
+   "lessonId": "thcs.c1.b4"
+  },
+  {
+   "id": "q15",
+   "title": "Muốn robot nhảy một điệu, em cần gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Nhiều tư thế nối nhau theo thời gian",
+    "Một tư thế duy nhất",
+    "Một động cơ khỏe"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Điệu nhảy là một chuỗi tư thế.",
+    "wrong": "Điệu nhảy là một chuỗi tư thế."
+   },
+   "lessonId": "thcs.c1.b4"
+  },
+  {
+   "id": "q16",
+   "title": "Lệnh vẫy tay có sẵn. Bên trong nó thật ra là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Một đoạn phim",
+    "Một động cơ riêng",
+    "Nhiều lệnh xoay khớp nối tiếp"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Lệnh lớn được ghép từ các lệnh xoay khớp nhỏ.",
+    "wrong": "Lệnh lớn được ghép từ các lệnh xoay khớp nhỏ."
+   },
+   "lessonId": "thcs.c1.b4"
+  }
+ ]
+}

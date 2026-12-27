@@ -23,6 +23,8 @@ export async function pageOf(stage: Stage, student: Student | null, theme: 'dark
   const saved = JSON.stringify({ user: student, settings, learned: learned && student ? { [student]: learned } : {} });
   // Chỉ đặt lần đầu, để thử được việc tải lại trang vẫn còn tiến độ.
   await context.addInitScript(([value, last]) => { if (!localStorage.getItem('mybirobot.ban-duyet')) { localStorage.setItem('mybirobot.ban-duyet', value!); localStorage.setItem('mybirobot.nen', last!); } }, [saved, theme]);
+  // Hỏng thì báo sớm, không chờ đủ 30 giây mặc định.
+  context.setDefaultTimeout(8000);
   return context.newPage();
 }
 

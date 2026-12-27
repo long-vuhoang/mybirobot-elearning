@@ -1,0 +1,148 @@
+{
+ "id": "thpt.c4.b2",
+ "title": "Lỗ hổng phần thưởng",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "OpenAI: Faulty reward functions in the wild",
+   "url": "https://openai.com/blog/faulty-reward-functions/"
+  },
+  {
+   "title": "mybimanual_isaac_lab: mô phỏng robot hai tay",
+   "url": "https://github.com/long-vuhoang/mybimanual_isaac_lab"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Thưởng 1 điểm cho mỗi giây robot chưa ngã, không thưởng gì khác. Policy dễ học ra điều gì?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "fall",
+    "alt": "Robot đang nghiêng về phía trước"
+   },
+   "options": [
+    "Đi tới đích",
+    "Đứng yên thật lâu",
+    "Chạy thật nhanh"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Đứng yên đã được điểm tối đa, nên không có lý do gì để đi.",
+    "wrong": "Cách nào ít rủi ro nhất mà vẫn được điểm?"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Trong game đua thuyền CoastRunners, máy được điểm hơn người chơi khoảng 20% mà không về đích. Bằng cách nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Sửa bảng điểm",
+    "Chạy vòng tròn, đâm mãi các mục tiêu mọc lại",
+    "Đi đường tắt"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Điểm đến từ mục tiêu trên đường, không đến từ việc về đích. Máy tối ưu đúng thứ được đo.",
+    "wrong": "Điểm trong game đến từ việc đâm mục tiêu."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Kéo thưởng về đích tới khi Về đích thắng Chạy vòng tròn.",
+   "widget": {
+    "type": "score",
+    "terms": [
+     {
+      "label": "Về đích",
+      "weight": 0
+     },
+     {
+      "label": "Mục tiêu",
+      "weight": 1
+     }
+    ],
+    "rows": [
+     {
+      "label": "Về đích",
+      "values": [
+       1,
+       10
+      ]
+     },
+     {
+      "label": "Chạy vòng tròn",
+      "values": [
+       0,
+       40
+      ]
+     }
+    ],
+    "adjust": 0,
+    "from": 0,
+    "min": 0,
+    "max": 60,
+    "step": 5
+   },
+   "answer": {
+    "min": 35,
+    "max": 60
+   },
+   "feedback": {
+    "correct": "Phải lớn hơn 30 điểm thì mới bù được phần điểm kiếm từ lỗ hổng.",
+    "wrong": "Chạy vòng tròn vẫn chưa thua hẳn. Tăng thưởng về đích.",
+    "tooLow": "Chạy vòng tròn vẫn chưa thua hẳn. Tăng thưởng về đích.",
+    "tooHigh": "Tăng thưởng về đích."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "MyBimanual học mở ngăn kéo, nhưng chỉ móc tay nắm chứ không kẹp. Vì sao?",
+   "widget": {
+    "type": "image",
+    "src": "gripper",
+    "alt": "Bàn kẹp của robot"
+   },
+   "options": [
+    "Bàn kẹp bị hỏng",
+    "Ngăn kéo quá nặng",
+    "Phần thưởng không bắt buộc phải kẹp"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Ngăn kéo mở là được điểm. Muốn robot kẹp thì phải đo và thưởng việc kẹp.",
+    "wrong": "Policy có mất điểm nào khi không kẹp không?"
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Đường cong phần thưởng tăng đều. Làm sao biết policy có thật sự làm đúng ý không?",
+   "widget": {
+    "type": "image",
+    "src": "chart",
+    "alt": "Biểu đồ đường cong học"
+   },
+   "options": [
+    "Tăng số lượt tập",
+    "Tin vào đường cong",
+    "Xem robot chạy và đo bằng thước đo khác phần thưởng"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Phần thưởng là thứ policy đang tối ưu, nên không dùng nó để tự chấm. Cần một thước đo riêng.",
+    "wrong": "Chiếc thuyền CoastRunners cũng có đường cong rất đẹp."
+   }
+  }
+ ]
+}

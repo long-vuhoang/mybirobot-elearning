@@ -1,20 +1,26 @@
 import type { Step, StepAttempt, TheoryLesson } from 'contracts';
+import { sliderOf } from 'contracts/slider';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { Button, Choice, FeedbackBar, Icon, IconButton, StepDots, type Verdict } from 'ui';
 import { Link } from 'wouter';
+import { chime } from '../celebrate.ts';
 import { ThemeButton } from '../Shell.tsx';
-import { TEXT } from '../text.ts';
+import { TEXT, type Voice } from '../text.ts';
 import { answerOf, answersByDragging, canAdvance, canCheck, feedbackOf, isCorrect, openStep, reduce, type PlayerAction, type PlayerState } from './machine.ts';
 import { ScratchPad } from './ScratchPad.tsx';
 import { ArmAngle } from './widgets/ArmAngle.tsx';
 import { ArmCompare } from './widgets/ArmCompare.tsx';
 import { ArmSlider } from './widgets/ArmSlider.tsx';
+import { Corridor, Relation, Route, Score } from './widgets/learning.tsx';
+import { Gears, Joint, Lean, Seesaw, Spring } from './widgets/mechanics.tsx';
 import { Formula, Picture, RobotJoint } from './widgets/still.tsx';
 
 interface Props {
   lesson: TheoryLesson;
   startAt: number;
   kid: boolean;
+  voice: Voice;
+  sound: boolean;
   onAttempt(attempt: StepAttempt): void;
   onStep(index: number): void;
   onFinish(): void;
@@ -22,8 +28,8 @@ interface Props {
 
 function noteOf(step: Step): string {
   if (step.guess) return TEXT.note.guess;
-  if (answersByDragging(step)) return TEXT.note.drag;
-  if (step.widget.type === 'armSlider' || step.widget.type === 'armAngle') return TEXT.note.dragThenPick;
+  if (answersByDragging(step)) return step.widget.type === 'armSlider' ? TEXT.note.drag : step.widget.type === 'score' ? TEXT.note.weight : TEXT.note.slide;
+  if (sliderOf(step.widget)) return TEXT.note.dragThenPick;
   return step.widget.type === 'robotJoint' ? TEXT.note.joint : TEXT.note.pick;
 }
 
@@ -36,11 +42,20 @@ function StepWidget({ step, state, verdict, dispatch }: { step: Step; state: Pla
     case 'armSlider': return <ArmSlider params={widget} value={state.value} onChange={drag} />;
     case 'armAngle': return <ArmAngle params={widget} value={state.value} onChange={drag} />;
     case 'formula': return <Formula params={widget} />;
+    case 'seesaw': return <Seesaw params={widget} value={state.value} onChange={drag} />;
+    case 'gears': return <Gears params={widget} value={state.value} onChange={drag} />;
+    case 'spring': return <Spring params={widget} value={state.value} onChange={drag} />;
+    case 'lean': return <Lean params={widget} value={state.value} onChange={drag} />;
+    case 'joint': return <Joint params={widget} value={state.value} onChange={drag} />;
+    case 'score': return <Score params={widget} value={state.value} onChange={drag} />;
+    case 'qline': return <Corridor params={widget} value={state.value} onChange={drag} />;
+    case 'relation': return <Relation params={widget} value={state.value} onChange={drag} />;
+    case 'route': return <Route params={widget} choice={state.choice} verdict={verdict} />;
     case 'robotJoint': return <RobotJoint params={widget} choice={state.choice} />;
   }
 }
 
-export function Player({ lesson, startAt, kid, onAttempt, onStep, onFinish }: Props) {
+export function Player({ lesson, startAt, kid, voice, sound, onAttempt, onStep, onFinish }: Props) {
   const { steps } = lesson;
   const [state, dispatch] = useReducer((current: PlayerState, action: PlayerAction) => reduce(steps, current, action), openStep(steps, startAt));
   const [pad, setPad] = useState(false);
@@ -60,7 +75,9 @@ export function Player({ lesson, startAt, kid, onAttempt, onStep, onFinish }: Pr
   const check = (): void => {
     const answer = answerOf(step, state);
     if (answer === null) return;
-    onAttempt({ stepId: step.id, answer, correct: isCorrect(step, answer), usedHint: state.usedHint, at: new Date().toISOString() });
+    const correct = isCorrect(step, answer);
+    if (correct && sound) chime();
+    onAttempt({ stepId: step.id, answer, correct, usedHint: state.usedHint, at: new Date().toISOString() });
     dispatch({ type: 'check' });
   };
 
@@ -75,7 +92,7 @@ export function Player({ lesson, startAt, kid, onAttempt, onStep, onFinish }: Pr
         {pad && <ScratchPad key={state.index} />}
         <IconButton className="pad-button" label={pad ? TEXT.closePad : TEXT.openPad} aria-pressed={pad} onClick={() => setPad(!pad)}><Icon name="pen" /></IconButton>
         <main className="player-scroll">
-          <div key={state.index} className="player-step scalable">
+          <div key={state.index} className="player-step scalable" data-options={step.options ? '' : undefined}>
             <div><h1 ref={title} tabIndex={-1}>{step.title}</h1><p className="muted">{noteOf(step)}</p></div>
             <StepWidget step={step} state={state} verdict={verdict} dispatch={dispatch} />
             {step.options && step.widget.type !== 'armCompare' && (
@@ -94,7 +111,7 @@ export function Player({ lesson, startAt, kid, onAttempt, onStep, onFinish }: Pr
             </FeedbackBar>
           ) : (
             <div className="player-actions">
-              <Button kind="quiet" onClick={() => dispatch({ type: 'hint' })}>{TEXT.dontKnow}</Button>
+              <Button kind="quiet" onClick={() => dispatch({ type: 'hint' })}>{TEXT.dontKnow(voice)}</Button>
               <Button className="check" disabled={!canCheck(step, state)} onClick={check}>{TEXT.check}</Button>
             </div>
           )}

@@ -1,0 +1,328 @@
+{
+ "id": "thpt.c4.b7",
+ "title": "Ôn chương 4",
+ "kind": "review",
+ "sources": [],
+ "bank": [
+  {
+   "id": "q01",
+   "title": "Trọng số trong hàm phần thưởng dùng để làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Cân mức quan trọng của các mục tiêu",
+    "Tăng tốc mô phỏng",
+    "Đặt tên số hạng"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Nó cũng đưa các số hạng về cùng cỡ.",
+    "wrong": "Nó cũng đưa các số hạng về cùng cỡ."
+   },
+   "lessonId": "thpt.c4.b1"
+  },
+  {
+   "id": "q02",
+   "title": "Số hạng A cỡ 1, số hạng B cỡ 1.000. Muốn B quan trọng bằng một phần mười A thì trọng số của B khoảng bao nhiêu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "0,0001",
+    "0,1",
+    "10"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "1.000 × 0,0001 = 0,1, bằng một phần mười của 1.",
+    "wrong": "1.000 × 0,0001 = 0,1, bằng một phần mười của 1."
+   },
+   "lessonId": "thpt.c4.b1"
+  },
+  {
+   "id": "q03",
+   "title": "Phạt mô-men quá nặng thì robot dễ học kiểu nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Nhảy cao",
+    "Đi thật nhanh",
+    "Cử động càng ít càng tốt"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Không làm gì là cách ít bị phạt nhất.",
+    "wrong": "Không làm gì là cách ít bị phạt nhất."
+   },
+   "lessonId": "thpt.c4.b1"
+  },
+  {
+   "id": "q04",
+   "title": "Đổi một trọng số và chạy lại với cùng các seed. Vì sao phải giữ seed?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Để tiết kiệm bộ nhớ",
+    "Để khác biệt chỉ đến từ trọng số",
+    "Để chạy nhanh hơn"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Đổi cả seed thì không biết khác biệt do đâu.",
+    "wrong": "Đổi cả seed thì không biết khác biệt do đâu."
+   },
+   "lessonId": "thpt.c4.b1"
+  },
+  {
+   "id": "q05",
+   "title": "Lỗ hổng phần thưởng là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Phần thưởng bằng 0",
+    "Cách được nhiều điểm mà không làm đúng ý",
+    "Lỗi chia cho 0"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Policy không gian lận, nó tối ưu đúng thứ được viết ra.",
+    "wrong": "Policy không gian lận, nó tối ưu đúng thứ được viết ra."
+   },
+   "lessonId": "thpt.c4.b2"
+  },
+  {
+   "id": "q06",
+   "title": "Thưởng theo số lần bàn chân chạm sàn. Lỗ hổng dễ thấy là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Không nhấc chân",
+    "Giậm chân tại chỗ",
+    "Đi quá xa"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Giậm tại chỗ được điểm mà không cần đi.",
+    "wrong": "Giậm tại chỗ được điểm mà không cần đi."
+   },
+   "lessonId": "thpt.c4.b2"
+  },
+  {
+   "id": "q07",
+   "title": "Cách nào giúp phát hiện lỗ hổng sớm?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Xem video policy đang học",
+    "Chỉ nhìn tổng phần thưởng",
+    "Tăng số môi trường"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Mắt người nhận ra hành vi lạ nhanh hơn một con số.",
+    "wrong": "Mắt người nhận ra hành vi lạ nhanh hơn một con số."
+   },
+   "lessonId": "thpt.c4.b2"
+  },
+  {
+   "id": "q08",
+   "title": "Trong bài con lắc, vì sao không chấm điểm bằng tổng phần thưởng của chính bạn?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Bạn có thể viết hàm luôn cho điểm cao",
+    "Vì tính chậm",
+    "Vì tổng luôn âm"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Chấm bằng thước đo riêng: số lần đứng vững và mô-men dùng.",
+    "wrong": "Chấm bằng thước đo riêng: số lần đứng vững và mô-men dùng."
+   },
+   "lessonId": "thpt.c4.b3"
+  },
+  {
+   "id": "q09",
+   "title": "Góc 0 là đỉnh. Số hạng nào thưởng cho việc hướng lên?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "((1 + cos θ) ÷ 2)²",
+    "−(u ÷ 2)²",
+    "(ω ÷ 8)²"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "cos 0 = 1 nên số hạng này lớn nhất ở đỉnh.",
+    "wrong": "cos 0 = 1 nên số hạng này lớn nhất ở đỉnh."
+   },
+   "lessonId": "thpt.c4.b3"
+  },
+  {
+   "id": "q10",
+   "title": "CartPole của Gymnasium có mấy hành động?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Vô số",
+    "4",
+    "2: đẩy trái hoặc phải"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Lực đẩy có độ lớn cố định, chỉ chọn chiều.",
+    "wrong": "Lực đẩy có độ lớn cố định, chỉ chọn chiều."
+   },
+   "lessonId": "thpt.c4.b4"
+  },
+  {
+   "id": "q11",
+   "title": "Trong CartPole, một lượt kết thúc khi gậy nghiêng quá bao nhiêu độ?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "12°",
+    "45°",
+    "90°"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Ngoài ra còn kết thúc khi xe ra khỏi khoảng ±2,4.",
+    "wrong": "Ngoài ra còn kết thúc khi xe ra khỏi khoảng ±2,4."
+   },
+   "lessonId": "thpt.c4.b4"
+  },
+  {
+   "id": "q12",
+   "title": "Phạt vận tốc góc của thân theo phương nghiêng để làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Thân bớt lắc khi đi",
+    "Chân dài ra",
+    "Robot xoay nhanh hơn"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Thân ổn định thì cảm biến và tay cũng dễ làm việc.",
+    "wrong": "Thân ổn định thì cảm biến và tay cũng dễ làm việc."
+   },
+   "lessonId": "thpt.c4.b5"
+  },
+  {
+   "id": "q13",
+   "title": "Vì sao phạt lệnh đổi đột ngột lại quan trọng cho robot thật?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Lệnh giật làm nóng và hỏng động cơ",
+    "Để đẹp trên video",
+    "Mô phỏng sẽ báo lỗi"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Mô phỏng tha thứ cho chuyển động giật, phần cứng thì không.",
+    "wrong": "Mô phỏng tha thứ cho chuyển động giật, phần cứng thì không."
+   },
+   "lessonId": "thpt.c4.b5"
+  },
+  {
+   "id": "q14",
+   "title": "Thưởng bám vận tốc dạng mũ có lợi gì so với phạt tuyến tính?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Luôn nằm từ 0 đến 1, dễ cân với số hạng khác",
+    "Luôn âm",
+    "Không cần đo vận tốc"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Số hạng có chặn thì không bao giờ lấn át các số hạng còn lại.",
+    "wrong": "Số hạng có chặn thì không bao giờ lấn át các số hạng còn lại."
+   },
+   "lessonId": "thpt.c4.b5"
+  },
+  {
+   "id": "q15",
+   "title": "Tay với tới khối nhưng cứ dừng cách 3 cm. Nên thêm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Phạt với tới",
+    "Số hạng hẹp, thưởng nhiều ở rất gần",
+    "Số hạng rộng hơn"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Số hạng rộng gần như không đổi trong vài cm cuối.",
+    "wrong": "Số hạng rộng gần như không đổi trong vài cm cuối."
+   },
+   "lessonId": "thpt.c4.b6"
+  },
+  {
+   "id": "q16",
+   "title": "Thưởng nâng khối theo độ cao, robot hất tung khối lên. Sửa thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Chỉ thưởng khi khối còn trong bàn kẹp",
+    "Bỏ khối đi",
+    "Thưởng gấp đôi"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Thêm điều kiện để đóng lỗ hổng.",
+    "wrong": "Thêm điều kiện để đóng lỗ hổng."
+   },
+   "lessonId": "thpt.c4.b6"
+  }
+ ]
+}

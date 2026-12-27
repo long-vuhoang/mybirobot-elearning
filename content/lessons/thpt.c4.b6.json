@@ -1,0 +1,137 @@
+{
+ "id": "thpt.c4.b6",
+ "title": "Phần thưởng của robot hai tay",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "mybimanual_isaac_lab: mô phỏng robot hai tay",
+   "url": "https://github.com/long-vuhoang/mybimanual_isaac_lab"
+  },
+  {
+   "title": "Flow Policy Gradients for Robot Control, phụ lục B.1: số hạng phần thưởng",
+   "url": "https://arxiv.org/html/2602.02481v2"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Dạy tay robot với tới khối vuông. Nên thưởng theo đại lượng nào trước tiên?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "arm",
+    "alt": "Cánh tay robot cầm một vật"
+   },
+   "options": [
+    "Tốc độ quay của vai",
+    "Màu của khối",
+    "Khoảng cách từ bàn kẹp tới khối"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Tới gần thì thưởng tăng. Mỗi cử động đúng đều có tín hiệu, không cần chờ tới lúc nhặt được.",
+    "wrong": "Đại lượng nào nhỏ dần khi tay làm đúng?"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Thưởng với tới có dạng e^(−khoảng cách ÷ 0,1). Đưa tay lại gần tới khi thưởng đạt ít nhất 0,6.",
+   "widget": {
+    "type": "relation",
+    "input": {
+     "label": "Khoảng cách",
+     "unit": "m",
+     "from": 0.4,
+     "min": 0,
+     "max": 0.5,
+     "step": 0.05
+    },
+    "output": {
+     "label": "Phần thưởng",
+     "unit": "",
+     "factor": 1,
+     "power": 1,
+     "base": 0.0000453999,
+     "digits": 2
+    },
+    "limit": {
+     "value": 0.6,
+     "label": "Cần 0,6"
+    }
+   },
+   "answer": {
+    "min": 0,
+    "max": 0.05
+   },
+   "feedback": {
+    "correct": "Phải còn cách 5 cm trở lại mới được trên 0,6. Dạng này rất nhạy ở gần đích.",
+    "wrong": "Đưa tay lại gần khối.",
+    "tooLow": "Đưa tay lại gần khối.",
+    "tooHigh": "Thưởng còn thấp. Đưa tay lại gần khối hơn."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Với dạng thưởng đó, tay ở cách 0,5 m chỉ được 0,007. Hậu quả là gì, và sửa thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Không có hậu quả",
+    "Tay đi quá nhanh; giảm thưởng",
+    "Ở xa không biết đi hướng nào; thêm số hạng tầm xa"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Người ta hay dùng hai số hạng: một rộng để dẫn từ xa, một hẹp để chỉnh chính xác ở gần.",
+    "wrong": "Từ 0,5 m xuống 0,45 m, phần thưởng thay đổi có đáng kể không?"
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Trong mô phỏng, khớp MyBimanual quay tới 12 đến 17 rad/s khi đổi mục tiêu. Trước khi lên robot thật nên làm gì?",
+   "widget": {
+    "type": "image",
+    "src": "motors",
+    "alt": "Ba loại động cơ"
+   },
+   "options": [
+    "Để nguyên",
+    "Tăng thưởng với tới",
+    "Giới hạn tốc độ và phạt chuyển động giật"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Với tay thì đứng yên một chỗ, nên phần phạt tập trung vào tốc độ khớp và độ giật.",
+    "wrong": "Tay robot vung 17 rad/s cạnh một bạn học sinh thì sao?"
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Hai tay cùng nâng một chiếc khay có cốc nước. Số hạng nào giữ cho cốc khỏi đổ?",
+   "widget": {
+    "type": "image",
+    "src": "arms",
+    "alt": "Robot hai tay MyBimanual"
+   },
+   "options": [
+    "Phạt hai tay ở gần nhau",
+    "Phạt khay nghiêng",
+    "Thưởng nâng thật nhanh"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Nâng cao là mục tiêu, khay phẳng là điều kiện. Hai số hạng phải đi cùng nhau.",
+    "wrong": "Cốc nước đổ khi nào?"
+   }
+  }
+ ]
+}

@@ -1,0 +1,328 @@
+{
+ "id": "thcs.c4.b4",
+ "title": "Ôn chương 4",
+ "kind": "review",
+ "sources": [],
+ "bank": [
+  {
+   "id": "q01",
+   "title": "Trọng tâm của robot là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Chỗ đặt pin",
+    "Khớp to nhất",
+    "Điểm coi như cả khối lượng tập trung vào đó"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Muốn biết robot có ngã không thì xem điểm này.",
+    "wrong": "Muốn biết robot có ngã không thì xem điểm này."
+   },
+   "lessonId": "thcs.c4.b1"
+  },
+  {
+   "id": "q02",
+   "title": "Robot đứng yên không ngã khi nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Trọng tâm nằm ngoài bàn chân",
+    "Robot thật nặng",
+    "Trọng tâm nằm trên vùng đỡ của bàn chân"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Vùng đỡ là phần đất nằm dưới và giữa các bàn chân.",
+    "wrong": "Vùng đỡ là phần đất nằm dưới và giữa các bàn chân."
+   },
+   "lessonId": "thcs.c4.b1"
+  },
+  {
+   "id": "q03",
+   "title": "Bàn chân dài 20 cm, trọng tâm đang ở chính giữa. Nó dời được bao xa ra trước thì tới mép?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "5 cm",
+    "10 cm",
+    "20 cm"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Từ giữa tới mép là một nửa chiều dài.",
+    "wrong": "Từ giữa tới mép là một nửa chiều dài."
+   },
+   "lessonId": "thcs.c4.b1"
+  },
+  {
+   "id": "q04",
+   "title": "Cách nào làm robot khó ngã hơn?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Hạ thấp trọng tâm và dang chân",
+    "Chụm hai chân",
+    "Nâng cao trọng tâm"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Vùng đỡ rộng và trọng tâm thấp thì phải nghiêng nhiều mới ngã.",
+    "wrong": "Vùng đỡ rộng và trọng tâm thấp thì phải nghiêng nhiều mới ngã."
+   },
+   "lessonId": "thcs.c4.b1"
+  },
+  {
+   "id": "q05",
+   "title": "Robot đưa hai tay cầm vật nặng ra trước. Thân nên làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Giữ nguyên",
+    "Ngả nhẹ ra sau",
+    "Cúi thêm ra trước"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Ngả ra sau để kéo trọng tâm chung về trên bàn chân.",
+    "wrong": "Ngả ra sau để kéo trọng tâm chung về trên bàn chân."
+   },
+   "lessonId": "thcs.c4.b1"
+  },
+  {
+   "id": "q06",
+   "title": "Vì sao đi bộ khó hơn đứng yên?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Vì robot nhẹ đi",
+    "Có lúc chỉ một bàn chân đỡ cả thân",
+    "Vì tốn pin"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Vùng đỡ nhỏ lại và liên tục đổi chỗ.",
+    "wrong": "Vùng đỡ nhỏ lại và liên tục đổi chỗ."
+   },
+   "lessonId": "thcs.c4.b1"
+  },
+  {
+   "id": "q07",
+   "title": "Con lắc ngược là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Con lắc treo trên trần",
+    "Đồng hồ chạy ngược",
+    "Vật nặng ở trên, điểm tựa ở dưới"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Cây gậy dựng trên tay và robot hai chân đều giống con lắc ngược.",
+    "wrong": "Cây gậy dựng trên tay và robot hai chân đều giống con lắc ngược."
+   },
+   "lessonId": "thcs.c4.b2"
+  },
+  {
+   "id": "q08",
+   "title": "Cân bằng nào không bền?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Bút chì dựng trên đầu nhọn",
+    "Quyển sách nằm trên bàn",
+    "Quả lắc treo thẳng xuống"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Chạm nhẹ là bút chì đổ và không tự về lại.",
+    "wrong": "Chạm nhẹ là bút chì đổ và không tự về lại."
+   },
+   "lessonId": "thcs.c4.b2"
+  },
+  {
+   "id": "q09",
+   "title": "Gậy 1 m ngã trong khoảng 1,2 giây. Gậy 0,25 m ngã trong bao lâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Khoảng 0,3 giây",
+    "Khoảng 0,6 giây",
+    "Khoảng 1,2 giây"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Ngắn còn một phần tư thì thời gian còn một nửa.",
+    "wrong": "Ngắn còn một phần tư thì thời gian còn một nửa."
+   },
+   "lessonId": "thcs.c4.b2"
+  },
+  {
+   "id": "q10",
+   "title": "Robot thấp hay robot cao cần phản xạ nhanh hơn khi sắp ngã?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Như nhau",
+    "Robot cao",
+    "Robot thấp"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Giống gậy ngắn, robot thấp ngã nhanh hơn. MyBipedal chỉ cao khoảng 54 cm.",
+    "wrong": "Giống gậy ngắn, robot thấp ngã nhanh hơn. MyBipedal chỉ cao khoảng 54 cm."
+   },
+   "lessonId": "thcs.c4.b2"
+  },
+  {
+   "id": "q11",
+   "title": "Bị đẩy mạnh từ phía sau, robot nên làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Bước lùi",
+    "Nhấc cả hai chân",
+    "Bước một chân ra trước"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Đưa chỗ đỡ tới dưới trọng tâm đang lao ra trước.",
+    "wrong": "Đưa chỗ đỡ tới dưới trọng tâm đang lao ra trước."
+   },
+   "lessonId": "thcs.c4.b2"
+  },
+  {
+   "id": "q12",
+   "title": "Con lắc nghiêng 5° và 20°. Lúc nào trọng lực kéo nó đổ mạnh hơn?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Lúc 20°",
+    "Như nhau",
+    "Lúc 5°"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Nghiêng càng nhiều thì cánh tay đòn của trọng lực càng dài. Vì vậy phải sửa sớm.",
+    "wrong": "Nghiêng càng nhiều thì cánh tay đòn của trọng lực càng dài. Vì vậy phải sửa sớm."
+   },
+   "lessonId": "thcs.c4.b2"
+  },
+  {
+   "id": "q13",
+   "title": "Con lắc nghiêng sang phải. Muốn dựng lại, đẩy mô-men về phía nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Về bên phải",
+    "Không đẩy",
+    "Về bên trái"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Đẩy ngược lại phía đang nghiêng.",
+    "wrong": "Đẩy ngược lại phía đang nghiêng."
+   },
+   "lessonId": "thcs.c4.b3"
+  },
+  {
+   "id": "q14",
+   "title": "Em đẩy quá mạnh khi con lắc mới lệch một chút. Chuyện gì xảy ra?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Nó đứng yên",
+    "Nó vọt sang phía bên kia",
+    "Nó dài ra"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Lệch ít thì sửa ít, lệch nhiều thì sửa nhiều.",
+    "wrong": "Lệch ít thì sửa ít, lệch nhiều thì sửa nhiều."
+   },
+   "lessonId": "thcs.c4.b3"
+  },
+  {
+   "id": "q15",
+   "title": "Ngoài góc nghiêng, em cần để ý gì để giữ con lắc tốt?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Nhiệt độ phòng",
+    "Nó đang ngã nhanh hay chậm",
+    "Màu của nó"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Ngã nhanh thì phải sửa mạnh hơn dù góc còn nhỏ.",
+    "wrong": "Ngã nhanh thì phải sửa mạnh hơn dù góc còn nhỏ."
+   },
+   "lessonId": "thcs.c4.b3"
+  },
+  {
+   "id": "q16",
+   "title": "Vì sao máy tính giữ con lắc giỏi hơn tay người?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Nó không cần đo",
+    "Nó đo và sửa nhiều lần mỗi giây",
+    "Nó khỏe hơn"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Sửa dày và sớm thì mỗi lần chỉ cần sửa một chút.",
+    "wrong": "Sửa dày và sớm thì mỗi lần chỉ cần sửa một chút."
+   },
+   "lessonId": "thcs.c4.b3"
+  }
+ ]
+}

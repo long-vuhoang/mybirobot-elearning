@@ -1,0 +1,136 @@
+{
+ "id": "lop5.c4.b1",
+ "title": "Làm theo thứ tự",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "Code.org: CS Fundamentals",
+   "url": "https://code.org/csf"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Em sắp đánh răng. Việc nào phải làm trước?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "blocks",
+    "alt": "Các khối lệnh xếp chồng lên nhau"
+   },
+   "options": [
+    "Lấy kem ra bàn chải",
+    "Chải răng",
+    "Súc miệng"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Sai thứ tự thì răng không sạch. Robot cũng cần đúng thứ tự như vậy.",
+    "wrong": "Chải răng mà chưa có kem thì sao?"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Cờ ở thẳng phía trước, cách robot 2 ô. Chương trình nào đưa robot tới cờ?",
+   "widget": {
+    "type": "route",
+    "goal": {
+     "x": 2,
+     "y": 0
+    },
+    "programs": [
+     [
+      "forward",
+      "forward",
+      "start"
+     ],
+     [
+      "start",
+      "forward",
+      "forward"
+     ],
+     [
+      "start",
+      "forward"
+     ]
+    ]
+   },
+   "options": [
+    "Đi 1 ô, đi 1 ô, khởi động",
+    "Khởi động, đi 1 ô, đi 1 ô",
+    "Khởi động, đi 1 ô"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Khởi động trước, rồi đi đủ 2 ô.",
+    "wrong": "Robot chưa khởi động thì có đi được không? Và cần đi mấy ô?"
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Lần này cờ ở phía trước 1 ô và lệch lên trên 1 ô. Chọn chương trình đúng.",
+   "widget": {
+    "type": "route",
+    "goal": {
+     "x": 1,
+     "y": 1
+    },
+    "programs": [
+     [
+      "start",
+      "forward",
+      "right",
+      "forward"
+     ],
+     [
+      "start",
+      "forward",
+      "left",
+      "forward"
+     ],
+     [
+      "start",
+      "left",
+      "forward",
+      "forward"
+     ]
+    ]
+   },
+   "options": [
+    "Khởi động, đi 1 ô, xoay phải, đi 1 ô",
+    "Khởi động, đi 1 ô, xoay trái, đi 1 ô",
+    "Khởi động, xoay trái, đi 1 ô, đi 1 ô"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Đi, xoay trái, rồi đi tiếp. Đổi chỗ hai lệnh là robot tới chỗ khác.",
+    "wrong": "Xem đường robot vừa đi, rồi đọc lại từng lệnh theo thứ tự."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Robot đi sai chỗ. Em nên làm gì trước tiên?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Đổi robot khác",
+    "Đọc lại từng lệnh từ trên xuống",
+    "Xóa hết và nghỉ"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Robot chỉ làm đúng điều em viết, nên lỗi nằm ở một lệnh nào đó.",
+    "wrong": "Robot làm theo từng lệnh một. Muốn tìm lỗi thì xem từng lệnh."
+   }
+  }
+ ]
+}

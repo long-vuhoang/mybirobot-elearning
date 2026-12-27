@@ -1,0 +1,148 @@
+{
+ "id": "thcs.c2.b4",
+ "title": "Tỉ số truyền",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "VEX V5: Mechanical Advantage",
+   "url": "https://education.vex.com/stemlabs/v5/stem-labs/mechanical-advantage/mechanical-advantage-preview"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Bánh 10 răng kéo bánh 30 răng. Bánh nhỏ quay 3 vòng thì bánh to quay mấy vòng?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "gears",
+    "alt": "Hai bánh răng ăn khớp"
+   },
+   "options": [
+    "1 vòng",
+    "3 vòng",
+    "9 vòng"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "3 vòng của bánh nhỏ là 30 răng đi qua, vừa đúng một vòng của bánh to.",
+    "wrong": "Đếm số răng đi qua chỗ hai bánh chạm nhau."
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Kéo bánh bị dẫn từ 10 lên 20 răng. Điều gì xảy ra?",
+   "widget": {
+    "type": "gears",
+    "driverTeeth": 10,
+    "fromTeeth": 10,
+    "minTeeth": 10,
+    "maxTeeth": 40,
+    "stepTeeth": 10,
+    "motorNm": 2,
+    "motorRpm": 60,
+    "show": "numbers"
+   },
+   "options": [
+    "Mô-men còn một nửa, tốc độ gấp đôi",
+    "Mô-men gấp đôi, tốc độ còn một nửa",
+    "Mô-men và tốc độ cùng gấp đôi"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Từ 2 N·m, 60 vòng/phút thành 4 N·m, 30 vòng/phút. Được cái này thì mất cái kia.",
+    "wrong": "So hai thanh Sức quay và Tốc độ ở 10 răng và 20 răng."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Khớp cần 6 N·m, động cơ chỉ có 2 N·m. Chọn bánh bị dẫn ít răng nhất mà vẫn đủ.",
+   "widget": {
+    "type": "gears",
+    "driverTeeth": 10,
+    "fromTeeth": 10,
+    "minTeeth": 10,
+    "maxTeeth": 40,
+    "stepTeeth": 5,
+    "motorNm": 2,
+    "motorRpm": 60,
+    "show": "numbers"
+   },
+   "answer": {
+    "min": 30,
+    "max": 30
+   },
+   "feedback": {
+    "correct": "30 răng gấp ba 10 răng, nên 2 N·m thành 6 N·m.",
+    "wrong": "Chưa đủ 6 N·m. Tăng số răng.",
+    "tooLow": "Chưa đủ 6 N·m. Tăng số răng.",
+    "tooHigh": "Đủ khỏe rồi, nhưng khớp chậm hơn mức cần. Bớt răng đi."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Bánh 12 răng kéo bánh 60 răng. Tỉ số truyền là bao nhiêu?",
+   "widget": {
+    "type": "formula",
+    "terms": [
+     {
+      "symbol": "i",
+      "meaning": "tỉ số truyền"
+     },
+     {
+      "symbol": "="
+     },
+     {
+      "symbol": "z₂",
+      "meaning": "răng bánh bị dẫn"
+     },
+     {
+      "symbol": "÷"
+     },
+     {
+      "symbol": "z₁",
+      "meaning": "răng bánh dẫn"
+     }
+    ]
+   },
+   "options": [
+    "0,2",
+    "5",
+    "48",
+    "72"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "60 ÷ 12 = 5. Mô-men tăng 5 lần, tốc độ giảm 5 lần.",
+    "wrong": "Lấy số răng bánh bị dẫn chia cho số răng bánh dẫn."
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Tăng tỉ số truyền thì khớp robot khỏe hơn. Cái giá phải trả là gì?",
+   "widget": {
+    "type": "image",
+    "src": "motors",
+    "alt": "Ba loại động cơ"
+   },
+   "options": [
+    "Khớp nhẹ đi",
+    "Khớp không cần điện",
+    "Khớp quay chậm hơn"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Chậm quá thì robot không kịp đưa chân ra đỡ khi sắp ngã. Kỹ sư phải chọn mức vừa đủ.",
+    "wrong": "Nhớ lại thanh Tốc độ khi em tăng số răng."
+   }
+  }
+ ]
+}

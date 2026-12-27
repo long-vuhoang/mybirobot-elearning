@@ -1,5 +1,6 @@
-/* Chữ trên nền cam của vật nặng, có trong màn mẫu nhưng chưa có trong tokens.css. */
-:root { --on-force: #241202; }
+/* Màu của hình tương tác chưa có trong tokens.css: chữ trên vật cam, hộp bên trái bập bênh, đường robot đã đi. */
+:root { --on-force: #241202; --robot-motor-light: #3B7F8C; --hue-route: var(--star); }
+:root[data-theme="light"] { --hue-route: #2F6BD8; }
 
 *, *::before, *::after { box-sizing: border-box; }
 :root { color-scheme: dark; }

@@ -10,10 +10,40 @@
    "about": "Trọng lực, quán tính và gia tốc góc",
    "picture": "lever",
    "lessons": [
-    { "id": "thpt.c1.b1", "title": "Moment lực và trọng lực", "kind": "theory", "picture": "arm", "status": "ready" },
-    { "id": "thpt.c1.b2", "title": "Quán tính và gia tốc góc", "kind": "theory", "picture": "gears", "status": "needs-content" },
-    { "id": "thpt.c1.b3", "title": "Từ khối lệnh sang code", "kind": "lab3d", "picture": "blocks", "sdkLesson": "3.1", "status": "needs-content", "sdkReady": true },
-    { "id": "thpt.c1.b4", "title": "Ôn chương 1", "kind": "review", "picture": "star", "status": "needs-content" }
+    {
+     "id": "thpt.c1.b1",
+     "title": "Moment lực và trọng lực",
+     "kind": "theory",
+     "picture": "arm",
+     "ask": "Giữ tay ở góc nào thì tốn sức nhất?",
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c1.b2",
+     "title": "Quán tính và gia tốc góc",
+     "kind": "theory",
+     "picture": "gears",
+     "ask": "Vì sao co tay lại thì xoay nhanh hơn?",
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c1.b3",
+     "title": "Từ khối lệnh sang code",
+     "kind": "lab3d",
+     "picture": "blocks",
+     "ask": "Thiếu một chữ await thì robot làm gì?",
+     "sdkLesson": "3.1",
+     "sdkReady": true,
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c1.b4",
+     "title": "Ôn chương 1",
+     "kind": "review",
+     "picture": "star",
+     "ask": "Bạn tính được mô-men và gia tốc góc của một khớp chưa?",
+     "status": "ready"
+    }
    ]
   },
   {
@@ -22,10 +52,41 @@
    "about": "Tự viết bộ điều khiển PD",
    "picture": "spring",
    "lessons": [
-    { "id": "thpt.c2.b1", "title": "Bộ điều khiển PD", "kind": "theory", "picture": "spring", "status": "needs-content" },
-    { "id": "thpt.c2.b2", "title": "Viết PD cho con lắc", "kind": "lab2d", "picture": "pendtilt", "sdkLesson": "3.3", "status": "needs-content" },
-    { "id": "thpt.c2.b3", "title": "Bộ điều khiển đi tới đích", "kind": "lab3d", "picture": "flag", "sdkLesson": "3.4", "status": "ready", "sdkReady": true },
-    { "id": "thpt.c2.b4", "title": "Ôn chương 2", "kind": "review", "picture": "star", "status": "needs-content" }
+    {
+     "id": "thpt.c2.b1",
+     "title": "Bộ điều khiển PD",
+     "kind": "theory",
+     "picture": "spring",
+     "ask": "Hai con số nào quyết định khớp rung hay êm?",
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c2.b2",
+     "title": "Viết PD cho con lắc",
+     "kind": "lab2d",
+     "picture": "pendtilt",
+     "ask": "Bạn viết được hàm giữ con lắc ở đỉnh không?",
+     "sdkLesson": "3.3",
+     "status": "needs-content"
+    },
+    {
+     "id": "thpt.c2.b3",
+     "title": "Bộ điều khiển đi tới đích",
+     "kind": "lab3d",
+     "picture": "flag",
+     "ask": "Công thức đúng, sao robot vẫn dừng trước đích?",
+     "sdkLesson": "3.4",
+     "sdkReady": true,
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c2.b4",
+     "title": "Ôn chương 2",
+     "kind": "review",
+     "picture": "star",
+     "ask": "Bạn chỉnh được Kp và Kd chưa?",
+     "status": "ready"
+    }
    ]
   },
   {
@@ -34,11 +95,47 @@
    "about": "Từ Q-learning tới PPO",
    "picture": "loop",
    "lessons": [
-    { "id": "thpt.c3.b1", "title": "Trạng thái, hành động, phần thưởng", "kind": "theory", "picture": "loop", "status": "needs-content" },
-    { "id": "thpt.c3.b2", "title": "Q-learning", "kind": "theory", "picture": "sensors", "status": "needs-content" },
-    { "id": "thpt.c3.b3", "title": "Tự train con lắc", "kind": "lab2d", "picture": "pend", "sdkLesson": "3.6", "status": "needs-content" },
-    { "id": "thpt.c3.b4", "title": "Policy gradient và PPO", "kind": "theory", "picture": "chart", "status": "needs-content" },
-    { "id": "thpt.c3.b5", "title": "Ôn chương 3", "kind": "review", "picture": "star", "status": "needs-content" }
+    {
+     "id": "thpt.c3.b1",
+     "title": "Trạng thái, hành động, phần thưởng",
+     "kind": "theory",
+     "picture": "loop",
+     "ask": "Robot nhìn gì, làm gì và được thưởng gì?",
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c3.b2",
+     "title": "Q-learning",
+     "kind": "theory",
+     "picture": "sensors",
+     "ask": "Một bảng số có dạy được con lắc đứng lên không?",
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c3.b3",
+     "title": "Tự train con lắc",
+     "kind": "lab2d",
+     "picture": "pend",
+     "ask": "Phần thưởng gốc của Gymnasium đã tốt nhất chưa?",
+     "sdkLesson": "3.6",
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c3.b4",
+     "title": "Policy gradient và PPO",
+     "kind": "theory",
+     "picture": "chart",
+     "ask": "Vì sao robot dùng mạng nơ-ron thay cho bảng Q?",
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c3.b5",
+     "title": "Ôn chương 3",
+     "kind": "review",
+     "picture": "star",
+     "ask": "Bạn phân biệt được Q-learning và PPO chưa?",
+     "status": "ready"
+    }
    ]
   },
   {
@@ -47,13 +144,63 @@
    "about": "Cân nhiều mục tiêu và tìm lỗ hổng",
    "picture": "star",
    "lessons": [
-    { "id": "thpt.c4.b1", "title": "Cộng mục tiêu bằng trọng số", "kind": "theory", "picture": "star", "status": "needs-content" },
-    { "id": "thpt.c4.b2", "title": "Lỗ hổng phần thưởng", "kind": "theory", "picture": "fall", "status": "needs-content" },
-    { "id": "thpt.c4.b3", "title": "Viết hàm phần thưởng", "kind": "lab2d", "picture": "pend", "sdkLesson": "3.5", "status": "ready", "ask": "Thưởng gì để con lắc tự dựng lên đỉnh và đứng yên?" },
-    { "id": "thpt.c4.b4", "title": "Con lắc trên xe", "kind": "lab2d", "picture": "cart", "status": "needs-content" },
-    { "id": "thpt.c4.b5", "title": "Phần thưởng của robot hai chân", "kind": "theory", "picture": "robot", "status": "needs-content" },
-    { "id": "thpt.c4.b6", "title": "Phần thưởng của robot hai tay", "kind": "theory", "picture": "arms", "status": "needs-content" },
-    { "id": "thpt.c4.b7", "title": "Ôn chương 4", "kind": "review", "picture": "star", "status": "needs-content" }
+    {
+     "id": "thpt.c4.b1",
+     "title": "Cộng mục tiêu bằng trọng số",
+     "kind": "theory",
+     "picture": "star",
+     "ask": "Đi nhanh, đi êm, ít tốn điện: cân thế nào?",
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c4.b2",
+     "title": "Lỗ hổng phần thưởng",
+     "kind": "theory",
+     "picture": "fall",
+     "ask": "Điểm rất cao mà vẫn sai, vì sao?",
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c4.b3",
+     "title": "Viết hàm phần thưởng",
+     "kind": "lab2d",
+     "picture": "pend",
+     "ask": "Thưởng gì để con lắc tự dựng lên đỉnh và đứng yên?",
+     "sdkLesson": "3.5",
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c4.b4",
+     "title": "Con lắc trên xe",
+     "kind": "lab2d",
+     "picture": "cart",
+     "ask": "Xe chạy tới lui thế nào để gậy không đổ?",
+     "status": "needs-content"
+    },
+    {
+     "id": "thpt.c4.b5",
+     "title": "Phần thưởng của robot hai chân",
+     "kind": "theory",
+     "picture": "robot",
+     "ask": "Dạy robot đi thì thưởng gì, phạt gì?",
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c4.b6",
+     "title": "Phần thưởng của robot hai tay",
+     "kind": "theory",
+     "picture": "arms",
+     "ask": "Dạy tay với tới vật có giống dạy chân đi không?",
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c4.b7",
+     "title": "Ôn chương 4",
+     "kind": "review",
+     "picture": "star",
+     "ask": "Bạn tìm được lỗ hổng trong hàm phần thưởng chưa?",
+     "status": "ready"
+    }
    ]
   },
   {
@@ -62,10 +209,42 @@
    "about": "Thử policy trước khi đưa ra ngoài",
    "picture": "robot",
    "lessons": [
-    { "id": "thpt.c5.b1", "title": "Robot thấy 42 con số", "kind": "theory", "picture": "sensors", "sdkLesson": "3.2", "status": "needs-content" },
-    { "id": "thpt.c5.b2", "title": "Kiểm định policy", "kind": "verify", "picture": "fall", "sdkLesson": "3.7", "status": "ready" },
-    { "id": "thpt.c5.b3", "title": "Đồ án: thế giới lạ", "kind": "lab3d", "picture": "robot", "sdkLesson": "3.8", "status": "needs-content", "sdkReady": false },
-    { "id": "thpt.c5.b4", "title": "Ôn chương 5", "kind": "review", "picture": "star", "status": "needs-content" }
+    {
+     "id": "thpt.c5.b1",
+     "title": "Robot thấy 42 con số",
+     "kind": "theory",
+     "picture": "sensors",
+     "ask": "Không có camera, robot biết đường mà đi bằng cách nào?",
+     "sdkLesson": "3.2",
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c5.b2",
+     "title": "Kiểm định policy",
+     "kind": "verify",
+     "picture": "fall",
+     "ask": "Policy này sẽ ngã vì điều gì trước?",
+     "sdkLesson": "3.7",
+     "status": "ready"
+    },
+    {
+     "id": "thpt.c5.b3",
+     "title": "Đồ án: thế giới lạ",
+     "kind": "lab3d",
+     "picture": "robot",
+     "ask": "Robot có hai lỗi ẩn, bạn tìm ra không?",
+     "sdkLesson": "3.8",
+     "sdkReady": false,
+     "status": "needs-content"
+    },
+    {
+     "id": "thpt.c5.b4",
+     "title": "Ôn chương 5",
+     "kind": "review",
+     "picture": "star",
+     "ask": "Bạn sẵn sàng đưa policy ra robot thật chưa?",
+     "status": "ready"
+    }
    ]
   }
  ]

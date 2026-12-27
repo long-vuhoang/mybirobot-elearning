@@ -1,0 +1,328 @@
+{
+ "id": "lop5.c4.b5",
+ "title": "Ôn chương 4",
+ "kind": "review",
+ "sources": [],
+ "bank": [
+  {
+   "id": "q01",
+   "title": "Chương trình của robot là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Một bức tranh",
+    "Một bài hát",
+    "Một chuỗi lệnh theo thứ tự"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Robot làm lần lượt từng lệnh trong chuỗi.",
+    "wrong": "Robot làm lần lượt từng lệnh trong chuỗi."
+   },
+   "lessonId": "lop5.c4.b1"
+  },
+  {
+   "id": "q02",
+   "title": "Đổi chỗ hai khối lệnh thì kết quả thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Có thể khác hẳn",
+    "Luôn giống nhau",
+    "Robot tự đổi lại cho em"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Đi rồi xoay khác với xoay rồi đi.",
+    "wrong": "Đi rồi xoay khác với xoay rồi đi."
+   },
+   "lessonId": "lop5.c4.b1"
+  },
+  {
+   "id": "q03",
+   "title": "Robot đang nhìn sang phải, em cho nó xoay trái một góc vuông. Giờ nó nhìn về đâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Vẫn sang phải",
+    "Lên trên",
+    "Xuống dưới"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Xoay trái từ hướng phải thì nhìn lên phía trên.",
+    "wrong": "Xoay trái từ hướng phải thì nhìn lên phía trên."
+   },
+   "lessonId": "lop5.c4.b1"
+  },
+  {
+   "id": "q04",
+   "title": "Robot làm sai ý em. Điều gì đúng nhất?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Robot làm đúng lệnh, lệnh chưa đúng ý",
+    "Robot bị ma ám",
+    "Robot không thích em"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Robot không đoán ý, nó chỉ làm theo lệnh.",
+    "wrong": "Robot không đoán ý, nó chỉ làm theo lệnh."
+   },
+   "lessonId": "lop5.c4.b1"
+  },
+  {
+   "id": "q05",
+   "title": "Cờ ở phía trước 1 mét. Khối nào đưa robot tới cờ?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Xoay trái 90 độ",
+    "Đi tới 10 cm",
+    "Đi tới 100 cm"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "1 mét bằng 100 cm.",
+    "wrong": "1 mét bằng 100 cm."
+   },
+   "lessonId": "lop5.c4.b2"
+  },
+  {
+   "id": "q06",
+   "title": "Robot dừng cách cờ còn khoảng 20 cm. Em sửa thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Cho đi thêm 20 cm",
+    "Xóa khối khởi động",
+    "Cho xoay thêm một vòng"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Còn thiếu bao nhiêu thì thêm bấy nhiêu.",
+    "wrong": "Còn thiếu bao nhiêu thì thêm bấy nhiêu."
+   },
+   "lessonId": "lop5.c4.b2"
+  },
+  {
+   "id": "q07",
+   "title": "Muốn robot rẽ thành góc vuông, em xoay bao nhiêu độ?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "45 độ",
+    "90 độ",
+    "180 độ"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Góc vuông là 90 độ.",
+    "wrong": "Góc vuông là 90 độ."
+   },
+   "lessonId": "lop5.c4.b2"
+  },
+  {
+   "id": "q08",
+   "title": "Hình vuông có mấy cạnh và mấy góc?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "3 cạnh, 3 góc",
+    "4 cạnh, 4 góc",
+    "4 cạnh, 2 góc"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Vì vậy robot phải đi và xoay đúng 4 lần.",
+    "wrong": "Vì vậy robot phải đi và xoay đúng 4 lần."
+   },
+   "lessonId": "lop5.c4.b3"
+  },
+  {
+   "id": "q09",
+   "title": "Khối lặp lại 4 lần giúp em điều gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Robot to ra",
+    "Không phải chép lại lệnh 4 lần",
+    "Robot đi nhanh gấp 4"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Viết một lần, máy tự làm lại cho đủ số lần.",
+    "wrong": "Viết một lần, máy tự làm lại cho đủ số lần."
+   },
+   "lessonId": "lop5.c4.b3"
+  },
+  {
+   "id": "q10",
+   "title": "Muốn đi hình tam giác đều thì lặp lại mấy lần?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "3",
+    "4",
+    "5"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Tam giác có 3 cạnh nên lặp 3 lần.",
+    "wrong": "Tam giác có 3 cạnh nên lặp 3 lần."
+   },
+   "lessonId": "lop5.c4.b3"
+  },
+  {
+   "id": "q11",
+   "title": "Trong khối lặp có đi 50 cm và xoay 90 độ, lặp 4 lần. Robot đi tổng cộng bao xa?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "50 cm",
+    "90 cm",
+    "200 cm"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "4 lần 50 cm là 200 cm.",
+    "wrong": "4 lần 50 cm là 200 cm."
+   },
+   "lessonId": "lop5.c4.b3"
+  },
+  {
+   "id": "q12",
+   "title": "Em lặp 3 lần thay vì 4 lần. Robot vẽ được gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Hình tròn",
+    "Hình vuông thiếu một cạnh",
+    "Hình vuông đủ"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Thiếu một lần lặp là thiếu một cạnh.",
+    "wrong": "Thiếu một lần lặp là thiếu một cạnh."
+   },
+   "lessonId": "lop5.c4.b3"
+  },
+  {
+   "id": "q13",
+   "title": "Khối \"lặp lại cho đến khi\" dừng lúc nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Sau đúng 4 lần",
+    "Không bao giờ",
+    "Khi điều kiện đúng"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Mỗi vòng robot kiểm tra điều kiện, đúng thì dừng.",
+    "wrong": "Mỗi vòng robot kiểm tra điều kiện, đúng thì dừng."
+   },
+   "lessonId": "lop5.c4.b4"
+  },
+  {
+   "id": "q14",
+   "title": "Lá cờ bị dời chỗ. Chương trình nào vẫn tới được cờ?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Đi tới khi gần cờ thì dừng",
+    "Đi đúng 3 bước",
+    "Đi đúng 100 cm"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Chương trình biết nhìn khoảng cách thì không sợ cờ đổi chỗ.",
+    "wrong": "Chương trình biết nhìn khoảng cách thì không sợ cờ đổi chỗ."
+   },
+   "lessonId": "lop5.c4.b4"
+  },
+  {
+   "id": "q15",
+   "title": "Điều kiện là \"khoảng cách nhỏ hơn 30 cm\". Robot còn cách cờ 50 cm thì làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Dừng lại",
+    "Quay về",
+    "Đi tiếp"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "50 lớn hơn 30 nên điều kiện chưa đúng, robot đi tiếp.",
+    "wrong": "50 lớn hơn 30 nên điều kiện chưa đúng, robot đi tiếp."
+   },
+   "lessonId": "lop5.c4.b4"
+  },
+  {
+   "id": "q16",
+   "title": "Mỗi vòng lặp robot đi 20 cm. Nếu đổi thành 100 cm thì dễ gặp chuyện gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Đi vượt quá cờ",
+    "Đi chính xác hơn",
+    "Robot không đi"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Bước dài quá thì chưa kịp kiểm tra đã vượt qua cờ.",
+    "wrong": "Bước dài quá thì chưa kịp kiểm tra đã vượt qua cờ."
+   },
+   "lessonId": "lop5.c4.b4"
+  }
+ ]
+}

@@ -1,0 +1,328 @@
+{
+ "id": "lop5.c2.b5",
+ "title": "Ôn chương 2",
+ "kind": "review",
+ "sources": [],
+ "bank": [
+  {
+   "id": "q01",
+   "title": "Hai bạn nặng bằng nhau. Bạn bên trái ngồi xa giữa hơn. Bập bênh nghiêng về đâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Bên phải",
+    "Bên trái",
+    "Nằm ngang"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Cùng cân nặng, ai ngồi xa hơn thì bên đó thắng.",
+    "wrong": "Cùng cân nặng, ai ngồi xa hơn thì bên đó thắng."
+   },
+   "lessonId": "lop5.c2.b1"
+  },
+  {
+   "id": "q02",
+   "title": "Hộp nặng và hộp nhẹ muốn cân nhau trên bập bênh. Hộp nặng đặt ở đâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Trên đầu hộp nhẹ",
+    "Gần giữa hơn",
+    "Xa giữa hơn"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Hộp nặng ở gần, hộp nhẹ ở xa thì cân nhau.",
+    "wrong": "Hộp nặng ở gần, hộp nhẹ ở xa thì cân nhau."
+   },
+   "lessonId": "lop5.c2.b1"
+  },
+  {
+   "id": "q03",
+   "title": "Hộp A nặng gấp đôi hộp B và cách giữa 1 bước chân. Hộp B phải cách giữa mấy bước?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "1 bước",
+    "2 bước",
+    "4 bước"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Nhẹ bằng một nửa thì phải ở xa gấp đôi.",
+    "wrong": "Nhẹ bằng một nửa thì phải ở xa gấp đôi."
+   },
+   "lessonId": "lop5.c2.b1"
+  },
+  {
+   "id": "q04",
+   "title": "Bập bênh đang nằm ngang. Bạn bên phải nhích ra xa. Chuyện gì xảy ra?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Bên trái hạ xuống",
+    "Bên phải hạ xuống",
+    "Không có gì"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Ra xa giữa thì kéo khỏe hơn, nên bên đó hạ xuống.",
+    "wrong": "Ra xa giữa thì kéo khỏe hơn, nên bên đó hạ xuống."
+   },
+   "lessonId": "lop5.c2.b1"
+  },
+  {
+   "id": "q05",
+   "title": "Xách cặp nặng thế nào thì đỡ mỏi tay nhất?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Duỗi thẳng tay ra trước",
+    "Dang tay sang bên",
+    "Để sát người"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Vật càng gần người thì tay càng nhẹ.",
+    "wrong": "Vật càng gần người thì tay càng nhẹ."
+   },
+   "lessonId": "lop5.c2.b2"
+  },
+  {
+   "id": "q06",
+   "title": "Robot cầm cùng một quả tạ. Lúc nào động cơ ở khuỷu mệt nhất?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Khi quả tạ ở xa khuỷu nhất",
+    "Khi quả tạ sát khuỷu",
+    "Lúc nào cũng như nhau"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Quả tạ càng xa khớp thì động cơ càng phải gắng sức.",
+    "wrong": "Quả tạ càng xa khớp thì động cơ càng phải gắng sức."
+   },
+   "lessonId": "lop5.c2.b2"
+  },
+  {
+   "id": "q07",
+   "title": "Động cơ ở khuỷu robot đang quá sức. Em làm gì để giúp nó?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Thêm một vật nữa",
+    "Đưa vật ra xa hơn",
+    "Đưa vật lại gần khớp"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Đưa vật lại gần thì động cơ nhẹ việc ngay.",
+    "wrong": "Đưa vật lại gần thì động cơ nhẹ việc ngay."
+   },
+   "lessonId": "lop5.c2.b2"
+  },
+  {
+   "id": "q08",
+   "title": "Người bê thùng hàng thường ôm sát bụng. Vì sao?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Để đỡ mỏi tay và lưng",
+    "Để đi chậm lại",
+    "Để thùng ấm hơn"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Vật ở gần người thì khớp vai, khuỷu và lưng đỡ mệt.",
+    "wrong": "Vật ở gần người thì khớp vai, khuỷu và lưng đỡ mệt."
+   },
+   "lessonId": "lop5.c2.b2"
+  },
+  {
+   "id": "q09",
+   "title": "Kiểu đứng nào có chỗ đứng rộng nhất?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Hai chân dang rộng",
+    "Một chân",
+    "Hai chân chụm"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Chỗ đứng gồm hai bàn chân và khoảng ở giữa.",
+    "wrong": "Chỗ đứng gồm hai bàn chân và khoảng ở giữa."
+   },
+   "lessonId": "lop5.c2.b3"
+  },
+  {
+   "id": "q10",
+   "title": "Mũi tên trọng tâm còn nằm trong bàn chân. Robot thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Đã ngã",
+    "Vẫn đứng được",
+    "Bay lên"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Còn nằm trong chỗ đứng thì chưa ngã.",
+    "wrong": "Còn nằm trong chỗ đứng thì chưa ngã."
+   },
+   "lessonId": "lop5.c2.b3"
+  },
+  {
+   "id": "q11",
+   "title": "Vì sao đứng một chân khó hơn đứng hai chân?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Chỗ đứng nhỏ hơn",
+    "Chân dài ra",
+    "Người nặng hơn"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Chỗ đứng chỉ còn một bàn chân nên nghiêng chút là ngã.",
+    "wrong": "Chỗ đứng chỉ còn một bàn chân nên nghiêng chút là ngã."
+   },
+   "lessonId": "lop5.c2.b3"
+  },
+  {
+   "id": "q12",
+   "title": "Xe đồ chơi nào khó lật nhất?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Xe chỉ có một bánh",
+    "Xe thấp, bánh cách xa nhau",
+    "Xe cao, bánh gần nhau"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Chỗ đứng rộng và người thấp thì khó lật.",
+    "wrong": "Chỗ đứng rộng và người thấp thì khó lật."
+   },
+   "lessonId": "lop5.c2.b3"
+  },
+  {
+   "id": "q13",
+   "title": "Em đeo cặp rất nặng sau lưng. Người em tự làm gì để khỏi ngã ngửa?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Hơi cúi về phía trước",
+    "Đứng một chân",
+    "Ngả ra phía sau"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Cúi ra trước để kéo trọng tâm về lại trên bàn chân.",
+    "wrong": "Cúi ra trước để kéo trọng tâm về lại trên bàn chân."
+   },
+   "lessonId": "lop5.c2.b3"
+  },
+  {
+   "id": "q14",
+   "title": "Cây gậy trên tay em bắt đầu nghiêng sang phải. Em đưa tay về đâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Sang trái",
+    "Giữ nguyên",
+    "Sang phải"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Đưa tay chạy theo phía gậy nghiêng để đỡ bên dưới nó.",
+    "wrong": "Đưa tay chạy theo phía gậy nghiêng để đỡ bên dưới nó."
+   },
+   "lessonId": "lop5.c2.b4"
+  },
+  {
+   "id": "q15",
+   "title": "Muốn giữ gậy đứng lâu, em nên nhìn gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Nhìn gậy nghiêng về đâu",
+    "Nhìn đồng hồ",
+    "Nhắm mắt lại"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Biết gậy nghiêng về đâu thì mới đỡ kịp.",
+    "wrong": "Biết gậy nghiêng về đâu thì mới đỡ kịp."
+   },
+   "lessonId": "lop5.c2.b4"
+  },
+  {
+   "id": "q16",
+   "title": "Gậy mới nghiêng một chút. Lúc nào nên đưa tay đỡ?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Ngay lập tức",
+    "Chờ nghiêng thật nhiều",
+    "Khi gậy đã rơi"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Nghiêng càng nhiều thì càng khó cứu.",
+    "wrong": "Nghiêng càng nhiều thì càng khó cứu."
+   },
+   "lessonId": "lop5.c2.b4"
+  }
+ ]
+}

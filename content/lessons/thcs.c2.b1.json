@@ -1,0 +1,155 @@
+{
+ "id": "thcs.c2.b1",
+ "title": "Lực làm quay",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "KHTN 8, bài 19: Moment lực",
+   "url": "https://loigiaihay.com/giai-khoa-hoc-tu-nhien-8-bai-19-trang-92-93-94-chan-troi-sang-tao-a171026.html"
+  },
+  {
+   "title": "PhET: Cân bằng",
+   "url": "https://phet.colorado.edu/vi/simulations/balancing-act"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Em đẩy một cánh cửa nặng. Đẩy vào đâu thì nhẹ tay nhất?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "lever",
+    "alt": "Một chiếc đòn bẩy"
+   },
+   "options": [
+    "Sát bản lề",
+    "Mép cửa, xa bản lề",
+    "Giữa cánh cửa"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Càng xa bản lề, lực càng dễ làm cửa quay. Vì vậy tay nắm luôn ở mép cửa.",
+    "wrong": "Em thử đẩy cửa lớp ở ba chỗ rồi so sánh."
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Kéo vật bên phải từ 20 cm ra 40 cm. Mô-men của nó thay đổi thế nào?",
+   "widget": {
+    "type": "seesaw",
+    "leftKg": 1.5,
+    "leftCm": 20,
+    "rightKg": 1,
+    "fromCm": 20,
+    "minCm": 10,
+    "maxCm": 50,
+    "stepCm": 5,
+    "show": "numbers"
+   },
+   "options": [
+    "Tăng gấp đôi",
+    "Tăng gấp bốn",
+    "Giữ nguyên"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Từ 2 N·m lên 4 N·m. Khoảng cách gấp đôi thì mô-men gấp đôi.",
+    "wrong": "Đọc số bên phải ở mốc 20 cm, rồi ở mốc 40 cm."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Bên trái có vật 3 kg cách trục 20 cm. Kéo vật 2 kg để đòn bẩy cân bằng.",
+   "widget": {
+    "type": "seesaw",
+    "leftKg": 3,
+    "leftCm": 20,
+    "rightKg": 2,
+    "fromCm": 10,
+    "minCm": 10,
+    "maxCm": 50,
+    "stepCm": 5,
+    "show": "numbers"
+   },
+   "answer": {
+    "min": 30,
+    "max": 30
+   },
+   "feedback": {
+    "correct": "Hai bên cùng bằng 6 N·m nên đòn bẩy đứng yên.",
+    "wrong": "Bên trái vẫn thắng. Đưa vật 2 kg ra xa trục hơn.",
+    "tooLow": "Bên trái vẫn thắng. Đưa vật 2 kg ra xa trục hơn.",
+    "tooHigh": "Bên phải thắng rồi. Đưa vật 2 kg lại gần trục."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Dùng cờ lê dài 0,2 m, đẩy vuông góc với lực 30 N. Mô-men là bao nhiêu?",
+   "widget": {
+    "type": "formula",
+    "terms": [
+     {
+      "symbol": "M",
+      "meaning": "mô-men (N·m)",
+      "quantity": "torque"
+     },
+     {
+      "symbol": "="
+     },
+     {
+      "symbol": "F",
+      "meaning": "lực (N)",
+      "quantity": "force"
+     },
+     {
+      "symbol": "×"
+     },
+     {
+      "symbol": "d",
+      "meaning": "cánh tay đòn (m)",
+      "quantity": "distance"
+     }
+    ]
+   },
+   "options": [
+    "0,6 N·m",
+    "6 N·m",
+    "15 N·m",
+    "150 N·m"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "30 N × 0,2 m = 6 N·m.",
+    "wrong": "Nhân lực với cánh tay đòn: 30 × 0,2."
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Lực nào không làm cẳng tay robot quay quanh khuỷu?",
+   "widget": {
+    "type": "image",
+    "src": "arm",
+    "alt": "Cánh tay robot cầm một vật"
+   },
+   "options": [
+    "Lực kéo dọc cẳng tay, đi qua khuỷu",
+    "Lực đẩy vuông góc vào cổ tay",
+    "Trọng lượng của vật ở bàn kẹp"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Lực đi qua trục quay thì cánh tay đòn bằng 0, nên mô-men bằng 0.",
+    "wrong": "Tìm lực có cánh tay đòn bằng 0."
+   }
+  }
+ ]
+}

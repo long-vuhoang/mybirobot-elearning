@@ -1,0 +1,22 @@
+{
+ "id": "lop5.c3.b4",
+ "title": "Nhặt khối vuông",
+ "kind": "lab3d",
+ "sources": [],
+ "sdkLesson": "T3",
+ "task": "Nhặt khối vuông và nhấc lên cao ít nhất 10 cm. Nhớ ba bước: tới, kẹp, nhấc.",
+ "stars": [
+  [
+   {
+    "rule": "sdkChecks"
+   }
+  ],
+  [],
+  [
+   {
+    "rule": "maxBlocks",
+    "blocks": 4
+   }
+  ]
+ ]
+}

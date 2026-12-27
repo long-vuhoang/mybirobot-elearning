@@ -1,0 +1,17 @@
+{
+ "id": "lop5.c3.b3",
+ "title": "Đưa tay, kẹp, mở",
+ "kind": "lab3d",
+ "sources": [],
+ "sdkLesson": "T2",
+ "task": "Đưa tay robot tới một điểm trên bàn, kẹp lại, rồi mở ra.",
+ "stars": [
+  [
+   {
+    "rule": "sdkChecks"
+   }
+  ],
+  [],
+  []
+ ]
+}

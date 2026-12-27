@@ -47,7 +47,7 @@ Ví dụ một bước, lấy từ `reference/content/lessons/thcs.c2.b2.json`:
 }
 ```
 
-`feedback.wrong` cũng là câu hiện khi học sinh bấm "Em chưa biết/Mình chưa biết". Vì vậy nó phải gợi hướng nghĩ, không nói ra đáp án.
+`feedback.wrong` cũng là câu hiện khi học sinh bấm nút xin gợi ý. Vì vậy nó phải gợi hướng nghĩ, không nói ra đáp án.
 
 ## Danh mục hình tương tác
 
@@ -61,11 +61,21 @@ Ví dụ một bước, lấy từ `reference/content/lessons/thcs.c2.b2.json`:
 | `formula` | Công thức với tên từng đại lượng | `terms` | Chọn |
 | `robotJoint` | Ảnh robot, vòng tròn ở khớp ứng với lựa chọn | `marks` | Chọn |
 
+| `seesaw` | Bập bênh hai vật | khối lượng, khoảng cách bên trái | Kéo vật bên phải |
+| `gears` | Hai bánh răng quay thật, thanh sức quay và tốc độ | số răng bánh dẫn, mô-men, tốc độ | Đổi số răng bánh bị dẫn |
+| `spring` | Đồ thị khớp đi tới đích | chỉnh `kp` hay `kd`, tải | Kéo Kp hoặc Kd |
+| `lean` | Robot nghiêng, mũi tên trọng tâm, bàn chân | chiều dài bàn chân | Kéo trọng tâm |
+| `joint` | Một khớp nhìn từ bên cạnh, dấu góc như robot thật | khớp nào, `ghostDeg` là tư thế mẫu | Kéo góc |
+| `score` | Bảng chấm điểm các cách làm | số hạng, giá trị từng cách | Kéo một trọng số |
+| `qline` | Hành lang học bằng Q-learning | số ô, `alpha`, `gamma` | Kéo số lượt tập |
+| `route` | Đường đi trên lưới, vẽ ra sau khi kiểm tra | cờ, chương trình ứng với từng lựa chọn | Chọn |
+| `relation` | Đồ thị một đại lượng theo một đại lượng | hệ số, số mũ hoặc cơ số, vạch giới hạn | Kéo đại lượng đầu vào |
+
+Phép tính của chín hình cuối nằm ở `apps/web/src/player/widgets/physics.ts`, có kiểm thử. `seesaw` lấy g = 10 m/s². `spring` mô phỏng khớp có quán tính 0,05 kg·m² trong một giây.
+
 `armSlider` lấy g = 10 m/s² để ra số chẵn cho THCS. `armAngle` lấy g = 9,8 m/s². Giữ đúng như vậy, vì câu chữ của bài mẫu dựa vào các số này.
 
 Mỗi hình là một thành phần nhận `params`, `value`, `onChange` và không biết gì về bài học. Thêm hình mới gồm ba việc: thêm kiểu vào `contracts`, viết thành phần, thêm một dòng vào bảng trên. Các bài khác không bị ảnh hưởng.
-
-Người soạn bài sẽ cần thêm hình cho các chủ đề chưa có: bập bênh, bánh răng, lò xo và giảm chấn, trọng tâm và bàn chân, bảng Q. Dựng khi nội dung yêu cầu, không dựng trước.
 
 ## Bài thực hành
 
@@ -93,10 +103,10 @@ Mỗi chương ít nhất 16 câu, để lần ôn thứ hai đổi được c�
 ## Quy định cho người soạn
 
 1. Lý thuyết lấy ý và trình tự từ nguồn có sẵn, ghi vào `sources`. Danh sách nguồn theo chương ở `reference/content/nguon-tham-khao.md`. Không chép hình, chữ hay mô phỏng của nguồn.
-2. Gọi học sinh là "em". Câu ngắn. Tiêu đề bước tối đa 140 ký tự.
+2. Tiểu học và THCS gọi học sinh là "em", THPT gọi là "bạn". Không ghi gạch chéo. Câu ngắn. Tiêu đề bước tối đa 140 ký tự.
 3. Một bước chỉ hỏi một điều.
 4. Lớp 5 không có công thức và không có đơn vị N·m.
 5. Số trong bài phải tính lại được từ tham số của hình.
-6. Chạy `node validate.mjs <thư mục content>` trước khi nộp. Lệnh này cũng chạy trong CI.
+6. Chạy `npm run check:content` trước khi nộp. Lệnh này cũng chạy trong CI.
 
-9 bài mẫu trong `reference/content` dùng để dựng và kiểm thử web. Dự án sẽ duyệt lại câu chữ của chúng như mọi bài khác.
+Bản sống của nội dung nằm ở `content/`. Chạy `npm run content:print` để in ra một tệp dễ đọc khi duyệt.

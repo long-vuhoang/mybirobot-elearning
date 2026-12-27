@@ -1,0 +1,328 @@
+{
+ "id": "thpt.c1.b4",
+ "title": "Ôn chương 1",
+ "kind": "review",
+ "sources": [],
+ "bank": [
+  {
+   "id": "q01",
+   "title": "Vật 2 kg ở đầu tay dài 0,5 m, tay nằm ngang, g = 9,8 m/s². Mô-men trọng lực là bao nhiêu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "4,9 N·m",
+    "9,8 N·m",
+    "19,6 N·m"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "2 × 9,8 × 0,5 × sin 90° = 9,8 N·m.",
+    "wrong": "2 × 9,8 × 0,5 × sin 90° = 9,8 N·m."
+   },
+   "lessonId": "thpt.c1.b1"
+  },
+  {
+   "id": "q02",
+   "title": "Cũng cánh tay đó nhưng ở góc 30° so với phương thẳng đứng. Mô-men còn bao nhiêu phần?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Một nửa",
+    "Một phần ba",
+    "Không đổi"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "sin 30° = 0,5.",
+    "wrong": "sin 30° = 0,5."
+   },
+   "lessonId": "thpt.c1.b1"
+  },
+  {
+   "id": "q03",
+   "title": "Cánh tay đòn của một lực là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Chiều dài cánh tay robot",
+    "Quãng đường vật đi được",
+    "Khoảng cách từ trục tới giá của lực"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Đó là khoảng cách vuông góc, nên nó đổi theo góc.",
+    "wrong": "Đó là khoảng cách vuông góc, nên nó đổi theo góc."
+   },
+   "lessonId": "thpt.c1.b1"
+  },
+  {
+   "id": "q04",
+   "title": "Vật rắn có trục quay cố định đứng yên khi nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Không có lực nào",
+    "Tổng các mô-men bằng 0",
+    "Mọi lực bằng nhau"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Mô-men làm quay theo hai chiều phải bù trừ nhau.",
+    "wrong": "Mô-men làm quay theo hai chiều phải bù trừ nhau."
+   },
+   "lessonId": "thpt.c1.b1"
+  },
+  {
+   "id": "q05",
+   "title": "Góc nào giữ tay không tốn mô-men?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "0°, buông thẳng xuống",
+    "45°",
+    "90°"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Giá của trọng lực đi qua trục nên cánh tay đòn bằng 0.",
+    "wrong": "Giá của trọng lực đi qua trục nên cánh tay đòn bằng 0."
+   },
+   "lessonId": "thpt.c1.b1"
+  },
+  {
+   "id": "q06",
+   "title": "Hai lực song song, ngược chiều, cùng độ lớn F, cách nhau d. Mô-men của ngẫu lực là bao nhiêu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "0",
+    "2·F·d",
+    "F·d"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Ngẫu lực làm vật quay mà không tịnh tiến, mô-men bằng F·d.",
+    "wrong": "Ngẫu lực làm vật quay mà không tịnh tiến, mô-men bằng F·d."
+   },
+   "lessonId": "thpt.c1.b1"
+  },
+  {
+   "id": "q07",
+   "title": "Chất điểm 0,5 kg cách trục 0,4 m có quán tính bao nhiêu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "0,08 kg·m²",
+    "0,1 kg·m²",
+    "0,2 kg·m²"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "0,5 × 0,4² = 0,08.",
+    "wrong": "0,5 × 0,4² = 0,08."
+   },
+   "lessonId": "thpt.c1.b2"
+  },
+  {
+   "id": "q08",
+   "title": "Đưa khối lượng lại gần trục còn một nửa khoảng cách. Quán tính còn bao nhiêu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Một phần tư",
+    "Không đổi",
+    "Một nửa"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Quán tính tỉ lệ với bình phương khoảng cách.",
+    "wrong": "Quán tính tỉ lệ với bình phương khoảng cách."
+   },
+   "lessonId": "thpt.c1.b2"
+  },
+  {
+   "id": "q09",
+   "title": "I = 0,2 kg·m², mô-men 3 N·m. Gia tốc góc là bao nhiêu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "0,6 rad/s²",
+    "3,2 rad/s²",
+    "15 rad/s²"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "3 ÷ 0,2 = 15 rad/s².",
+    "wrong": "3 ÷ 0,2 = 15 rad/s²."
+   },
+   "lessonId": "thpt.c1.b2"
+  },
+  {
+   "id": "q10",
+   "title": "Vì sao chân robot thường thon và nhẹ dần về phía bàn chân?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Để tăng ma sát",
+    "Để dễ sơn",
+    "Để giảm quán tính quanh hông"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Khối lượng ở xa hông làm quán tính tăng rất nhanh.",
+    "wrong": "Khối lượng ở xa hông làm quán tính tăng rất nhanh."
+   },
+   "lessonId": "thpt.c1.b2"
+  },
+  {
+   "id": "q11",
+   "title": "Cùng mô-men, quán tính tăng gấp ba thì gia tốc góc thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Gấp ba",
+    "Còn một phần chín",
+    "Còn một phần ba"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Gia tốc góc tỉ lệ nghịch với quán tính.",
+    "wrong": "Gia tốc góc tỉ lệ nghịch với quán tính."
+   },
+   "lessonId": "thpt.c1.b2"
+  },
+  {
+   "id": "q12",
+   "title": "Từ khóa await trước một lệnh robot có tác dụng gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Lặp lại lệnh",
+    "Chờ lệnh xong rồi mới chạy dòng sau",
+    "Chạy lệnh nhanh hơn"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Không có await thì dòng sau chạy ngay trong lúc robot còn đang làm lệnh trước.",
+    "wrong": "Không có await thì dòng sau chạy ngay trong lúc robot còn đang làm lệnh trước."
+   },
+   "lessonId": "thpt.c1.b3"
+  },
+  {
+   "id": "q13",
+   "title": "Quên await ở moveBy rồi gọi turnBy ngay sau đó. SDK báo gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Robot đang bận lệnh khác",
+    "Không báo gì",
+    "Hết pin"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Mỗi lúc chỉ một lệnh có thời lượng được chạy.",
+    "wrong": "Mỗi lúc chỉ một lệnh có thời lượng được chạy."
+   },
+   "lessonId": "thpt.c1.b3"
+  },
+  {
+   "id": "q14",
+   "title": "Vòng for (let i = 0; i < 4; i++) chạy thân vòng mấy lần?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "3",
+    "4",
+    "5"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "i nhận các giá trị 0, 1, 2, 3.",
+    "wrong": "i nhận các giá trị 0, 1, 2, 3."
+   },
+   "lessonId": "thpt.c1.b3"
+  },
+  {
+   "id": "q15",
+   "title": "Muốn viết 90° cho lệnh turnBy thì dùng cách nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "cm(90)",
+    "90",
+    "deg(90)"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "turnBy nhận radian, hàm deg đổi từ độ sang radian.",
+    "wrong": "turnBy nhận radian, hàm deg đổi từ độ sang radian."
+   },
+   "lessonId": "thpt.c1.b3"
+  },
+  {
+   "id": "q16",
+   "title": "Báo lỗi \"Dòng 3: Không có gì tên là khoangCach\". Nên kiểm tra gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Tên biến ở dòng 3 đã khai báo chưa",
+    "Pin của robot",
+    "Tốc độ mạng"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Có thể gõ sai tên hoặc quên khai báo biến.",
+    "wrong": "Có thể gõ sai tên hoặc quên khai báo biến."
+   },
+   "lessonId": "thpt.c1.b3"
+  }
+ ]
+}

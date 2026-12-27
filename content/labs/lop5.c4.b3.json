@@ -1,0 +1,22 @@
+{
+ "id": "lop5.c4.b3",
+ "title": "Đi hình vuông",
+ "kind": "lab3d",
+ "sources": [],
+ "sdkLesson": "1.4",
+ "task": "Cho robot đi một vòng theo hình vuông rồi về chỗ cũ. Dùng khối lặp để chương trình thật ngắn.",
+ "stars": [
+  [
+   {
+    "rule": "sdkChecks"
+   }
+  ],
+  [],
+  [
+   {
+    "rule": "maxBlocks",
+    "blocks": 4
+   }
+  ]
+ ]
+}

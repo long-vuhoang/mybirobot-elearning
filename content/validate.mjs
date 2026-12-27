@@ -2,17 +2,26 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sliderOf } from '../packages/contracts/src/slider.ts';
 
 const root = process.argv[2] ?? dirname(fileURLToPath(import.meta.url));
 const errors = [], waiting = [];
 const read = (file) => JSON.parse(readFileSync(join(root, file), 'utf8'));
-const WIDGETS = ['none', 'image', 'armCompare', 'armSlider', 'armAngle', 'formula', 'robotJoint'];
+const WIDGETS = ['none', 'image', 'armCompare', 'armSlider', 'armAngle', 'formula', 'robotJoint', 'seesaw', 'gears', 'spring', 'lean', 'joint', 'score', 'qline', 'route', 'relation'];
 const RULES = {
   lab2d: ['winsAtLeast', 'meanTorqueAtMost'],
   lab3d: ['sdkChecks', 'goalWithin', 'maxBlocks', 'passesWithGoals', 'passesWithFaults'],
   verify: ['weakestFound', 'allThresholdsFound', 'teacherAccepted'],
 };
 const MIN_BANK = 16;
+
+/** Xưng hô: tiểu học và THCS gọi học sinh là em, THPT gọi là bạn. Không ghi gạch chéo kiểu "em/bạn". */
+function checkVoice(level, step, where, fail) {
+  const texts = [step.title, ...(step.options ?? []), ...Object.values(step.feedback ?? {})].filter(Boolean).join(' ').toLowerCase();
+  if (/(em|bạn|mình)\s*\/\s*(em|bạn|mình)/.test(texts)) fail(`${where}: không ghi xưng hô có gạch chéo.`);
+  if (level === 'thpt' && /(^|[^\p{L}])em([^\p{L}]|$)/u.test(texts)) fail(`${where}: THPT gọi học sinh là bạn, không gọi em.`);
+  if (level === 'lop5' && /n·m|[^ ]²| rad/.test(texts)) fail(`${where}: lớp 5 không dùng công thức hay đơn vị mô-men.`);
+}
 
 function checkStep(step, where, fail) {
   if (!step.title) fail(`${where}: thiếu title.`);
@@ -22,14 +31,15 @@ function checkStep(step, where, fail) {
   if ('choice' in (step.answer ?? {})) {
     if (!(step.options?.length >= 2)) fail(`${where}: câu chọn cần ít nhất 2 lựa chọn.`);
     if (!step.options?.[step.answer.choice]) fail(`${where}: answer.choice nằm ngoài danh sách lựa chọn.`);
-  } else if (step.widget?.type === 'armSlider') {
-    const { min, max } = step.answer ?? {}, w = step.widget;
-    if (!(min <= max && min >= w.minCm && max <= w.maxCm)) fail(`${where}: khoảng đáp án không nằm trong thanh kéo.`);
-    if (w.fromCm >= min && w.fromCm <= max) fail(`${where}: vị trí ban đầu đã là đáp án.`);
+  } else if (step.answer && step.widget && sliderOf(step.widget)) {
+    const { min, max } = step.answer, slider = sliderOf(step.widget), at = (v) => Math.abs((v - slider.min) / slider.step - Math.round((v - slider.min) / slider.step)) < 1e-6;
+    if (!(min <= max && min >= slider.min && max <= slider.max)) fail(`${where}: khoảng đáp án không nằm trong thanh kéo.`);
+    if (!at(min) || !at(max) || !at(slider.from)) fail(`${where}: đáp án hoặc vị trí ban đầu không trùng nấc của thanh kéo.`);
+    if (slider.from >= min && slider.from <= max) fail(`${where}: vị trí ban đầu đã là đáp án.`);
   } else fail(`${where}: thiếu answer.`);
 }
 
-function checkLesson(ref) {
+function checkLesson(ref, siblings) {
   const file = ref.kind === 'theory' ? `lessons/${ref.id}.json` : ref.kind === 'review' ? `banks/${ref.id}.json` : `labs/${ref.id}.json`;
   if (!existsSync(join(root, file))) { if (ref.status === 'ready') errors.push(`${ref.id}: ghi là ready nhưng thiếu ${file}.`); else waiting.push(ref.id); return; }
   const lesson = read(file), fail = (message) => errors.push(`${ref.id}: ${message}`);
@@ -39,10 +49,12 @@ function checkLesson(ref) {
     if (!lesson.steps[0]?.guess) fail('bước đầu phải là câu đoán (guess: true).');
     if (lesson.steps.slice(1).some((s) => s.guess)) fail('chỉ bước đầu được là câu đoán.');
     if (!lesson.sources?.length) fail('bài lý thuyết phải ghi nguồn.');
-    lesson.steps.forEach((s, i) => checkStep(s, `bước ${i + 1}`, fail));
+    lesson.steps.forEach((s, i) => { checkStep(s, `bước ${i + 1}`, fail); checkVoice(ref.id.split('.')[0], s, `bước ${i + 1}`, fail); });
   } else if (ref.kind === 'review') {
     if (lesson.bank.length < MIN_BANK) fail(`ngân hàng có ${lesson.bank.length} câu, cần ít nhất ${MIN_BANK}.`);
-    lesson.bank.forEach((s, i) => checkStep(s, `câu ${i + 1}`, fail));
+    lesson.bank.forEach((s, i) => { checkStep(s, `câu ${i + 1}`, fail); checkVoice(ref.id.split('.')[0], s, `câu ${i + 1}`, fail); });
+    if (new Set(lesson.bank.map((s) => s.id)).size !== lesson.bank.length || new Set(lesson.bank.map((s) => s.title)).size !== lesson.bank.length) fail('có câu trùng mã hoặc trùng đề.');
+    for (const s of lesson.bank) if (!siblings.includes(s.lessonId)) fail(`câu ${s.id}: lessonId "${s.lessonId}" không thuộc chương này.`);
   } else {
     if (lesson.stars?.length !== 3) fail('stars phải có đúng ba nhóm.');
     if (!lesson.stars?.[0]?.length) fail('sao 1 phải có ít nhất một điều kiện.');
@@ -58,7 +70,7 @@ for (const level of ['lop5', 'thcs', 'thpt']) {
     const kinds = chapter.lessons.map((l) => l.kind);
     if (kinds.at(-1) !== 'review' || kinds.filter((k) => k === 'review').length !== 1) errors.push(`${chapter.id}: phải kết thúc bằng đúng một bài ôn chương.`);
     if (!kinds.some((k) => ['lab2d', 'lab3d', 'verify'].includes(k))) errors.push(`${chapter.id}: cần ít nhất một bài thực hành, nếu không sẽ không tính được điểm chương.`);
-    for (const ref of chapter.lessons) { if (ids.has(ref.id)) errors.push(`${ref.id}: trùng mã bài.`); ids.add(ref.id); checkLesson(ref); }
+    for (const ref of chapter.lessons) { if (ids.has(ref.id)) errors.push(`${ref.id}: trùng mã bài.`); ids.add(ref.id); checkLesson(ref, chapter.lessons.map((l) => l.id)); }
   }
 }
 for (const dir of ['lessons', 'labs', 'banks']) if (existsSync(join(root, dir))) for (const f of readdirSync(join(root, dir))) if (!ids.has(f.replace('.json', ''))) errors.push(`${dir}/${f}: không có trong course nào.`);

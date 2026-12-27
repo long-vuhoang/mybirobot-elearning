@@ -1,0 +1,170 @@
+{
+ "id": "thpt.c1.b2",
+ "title": "Quán tính và gia tốc góc",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "MIT Underactuated Robotics, chương 2: con lắc",
+   "url": "https://underactuated.mit.edu/pend.html"
+  },
+  {
+   "title": "Vật lí 10, bài 21: Moment lực",
+   "url": "https://loigiaihay.com/li-thuyet-bai-21-moment-luc-can-bang-cua-vat-ran-vat-li-10-a135018.html"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Cùng một mô-men, tay co lại hay tay duỗi ra xoay quanh vai nhanh hơn?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "arm",
+    "alt": "Cánh tay robot cầm một vật"
+   },
+   "options": [
+    "Tay co lại",
+    "Như nhau",
+    "Tay duỗi ra"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Khối lượng càng xa trục thì càng khó thay đổi tốc độ quay.",
+    "wrong": "Nghĩ tới vận động viên trượt băng: co tay vào thì quay nhanh hay chậm?"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Vật 1,2 kg ở đầu tay có quán tính I = m·l². Kéo l từ 0,2 m lên 0,4 m. I thay đổi thế nào?",
+   "widget": {
+    "type": "relation",
+    "input": {
+     "label": "Chiều dài l",
+     "unit": "m",
+     "from": 0.2,
+     "min": 0.1,
+     "max": 0.6,
+     "step": 0.1
+    },
+    "output": {
+     "label": "Quán tính I",
+     "unit": "kg·m²",
+     "factor": 1.2,
+     "power": 2,
+     "digits": 3
+    }
+   },
+   "options": [
+    "Tăng gấp đôi",
+    "Tăng gấp tám",
+    "Tăng gấp bốn"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Từ 0,048 lên 0,192 kg·m². Quán tính tăng theo bình phương khoảng cách.",
+    "wrong": "Đọc I ở 0,2 m và 0,4 m, rồi lấy tỉ số."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Động cơ cho 6 N·m, khớp cần gia tốc góc ít nhất 50 rad/s². Tìm quán tính lớn nhất cho phép.",
+   "widget": {
+    "type": "relation",
+    "input": {
+     "label": "Quán tính I",
+     "unit": "kg·m²",
+     "from": 0.3,
+     "min": 0.04,
+     "max": 0.3,
+     "step": 0.02
+    },
+    "output": {
+     "label": "Gia tốc góc",
+     "unit": "rad/s²",
+     "factor": 6,
+     "power": -1,
+     "digits": 0
+    },
+    "limit": {
+     "value": 50,
+     "label": "Cần 50 rad/s²"
+    }
+   },
+   "answer": {
+    "min": 0.12,
+    "max": 0.12
+   },
+   "feedback": {
+    "correct": "6 ÷ 0,12 = 50 rad/s². Nặng hơn nữa thì khớp không kịp.",
+    "wrong": "Đạt yêu cầu, nhưng quán tính còn tăng thêm được.",
+    "tooLow": "Đạt yêu cầu, nhưng quán tính còn tăng thêm được.",
+    "tooHigh": "Gia tốc chưa tới 50 rad/s². Giảm quán tính xuống."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Khớp có I = 0,05 kg·m², cần gia tốc góc 40 rad/s². Bỏ qua trọng lực, mô-men cần là bao nhiêu?",
+   "widget": {
+    "type": "formula",
+    "terms": [
+     {
+      "symbol": "M",
+      "meaning": "mô-men (N·m)",
+      "quantity": "torque"
+     },
+     {
+      "symbol": "="
+     },
+     {
+      "symbol": "I",
+      "meaning": "quán tính (kg·m²)"
+     },
+     {
+      "symbol": "×"
+     },
+     {
+      "symbol": "α",
+      "meaning": "gia tốc góc (rad/s²)"
+     }
+    ]
+   },
+   "options": [
+    "0,2 N·m",
+    "2 N·m",
+    "800 N·m"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "0,05 × 40 = 2 N·m. Đây là định luật II Newton cho chuyển động quay.",
+    "wrong": "Nhân quán tính với gia tốc góc."
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Chân robot phải vung nhanh. Nên đặt động cơ gối, một khối khá nặng, ở đâu?",
+   "widget": {
+    "type": "image",
+    "src": "leg",
+    "alt": "Một chân của robot"
+   },
+   "options": [
+    "Gần hông",
+    "Ở đâu cũng như nhau",
+    "Gần bàn chân"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Gần hông thì khoảng cách tới trục nhỏ, I giảm theo bình phương, chân vung nhanh hơn.",
+    "wrong": "Trục quay là khớp hông. Vị trí nào làm l nhỏ?"
+   }
+  }
+ ]
+}

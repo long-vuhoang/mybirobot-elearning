@@ -1,0 +1,22 @@
+{
+ "id": "lop5.c1.b3",
+ "title": "Bật robot đúng cách",
+ "kind": "lab3d",
+ "sources": [],
+ "sdkLesson": "1.2",
+ "task": "Khởi động robot, rồi cho nó đi tới một đoạn.",
+ "stars": [
+  [
+   {
+    "rule": "sdkChecks"
+   }
+  ],
+  [],
+  [
+   {
+    "rule": "maxBlocks",
+    "blocks": 2
+   }
+  ]
+ ]
+}

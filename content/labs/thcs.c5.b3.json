@@ -1,0 +1,17 @@
+{
+ "id": "thcs.c5.b3",
+ "title": "Phòng phá hoại",
+ "kind": "lab3d",
+ "sources": [],
+ "sdkLesson": "2.7",
+ "task": "Đoán trước robot ngã ở mức nào. Mỗi lần chỉ đổi một thứ, ghi lại kết quả.",
+ "stars": [
+  [
+   {
+    "rule": "sdkChecks"
+   }
+  ],
+  [],
+  []
+ ]
+}

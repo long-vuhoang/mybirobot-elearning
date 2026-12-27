@@ -1,0 +1,137 @@
+{
+ "id": "thpt.c3.b1",
+ "title": "Trạng thái, hành động, phần thưởng",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "Hugging Face Deep RL, bài 1: khung học tăng cường",
+   "url": "https://huggingface.co/learn/deep-rl-course/unit1/rl-framework"
+  },
+  {
+   "title": "Mybipedal-deploy: cấu hình robot thật",
+   "url": "https://github.com/long-vuhoang/Mybipedal-deploy"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Trong học tăng cường, máy chơi cờ vua nhìn vào đâu để chọn nước đi?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "loop",
+    "alt": "Hai mũi tên nối thành vòng tròn"
+   },
+   "options": [
+    "Trạng thái: vị trí mọi quân trên bàn",
+    "Tên của đối thủ",
+    "Phần thưởng của ván trước"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Vòng lặp là: trạng thái, hành động, phần thưởng, rồi trạng thái mới.",
+    "wrong": "Thứ gì mô tả đầy đủ tình huống hiện tại?"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Policy của MyBipedal cho ra 10 góc khớp mục tiêu, 50 lần mỗi giây. Đó là gì?",
+   "widget": {
+    "type": "image",
+    "src": "robot",
+    "alt": "Robot hai chân MyBipedal"
+   },
+   "options": [
+    "Trạng thái",
+    "Hành động",
+    "Phần thưởng"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Hành động ở đây là 10 số liên tục, khác với cờ vua chỉ có các nước đi rời rạc.",
+    "wrong": "Đây là thứ policy đưa ra hay thứ policy nhận vào?"
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Hệ số chiết khấu γ = 0,95. Kéo số bước chờ tới khi phần thưởng 1 điểm chỉ còn đáng khoảng một nửa.",
+   "widget": {
+    "type": "relation",
+    "input": {
+     "label": "Số bước chờ",
+     "unit": "bước",
+     "from": 0,
+     "min": 0,
+     "max": 60,
+     "step": 1
+    },
+    "output": {
+     "label": "Giá trị hôm nay",
+     "unit": "điểm",
+     "factor": 1,
+     "power": 1,
+     "base": 0.95,
+     "digits": 2
+    },
+    "limit": {
+     "value": 0.5,
+     "label": "Một nửa"
+    }
+   },
+   "answer": {
+    "min": 13,
+    "max": 14
+   },
+   "feedback": {
+    "correct": "Khoảng 13 đến 14 bước. Phần thưởng càng xa thì càng nhẹ trong quyết định.",
+    "wrong": "Vẫn đáng hơn một nửa. Chờ thêm vài bước.",
+    "tooLow": "Vẫn đáng hơn một nửa. Chờ thêm vài bước.",
+    "tooHigh": "Đã nhỏ hơn một nửa. Bớt bước chờ."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Đổi γ từ 0,95 lên 0,99 thì policy thay đổi cách nghĩ thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Coi trọng phần thưởng ở xa hơn",
+    "Chỉ quan tâm bước kế tiếp",
+    "Không đổi gì"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "γ càng gần 1 thì càng nhìn xa. Giá trị thường dùng nằm từ 0,95 đến 0,99.",
+    "wrong": "Thử tính 0,99 mũ 14 rồi so với 0,95 mũ 14."
+   }
+  },
+  {
+   "id": "s5",
+   "title": "MyBipedal không đo trực tiếp vận tốc của thân. 42 số nó nhận được nên gọi là gì?",
+   "widget": {
+    "type": "image",
+    "src": "sensors",
+    "alt": "Các cảm biến của robot"
+   },
+   "options": [
+    "Quan sát, vì chỉ là một phần của trạng thái",
+    "Trạng thái đầy đủ",
+    "Phần thưởng"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Vì thiếu vận tốc, robot có thêm một mạng ước lượng vận tốc từ 10 khung quan sát gần nhất.",
+    "wrong": "Trạng thái là mô tả đầy đủ. Ở đây có thiếu thứ gì không?"
+   }
+  }
+ ]
+}

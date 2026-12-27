@@ -1,0 +1,125 @@
+{
+ "id": "lop5.c2.b1",
+ "title": "Bập bênh",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "PhET: Cân bằng",
+   "url": "https://phet.colorado.edu/vi/simulations/balancing-act"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Hai bạn nặng bằng nhau ngồi hai đầu bập bênh, cách giữa bằng nhau. Bập bênh sẽ thế nào?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "lever",
+    "alt": "Một chiếc bập bênh"
+   },
+   "options": [
+    "Nằm ngang",
+    "Nghiêng sang trái",
+    "Nghiêng sang phải"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Hai bên giống hệt nhau nên không bên nào thắng.",
+    "wrong": "Có bên nào hơn bên nào không?"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Hai hộp nặng bằng nhau. Kéo hộp bên phải để bập bênh nằm ngang.",
+   "widget": {
+    "type": "seesaw",
+    "leftKg": 2,
+    "leftCm": 20,
+    "rightKg": 2,
+    "fromCm": 45,
+    "minCm": 10,
+    "maxCm": 50,
+    "stepCm": 5,
+    "show": "words"
+   },
+   "answer": {
+    "min": 20,
+    "max": 20
+   },
+   "feedback": {
+    "correct": "Hai hộp bằng nhau thì phải cách giữa bằng nhau.",
+    "wrong": "Bên trái đang thắng. Kéo hộp bên phải ra xa giữa thêm chút nữa.",
+    "tooLow": "Bên trái đang thắng. Kéo hộp bên phải ra xa giữa thêm chút nữa.",
+    "tooHigh": "Bên phải đang thắng vì hộp ở xa giữa hơn. Kéo nó lại gần."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Giờ hộp bên trái nặng gấp đôi. Kéo hộp bên phải để bập bênh lại nằm ngang.",
+   "widget": {
+    "type": "seesaw",
+    "leftKg": 4,
+    "leftCm": 20,
+    "rightKg": 2,
+    "fromCm": 20,
+    "minCm": 10,
+    "maxCm": 50,
+    "stepCm": 5,
+    "show": "words"
+   },
+   "answer": {
+    "min": 40,
+    "max": 40
+   },
+   "feedback": {
+    "correct": "Hộp nhẹ ngồi xa gấp đôi thì cân được hộp nặng gấp đôi.",
+    "wrong": "Bên trái vẫn nặng hơn. Hộp nhẹ cần ra xa thêm nữa.",
+    "tooLow": "Bên trái vẫn nặng hơn. Hộp nhẹ cần ra xa thêm nữa.",
+    "tooHigh": "Xa quá rồi. Kéo lại một chút."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Bố nặng, em nhẹ. Hai bố con muốn bập bênh nằm ngang thì bố ngồi đâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Xa giữa hơn em",
+    "Ngồi đâu cũng được",
+    "Gần giữa hơn em"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Người nặng ngồi gần, người nhẹ ngồi xa thì cân nhau.",
+    "wrong": "Nhớ lại hai chiếc hộp: hộp nặng hay hộp nhẹ phải ở xa giữa?"
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Robot đưa tay ra xa để cầm một vật nặng. Điều gì dễ xảy ra?",
+   "widget": {
+    "type": "image",
+    "src": "arms",
+    "alt": "Robot hai tay"
+   },
+   "options": [
+    "Vật tự bay lên",
+    "Robot bị kéo chúi về phía trước",
+    "Robot nhẹ đi"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Vật ở xa giống bạn ngồi cuối bập bênh: kéo rất khỏe về phía mình.",
+    "wrong": "Hãy nghĩ robot là chiếc bập bênh, còn vật nặng là bạn ngồi ở một đầu."
+   }
+  }
+ ]
+}

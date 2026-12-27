@@ -1,0 +1,27 @@
+{
+ "id": "thcs.c3.b3",
+ "title": "Lệnh khác kết quả",
+ "kind": "lab3d",
+ "sources": [],
+ "sdkLesson": "2.4",
+ "task": "Đặt vận tốc 50 cm/s và tính số giây để đi 2 m. Chạy thử, đo sai số, rồi chỉnh lại.",
+ "stars": [
+  [
+   {
+    "rule": "sdkChecks"
+   }
+  ],
+  [
+   {
+    "rule": "goalWithin",
+    "meters": 0.12
+   }
+  ],
+  [
+   {
+    "rule": "goalWithin",
+    "meters": 0.1
+   }
+  ]
+ ]
+}

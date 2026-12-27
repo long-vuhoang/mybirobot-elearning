@@ -1,0 +1,193 @@
+{
+ "id": "thcs.c5.b1",
+ "title": "Chấm điểm cho robot",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "Hugging Face Deep RL, bài 1: khung học tăng cường",
+   "url": "https://huggingface.co/learn/deep-rl-course/unit1/rl-framework"
+  },
+  {
+   "title": "Gymnasium: Pendulum",
+   "url": "https://gymnasium.farama.org/environments/classic_control/pendulum/"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Em không điều khiển từng khớp, chỉ chấm điểm sau mỗi lần robot thử. Robot sẽ học gì?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "star",
+    "alt": "Ngôi sao thưởng"
+   },
+   "options": [
+    "Lặp lại cách được nhiều điểm",
+    "Làm theo ý nghĩ của em",
+    "Luôn đứng yên"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Đó là học bằng phần thưởng. Robot chỉ biết điểm, không biết em nghĩ gì.",
+    "wrong": "Robot không đọc được suy nghĩ. Nó chỉ nhìn thấy điểm."
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Bảng chấm ba cách đi. Khi mức phạt rung lắc bằng 0, cách nào được điểm cao nhất?",
+   "widget": {
+    "type": "score",
+    "terms": [
+     {
+      "label": "Đi xa",
+      "weight": 1
+     },
+     {
+      "label": "Rung lắc",
+      "weight": 0,
+      "penalty": true
+     }
+    ],
+    "rows": [
+     {
+      "label": "Chạy ẩu",
+      "values": [
+       9,
+       6
+      ]
+     },
+     {
+      "label": "Đi đều",
+      "values": [
+       7,
+       2
+      ]
+     },
+     {
+      "label": "Đứng im",
+      "values": [
+       0,
+       0
+      ]
+     }
+    ],
+    "adjust": 1,
+    "from": 0,
+    "min": 0,
+    "max": 5,
+    "step": 0.5
+   },
+   "options": [
+    "Đứng im",
+    "Đi đều",
+    "Chạy ẩu"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Chỉ thưởng đi xa thì robot chạy ẩu, rung lắc cũng mặc kệ.",
+    "wrong": "Kéo mức phạt về 0 rồi tìm hàng có ngôi sao."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Kéo mức phạt rung lắc để Đi đều được điểm cao nhất.",
+   "widget": {
+    "type": "score",
+    "terms": [
+     {
+      "label": "Đi xa",
+      "weight": 1
+     },
+     {
+      "label": "Rung lắc",
+      "weight": 0,
+      "penalty": true
+     }
+    ],
+    "rows": [
+     {
+      "label": "Chạy ẩu",
+      "values": [
+       9,
+       6
+      ]
+     },
+     {
+      "label": "Đi đều",
+      "values": [
+       7,
+       2
+      ]
+     },
+     {
+      "label": "Đứng im",
+      "values": [
+       0,
+       0
+      ]
+     }
+    ],
+    "adjust": 1,
+    "from": 0,
+    "min": 0,
+    "max": 5,
+    "step": 0.5
+   },
+   "answer": {
+    "min": 1,
+    "max": 3
+   },
+   "feedback": {
+    "correct": "Phạt vừa đủ thì đi đều có lợi nhất.",
+    "wrong": "Chạy ẩu vẫn chưa thua hẳn. Phạt rung lắc nặng thêm.",
+    "tooLow": "Chạy ẩu vẫn chưa thua hẳn. Phạt rung lắc nặng thêm.",
+    "tooHigh": "Phạt nặng quá nên đứng im lại thành cách tốt nhất."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Thưởng 2 điểm mỗi mét, trừ 5 điểm mỗi lần ngã. Robot đi 6 m và ngã 1 lần thì được mấy điểm?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "7 điểm",
+    "12 điểm",
+    "17 điểm"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "2 × 6 = 12, trừ 5 còn 7 điểm.",
+    "wrong": "Tính điểm quãng đường trước, rồi trừ điểm ngã."
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Muốn robot thật đi êm, đỡ hại động cơ, nên thêm gì vào bảng điểm?",
+   "widget": {
+    "type": "image",
+    "src": "robot",
+    "alt": "Robot hai chân MyBipedal"
+   },
+   "options": [
+    "Bỏ hết điểm trừ",
+    "Trừ điểm khi khớp giật mạnh",
+    "Thưởng khi chân đập mạnh"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Người dạy robot thật cũng trừ điểm cho chuyển động giật.",
+    "wrong": "Điều em không muốn thì nên bị trừ điểm."
+   }
+  }
+ ]
+}

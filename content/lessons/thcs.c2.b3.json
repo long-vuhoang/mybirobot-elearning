@@ -1,0 +1,147 @@
+{
+ "id": "thcs.c2.b3",
+ "title": "Chọn động cơ cho khớp",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "Mybipedal-deploy: cấu hình robot thật",
+   "url": "https://github.com/long-vuhoang/Mybipedal-deploy"
+  },
+  {
+   "title": "VEX V5: Mechanical Advantage",
+   "url": "https://education.vex.com/stemlabs/v5/stem-labs/mechanical-advantage/mechanical-advantage-preview"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "MyBipedal dùng ba loại động cơ: 17, 14 và 6 N·m. Sao không dùng loại 17 cho mọi khớp?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "motors",
+    "alt": "Ba loại động cơ"
+   },
+   "options": [
+    "Động cơ khỏe thường nặng hơn, chân phải mang thêm",
+    "Để robot nhiều màu",
+    "Vì loại 17 không quay được"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Động cơ nằm trên chân, nên chọn dư nhiều là bắt chân mang thêm khối lượng vô ích.",
+    "wrong": "Động cơ gắn trên chân. Chân phải nâng cả động cơ của mình."
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Cẳng tay dài 0,3 m, khuỷu dùng động cơ 6 N·m. Tìm vật nặng nhất mà khớp còn giữ được.",
+   "widget": {
+    "type": "relation",
+    "input": {
+     "label": "Khối lượng vật",
+     "unit": "kg",
+     "from": 0.5,
+     "min": 0.5,
+     "max": 5,
+     "step": 0.5
+    },
+    "output": {
+     "label": "Mô-men ở khuỷu",
+     "unit": "N·m",
+     "factor": 3,
+     "power": 1,
+     "digits": 1
+    },
+    "limit": {
+     "value": 6,
+     "label": "Động cơ giữ được 6 N·m"
+    }
+   },
+   "answer": {
+    "min": 2,
+    "max": 2
+   },
+   "feedback": {
+    "correct": "Vật 2 kg nặng 20 N, nhân 0,3 m là đúng 6 N·m.",
+    "wrong": "Động cơ còn sức. Thử vật nặng hơn.",
+    "tooLow": "Động cơ còn sức. Thử vật nặng hơn.",
+    "tooHigh": "Mô-men đã vượt vạch 6 N·m. Chọn vật nhẹ hơn."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Một khớp cần 10 N·m. Loại nhẹ nhất đủ dùng là loại nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "6 N·m",
+    "14 N·m",
+    "17 N·m"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Loại 6 không đủ, loại 17 thì thừa. Loại 14 vừa đủ và còn dư một ít.",
+    "wrong": "Bỏ những loại yếu hơn 10, rồi lấy loại nhỏ nhất còn lại."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Vì sao kỹ sư chọn động cơ khỏe hơn mức tính được một chút?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Để robot nặng hơn",
+    "Vì phép tính luôn sai",
+    "Để còn sức khi vấp hoặc mang thêm đồ"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Robot thật có thể bị đẩy, vấp, hoặc đeo thêm pin. Phần dư đó gọi là hệ số an toàn.",
+    "wrong": "Nghĩ tới lúc robot bị đẩy bất ngờ."
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Hông có một khớp xoay chân quanh trục thẳng đứng. Khớp này gần như không phải nâng gì. Nó dùng loại nào?",
+   "widget": {
+    "type": "robotJoint",
+    "robot": "biped",
+    "marks": [
+     {
+      "x": 108,
+      "y": 390
+     },
+     {
+      "x": 108,
+      "y": 390
+     },
+     {
+      "x": 108,
+      "y": 390
+     }
+    ]
+   },
+   "options": [
+    "6 N·m",
+    "14 N·m",
+    "17 N·m"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Đúng như robot thật: khớp xoay chân dùng loại nhỏ nhất, 6 N·m.",
+    "wrong": "Khớp không phải nâng gì thì cần động cơ khỏe hay nhỏ?"
+   }
+  }
+ ]
+}

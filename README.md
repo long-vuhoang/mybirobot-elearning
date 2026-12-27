@@ -33,9 +33,10 @@ Hai lệnh này cần `npm run build:review` trước.
 | Lệnh | Việc |
 |---|---|
 | `npm run check:content` | Nội dung bài học đúng khuôn |
+| `npm run content:print` | In toàn bộ bài học kèm đáp án ra `test-results/noi-dung.md` để duyệt câu chữ |
 | `npm run typecheck` | Kiểu dữ liệu |
 | `npm test` | Kiểm thử đơn vị, nội dung, ranh giới giữa các gói |
-| `npm run build`, `npm run build:review`, rồi `npm run test:build` | Không lộ đáp án. Học trọn ba bài bằng chuột, phím, cảm ứng. Không tràn ngang, đạt kiểm tra tiếp cận |
+| `npm run build`, `npm run build:review`, rồi `npm run test:build` | Không lộ đáp án. Học trọn cả 32 bài lý thuyết, ba bài mẫu thử thêm bằng phím và cảm ứng. Không tràn ngang, đạt kiểm tra tiếp cận |
 | `npm run test:grader` | Chấm lại bài ở máy chủ |
 | `npm run test:sdk` | Toàn bộ kiểm thử của SDK |
 | `npm run ci` | Tất cả các lệnh trên |

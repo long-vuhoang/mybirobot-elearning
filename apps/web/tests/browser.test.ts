@@ -1,6 +1,6 @@
 /** Chạy trên bản duyệt trong Chrome thật, có CSP. Cần `npm run build` và `npm run build:review` trước. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { after, before as beforeAll, describe, test } from 'node:test';
@@ -27,6 +27,15 @@ async function open(path: string, ...args: Parameters<typeof pageOf> extends [St
   return page;
 }
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+/** Lỗi tiếp cận nghiêm trọng do axe tìm thấy. Nạp axe qua CDP vì CSP của trang chặn script lạ. */
+async function seriousIssues(page: Page): Promise<string[]> {
+  if (!(await page.evaluate(() => 'axe' in globalThis))) await (await page.context().newCDPSession(page)).send('Runtime.evaluate', { expression: AXE });
+  return page.evaluate(async () => {
+    const { violations } = await (globalThis as any).axe.run();
+    return violations.filter((v: any) => ['serious', 'critical'].includes(v.impact)).map((v: any) => `${v.id}: ${v.nodes.map((n: any) => n.target.join(' ')).slice(0, 4).join(' | ')}`) as string[];
+  });
+}
 
 /** Học trọn một bài. act là cách bấm: chuột, chạm hoặc phím. */
 async function learn(page: Page, steps: Step[], act: { press(name: string): Promise<void>; drag(value: number, step: Step): Promise<void> }): Promise<void> {
@@ -177,12 +186,7 @@ describe('mọi màn', { concurrency: 4 }, () => {
       const id = path.split('/')[2], steps = id ? stepsOf(id).length : 1;
       for (let step = 0; step < steps; step++) {
         const page = await open(path, student, theme, { reducedMotion: 'reduce' }, id ? before(id, step) : undefined);
-        const cdp = await page.context().newCDPSession(page);
-        await cdp.send('Runtime.evaluate', { expression: AXE });
-        const found = await page.evaluate(async () => {
-          const { violations } = await (globalThis as any).axe.run();
-          return violations.filter((v: any) => ['serious', 'critical'].includes(v.impact)).map((v: any) => `${v.id}: ${v.nodes.map((n: any) => n.target.join(' ')).slice(0, 4).join(' | ')}`) as string[];
-        });
+        const found = await seriousIssues(page);
         assert.deepEqual(found, [], `bước ${step + 1}`);
         await page.context().close();
       }
@@ -190,13 +194,74 @@ describe('mọi màn', { concurrency: 4 }, () => {
   }
 });
 
-test('laptop màn thấp 1366 × 650: mỗi bước nằm gọn trong một màn, không phải cuộn', async () => {
-  for (const [id, student] of THEORY) for (const [step] of stepsOf(id).entries()) {
-    const page = await open(`/hoc/${id}`, student, 'dark', { viewport: { width: 1366, height: 650 } }, before(id, step));
-    const hidden = await page.locator('.player-scroll').evaluate((el) => el.scrollHeight - el.clientHeight);
-    assert.equal(hidden, 0, `${id} bước ${step + 1} khuất ${hidden} px`);
-    await page.context().close();
+describe('mọi bài lý thuyết: học hết được, laptop 1366 × 650 không phải cuộn, điện thoại không tràn ngang, axe không báo lỗi', { concurrency: 8 }, () => {
+  for (const file of readdirSync(join(import.meta.dirname, '../../../content/lessons'))) {
+    const id = file.replace('.json', ''), student = THEORY.find(([sample]) => sample.split('.')[0] === id.split('.')[0])![1];
+    test(id, async () => {
+      const page = await open(`/hoc/${id}`, student, id.length % 2 || id.endsWith('b2') ? 'light' : 'dark', { viewport: { width: 1366, height: 650 }, reducedMotion: 'reduce' }, before(id, 0)), steps = stepsOf(id);
+      assert.equal(await page.getByRole('button', { name: id.startsWith('thpt') ? 'Mình chưa biết' : 'Em chưa biết', exact: true }).count(), 1);
+      for (const [i, step] of steps.entries()) {
+        await page.getByRole('heading', { level: 1, name: step.title }).waitFor();
+        await page.waitForFunction(() => [...document.querySelectorAll('img')].every((img) => img.complete || getComputedStyle(img).display === 'none'));
+        const hidden = await page.locator('.player-scroll').evaluate((el) => el.scrollHeight - el.clientHeight);
+        assert.ok(hidden <= 0, `bước ${i + 1} khuất ${hidden} px`);
+        assert.deepEqual(await seriousIssues(page), [], `bước ${i + 1}`);
+        await page.setViewportSize({ width: 390, height: 800 });
+        assert.ok(await page.locator('.player-scroll').evaluate((el) => el.scrollWidth <= el.clientWidth), `bước ${i + 1} tràn ngang ở 390 px`);
+        await page.setViewportSize({ width: 1366, height: 650 });
+        if ('min' in step.answer) await page.getByRole('slider').fill(String(step.answer.min)); else await button(page, step.options![step.answer.choice]!).click();
+        await button(page, 'Kiểm tra').click();
+        await page.getByText('Đúng rồi').waitFor();
+        await button(page, i === steps.length - 1 ? 'Hoàn thành bài' : 'Tiếp tục').click();
+      }
+      await page.waitForURL('**/lo-trinh');
+      await page.context().close();
+    });
   }
+});
+
+test('trả lời đúng thì có tiếng và chuỗi ngày học dài thêm, xong bài có pháo giấy một lần', async () => {
+  const page = await pageOf(stage, 'hamy.8a');
+  await page.addInitScript(() => { (globalThis as any).notes = 0; const start = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...args) { (globalThis as any).notes++; return start.apply(this, args); }; });
+  const notes = (): Promise<number> => page.evaluate(() => (globalThis as any).notes as number);
+  await page.goto(stage.origin);
+  await page.getByText('Chuỗi 2 ngày').waitFor();
+  await page.getByRole('link', { name: 'Học tiếp' }).first().click();
+  await page.getByRole('slider').fill('35');
+  await button(page, 'Kiểm tra').click();
+  assert.equal(await notes(), 0, 'trả lời sai thì không kêu');
+  await button(page, 'Thử lại').click();
+  await page.getByRole('slider').fill('25');
+  await button(page, 'Kiểm tra').click();
+  assert.ok(await notes() > 0);
+  await button(page, 'Tiếp tục').click();
+  await button(page, '4 N·m').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Tiếp tục').click();
+  await button(page, 'Hông, đá chân trước sau').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Hoàn thành bài').click();
+  await page.locator('.confetti').waitFor({ state: 'attached' });
+  await page.getByRole('link', { name: 'Chuỗi 3 ngày' }).waitFor();
+  await page.locator('.confetti').waitFor({ state: 'detached' });
+  await page.reload();
+  await page.getByRole('link', { name: 'Chuỗi 3 ngày' }).waitFor();
+  assert.equal(await page.locator('.confetti').count(), 0);
+  await page.context().close();
+});
+
+test('tắt âm thanh thì không kêu, bật Bớt chuyển động thì không có pháo giấy', async () => {
+  const page = await open('/tai-khoan', 'hamy.8a');
+  await page.getByRole('tab', { name: 'Màn hình học' }).click();
+  await page.getByRole('group', { name: 'Âm thanh' }).getByRole('button', { name: 'Tắt' }).click();
+  await page.getByRole('group', { name: 'Chuyển động' }).getByRole('button', { name: 'Bớt' }).click();
+  await page.waitForTimeout(200);
+  await page.addInitScript(() => { (globalThis as any).AudioContext = class { constructor() { throw new Error('không được phát tiếng'); } }; (globalThis as any).made = 0; const make = document.createElement.bind(document); document.createElement = ((tag: string, o?: any) => { const el = make(tag, o); if (tag === 'i') (globalThis as any).made++; return el; }) as any; });
+  await page.goto(`${stage.origin}/hoc/thcs.c2.b2`);
+  await page.getByRole('slider').fill('25');
+  await button(page, 'Kiểm tra').click(); await button(page, 'Tiếp tục').click();
+  await button(page, '4 N·m').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Tiếp tục').click();
+  await button(page, 'Hông, đá chân trước sau').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Hoàn thành bài').click();
+  await page.waitForURL('**/lo-trinh');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.confetti').count(), 0);
+  await page.context().close();
 });
 
 test('Lộ trình mở ra là thấy bài đang học, kể cả cỡ chữ Lớn và điện thoại', async () => {

@@ -7,7 +7,7 @@
 | Học sinh | Học, thực hành, xem tiến độ và kết quả | Có, giao diện đã duyệt |
 | Giáo viên | Xem tiến độ lớp, đặt lại mật khẩu, chấm phần viết của bài kiểm định | Có, chưa có thiết kế |
 | Quản trị trường | Nhập danh sách lớp, phát tài khoản | Có, chưa có thiết kế |
-| Người soạn bài | Soạn JSON, chạy bộ kiểm tra | Làm trong kho mã, không cần màn hình |
+| Người soạn bài (AI) | Soạn JSON, chạy bộ kiểm tra | Làm trong kho mã, không cần màn hình |
 
 ## Ba cấp học
 
@@ -33,6 +33,11 @@ Cấp học suy ra từ khối lớp trong tài khoản do trường cấp. Họ
 | Policy do dự án cung cấp sau | Dựng chỗ cắm theo khuôn gói policy, dùng policy đi bộ có sẵn để chạy thử |
 | Lý thuyết lấy từ nguồn có sẵn, không tự nghĩ | Mỗi bài lý thuyết phải có mục `sources` |
 | Màn học tối giản, nền tối hoặc trắng nhẹ | Luật 9 trong `AGENTS.md` |
+| Xưng hô theo cấp | Tiểu học và THCS gọi học sinh là "em". THPT gọi là "bạn", học sinh tự xưng "mình". Không ghi gạch chéo. Bộ kiểm tra nội dung bắt lỗi này |
+| Tiếng ting ting khi trả lời đúng | Hai nốt chuông ngắn, tắt được trong Tài khoản. Trả lời sai không có tiếng |
+| Một ít pháo giấy khi xong bài | Bung một lần ở Lộ trình, bỏ khi học sinh chọn Bớt chuyển động |
+| Có chuỗi ngày học | Ở thanh trên và Trang chủ, không có trong màn học. Cách tính ở `docs/06` |
+| AI dựng web soạn luôn bài học | Theo khuôn và quy định ở `docs/04` |
 | Phần 2D chỉ gồm bài huấn luyện chạy được trên CPU | Không mở rộng 2D thành trò chơi hay mô phỏng khác |
 
 ## Kiến trúc sư đã chọn, kèm lý do
@@ -57,7 +62,7 @@ Chủ dự án chưa nói tới những điểm này. Cứ dựng theo mặc đ�
 | Điểm | Mặc định |
 |---|---|
 | Lớp 5 thấy gì thay cho điểm | Ba mức nhận xét, không có con số |
-| Thi đua | Không bảng xếp hạng, không XP, không chuỗi ngày học |
+| Thi đua | Không bảng xếp hạng, không XP |
 | Mở bài tiếp theo | Học lần lượt. Bài thực hành cần ít nhất 1 sao |
 | Mở chương tiếp theo | Nộp bài ôn chương là mở, không cần điểm tối thiểu |
 | Bài đã xong | Mở lại học và làm lại tự do, giữ kết quả cao nhất |
@@ -72,7 +77,7 @@ Chủ dự án chưa nói tới những điểm này. Cứ dựng theo mặc đ�
 | Thứ cần | Cần trước giai đoạn | Trong lúc chờ |
 |---|---|---|
 | Kho `mybirobot_sdk` | 0 | Không làm được giai đoạn 0 |
-| Nội dung 65 bài còn lại | Phát hành | Dùng 9 bài mẫu |
+| Người có chuyên môn duyệt nội dung bài học | Phát hành | Dùng bản đã soạn, đọc bằng `npm run content:print` |
 | Gói policy | Phát hành bài kiểm định | Dùng `walk-default` |
 | Tên miền, nơi đặt máy chủ | 6 | Chạy bằng container trên máy phát triển |
 | Danh sách lớp thật để thử | 6 | Dùng dữ liệu giả |

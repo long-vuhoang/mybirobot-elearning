@@ -1,0 +1,139 @@
+{
+ "id": "thpt.c4.b5",
+ "title": "Phần thưởng của robot hai chân",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "Flow Policy Gradients for Robot Control, phụ lục B.1: số hạng phần thưởng",
+   "url": "https://arxiv.org/html/2602.02481v2"
+  },
+  {
+   "title": "Mybipedal-deploy: cấu hình robot thật",
+   "url": "https://github.com/long-vuhoang/Mybipedal-deploy"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Dạy robot hai chân đi theo lệnh. Số hạng nào là mục tiêu chính?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "robot",
+    "alt": "Robot hai chân MyBipedal"
+   },
+   "options": [
+    "Phạt lệnh đổi đột ngột",
+    "Phạt thân lắc",
+    "Bám đúng vận tốc được lệnh"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Hai số hạng còn lại chỉ để đi cho đẹp. Bỏ số hạng bám vận tốc thì robot không có lý do để đi.",
+    "wrong": "Nếu chỉ được giữ một số hạng, bạn giữ số nào để robot còn chịu đi?"
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Thưởng bám vận tốc có dạng e^(−sai số² ÷ 0,25). Kéo sai số tới khi thưởng còn khoảng một nửa.",
+   "widget": {
+    "type": "relation",
+    "input": {
+     "label": "Sai số vận tốc",
+     "unit": "m/s",
+     "from": 0,
+     "min": 0,
+     "max": 1,
+     "step": 0.05
+    },
+    "output": {
+     "label": "Phần thưởng",
+     "unit": "",
+     "factor": 1,
+     "power": 2,
+     "base": 0.0183156,
+     "digits": 2
+    },
+    "limit": {
+     "value": 0.5,
+     "label": "Một nửa"
+    }
+   },
+   "answer": {
+    "min": 0.4,
+    "max": 0.45
+   },
+   "feedback": {
+    "correct": "Sai khoảng 0,4 m/s là mất nửa điểm. Số 0,25 quyết định thước đo này khắt khe tới đâu.",
+    "wrong": "Thưởng còn cao hơn một nửa. Tăng sai số.",
+    "tooLow": "Thưởng còn cao hơn một nửa. Tăng sai số.",
+    "tooHigh": "Thưởng đã thấp hơn một nửa. Giảm sai số."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Phạt lệnh thay đổi nhiều giữa hai nhịp liên tiếp để làm gì?",
+   "widget": {
+    "type": "image",
+    "src": "chart",
+    "alt": "Biểu đồ đường cong"
+   },
+   "options": [
+    "Để mạng nhỏ hơn",
+    "Giảm rung giật, đỡ hại động cơ",
+    "Để robot đi nhanh hơn"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Trong mô phỏng, giật cũng không sao. Trên robot thật thì hộp số chịu không nổi.",
+    "wrong": "Lệnh nhảy qua nhảy lại 50 lần mỗi giây thì động cơ thật sẽ thế nào?"
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Thưởng khi bàn chân ở trên không đủ lâu trong mỗi bước. Số hạng này chống lại điều gì?",
+   "widget": {
+    "type": "image",
+    "src": "foot",
+    "alt": "Bàn chân của robot"
+   },
+   "options": [
+    "Đứng thẳng",
+    "Bước quá cao",
+    "Lê chân trên sàn"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Không có nó, policy hay lết từng bước nhỏ vì như vậy ít rủi ro.",
+    "wrong": "Muốn được thưởng thì chân phải rời sàn."
+   }
+  },
+  {
+   "id": "s5",
+   "title": "Robot đi được nhưng bàn chân trượt mỗi khi chạm sàn. Nên thêm số hạng nào?",
+   "widget": {
+    "type": "image",
+    "src": "foot",
+    "alt": "Bàn chân của robot"
+   },
+   "options": [
+    "Tăng thưởng vận tốc",
+    "Phạt bàn chân di chuyển khi đang chạm sàn",
+    "Phạt chiều cao thân"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Đo đúng điều không muốn rồi phạt nó. Trượt trong mô phỏng thường thành ngã ngoài đời.",
+    "wrong": "Bạn không muốn điều gì xảy ra? Đo chính điều đó."
+   }
+  }
+ ]
+}

@@ -1,0 +1,328 @@
+{
+ "id": "lop5.c5.b5",
+ "title": "Ôn chương 5",
+ "kind": "review",
+ "sources": [],
+ "bank": [
+  {
+   "id": "q01",
+   "title": "Robot học bằng cách nào giống em tập xe đạp?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Ngủ một giấc",
+    "Đọc sách một lần",
+    "Thử, sai, rồi thử lại"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Mỗi lần thử, robot biết thêm một chút.",
+    "wrong": "Mỗi lần thử, robot biết thêm một chút."
+   },
+   "lessonId": "lop5.c5.b1"
+  },
+  {
+   "id": "q02",
+   "title": "Robot mới tập 1 lượt. Nó nhớ được phần đường nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Đoạn đầu tiên",
+    "Cả đoạn đường",
+    "Đoạn sát phần thưởng"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Chỗ gần phần thưởng được nhớ trước.",
+    "wrong": "Chỗ gần phần thưởng được nhớ trước."
+   },
+   "lessonId": "lop5.c5.b1"
+  },
+  {
+   "id": "q03",
+   "title": "Vì sao robot phải tập rất nhiều lượt?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Vì nó lười",
+    "Vì hết pin",
+    "Mỗi lượt chỉ học thêm một chút"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Học từng chút một, nhiều lượt cộng lại mới giỏi.",
+    "wrong": "Học từng chút một, nhiều lượt cộng lại mới giỏi."
+   },
+   "lessonId": "lop5.c5.b1"
+  },
+  {
+   "id": "q04",
+   "title": "Lúc mới học, robot hay làm thử những việc lạ. Để làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Vì bị hỏng",
+    "Để tìm ra cách tốt hơn",
+    "Để chọc em cười"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Không thử cái mới thì không biết có cách nào hay hơn.",
+    "wrong": "Không thử cái mới thì không biết có cách nào hay hơn."
+   },
+   "lessonId": "lop5.c5.b1"
+  },
+  {
+   "id": "q05",
+   "title": "Robot học theo điều gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Điều nó thích",
+    "Điều em nghĩ trong đầu",
+    "Điều được thưởng"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Robot không biết em nghĩ gì, nó chỉ thấy phần thưởng.",
+    "wrong": "Robot không biết em nghĩ gì, nó chỉ thấy phần thưởng."
+   },
+   "lessonId": "lop5.c5.b2"
+  },
+  {
+   "id": "q06",
+   "title": "Em thưởng mỗi lần chân robot giậm xuống sàn. Robot có thể học gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Đứng một chỗ giậm chân",
+    "Đi thật xa",
+    "Ngồi yên"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Giậm tại chỗ cũng có thưởng nên không cần đi đâu.",
+    "wrong": "Giậm tại chỗ cũng có thưởng nên không cần đi đâu."
+   },
+   "lessonId": "lop5.c5.b2"
+  },
+  {
+   "id": "q07",
+   "title": "Chiếc thuyền trong game quay vòng mãi. Lỗi nằm ở đâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Ở cách cho điểm",
+    "Ở màu nước",
+    "Ở chiếc thuyền"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Cho điểm sai chỗ thì máy học sai việc.",
+    "wrong": "Cho điểm sai chỗ thì máy học sai việc."
+   },
+   "lessonId": "lop5.c5.b2"
+  },
+  {
+   "id": "q08",
+   "title": "Mẹ thưởng cho mỗi trang sách em lật qua. Điều gì có thể xảy ra?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Sách tự đọc",
+    "Em lật thật nhanh mà không đọc",
+    "Em hiểu hết cuốn sách"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Thưởng cho việc lật trang thì được việc lật trang.",
+    "wrong": "Thưởng cho việc lật trang thì được việc lật trang."
+   },
+   "lessonId": "lop5.c5.b2"
+  },
+  {
+   "id": "q09",
+   "title": "Muốn em bé đọc thật, nên thưởng khi nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Khi cầm sách",
+    "Khi lật trang nhanh",
+    "Khi kể lại được câu chuyện"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Thưởng đúng điều mình muốn.",
+    "wrong": "Thưởng đúng điều mình muốn."
+   },
+   "lessonId": "lop5.c5.b2"
+  },
+  {
+   "id": "q10",
+   "title": "Dạy con lắc đứng thẳng. Nên thưởng điều gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Nằm yên",
+    "Hướng lên trên",
+    "Quay thật nhanh"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Con lắc hướng lên càng nhiều thì càng gần điều em muốn.",
+    "wrong": "Con lắc hướng lên càng nhiều thì càng gần điều em muốn."
+   },
+   "lessonId": "lop5.c5.b3"
+  },
+  {
+   "id": "q11",
+   "title": "Em thưởng cho con lắc nằm yên. Nó sẽ học gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Quay tít",
+    "Buông xuống và không động đậy",
+    "Dựng lên đỉnh"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Nằm yên là cách dễ nhất để được thưởng.",
+    "wrong": "Nằm yên là cách dễ nhất để được thưởng."
+   },
+   "lessonId": "lop5.c5.b3"
+  },
+  {
+   "id": "q12",
+   "title": "Động cơ của con lắc rất yếu. Nó lên đỉnh bằng cách nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Nhờ gió",
+    "Đu qua đu lại lấy đà",
+    "Đẩy thẳng một mạch"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Giống em đu xích đu: mỗi lần đu lên cao thêm một chút.",
+    "wrong": "Giống em đu xích đu: mỗi lần đu lên cao thêm một chút."
+   },
+   "lessonId": "lop5.c5.b3"
+  },
+  {
+   "id": "q13",
+   "title": "Sàn nhà rất trơn. Robot dễ gặp chuyện gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Trượt chân và ngã",
+    "Đi vững hơn",
+    "Bay lên"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Chân không bám được sàn thì không đẩy người đi được.",
+    "wrong": "Chân không bám được sàn thì không đẩy người đi được."
+   },
+   "lessonId": "lop5.c5.b4"
+  },
+  {
+   "id": "q14",
+   "title": "Vì sao tín hiệu tới chậm làm robot ngã?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Nó hết pin",
+    "Nó bị nặng hơn",
+    "Nó sửa trễ khi đang nghiêng"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Lúc lệnh tới nơi thì robot đã nghiêng quá nhiều.",
+    "wrong": "Lúc lệnh tới nơi thì robot đã nghiêng quá nhiều."
+   },
+   "lessonId": "lop5.c5.b4"
+  },
+  {
+   "id": "q15",
+   "title": "Muốn biết sàn trơn hay đồ nặng làm robot ngã, em thử thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Mỗi lần chỉ đổi một thứ",
+    "Đổi cả hai cùng lúc",
+    "Không cần thử"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Đổi hai thứ cùng lúc thì không biết thứ nào gây ra.",
+    "wrong": "Đổi hai thứ cùng lúc thì không biết thứ nào gây ra."
+   },
+   "lessonId": "lop5.c5.b4"
+  },
+  {
+   "id": "q16",
+   "title": "Robot đi giỏi trên máy tính. Ra ngoài đời có chắc giỏi không?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Chắc chắn giỏi",
+    "Chắc chắn đứng yên",
+    "Chưa chắc, ngoài đời khó hơn"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Ngoài đời có sàn trơn, đồ nặng, tín hiệu chậm.",
+    "wrong": "Ngoài đời có sàn trơn, đồ nặng, tín hiệu chậm."
+   },
+   "lessonId": "lop5.c5.b4"
+  }
+ ]
+}

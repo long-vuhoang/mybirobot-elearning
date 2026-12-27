@@ -1,6 +1,6 @@
 /**
  * Hợp đồng dữ liệu của MyBiRobot Học. Đây là nguồn sự thật cho web, API, máy chấm và người soạn bài.
- * Khi dựng: chép vào packages/contracts, viết schema kiểm tra lúc chạy (ví dụ Zod) khớp từng kiểu dưới đây.
+ * Schema kiểm tra lúc chạy nằm ở schemas.ts và phải khớp từng kiểu dưới đây.
  */
 
 // ───────────── Cấp học và bài học ─────────────
@@ -36,10 +36,31 @@ export type Widget =
   | { type: 'none' }
   | { type: 'image'; src: string; alt: string }
   | { type: 'armCompare'; distancesCm: [number, number] }
-  | { type: 'armSlider'; massKg: number; fromCm: number; minCm: number; maxCm: number; stepCm: number; limitNm: number; show: 'numbers' | 'words' }
+  | { type: 'armSlider'; massKg: number; fromCm: number; minCm: number; maxCm: number; stepCm: number; limitNm: number; show: Show }
   | { type: 'armAngle'; massKg: number; lengthM: number; fromDeg: number; stepDeg: number }
   | { type: 'formula'; terms: { symbol: string; meaning?: string; quantity?: Quantity }[] }
-  | { type: 'robotJoint'; robot: 'biped' | 'arms'; marks: { x: number; y: number }[] };
+  | { type: 'robotJoint'; robot: 'biped' | 'arms'; marks: { x: number; y: number }[] }
+  /** Bập bênh hai vật. Học sinh kéo vật bên phải. */
+  | { type: 'seesaw'; leftKg: number; leftCm: number; rightKg: number; fromCm: number; minCm: number; maxCm: number; stepCm: number; show: Show }
+  /** Hai bánh răng. Học sinh đổi số răng của bánh bị dẫn. */
+  | { type: 'gears'; driverTeeth: number; fromTeeth: number; minTeeth: number; maxTeeth: number; stepTeeth: number; motorNm: number; motorRpm: number; show: Show }
+  /** Khớp có độ cứng Kp và độ hãm Kd đi tới một góc. Học sinh chỉnh một trong hai, số kia là fixed. */
+  | { type: 'spring'; adjust: 'kp' | 'kd'; fixed: number; targetDeg: number; loadNm: number; from: number; min: number; max: number; step: number }
+  /** Trọng tâm so với bàn chân. Số dương là nghiêng ra trước. */
+  | { type: 'lean'; footCm: number; heightCm: number; fromCm: number; minCm: number; maxCm: number; stepCm: number; show: Show }
+  /** Một khớp nhìn từ bên cạnh, robot quay mặt sang phải. Dấu của góc theo đúng robot thật. ghostDeg là tư thế cần bắt chước. */
+  | { type: 'joint'; part: 'hip' | 'knee' | 'elbow'; fromDeg: number; minDeg: number; maxDeg: number; stepDeg: number; ghostDeg?: number; show: Show }
+  /** Bảng chấm điểm: tổng = trọng số × giá trị. Học sinh chỉnh trọng số của terms[adjust]. penalty: số hạng bị trừ. */
+  | { type: 'score'; terms: { label: string; weight: number; penalty?: boolean }[]; rows: { label: string; values: number[] }[]; adjust: number; from: number; min: number; max: number; step: number }
+  /** Hành lang có ngôi sao ở cuối, học bằng Q-learning. Học sinh kéo số lượt đã tập. */
+  | { type: 'qline'; cells: number; alpha: number; gamma: number; maxRuns: number; show: Show }
+  /** Đường đi của robot trên lưới. programs[i] ứng với options[i], chỉ vẽ ra sau khi kiểm tra. */
+  | { type: 'route'; goal: { x: number; y: number }; programs: RouteStep[][] }
+  /** Một đại lượng phụ thuộc một đại lượng: y = factor × x^power, hoặc y = factor × base^(x^power) nếu có base. */
+  | { type: 'relation'; input: { label: string; unit: string; from: number; min: number; max: number; step: number }; output: { label: string; unit: string; factor: number; power: number; base?: number; digits: number }; limit?: { value: number; label: string } };
+/** Lớp 5 dùng words: không hiện số đo có đơn vị vật lý. */
+export type Show = 'numbers' | 'words';
+export type RouteStep = 'start' | 'forward' | 'left' | 'right';
 /** Mỗi đại lượng có một màu cố định trong toàn bộ web. */
 export type Quantity = 'force' | 'distance' | 'torque';
 
@@ -98,7 +119,7 @@ export interface PolicyVerify {
 // ───────────── API ─────────────
 export type Role = 'student' | 'teacher' | 'school_admin';
 export interface Me { id: string; displayName: string; username: string; role: Role; school: { code: string; name: string }; class: { id: string; name: string; grade: number; level: Level } | null; settings: Settings }
-export interface Settings { theme: 'dark' | 'light'; textSize: 'normal' | 'large'; motion: 'full' | 'reduced' }
+export interface Settings { theme: 'dark' | 'light'; textSize: 'normal' | 'large'; motion: 'full' | 'reduced'; sound: 'on' | 'off' }
 
 export type LessonStatus = 'locked' | 'current' | 'done';
 export interface Progress {
@@ -106,9 +127,13 @@ export interface Progress {
   /** Bài mà nút Học tiếp mở ra. null khi đã học hết. */
   next: { lessonId: string; stepIndex: number; steps: number } | null;
   lessons: Record<string, { status: LessonStatus; stars: number | null }>;
+  streak: Streak;
   /** Lớp 5: score luôn là null, web chỉ hiện label. */
   chapters: Record<string, { correct: number | null; questions: number; stars: number; maxStars: number; score: number | null; label: string }>;
 }
+
+/** Chuỗi ngày học. Một ngày được tính khi có ít nhất một câu trả lời đúng hoặc một bài thực hành đã nộp, theo giờ Việt Nam. */
+export interface Streak { days: number; today: boolean; /** Bảy ngày gần nhất, ngày cuối là hôm nay. */ week: boolean[] }
 
 export interface StepAttempt { stepId: string; answer: number; correct: boolean; usedHint: boolean; at: string }
 

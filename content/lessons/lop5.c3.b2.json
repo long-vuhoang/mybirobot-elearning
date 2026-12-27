@@ -1,0 +1,107 @@
+{
+ "id": "lop5.c3.b2",
+ "title": "Quay nhanh hay quay khỏe?",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "VEX IQ: M.A.D. Box",
+   "url": "https://education.vex.com/stemlabs/iq/stem-labs/mad-box/mad-box-preview"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Đạp xe lên dốc rất nặng. Đổi bánh răng ở bánh sau thế nào thì đạp nhẹ hơn?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "gears",
+    "alt": "Hai bánh răng ăn khớp"
+   },
+   "options": [
+    "Đổi sang bánh răng to hơn",
+    "Đổi sang bánh răng nhỏ hơn"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Bánh răng to thì xe đi chậm hơn nhưng đạp nhẹ hơn.",
+    "wrong": "Lên dốc thì cần khỏe chứ không cần nhanh. Bước sau em sẽ thử với bánh răng."
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Kéo cho bánh răng màu cam to dần. Nó quay thế nào?",
+   "widget": {
+    "type": "gears",
+    "driverTeeth": 10,
+    "fromTeeth": 10,
+    "minTeeth": 10,
+    "maxTeeth": 40,
+    "stepTeeth": 5,
+    "motorNm": 2,
+    "motorRpm": 60,
+    "show": "words"
+   },
+   "options": [
+    "Nhanh hơn và khỏe hơn",
+    "Chậm hơn nhưng khỏe hơn",
+    "Nhanh hơn nhưng yếu hơn"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Bánh to quay chậm lại, đổi lấy sức khỏe hơn.",
+    "wrong": "Nhìn hai thanh bên dưới: thanh nào dài ra, thanh nào ngắn lại?"
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Robot cần nâng một vật rất nặng. Chọn bánh răng màu cam quay khỏe nhất.",
+   "widget": {
+    "type": "gears",
+    "driverTeeth": 10,
+    "fromTeeth": 10,
+    "minTeeth": 10,
+    "maxTeeth": 40,
+    "stepTeeth": 5,
+    "motorNm": 2,
+    "motorRpm": 60,
+    "show": "words"
+   },
+   "answer": {
+    "min": 40,
+    "max": 40
+   },
+   "feedback": {
+    "correct": "To nhất thì khỏe nhất, nhưng cũng chậm nhất.",
+    "wrong": "Thanh Sức quay còn dài thêm được nữa.",
+    "tooLow": "Thanh Sức quay còn dài thêm được nữa.",
+    "tooHigh": "Kéo tới bánh răng to nhất."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Khớp gối của robot phải đỡ cả thân người. Nó nên quay kiểu nào?",
+   "widget": {
+    "type": "image",
+    "src": "leg",
+    "alt": "Một chân của robot"
+   },
+   "options": [
+    "Chậm mà khỏe",
+    "Không cần quay",
+    "Nhanh mà yếu"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Gối cần khỏe để đỡ thân, nên bên trong động cơ có bánh răng làm nó chậm lại và khỏe lên.",
+    "wrong": "Đỡ một vật nặng thì cần nhanh hay cần khỏe?"
+   }
+  }
+ ]
+}

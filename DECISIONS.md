@@ -26,8 +26,7 @@ Ghi những chỗ tài liệu không nói tới, hoặc bản dựng khác tài 
 |---|---|---|
 | Màn Đăng nhập | Dựng sớm, dùng API giả | Màn đã duyệt hình, và người duyệt cần chỗ đổi giữa ba cấp học |
 | Ba bản dựng | `dev`, `duyet`, phát hành | Bản phát hành ẩn chương chưa đủ nội dung nên hiện chưa có gì để xem. Bản duyệt hiện hết |
-| Thư viện | `wouter` cho đường dẫn, React Query cho dữ liệu | Nhỏ. Cả web 98 KB nén, dưới mức 300 KB |
-| Nút "Em chưa biết/Mình chưa biết" | Ghi nguyên văn như `docs/05` | Ảnh mẫu ghi "Em chưa biết", nhưng `docs` đứng trước ảnh. Chờ chủ dự án xác nhận |
+| Thư viện | `wouter` cho đường dẫn, React Query cho dữ liệu | Nhỏ. Cả web khoảng 106 KB nén, dưới mức 300 KB |
 | Hình đang để thử, chưa phải câu trả lời | Kéo thì dải phản hồi vẫn giữ | Gợi ý bảo học sinh kéo và đọc số, nên không được biến mất khi đang kéo |
 | Câu đoán trả lời sai | Vẫn đổi lựa chọn được | Bảng trong `docs/06` không loại trừ câu đoán |
 | Khớp trên robot | Chưa chọn thì chưa khoanh | Màn mẫu khoanh sẵn khớp hông, đúng vào đáp án |
@@ -39,6 +38,7 @@ Chỗ khác ảnh mẫu, ngoài những chỗ `docs/05` đã nêu:
 
 | Màn | Khác | Lý do |
 |---|---|---|
+| Mọi màn có thanh trên, Trang chủ | Thêm ngọn lửa và khung chuỗi ngày học | Chủ dự án yêu cầu sau khi duyệt lần một |
 | Trang chủ | Thêm chữ "đang soạn" dưới tên bài | `docs/04` yêu cầu ở bản phát triển |
 | Trang chủ, Lộ trình THPT | Bài thực hành không có "Bước 2 trên 3" | Bài thực hành không chia bước trong hợp đồng dữ liệu |
 | Bài lý thuyết THPT, bước 2 | Cánh tay ngắn hơn, vai ở giữa khung | Theo màn mẫu thì tay bị cắt mất khi góc vượt khoảng 110° |
@@ -46,3 +46,26 @@ Chỗ khác ảnh mẫu, ngoài những chỗ `docs/05` đã nêu:
 | Tài khoản | Tên trường là "Trường dùng thử" | Màn mẫu để trống tên trường |
 
 Còn lại của giai đoạn 1: chưa thử trên máy tính bảng thật, Firefox và Safari. Cảm ứng mới thử bằng giả lập trong Chrome.
+
+## Sau lần duyệt thứ nhất
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Ngày nào được tính vào chuỗi | Có một câu trả lời đúng hoặc một bài nộp | Dễ đạt trong một tiết học. Bắt xong cả bài thì em học chậm dễ nản |
+| Âm thanh | Tạo bằng Web Audio, không dùng tệp. Mặc định bật | Không phải tải thêm. Phòng máy đông thì tắt trong Tài khoản |
+| Bài lý thuyết | 29 bài mới, mỗi bài 4 đến 5 bước, có bước kéo thử | Theo nhịp ở `docs/04`. Số liệu robot lấy từ cấu hình trong SDK và `mybirobot-docs` |
+| Liên kết PhET | Đổi sang trang mô phỏng Cân bằng | Liên kết tìm kiếm cũ mở ra trang trống |
+| Nguồn số hạng phần thưởng hai chân | Phụ lục B.1 của arXiv 2602.02481 | Bài báo chỉ liệt kê tên số hạng, không có trọng số, nên bài học cũng không nêu trọng số |
+| Ngân hàng ôn chương | 15 chương, mỗi chương 16 câu | Đúng mức tối thiểu ở `docs/04`. Vị trí đáp án đúng được xáo |
+| Mốc sao bài 3D | Đo bằng lời giải của SDK chạy trong mô phỏng | Bảo đảm ba sao là làm được |
+| Bản phát hành | Ẩn thêm chương có loại bài chưa dựng màn | Nếu không, học sinh sẽ gặp màn trống. Danh sách ở `BUILT_KINDS` trong `apps/web/src/data/course.ts` |
+| Nút "Bỏ qua để học bài sau" | Chỉ ở bản duyệt | Để người duyệt đi hết lộ trình khi phòng thực hành chưa dựng |
+
+Sáu bài chưa có nội dung vì cần công cụ chưa có:
+
+| Bài | Cần |
+|---|---|
+| Giữ thăng bằng cây gậy, Tự tay giữ con lắc | Chế độ điều khiển bằng tay, và một luật sao mới, ví dụ giữ được bao nhiêu giây |
+| Viết PD cho con lắc | Chế độ `pd` với con lắc thả gần đỉnh |
+| Con lắc trên xe | Môi trường `cartpole` |
+| Bác sĩ robot, Đồ án: thế giới lạ | Bài 2.8 và 3.8 của SDK mới ở mức ý tưởng, ghi ở `SDK-CHANGES.md` |

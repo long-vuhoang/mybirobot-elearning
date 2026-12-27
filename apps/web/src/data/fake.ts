@@ -2,6 +2,7 @@
 import type { Course, Level, Me, Progress, Settings, StepAttempt, TheoryLesson } from 'contracts';
 import { ApiFailure, type Api } from './api.ts';
 import { isLab, lessonsOf } from './course.ts';
+import { dayOf, shiftDay, streakOf } from './streak.ts';
 
 export const DEMO_USERS: { name: string; username: string; className: string; grade: number; level: Level; next: string; step: number }[] = [
   { name: 'Trần Minh An', username: 'minhan.5a', className: '5A', grade: 5, level: 'lop5', next: 'lop5.c2.b2', step: 1 },
@@ -12,16 +13,17 @@ export const DEMO_SCHOOL = 'THU';
 const KEY = 'mybirobot.ban-duyet';
 const DELAY_MS = 120;
 
-interface Learned { /** Bài đã xong và số sao, null nếu bài không có sao. */ done: Record<string, number | null>; steps: Record<string, number> }
+interface Learned { /** Bài đã xong và số sao, null nếu bài không có sao. */ done: Record<string, number | null>; steps: Record<string, number>; /** Những ngày đã học. */ days: string[] }
 interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned> }
 interface Content { version: string; course(level: Level): Promise<Course>; lesson(id: string): Promise<TheoryLesson> }
 
 /** Máy chủ thật sẽ tính như vậy: bài chưa xong đầu tiên là bài đang học, các bài sau khóa. */
-export function progressOf(course: Course, { done, steps, stepCount }: Learned & { stepCount(id: string): number }, contentVersion: string): Progress {
+export function progressOf(course: Course, { done, steps, days, stepCount }: Learned & { stepCount(id: string): number }, contentVersion: string, today: string): Progress {
   const lessons = lessonsOf(course), next = lessons.find((lesson) => !(lesson.id in done));
   return {
     level: course.level, contentVersion,
     next: next ? { lessonId: next.id, stepIndex: steps[next.id] ?? 0, steps: stepCount(next.id) } : null,
+    streak: streakOf(days, today),
     lessons: Object.fromEntries(lessons.map((lesson) => [lesson.id, { status: lesson.id in done ? 'done' : lesson === next ? 'current' : 'locked', stars: done[lesson.id] ?? null }])),
     chapters: Object.fromEntries(course.chapters.map((chapter) => {
       const labs = chapter.lessons.filter(isLab);
@@ -41,16 +43,18 @@ export function createFakeApi(content: Content): Api {
     if (!user) throw new ApiFailure('UNAUTHENTICATED', 'Em cần đăng nhập lại.');
     return user;
   };
-  const settingsOf = (username: string): Settings => read().settings[username] ?? { theme: 'dark', textSize: 'normal', motion: 'full' };
+  const settingsOf = (username: string): Settings => ({ theme: 'dark', textSize: 'normal', motion: 'full', sound: 'on', ...read().settings[username] });
   const meOf = (user: (typeof DEMO_USERS)[number]): Me => ({
     id: user.username, displayName: user.name, username: user.username, role: 'student', school: { code: DEMO_SCHOOL, name: 'Trường dùng thử' },
     class: { id: user.className, name: user.className, grade: user.grade, level: user.level }, settings: settingsOf(user.username),
   });
   const learnedOf = async (user: (typeof DEMO_USERS)[number]): Promise<{ course: Course; learned: Learned }> => {
     const course = await content.course(user.level), saved = read().learned[user.username];
-    if (saved) return { course, learned: saved };
+    if (saved) return { course, learned: { ...saved, days: saved.days ?? [] } };
+    // Học sinh mẫu đã học hai ngày trước, nên trả lời đúng một câu là thấy chuỗi lên 3.
+    const today = dayOf(new Date()), days = [shiftDay(today, -2), shiftDay(today, -1)];
     const lessons = lessonsOf(course), before = lessons.slice(0, Math.max(0, lessons.findIndex((l) => l.id === user.next)));
-    return { course, learned: { done: Object.fromEntries(before.map((l) => [l.id, isLab(l) ? 2 : null])), steps: { [user.next]: user.step } } };
+    return { course, learned: { done: Object.fromEntries(before.map((l) => [l.id, isLab(l) ? 2 : null])), steps: { [user.next]: user.step }, days } };
   };
   const update = async (change: (learned: Learned) => void): Promise<void> => {
     const user = student(), { learned } = await learnedOf(user);
@@ -61,7 +65,7 @@ export function createFakeApi(content: Content): Api {
     const { course, learned } = await learnedOf(student());
     const next = lessonsOf(course).find((lesson) => !(lesson.id in learned.done));
     const steps = next?.kind === 'theory' && next.status === 'ready' ? (await content.lesson(next.id)).steps.length : 1;
-    return progressOf(course, { ...learned, stepCount: () => steps }, content.version);
+    return progressOf(course, { ...learned, stepCount: () => steps }, content.version, dayOf(new Date()));
   };
 
   return {
@@ -82,7 +86,11 @@ export function createFakeApi(content: Content): Api {
     async changePassword({ next }) { student(); await reply(null); if (next.length < 8) throw new ApiFailure('INVALID', 'Mật khẩu mới cần ít nhất 8 ký tự.'); },
     progress,
     async saveStep(lessonId, stepIndex) { await update((learned) => { if (!(lessonId in learned.done)) learned.steps[lessonId] = stepIndex; }); return reply(undefined); },
-    async sendAttempts(_lessonId: string, _attempts: StepAttempt[]) { student(); return reply(undefined); },
+    async sendAttempts(_lessonId: string, attempts: StepAttempt[]) {
+      const today = dayOf(new Date());
+      if (attempts.some((attempt) => attempt.correct)) await update((learned) => { if (!learned.days.includes(today)) learned.days.push(today); });
+      return reply(undefined);
+    },
     async completeLesson(lessonId) { await update((learned) => { learned.done[lessonId] ??= null; }); return reply(await progress()); },
   };
 }

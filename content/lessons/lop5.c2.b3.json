@@ -1,0 +1,104 @@
+{
+ "id": "lop5.c2.b3",
+ "title": "Đứng sao cho khỏi ngã?",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "PhET: Cân bằng",
+   "url": "https://phet.colorado.edu/vi/simulations/balancing-act"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Bạn em đẩy nhẹ vào vai. Đứng kiểu nào khó ngã nhất?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "foot",
+    "alt": "Bàn chân của robot"
+   },
+   "options": [
+    "Dang hai chân rộng",
+    "Chụm hai chân",
+    "Đứng một chân"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Hai chân dang rộng thì chỗ đứng rộng, khó bị đẩy ngã.",
+    "wrong": "Em đứng thử ba kiểu và nhờ bạn đẩy nhẹ xem."
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Kéo cho robot nghiêng từ từ và nhìn mũi tên màu cam. Khi nào robot ngã?",
+   "widget": {
+    "type": "lean",
+    "footCm": 16,
+    "heightCm": 40,
+    "fromCm": 0,
+    "minCm": -14,
+    "maxCm": 14,
+    "stepCm": 1,
+    "show": "words"
+   },
+   "options": [
+    "Khi robot vừa nghiêng một chút",
+    "Khi mũi tên ra ngoài bàn chân",
+    "Không bao giờ ngã"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Mũi tên còn chỉ vào bàn chân thì robot còn đứng được.",
+    "wrong": "Kéo thật chậm và xem bàn chân đổi màu lúc nào."
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Nghiêng robot ra phía trước xa nhất mà nó vẫn chưa ngã.",
+   "widget": {
+    "type": "lean",
+    "footCm": 20,
+    "heightCm": 40,
+    "fromCm": 0,
+    "minCm": -14,
+    "maxCm": 14,
+    "stepCm": 1,
+    "show": "words"
+   },
+   "answer": {
+    "min": 9,
+    "max": 10
+   },
+   "feedback": {
+    "correct": "Đúng ở mép bàn chân. Nghiêng thêm chút nữa là ngã.",
+    "wrong": "Vẫn còn nghiêng thêm được. Kéo ra phía trước nữa.",
+    "tooLow": "Vẫn còn nghiêng thêm được. Kéo ra phía trước nữa.",
+    "tooHigh": "Mũi tên đã ra ngoài bàn chân nên robot ngã. Kéo lại một chút."
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Em đứng trên xe buýt đang chạy, không có chỗ vịn. Em nên làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Dang rộng hai chân",
+    "Đứng co một chân",
+    "Kiễng chân lên"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Chỗ đứng rộng hơn nên xe lắc em cũng khó ngã.",
+    "wrong": "Kiểu đứng nào làm chỗ đứng của em rộng nhất?"
+   }
+  }
+ ]
+}

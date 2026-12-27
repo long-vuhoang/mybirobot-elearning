@@ -1,0 +1,328 @@
+{
+ "id": "lop5.c3.b5",
+ "title": "Ôn chương 3",
+ "kind": "review",
+ "sources": [],
+ "bank": [
+  {
+   "id": "q01",
+   "title": "Động cơ điện cần gì để quay?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Nước",
+    "Điện",
+    "Gió"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Động cơ điện biến điện thành chuyển động quay.",
+    "wrong": "Động cơ điện biến điện thành chuyển động quay."
+   },
+   "lessonId": "lop5.c3.b1"
+  },
+  {
+   "id": "q02",
+   "title": "Đồ vật nào trong nhà không có động cơ?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Cái bàn",
+    "Quạt điện",
+    "Máy giặt"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Bàn đứng yên, không có phần nào tự quay.",
+    "wrong": "Bàn đứng yên, không có phần nào tự quay."
+   },
+   "lessonId": "lop5.c3.b1"
+  },
+  {
+   "id": "q03",
+   "title": "Robot lấy điện cho động cơ từ đâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Từ pin",
+    "Từ cảm biến",
+    "Từ bánh răng"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Pin cấp điện, động cơ dùng điện đó để quay.",
+    "wrong": "Pin cấp điện, động cơ dùng điện đó để quay."
+   },
+   "lessonId": "lop5.c3.b1"
+  },
+  {
+   "id": "q04",
+   "title": "Bánh xe quay 1 vòng đi được 20 cm. Quay 3 vòng thì đi được bao xa?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "20 cm",
+    "23 cm",
+    "60 cm"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "3 lần 20 cm là 60 cm.",
+    "wrong": "3 lần 20 cm là 60 cm."
+   },
+   "lessonId": "lop5.c3.b1"
+  },
+  {
+   "id": "q05",
+   "title": "Cảm biến góc trong động cơ cho robot biết điều gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Robot tên gì",
+    "Khớp đã quay bao nhiêu",
+    "Trời đang nắng hay mưa"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Nhờ cảm biến này robot biết khớp đang ở góc nào.",
+    "wrong": "Nhờ cảm biến này robot biết khớp đang ở góc nào."
+   },
+   "lessonId": "lop5.c3.b1"
+  },
+  {
+   "id": "q06",
+   "title": "Xe đo bánh quay 5 vòng, nhưng xe đi hơi ngắn hơn em tính. Vì sao?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Số 5 bị sai",
+    "Bánh xe bị trượt một chút",
+    "Xe bị teo lại"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Đời thật luôn có sai lệch nhỏ, ví dụ bánh trượt trên sàn.",
+    "wrong": "Đời thật luôn có sai lệch nhỏ, ví dụ bánh trượt trên sàn."
+   },
+   "lessonId": "lop5.c3.b1"
+  },
+  {
+   "id": "q07",
+   "title": "Bánh răng nhỏ kéo bánh răng to. Bánh to quay thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Không quay",
+    "Chậm hơn, khỏe hơn",
+    "Nhanh hơn, yếu hơn"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Bánh to đổi tốc độ lấy sức khỏe.",
+    "wrong": "Bánh to đổi tốc độ lấy sức khỏe."
+   },
+   "lessonId": "lop5.c3.b2"
+  },
+  {
+   "id": "q08",
+   "title": "Bánh răng to kéo bánh răng nhỏ. Bánh nhỏ quay thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Giống hệt bánh to",
+    "Chậm hơn, khỏe hơn",
+    "Nhanh hơn, yếu hơn"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Đổi ngược lại: được nhanh thì mất khỏe.",
+    "wrong": "Đổi ngược lại: được nhanh thì mất khỏe."
+   },
+   "lessonId": "lop5.c3.b2"
+  },
+  {
+   "id": "q09",
+   "title": "Hai bánh răng ăn khớp với nhau. Bánh này quay phải thì bánh kia quay về đâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Quay trái",
+    "Đứng yên",
+    "Quay phải"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Hai bánh răng chạm nhau luôn quay ngược chiều.",
+    "wrong": "Hai bánh răng chạm nhau luôn quay ngược chiều."
+   },
+   "lessonId": "lop5.c3.b2"
+  },
+  {
+   "id": "q10",
+   "title": "Robot đua cần chạy nhanh trên đường phẳng. Nên chọn bánh răng cho nó thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Quay thật chậm",
+    "Bỏ hết bánh răng",
+    "Quay nhanh"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Đường phẳng không cần nhiều sức nên ưu tiên tốc độ.",
+    "wrong": "Đường phẳng không cần nhiều sức nên ưu tiên tốc độ."
+   },
+   "lessonId": "lop5.c3.b2"
+  },
+  {
+   "id": "q11",
+   "title": "Robot kéo xe chở gạch nên chọn kiểu nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Chậm mà khỏe",
+    "Kiểu nào cũng được",
+    "Nhanh mà yếu"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Kéo nặng thì cần khỏe trước tiên.",
+    "wrong": "Kéo nặng thì cần khỏe trước tiên."
+   },
+   "lessonId": "lop5.c3.b2"
+  },
+  {
+   "id": "q12",
+   "title": "Trước khi đưa tay tới đồ vật, bàn kẹp nên thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Kẹp chặt",
+    "Quay vòng",
+    "Mở ra"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Bàn kẹp phải mở thì vật mới lọt vào giữa.",
+    "wrong": "Bàn kẹp phải mở thì vật mới lọt vào giữa."
+   },
+   "lessonId": "lop5.c3.b3"
+  },
+  {
+   "id": "q13",
+   "title": "Muốn bàn tay robot lên cao hơn, em đổi số nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Độ cao",
+    "Trái phải",
+    "Trước sau"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Vị trí trên bàn có ba số: trước sau, trái phải và độ cao.",
+    "wrong": "Vị trí trên bàn có ba số: trước sau, trái phải và độ cao."
+   },
+   "lessonId": "lop5.c3.b3"
+  },
+  {
+   "id": "q14",
+   "title": "Nhặt khối vuông cần các bước nào, theo đúng thứ tự?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Tới, kẹp, nhấc",
+    "Kẹp, tới, nhấc",
+    "Nhấc, kẹp, tới"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Tới đúng chỗ, kẹp lại, rồi mới nhấc lên.",
+    "wrong": "Tới đúng chỗ, kẹp lại, rồi mới nhấc lên."
+   },
+   "lessonId": "lop5.c3.b4"
+  },
+  {
+   "id": "q15",
+   "title": "Robot nhấc tay lên nhưng khối vuông vẫn nằm trên bàn. Em quên bước nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Khởi động",
+    "Vẫy tay",
+    "Kẹp lại"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Chưa kẹp thì tay lên mà khối ở lại.",
+    "wrong": "Chưa kẹp thì tay lên mà khối ở lại."
+   },
+   "lessonId": "lop5.c3.b4"
+  },
+  {
+   "id": "q16",
+   "title": "Vì sao nên chia một việc lớn thành nhiều bước nhỏ?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Dễ làm và dễ tìm chỗ sai",
+    "Để tốn thời gian hơn",
+    "Để robot vui hơn"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Sai ở bước nào thì chỉ cần sửa đúng bước đó.",
+    "wrong": "Sai ở bước nào thì chỉ cần sửa đúng bước đó."
+   },
+   "lessonId": "lop5.c3.b4"
+  }
+ ]
+}

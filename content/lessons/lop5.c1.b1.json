@@ -1,0 +1,96 @@
+{
+ "id": "lop5.c1.b1",
+ "title": "Robot giống mình ở đâu?",
+ "kind": "theory",
+ "sources": [
+  {
+   "title": "TeachEngineering: Are We Like Robots?",
+   "url": "https://www.teachengineering.org/lessons/view/umo_robots_less"
+  }
+ ],
+ "steps": [
+  {
+   "id": "s1",
+   "title": "Em muốn bước đi thì cơ chân phải kéo. Ở robot, cái gì làm việc của cơ?",
+   "guess": true,
+   "widget": {
+    "type": "image",
+    "src": "robot",
+    "alt": "Robot hai chân MyBipedal"
+   },
+   "options": [
+    "Động cơ",
+    "Vỏ nhựa",
+    "Dây điện"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Động cơ làm khớp quay, giống như cơ kéo xương của em.",
+    "wrong": "Tìm thứ biết tự quay khi có điện."
+   }
+  },
+  {
+   "id": "s2",
+   "title": "Em dùng mắt, tai và da để biết chuyện gì đang xảy ra. Robot dùng gì?",
+   "widget": {
+    "type": "image",
+    "src": "sensors",
+    "alt": "Các cảm biến của robot"
+   },
+   "options": [
+    "Cảm biến",
+    "Động cơ",
+    "Ốc vít"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Cảm biến cho robot biết nó đang nghiêng hay đứng thẳng, khớp đang gập bao nhiêu.",
+    "wrong": "Bộ phận nào đo rồi báo tin về cho máy tính?"
+   }
+  },
+  {
+   "id": "s3",
+   "title": "Quả bóng bay tới, em giơ tay bắt. Chuyện gì xảy ra đầu tiên?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Não quyết định bắt",
+    "Mắt nhìn thấy bóng",
+    "Tay giơ lên"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Mắt thấy trước, não quyết định, rồi tay mới giơ lên.",
+    "wrong": "Nếu nhắm mắt thì em có biết bóng đang bay tới không?"
+   }
+  },
+  {
+   "id": "s4",
+   "title": "Robot sắp ngã về phía trước. Nó làm theo thứ tự nào để khỏi ngã?",
+   "widget": {
+    "type": "image",
+    "src": "fall",
+    "alt": "Robot đang nghiêng về phía trước"
+   },
+   "options": [
+    "Động cơ quay, cảm biến đo, máy tính nghĩ",
+    "Cảm biến đo, máy tính nghĩ, động cơ quay",
+    "Máy tính nghĩ, động cơ quay, cảm biến đo"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Đo, nghĩ, rồi làm. Robot lặp lại ba việc này rất nhiều lần mỗi giây.",
+    "wrong": "Giống như em bắt bóng: phải biết trước đã, rồi mới nghĩ và làm."
+   }
+  }
+ ]
+}

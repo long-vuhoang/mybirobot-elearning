@@ -6,7 +6,7 @@
 
 1. Mỗi màn có một việc chính và một nút chính.
 2. Phản hồi hiện ngay tại chỗ, ở dải dưới cùng, không dùng hộp thoại che màn hình.
-3. Sai là chuyện bình thường: màu cam ấm, không dùng màu đỏ báo lỗi, không trừ điểm, không âm thanh.
+3. Sai là chuyện bình thường: màu cam ấm, không dùng màu đỏ báo lỗi, không trừ điểm, không âm thanh. Đúng thì có tiếng ting ting ngắn.
 4. Màu có nghĩa. Một đại lượng hoặc một chương giữ một màu ở mọi nơi.
 5. Trong bài lý thuyết, các lựa chọn luôn trung tính. Màu không được gợi ra đáp án.
 6. Hình dạng, chữ và màu phải là của MyBiRobot. Bố cục có tham khảo Brilliant, nhưng không dùng logo, phông, hình vẽ, bảng màu hay câu chữ của họ.
@@ -53,7 +53,7 @@ Khoảng cách theo bội số của 4. Bo góc: ô nhập 8, bảng nhỏ 12, l
 | Nút chính | Cao 48, bo 54, nền `--brand`, bóng dưới 4 px `--brand-deep`. Bấm: lún 3 px, mất bóng. Khóa: nền `--track`, chữ `--text-faint` |
 | Nút phụ | Cao 48, viền 2 px `--line-strong`, bóng dưới 3 px |
 | Nút tròn | 44 × 44, chỉ có biểu tượng, luôn có `aria-label` |
-| Thanh trên | Cao 64, dính trên cùng. Trái: logo, Trang chủ, Lộ trình. Phải: lớp, Tài khoản, nút sáng/tối, theo đúng thứ tự này. Mục đang mở có gạch dưới 3 px |
+| Thanh trên | Cao 64, dính trên cùng. Trái: logo, Trang chủ, Lộ trình. Phải: ngọn lửa chuỗi ngày học, lớp, Tài khoản, nút sáng/tối, theo đúng thứ tự này. Mục đang mở có gạch dưới 3 px |
 | Thẻ chương | Viền 2 px, bo 24. Bấm cả dòng để mở hoặc đóng. Mỗi lúc mở một chương |
 | Dòng bài | Cao tối thiểu 74, bo 22, nền `--hue-tint`. Đã xong có dấu tích, đang học có nút Học tiếp, chưa mở thì hình mờ một nửa |
 | Thanh tiến độ lộ trình | Chia đoạn theo chương, độ dài theo số bài, cách nhau 4 px |
@@ -71,7 +71,7 @@ Hình robot bên trái, biểu mẫu bên phải: Mã trường, Tên đăng nh�
 
 ### Trang chủ
 Một cột rộng 696 px ở giữa.
-1. "Chào Hà My".
+1. "Chào Hà My". Bên dưới là khung chuỗi ngày học: số ngày và bảy ngọn lửa cho bảy ngày gần nhất.
 2. Thẻ bài đang học: tên chương, tên bài, câu hỏi gợi mở (`ask`), thanh bước, nút **Học tiếp**, hình 190 px.
 3. "Lộ trình của em": nút lọc Tất cả, Lý thuyết, 2D, 3D. Thanh tiến độ và "Đã xong 6 trên 25 bài". Danh sách chương, chương đang học mở sẵn. Khi lọc, chỉ hiện chương có bài thuộc loại đó.
 
@@ -104,7 +104,7 @@ Ngôi sao mốc học cho biết đã học xong bài. Sao điểm (0 đến 3) 
 ### Bài lý thuyết
 Toàn màn hình. Trên cùng: nút thoát, vạch bước, nút sáng/tối. Khung chính bo 24, cột nội dung 728 px, căn giữa theo chiều dọc.
 - Nút bút chì ở góc trái khung bật giấy nháp trong suốt phủ lên bài. Bấm lần nữa thì xóa và cất.
-- Đáy khung: **Em chưa biết/Mình chưa biết** và **Kiểm tra**. Nút Kiểm tra khóa tới khi học sinh có câu trả lời.
+- Đáy khung: **Em chưa biết** (THPT: **Mình chưa biết**) và **Kiểm tra**. Nút Kiểm tra khóa tới khi học sinh có câu trả lời.
 - Bấm thoát thì về Lộ trình, giữ bước đang dở.
 
 ### Thực hành 2D
@@ -126,7 +126,7 @@ Trái: bốn hàng điều kiện, mỗi hàng bảy ô ghi số lần không ng
 Hình, ba sao, tiêu đề, danh sách điều kiện đạt và chưa đạt kèm số đo, một câu nối với robot thật. Hai nút: làm lại, bài tiếp theo.
 
 ### Tài khoản
-Tab Tài khoản: họ tên, lớp, trường, tên đăng nhập (chỉ xem), đổi mật khẩu, đăng xuất. Tab Màn hình học: nền, cỡ chữ, chuyển động.
+Tab Tài khoản: họ tên, lớp, trường, tên đăng nhập (chỉ xem), đổi mật khẩu, đăng xuất. Tab Màn hình học: nền, cỡ chữ, chuyển động, âm thanh.
 
 ## Khác biệt có chủ đích giữa template và bản thật
 
@@ -163,13 +163,13 @@ Không màn nào được tràn ngang ở bề rộng 390 px.
 
 ## Câu chữ
 
-Gọi học sinh là "em". Nút là động từ: Học tiếp, Kiểm tra, Chạy, Huấn luyện, Nộp bài. Số thập phân dùng dấu phẩy, hàng nghìn dùng dấu chấm. Đơn vị có dấu cách trước: 25 cm, 5 N·m. Không viết tắt. Không dùng dấu chấm than, trừ khi học sinh đạt.
+Tiểu học và THCS gọi học sinh là "em". THPT gọi là "bạn", học sinh tự xưng "mình". Không ghi gạch chéo. Nút là động từ: Học tiếp, Kiểm tra, Chạy, Huấn luyện, Nộp bài. Số thập phân dùng dấu phẩy, hàng nghìn dùng dấu chấm. Đơn vị có dấu cách trước: 25 cm, 5 N·m. Không viết tắt. Không dùng dấu chấm than, trừ khi học sinh đạt.
 
 ## Màn chưa có thiết kế
 
 Ghép từ thành phần ở trên, gửi ảnh để duyệt trước khi làm chi tiết.
 
-- Làm bài ôn chương: dùng khung bài lý thuyết, 8 vạch bước, không có "Em chưa biết/Mình chưa biết", không cho sửa câu đã trả lời.
+- Làm bài ôn chương: dùng khung bài lý thuyết, 8 vạch bước, không có nút xin gợi ý, không cho sửa câu đã trả lời.
 - Kết quả ôn chương: điểm chương. Lớp 5 chỉ thấy nhận xét.
 - Phần nhập ngưỡng và phần viết kết luận của bài kiểm định, cho sao 2 và sao 3.
 - Con lắc điều khiển bằng tay, viết PD cho con lắc, con lắc trên xe.

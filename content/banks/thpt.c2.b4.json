@@ -1,0 +1,328 @@
+{
+ "id": "thpt.c2.b4",
+ "title": "Ôn chương 2",
+ "kind": "review",
+ "sources": [],
+ "bank": [
+  {
+   "id": "q01",
+   "title": "Trong τ = Kp·e − Kd·ω, số hạng nào chống dao động?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Kd·ω",
+    "Kp·e",
+    "Cả hai"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Nó luôn ngược chiều vận tốc nên lấy bớt năng lượng.",
+    "wrong": "Nó luôn ngược chiều vận tốc nên lấy bớt năng lượng."
+   },
+   "lessonId": "thpt.c2.b1"
+  },
+  {
+   "id": "q02",
+   "title": "Kp = 50, sai lệch 0,2 rad, khớp đang đứng yên. Mô-men là bao nhiêu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "0,2 N·m",
+    "10 N·m",
+    "50,2 N·m"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "50 × 0,2 = 10 N·m, phần hãm bằng 0 vì ω = 0.",
+    "wrong": "50 × 0,2 = 10 N·m, phần hãm bằng 0 vì ω = 0."
+   },
+   "lessonId": "thpt.c2.b1"
+  },
+  {
+   "id": "q03",
+   "title": "Khớp giảm chấn tới hạn thì đáp ứng thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Về đích nhanh nhất mà không vọt quá",
+    "Dao động mãi",
+    "Không bao giờ tới đích"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Ít hãm hơn thì vọt quá, nhiều hãm hơn thì chậm.",
+    "wrong": "Ít hãm hơn thì vọt quá, nhiều hãm hơn thì chậm."
+   },
+   "lessonId": "thpt.c2.b1"
+  },
+  {
+   "id": "q04",
+   "title": "Tăng Kp gấp bốn. Muốn giữ nguyên tỉ số giảm chấn thì Kd phải đổi thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Giữ nguyên",
+    "Gấp bốn",
+    "Gấp đôi"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Kd tới hạn bằng 2√(Kp·I), nên tỉ lệ với căn bậc hai của Kp.",
+    "wrong": "Kd tới hạn bằng 2√(Kp·I), nên tỉ lệ với căn bậc hai của Kp."
+   },
+   "lessonId": "thpt.c2.b1"
+  },
+  {
+   "id": "q05",
+   "title": "Bộ PD giữ khớp dưới tải trọng lực. Sai số tĩnh phụ thuộc gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Tần số đo",
+    "Kd",
+    "Tải chia cho Kp"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Khi đứng yên, Kp·e bằng tải, còn số hạng Kd bằng 0.",
+    "wrong": "Khi đứng yên, Kp·e bằng tải, còn số hạng Kd bằng 0."
+   },
+   "lessonId": "thpt.c2.b1"
+  },
+  {
+   "id": "q06",
+   "title": "Trên MyBipedal, hông có Kp = 80, Kd = 2,3. Policy được train với đúng hai số này. Tự ý đổi đi thì sao?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Robot chắc chắn đi tốt hơn",
+    "Robot có thể đi không vững",
+    "Không ảnh hưởng"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Policy đã quen với cách khớp phản ứng lúc train.",
+    "wrong": "Policy đã quen với cách khớp phản ứng lúc train."
+   },
+   "lessonId": "thpt.c2.b1"
+  },
+  {
+   "id": "q07",
+   "title": "Con lắc ngược ở gần đỉnh lệch sang phải. Mô-men PD phải hướng về đâu?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Sang phải",
+    "Bằng 0",
+    "Về phía đỉnh, sang trái"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Mô-men kéo góc lệch về 0.",
+    "wrong": "Mô-men kéo góc lệch về 0."
+   },
+   "lessonId": "thpt.c2.b2"
+  },
+  {
+   "id": "q08",
+   "title": "Vì sao chỉ có Kp thì khó giữ con lắc ở đỉnh?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Nó dao động quanh đỉnh mà không tắt",
+    "Nó quá nặng",
+    "Kp không tạo ra mô-men"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Cần số hạng theo vận tốc để dập dao động.",
+    "wrong": "Cần số hạng theo vận tốc để dập dao động."
+   },
+   "lessonId": "thpt.c2.b2"
+  },
+  {
+   "id": "q09",
+   "title": "Kp·e tạo mô-men nhỏ hơn mô-men trọng lực khi lệch. Con lắc sẽ thế nào?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Đứng vững",
+    "Quay về đỉnh rất nhanh",
+    "Đổ"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Gần đỉnh, Kp phải lớn hơn m·g·l thì mới thắng được trọng lực.",
+    "wrong": "Gần đỉnh, Kp phải lớn hơn m·g·l thì mới thắng được trọng lực."
+   },
+   "lessonId": "thpt.c2.b2"
+  },
+  {
+   "id": "q10",
+   "title": "Động cơ chỉ cho tối đa 2 N·m, công thức tính ra 5 N·m. Thực tế thì sao?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Động cơ ra 0",
+    "Động cơ chỉ ra 2 N·m",
+    "Động cơ ra 5 N·m"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Đây là bão hòa. Công thức trên giấy đúng nhưng phần cứng có giới hạn.",
+    "wrong": "Đây là bão hòa. Công thức trên giấy đúng nhưng phần cứng có giới hạn."
+   },
+   "lessonId": "thpt.c2.b2"
+  },
+  {
+   "id": "q11",
+   "title": "Bộ điều khiển tỉ lệ đặt vận tốc 0,3 × khoảng cách. Vì sao robot dừng trước đích?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Gần đích, lệnh quá nhỏ rơi vào vùng chết",
+    "Khoảng cách bị âm",
+    "Đích tự di chuyển"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Lệnh khoảng 0,1 m/s không đủ làm robot này bước đi.",
+    "wrong": "Lệnh khoảng 0,1 m/s không đủ làm robot này bước đi."
+   },
+   "lessonId": "thpt.c2.b3"
+  },
+  {
+   "id": "q12",
+   "title": "Vùng chết của robot là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Khoảng lệnh nhỏ mà robot không phản ứng",
+    "Lúc hết pin",
+    "Vùng sàn bị cấm"
+   ],
+   "answer": {
+    "choice": 0
+   },
+   "feedback": {
+    "correct": "Trên MyBipedal, lệnh 0,1 m/s làm robot đứng yên.",
+    "wrong": "Trên MyBipedal, lệnh 0,1 m/s làm robot đứng yên."
+   },
+   "lessonId": "thpt.c2.b3"
+  },
+  {
+   "id": "q13",
+   "title": "Cách nào xử lý vùng chết?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Giảm vận tốc nữa",
+    "Bỏ phản hồi",
+    "Đã đi thì đi ít nhất một vận tốc tối thiểu"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "Đủ nhanh để thoát vùng chết, rồi dừng hẳn khi đã vào vòng đích.",
+    "wrong": "Đủ nhanh để thoát vùng chết, rồi dừng hẳn khi đã vào vòng đích."
+   },
+   "lessonId": "thpt.c2.b3"
+  },
+  {
+   "id": "q14",
+   "title": "getGoal() trả về bearing dương nghĩa là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Đích ở phía sau",
+    "Đích lệch sang phải",
+    "Đích lệch sang trái"
+   ],
+   "answer": {
+    "choice": 2
+   },
+   "feedback": {
+    "correct": "SDK quy ước xoay trái là dương.",
+    "wrong": "SDK quy ước xoay trái là dương."
+   },
+   "lessonId": "thpt.c2.b3"
+  },
+  {
+   "id": "q15",
+   "title": "Khi hướng còn lệch nhiều, robot nên làm gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Đi lùi",
+    "Xoay tại chỗ rồi mới đi",
+    "Vừa đi nhanh vừa xoay"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Đi khi còn lệch nhiều thì robot vòng ra xa đích.",
+    "wrong": "Đi khi còn lệch nhiều thì robot vòng ra xa đích."
+   },
+   "lessonId": "thpt.c2.b3"
+  },
+  {
+   "id": "q16",
+   "title": "Dùng hai ngưỡng, 0,5 rad để bắt đầu xoay và 0,12 rad để ngừng. Lợi ích là gì?",
+   "widget": {
+    "type": "none"
+   },
+   "options": [
+    "Xoay nhanh hơn",
+    "Không bật tắt liên tục quanh một ngưỡng",
+    "Đỡ phải đo"
+   ],
+   "answer": {
+    "choice": 1
+   },
+   "feedback": {
+    "correct": "Kỹ thuật này gọi là trễ, hay hysteresis.",
+    "wrong": "Kỹ thuật này gọi là trễ, hay hysteresis."
+   },
+   "lessonId": "thpt.c2.b3"
+  }
+ ]
+}

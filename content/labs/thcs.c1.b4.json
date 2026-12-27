@@ -1,0 +1,17 @@
+{
+ "id": "thcs.c1.b4",
+ "title": "Tự nghĩ ra tư thế",
+ "kind": "lab3d",
+ "sources": [],
+ "sdkLesson": "T5",
+ "task": "Tự nghĩ ra một tư thế cho robot hai tay bằng cách xoay từng khớp.",
+ "stars": [
+  [
+   {
+    "rule": "sdkChecks"
+   }
+  ],
+  [],
+  []
+ ]
+}
