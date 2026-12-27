@@ -1,0 +1,20 @@
+/** Hợp đồng giữa các màn và máy chủ, theo docs/03. Giai đoạn 4 thay bản giả bằng bản gọi /api/v1. */
+import type { ApiError, Me, Progress, Settings, StepAttempt } from 'contracts';
+
+export interface Api {
+  login(input: { schoolCode: string; username: string; password: string }): Promise<Me>;
+  logout(): Promise<void>;
+  /** null khi chưa đăng nhập. */
+  me(): Promise<Me | null>;
+  saveSettings(settings: Partial<Settings>): Promise<Settings>;
+  changePassword(input: { current: string; next: string }): Promise<void>;
+  progress(): Promise<Progress>;
+  saveStep(lessonId: string, stepIndex: number): Promise<void>;
+  sendAttempts(lessonId: string, attempts: StepAttempt[]): Promise<void>;
+  completeLesson(lessonId: string): Promise<Progress>;
+}
+
+export class ApiFailure extends Error {
+  readonly code: ApiError['error']['code'];
+  constructor(code: ApiError['error']['code'], message: string) { super(message); this.code = code; }
+}

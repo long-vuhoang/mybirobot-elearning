@@ -1,7 +1,108 @@
-/** Mọi câu chữ của web nằm ở đây để dịch sau. */
+/** Mọi câu chữ của web nằm ở đây để dịch sau. Nội dung bài học không nằm ở đây. */
+import type { LessonKind } from 'contracts';
+
+const KIND: Record<LessonKind, string> = { theory: 'Lý thuyết', lab2d: 'Thực hành 2D', lab3d: 'Thực hành 3D', verify: 'Thực hành 3D', review: 'Ôn chương' };
+
 export const TEXT = {
   brand: 'MyBiRobot',
+  brandHome: 'MyBiRobot, về trang chủ',
+  mainNav: 'Chính',
   home: 'Trang chủ',
+  path: 'Lộ trình',
+  account: 'Tài khoản',
+  className: (name: string) => `Lớp ${name}`,
   toLight: 'Đổi sang nền sáng',
   toDark: 'Đổi sang nền tối',
+  drafting: 'đang soạn',
+  kind: KIND,
+
+  loadFailed: 'Chưa tải được trang này',
+  loadFailedNote: 'Em kiểm tra mạng rồi thử lại.',
+  tryAgain: 'Thử lại',
+  notFound: 'Không tìm thấy trang này',
+  backHome: 'Về Trang chủ',
+  backPath: 'Về Lộ trình',
+  noCourse: 'Bài học đang được soạn',
+  noCourseNote: 'Thầy cô sẽ báo khi có bài mới.',
+
+  hello: (name: string) => `Chào ${name}`,
+  chapterLine: (no: number, title: string) => `Chương ${no}: ${title}`,
+  chapterNo: (no: number) => `Chương ${no}`,
+  lessonProgress: 'Tiến độ bài đang học',
+  stepOf: (step: number, all: number) => `Bước ${step} trên ${all}`,
+  continue: 'Học tiếp',
+  allDone: 'Em đã học hết lộ trình',
+  yourPath: 'Lộ trình của em',
+  filterLabel: 'Lọc theo loại bài',
+  filters: { all: 'Tất cả', theory: 'Lý thuyết', lab2d: '2D', lab3d: '3D' },
+  courseProgress: 'Tiến độ cả lộ trình',
+  doneOf: (done: number, all: number) => `Đã xong ${done} trên ${all} bài`,
+  done: 'Đã xong',
+  lessonCount: (n: number) => `${n} bài`,
+  reviewNote: 'Tính điểm chương',
+
+  lessonsTotal: (n: number) => `${n} bài học`,
+  labsTotal: (n: number) => `${n} bài thực hành`,
+  state: { done: 'đã xong', current: 'đang học', locked: 'chưa mở' },
+  starsEarned: (n: number) => `Đạt ${n} trên 3 sao`,
+  atStep: (step: number, all: number) => `đang ở bước ${step} trên ${all}`,
+  lockedNote: 'Làm xong các bài trước để mở',
+  backToCurrent: 'Về bài đang học',
+  learnAgain: 'Học lại',
+
+  exitLesson: 'Thoát, tiến độ đã được lưu',
+  dontKnow: 'Em chưa biết/Mình chưa biết',
+  check: 'Kiểm tra',
+  next: 'Tiếp tục',
+  finish: 'Hoàn thành bài',
+  retry: 'Thử lại',
+  feedback: { correct: 'Đúng rồi', guessWrong: 'Chưa phải, nhưng đoán là để học', wrong: 'Gần đúng rồi, thử lại nhé', hint: 'Gợi ý' },
+  openPad: 'Mở giấy nháp',
+  closePad: 'Xóa và cất giấy nháp',
+  pad: 'Giấy nháp',
+  note: {
+    guess: 'Cứ đoán thử, câu này không tính điểm.', drag: 'Kéo nút tròn để di chuyển vật.', dragThenPick: 'Kéo nút tròn để thử, rồi chọn câu trả lời.',
+    joint: 'Bấm từng câu trả lời để xem khớp đó nằm ở đâu.', pick: 'Chọn một câu trả lời.',
+  },
+
+  distanceSlider: 'Khoảng cách từ khuỷu tới vật',
+  angleSlider: 'Góc cánh tay so với phương thẳng đứng',
+  armAt: (cm: string, nm: string) => `Vật cách khuỷu ${cm} cm, mô-men ${nm} N·m`,
+  armFeels: (effort: string) => `Động cơ thấy ${effort.toLowerCase()}`,
+  angleAt: (deg: number, nm: string) => `Cánh tay ở góc ${deg} độ, mô-men ${nm} N·m`,
+  torqueAtElbow: 'Mô-men ở khuỷu',
+  motorFeels: 'Động cơ thấy',
+  holdLimit: (nm: string) => `Giữ lâu tối đa ${nm} N·m`,
+  tooHeavyFrom: 'Quá sức từ đây',
+  effort: { light: 'Nhẹ', medium: 'Hơi nặng', heavy: 'Nặng', over: 'Quá nặng' },
+  angle: (deg: number) => `Góc ${deg}°`,
+  torqueAxis: 'Mô-men (N·m)',
+  robotAlt: { biped: 'Robot MyBipedal nhìn từ bên cạnh', arms: 'Robot hai tay MyBimanual' },
+
+  accountTabs: 'Cài đặt',
+  accountTitle: 'Thông tin của em',
+  fullName: 'Họ và tên', classLabel: 'Lớp', school: 'Trường', username: 'Tên đăng nhập',
+  accountNote: 'Nhà trường quản lý các thông tin này. Có gì sai, em báo thầy cô chủ nhiệm.',
+  changePassword: 'Đổi mật khẩu', currentPassword: 'Mật khẩu hiện tại', newPassword: 'Mật khẩu mới', passwordRule: 'Ít nhất 8 ký tự.', passwordSaved: 'Đã đổi mật khẩu',
+  logout: 'Đăng xuất',
+  screen: 'Màn hình học',
+  theme: 'Nền', themeNote: 'Tối đỡ chói, sáng dễ đọc ngoài trời.', dark: 'Tối', light: 'Sáng',
+  textSize: 'Cỡ chữ', textSizeNote: 'Áp dụng cho mọi bài học.', normal: 'Vừa', large: 'Lớn',
+  motion: 'Chuyển động', motionNote: 'Bớt chuyển động nếu em thấy chóng mặt.', full: 'Đủ', reduced: 'Bớt',
+
+  loginTitle: 'Vào học',
+  loginNote: 'Dùng tài khoản nhà trường phát cho em. Bài học sẽ tự đúng với lớp của em.',
+  schoolCode: 'Mã trường', password: 'Mật khẩu', login: 'Đăng nhập',
+  forgot: 'Quên mật khẩu? Nhờ thầy cô chủ nhiệm đặt lại.',
+  loginRobot: 'Robot hai chân MyBipedal',
+
+  // Chỉ có ở bản phát triển và bản duyệt.
+  demoTitle: 'Bản duyệt: vào bằng học sinh mẫu',
+  notReady: 'Bài này đang soạn',
+  notReadyNote: 'Nội dung sẽ do người soạn bài cung cấp.',
+  notBuilt: 'Màn này chưa dựng',
+  notBuiltNote: { lab2d: 'Phòng thực hành 2D nằm ở giai đoạn 2.', lab3d: 'Phòng thực hành 3D nằm ở giai đoạn 3.', verify: 'Màn kiểm định nằm ở giai đoạn 5.', review: 'Ôn chương nằm ở giai đoạn 5.', theory: '' } satisfies Record<LessonKind, string>,
 } as const;
+
+/** Số theo cách viết tiếng Việt: dấu phẩy thập phân, bỏ số 0 thừa. */
+export const formatNumber = (value: number, digits = 1): string => String(Number(value.toFixed(digits))).replace('.', ',');

@@ -5,5 +5,5 @@
     "verbatimModuleSyntax": true, "allowImportingTsExtensions": true, "resolveJsonModule": true, "noEmit": true, "skipLibCheck": true
   },
   "include": ["apps", "packages/contracts", "packages/scoring", "packages/lab2d", "packages/ui", "tools"],
-  "exclude": ["**/node_modules", "**/dist"]
+  "exclude": ["**/node_modules", "**/dist", "**/dist-duyet"]
 }

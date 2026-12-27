@@ -1,30 +1,43 @@
-import type { Settings } from 'contracts';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { Link, Redirect, Route, Switch } from 'wouter';
+import { useMe } from './data/index.tsx';
+import { Account } from './routes/Account.tsx';
+import { Home } from './routes/Home.tsx';
+import { Lesson } from './routes/Lesson.tsx';
+import { Login } from './routes/Login.tsx';
+import { Path } from './routes/Path.tsx';
+import { LoadFailed, Notice, TopBar } from './Shell.tsx';
 import { TEXT } from './text.ts';
 
-/** Khung trống của giai đoạn 0: thanh trên và nút sáng/tối. Các màn được thêm ở giai đoạn 1. */
-export function App() {
-  const [theme, setTheme] = useState<Settings['theme']>('dark');
-  useEffect(() => { document.documentElement.dataset['theme'] = theme; }, [theme]);
+/** Nhớ nền vừa dùng để tải lại trang không chớp tối rồi mới sáng. Lựa chọn thật nằm trong tài khoản. */
+const LAST_THEME = 'mybirobot.nen';
+export function applyLastTheme(): void { document.documentElement.dataset['theme'] = localStorage.getItem(LAST_THEME) === 'light' ? 'light' : 'dark'; }
 
+export function App() {
+  const { data: me, isError, refetch } = useMe(), settings = me?.settings;
+  useEffect(() => {
+    if (!settings) return;
+    Object.assign(document.documentElement.dataset, { theme: settings.theme, text: settings.textSize, motion: settings.motion });
+    localStorage.setItem(LAST_THEME, settings.theme);
+  }, [settings]);
+
+  if (isError) return <LoadFailed retry={() => void refetch()} />;
+  if (me === undefined) return null;
+  if (me === null || !me.class) return <Switch><Route path="/dang-nhap"><Login /></Route><Route><Redirect to="/dang-nhap" replace /></Route></Switch>;
+  const { level } = me.class;
   return (
-    <>
-      <header className="topbar">
-        <div className="topbar-inner">
-          <span className="logo">
-            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="var(--brand-text)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="9" y="3" width="14" height="11" rx="3" /><path d="M11 14 8 21l3 7H7M21 14l3 7-3 7h4" />
-            </svg>
-            <strong>{TEXT.brand}</strong>
-          </span>
-          <button type="button" className="icon-button" aria-label={theme === 'dark' ? TEXT.toLight : TEXT.toDark} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
-            </svg>
-          </button>
-        </div>
-      </header>
-      <main className="page"><h1>{TEXT.home}</h1></main>
-    </>
+    <Switch>
+      <Route path="/hoc/:id">{({ id }) => <Lesson key={id} id={id} level={level} />}</Route>
+      <Route path="/dang-nhap"><Redirect to="/" replace /></Route>
+      <Route>
+        <TopBar me={me} />
+        <Switch>
+          <Route path="/"><Home me={me} level={level} /></Route>
+          <Route path="/lo-trinh"><Path level={level} /></Route>
+          <Route path="/tai-khoan"><Account me={me} /></Route>
+          <Route><Notice title={TEXT.notFound}><Link href="/" className="button primary">{TEXT.backHome}</Link></Notice></Route>
+        </Switch>
+      </Route>
+    </Switch>
   );
 }

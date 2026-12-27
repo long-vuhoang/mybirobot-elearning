@@ -1,6 +1,7 @@
 node_modules
 !/sdk/node_modules
 dist/
+dist-duyet/
 test-results/
 .env*
 

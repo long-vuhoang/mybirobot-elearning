@@ -8,17 +8,17 @@ import { build } from 'vite';
 import { findLeaks, solutionLines } from '../../../tools/find-leaks.ts';
 import { readPublicContent } from '../../../tools/public-content.ts';
 
-const DIST = join(import.meta.dirname, '../dist');
+const DISTS = ['dist', 'dist-duyet'].map((dir) => join(import.meta.dirname, '..', dir));
 const CONTENT = join(import.meta.dirname, '../../../content');
 const temp = mkdtempSync(join(tmpdir(), 'mybirobot-leaks-'));
 after(() => rmSync(temp, { recursive: true }));
 
 test('bản build có nội dung công khai theo phiên bản', () => {
   const { version, files } = readPublicContent(CONTENT);
-  for (const path of files.keys()) assert.ok(existsSync(join(DIST, 'content', version, path)), path);
+  for (const path of files.keys()) for (const DIST of DISTS) assert.ok(existsSync(join(DIST, 'content', version, path)), path);
 });
 
-test('bản build không chứa banks hay lessons/solutions', () => assert.deepEqual(findLeaks(DIST, CONTENT), []));
+test('bản build không chứa banks hay lessons/solutions', () => { for (const dist of DISTS) assert.deepEqual(findLeaks(dist, CONTENT), []); });
 
 test('bộ tìm bắt được lời giải dù đã gộp và thu gọn', async () => {
   assert.ok(solutionLines.length > 10);
