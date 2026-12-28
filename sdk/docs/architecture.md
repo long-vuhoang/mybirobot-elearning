@@ -67,6 +67,6 @@ flowchart LR
 - **Học sinh không thấy vật lý.** `moveBy`, `turnBy` tự bù sai số, `moveGripperTo` tự tính góc khớp và đường đi.
 - **Không dùng SharedArrayBuffer.** Mỗi khung hình chỉ khoảng 0,6 KB, còn SharedArrayBuffer đòi máy chủ bật cross-origin isolation, nhiều trường không cấu hình được.
 - **Tay dùng động học ngược**, vì repo tay không kèm policy đã train.
-- **Robot nhập thẳng từ file gốc** bằng `tools/import_robots.py`: MJCF của robot chân, URDF của robot tay. Khớp, khối lượng, quán tính trùng file gốc. Lưới STL (74 MB) được bỏ mặt khuất và giảm tam giác để tải nhanh, còn khoảng 1 MB khi nén.
+- **Robot nhập thẳng từ file gốc** bằng `tools/import_robots.py`: MJCF của robot chân, URDF của robot tay. Khớp, khối lượng, quán tính trùng file gốc. Lưới STL (74 MB) được bỏ mặt khuất và giảm tam giác để tải nhanh, còn khoảng 1 MB khi nén. Script đo lại từng bộ phận, chỗ thủng không quá 0,25% bề mặt.
 - **URDF tay được thêm** động cơ, điểm đầu kẹp, và cột đỡ cùng bàn trong `packages/sim-core/src/arms/scene.ts`, vì URDF không có những thứ này.
 - **Hai robot riêng.** Tay và chân gắn cùng một vị trí trên thân, nên chưa thể ghép thành humanoid nếu không có thiết kế và policy mới.

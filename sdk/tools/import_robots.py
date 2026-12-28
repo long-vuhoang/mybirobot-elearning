@@ -1,6 +1,6 @@
 """Nhập robot thẳng từ file gốc: MJCF của Mybipedal-deploy và URDF của mybimanual_isaac_lab.
 
-    pip install mujoco trimesh fast-simplification scipy embreex
+    pip install mujoco trimesh fast-simplification scipy embreex pymeshlab
     python3 tools/import_robots.py <Mybipedal-deploy> <mybimanual_isaac_lab>
 
 Khớp, khối lượng, quán tính và giới hạn giữ nguyên từ file gốc, script tự kiểm tra lại ở cuối.
@@ -16,11 +16,13 @@ from pathlib import Path
 
 import mujoco
 import numpy as np
+import pymeshlab
 import trimesh
 
 ASSETS = Path(__file__).resolve().parent.parent / "packages/sim-core/assets"
-MAX_TRIANGLES = 3000
-VISIBILITY_RAYS = 48
+# Thử từ ít tới nhiều tam giác, dừng ở mức đầu tiên mà lưới mất không quá MAX_LOST bề mặt. Mức cuối là hết cỡ.
+TRIANGLE_STEPS = (3000, 4500, 6000, 9000)
+MAX_LOST = 0.0025
 MAX_HULL_TRIANGLES = 300
 SILVER, CHARCOAL = "0.80 0.82 0.85 1", "0.16 0.17 0.20 1"
 MOTORS_AND_BATTERY = ("RS0", "battery")
@@ -42,17 +44,58 @@ def reduce(mesh, triangles):
     return mesh.simplify_quadric_decimation(face_count=triangles) if len(mesh.faces) > triangles else mesh
 
 
+def reduce_visual(mesh, original):
+    """Giảm tam giác mà giữ mép và chỗ nối. Cách của reduce() xé rách những mặt mỏng, dài của lưới CAD."""
+    for triangles in TRIANGLE_STEPS:
+        if len(mesh.faces) <= triangles:
+            return mesh
+        work = pymeshlab.MeshSet(verbose=False)
+        work.add_mesh(pymeshlab.Mesh(mesh.vertices * 1000, mesh.faces))
+        work.meshing_decimation_quadric_edge_collapse(
+            targetfacenum=triangles, qualitythr=0.3, preserveboundary=True, boundaryweight=2.0,
+            preservenormal=True, preservetopology=True, planarquadric=True, optimalplacement=True)
+        result = work.current_mesh()
+        smaller = trimesh.Trimesh(result.vertex_matrix() / 1000, result.face_matrix(), process=False)
+        if lost_surface(original, smaller) <= MAX_LOST:
+            break
+    return smaller
+
+
+def lost_surface(original, mesh, rays=110, tolerance=0.003):
+    """Phần bề mặt nhìn thấy được bị thủng, từ 0 đến 1: tia trúng lưới gốc nhưng lọt qua hoặc trúng sâu hơn 3 mm ở lưới mới."""
+    lost = total = 0
+    center, reach = original.bounds.mean(axis=0), original.extents.max() * 0.75
+    grid = np.stack(np.meshgrid(*[np.linspace(-reach, reach, rays)] * 2), axis=-1).reshape(-1, 2)
+    for view in trimesh.creation.icosphere(subdivisions=1).vertices:
+        right = np.cross(view, [0, 0, 1] if abs(view[2]) < 0.9 else [1, 0, 0])
+        right /= np.linalg.norm(right)
+        origins = center + view * reach * 4 + grid[:, :1] * right + grid[:, 1:] * np.cross(view, right)
+        depths = []
+        for surface in (original, mesh):
+            points, ray, face = surface.ray.intersects_location(origins, np.tile(-view, (len(origins), 1)))
+            facing = surface.face_normals[face] @ view > 0  # web chỉ vẽ mặt trước
+            depth = np.full(len(origins), np.inf)
+            np.minimum.at(depth, ray[facing], ((origins[ray] - points) @ view)[facing])
+            depths.append(depth)
+        seen = np.isfinite(depths[0])
+        total += seen.sum()
+        lost += (seen & (depths[1] > depths[0] + tolerance)).sum()
+    return lost / total
+
+
 def outer_surface(mesh):
     """Giữ những mặt nhìn thấy được từ bên ngoài. Bên trong động cơ có rất nhiều chi tiết không bao giờ lộ ra."""
-    directions = trimesh.creation.icosphere(subdivisions=2).vertices[:: 162 // VISIBILITY_RAYS]
-    centers, normals = mesh.triangles_center, mesh.face_normals
-    visible = np.zeros(len(mesh.faces), dtype=bool)
-    for direction in directions:
-        for side in (1, -1):
-            candidates = np.flatnonzero(~visible & (normals @ direction * side > 0.05))
-            origins = centers[candidates] + normals[candidates] * side * 2e-5
-            blocked = mesh.ray.intersects_any(origins, np.tile(direction, (len(candidates), 1)))
-            visible[candidates[~blocked]] = True
+    directions = trimesh.creation.icosphere(subdivisions=2).vertices
+    normals, visible = mesh.face_normals, np.zeros(len(mesh.faces), dtype=bool)
+    # Xét cả góc và cạnh: tam giác lớn có thể bị che ở giữa mà vẫn lộ ở rìa.
+    for weights in ((1, 1, 1), (18, 1, 1), (1, 18, 1), (1, 1, 18), (9, 9, 2), (2, 9, 9), (9, 2, 9)):
+        points = np.einsum("k,fkd->fd", np.array(weights) / sum(weights), mesh.triangles)
+        for direction in directions:
+            for side in (1, -1):
+                candidates = np.flatnonzero(~visible & (normals @ direction * side > 0.05))
+                origins = points[candidates] + normals[candidates] * side * 2e-5
+                blocked = mesh.ray.intersects_any(origins, np.tile(direction, (len(candidates), 1)))
+                visible[candidates[~blocked]] = True
     outer = mesh.submesh([np.flatnonzero(visible)], append=True)
     outer.merge_vertices()
     return outer
@@ -69,7 +112,12 @@ class MeshLibrary:
         self.added = set()
 
     def visual(self, name):
-        return self._embed(name, reduce(outer_surface(self._load(name)), MAX_TRIANGLES), inertia="shell")
+        if name in self.added:
+            return name
+        original = self._load(name)
+        mesh = reduce_visual(outer_surface(original), original)
+        print(f"  {name}: {len(mesh.faces)} tam giác, mất {lost_surface(original, mesh):.2%} bề mặt")
+        return self._embed(name, mesh, inertia="shell")
 
     def collision(self, name):
         return self._embed(f"{name}_hull", reduce(self._load(name).convex_hull, MAX_HULL_TRIANGLES).convex_hull, maxhullvert="64")

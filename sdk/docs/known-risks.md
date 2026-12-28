@@ -16,5 +16,5 @@ Xếp theo mức nên soi kỹ.
 ## Chưa kiểm chứng
 
 - Laptop học sinh thật, máy tính bảng, điện thoại, Firefox, Safari.
-- Tốc độ vẽ 3D trên máy yếu: robot tay có khoảng 85.000 tam giác. Nếu giật, giảm `MAX_TRIANGLES` trong `tools/import_robots.py`. Kiểm thử trình duyệt chạy bằng bộ vẽ phần mềm.
+- Tốc độ vẽ 3D trên máy yếu: robot tay có khoảng 98.000 tam giác, robot chân 46.000. Nếu giật, tăng `MAX_LOST` trong `tools/import_robots.py`: lưới nhẹ hơn nhưng bắt đầu thủng. Kiểm thử trình duyệt chạy bằng bộ vẽ phần mềm.
 - Kéo khối trên màn hình cảm ứng. Kiểm thử mới kéo bằng chuột.

@@ -84,5 +84,15 @@
     "reason": "Phòng 2D chuyển sang mạng nơ-ron và hình Gymnasium theo docs/07: DQN, PPO, ba núm chỉnh, sao theo số bước, bài Con lắc trên xe",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/luoi-robot",
+    "modules": [
+      "sdk",
+      "web/lab3d"
+    ],
+    "reason": "Vá lưới bị thủng của robot chân và robot tay: đổi cách giảm tam giác trong import_robots.py, dựng lại biped.xml, arms.xml, cập nhật dung lượng cho thanh tải",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]

@@ -4,7 +4,7 @@ import { ProgramRunner, SimulationClient } from 'mybirobot-sdk/client';
 import type { DownloadReport } from './countDownloads.ts';
 
 /** Dung lượng sau giải nén của mọi tệp Worker tải. Kiểm thử so số này với tệp thật. */
-export const DOWNLOAD_BYTES = 25_563_000;
+export const DOWNLOAD_BYTES = 26_253_000;
 const KEEP_MS = 5 * 60_000;
 
 export interface RobotEvents {
