@@ -19,6 +19,11 @@ export const TEXT = {
   xpGained: (n: number) => `Được cộng ${n} XP.`,
   hadXp: (v: Voice) => `${v.You} đã có XP cho bài này rồi.`,
   onward: 'Tiếp tục',
+  streakFirst: 'Ngày đầu tiên của chuỗi. Mai gặp lại nhé.',
+  streakMore: 'Hôm nay đã học. Mai gặp lại nhé.',
+  weekDays: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
+  studied: 'có học',
+  notStudied: 'chưa học',
   /** Hiện ngẫu nhiên một câu sau khi XP chạy xong. */
   cheers: [
     (v: Voice) => `${v.You} làm tốt lắm!`,

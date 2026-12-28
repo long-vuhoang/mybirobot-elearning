@@ -18,6 +18,16 @@
 .finish-actions .button { width: min(352px, 100%); }
 /* Ở màn cần làm lại, bộ đếm XP của trình phát vẫn còn đó để không đếm lại từ đầu, nhưng không cần thấy. */
 .finish ~ .xp-count { display: none; }
+/* Màn chuỗi ngày: ngọn lửa xám, rồi bùng sáng cùng lúc số ngày tăng 1. */
+.finish-flame { position: relative; z-index: 1; height: 150px; display: grid; place-items: center; color: var(--star-later); transition: color .25s, filter .25s; }
+.finish-flame[data-lit] { color: var(--star-now); filter: drop-shadow(0 0 22px color-mix(in srgb, var(--star-now) 60%, transparent)); animation: finish-pop .5s cubic-bezier(.2, 1.7, .4, 1); }
+.finish-days { display: inline-block; animation: finish-hop .3s cubic-bezier(.2, 1.7, .4, 1); }
+.finish-week { max-width: 100%; margin: 18px 0 6px; padding: 14px clamp(8px, 3vw, 18px); list-style: none; display: flex; gap: clamp(4px, 1.6vw, 14px); border: 2px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+.finish-week li { flex: 0 1 38px; min-width: 28px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 14px; color: var(--text-muted); }
+.finish-week svg { color: var(--star-later); transition: color .25s; }
+.finish-week [data-lit] svg { color: var(--star-now); }
+.finish-week [aria-current] { font-weight: 700; color: var(--text); }
+.finish-week [aria-current][data-lit] svg { animation: finish-pop .5s cubic-bezier(.2, 1.7, .4, 1); }
 @keyframes finish-pop { from { opacity: 0; transform: scale(.7); } }
 @keyframes finish-float { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-10px) rotate(2deg); } }
 @keyframes finish-hop { from { transform: translateY(-6px) scale(1.12); } }
@@ -26,5 +36,7 @@
   .finish-body { padding-block: 16px 8px; }
   .finish-art { margin-bottom: 18px; }
   .finish-art img { width: 130px; height: 112px; }
+  .finish-flame { height: 112px; }
+  .finish-flame svg { width: 100px; height: 100px; }
   .finish-actions { padding-bottom: 24px; }
 }

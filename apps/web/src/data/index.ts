@@ -4,3 +4,4 @@ export { readDraft, saveDraft } from './drafts.ts';
 export { DEMO_SCHOOL, DEMO_USERS } from './fake.ts';
 export { prefetchLesson, queryClient, saveStep, sendAttempt, SHOW_DRAFTS, useChangePassword, useCompleteLesson, useCourse, useLab2d, useLab3d, useLesson, useLogin, useLogout, useMe, useProgress, useSaveSettings, useSubmitLab, useVoice } from './hooks.ts';
 export { dayOf, weekdaysTo } from './streak.ts';
+export { firstStreakToday } from './streakSeen.ts';

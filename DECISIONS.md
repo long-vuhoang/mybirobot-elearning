@@ -331,3 +331,13 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Số XP hiện ra | XP thật được cộng từ lúc mở bài | Khác với ô ở góc màn học, ô đó đếm cả khi ôn lại |
 | Hình | Hình của bài | Dự án chưa có nhân vật riêng như ảnh mẫu của Brilliant |
 | Số lớn | Đếm nhanh hơn, dài nhất khoảng 2 giây, tiếng domino thưa bớt | 60 XP mà đếm chậm thì phải chờ hơn 4 giây |
+
+## T6: màn chuỗi ngày
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Lúc hiện | Sau màn XP của bài đầu tiên trong ngày làm chuỗi dài thêm | Mỗi ngày một lần thì mới đáng chờ. Ôn lại bài cũ cũng tính |
+| Nhớ đã xem | Trên máy, theo tên đăng nhập | Đổi máy thì cùng lắm thấy lại một lần. Không cần thêm dữ liệu ở máy chủ |
+| Các ngày trong tuần | Bảy ngày gần nhất, hôm nay ở cuối | Giống khung chuỗi ngày ở Trang chủ |
+| Chuyển động | Hiện số cũ 0,75 giây, rồi tăng 1, lửa bùng sáng kèm tiếng chuông | Thấy số cũ rồi mới thấy nó tăng |
+| Câu chữ | "Mai gặp lại nhé", không nói gì về mất chuỗi | `docs/06` cấm nhắc kiểu dọa |

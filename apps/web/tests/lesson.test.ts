@@ -19,9 +19,7 @@ async function learn(page: Page, steps: Step[], act: { press(name: string): Prom
     await page.getByText('Đúng rồi').waitFor();
     await act.press(i === steps.length - 1 ? 'Hoàn thành bài' : 'Tiếp tục');
   }
-  await page.waitForURL('**/xong');
-  await act.press('Tiếp tục');
-  await page.waitForURL('**/lo-trinh');
+  await onward(page, act.press);
 }
 
 describe('học trọn ba bài mẫu', { concurrency: true }, () => {
@@ -187,6 +185,44 @@ describe('màn kết thúc', { concurrency: 3 }, () => {
     const direct = await open('/hoc/thcs.c2.b2/xong', 'hamy.8a');
     await direct.waitForURL('**/lo-trinh');
     await direct.context().close();
+  });
+  test('bài đầu tiên trong ngày: chuỗi tăng 1, hôm nay sáng lên; bài sau trong ngày thì không hiện nữa', async () => {
+    const page = await open('/hoc/thcs.c2.b2', 'hamy.8a'), today = page.locator('.finish-week [aria-current]');
+    const last = async (): Promise<void> => { await page.getByRole('slider').fill('25'); await button(page, 'Kiểm tra').click(); await button(page, 'Tiếp tục').click(); await button(page, '4 N·m').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Tiếp tục').click(); await button(page, 'Hông, đá chân trước sau').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Hoàn thành bài').click(); };
+    await last();
+    await page.waitForURL('**/xong');
+    const seen = await page.evaluate(async () => {
+      const rows: string[] = [], frame = (): Promise<number> => new Promise(requestAnimationFrame), began = performance.now();
+      [...document.querySelectorAll('button')].find((b) => b.textContent === 'Tiếp tục')!.click();
+      while (performance.now() - began < 2500) { const days = document.querySelector('.finish-days')?.textContent, lit = document.querySelector('.finish-week [aria-current]')?.hasAttribute('data-lit'); if (days) rows.push(`${days}, ${lit ? 'sáng' : 'chưa sáng'}`); await frame(); }
+      return [...new Set(rows)];
+    });
+    assert.deepEqual(seen, ['Chuỗi 2 ngày, chưa sáng', 'Chuỗi 3 ngày, sáng']);
+    assert.equal(await page.locator('.finish-week [data-lit]').count(), 3);
+    await page.getByRole('heading', { name: 'Chuỗi 3 ngày' }).waitFor();
+    await page.reload();
+    await today.waitFor();
+    await button(page, 'Tiếp tục').click();
+    await page.waitForURL('**/lo-trinh');
+    await page.evaluate(() => { history.pushState({ gained: 10, first: false }, '', '/hoc/thcs.c2.b2/xong'); });
+    await button(page, 'Tiếp tục').click();
+    await page.waitForURL('**/lo-trinh');
+    await page.context().close();
+  });
+  test('màn chuỗi ngày: nút nằm trong màn, không tràn ngang, axe không báo lỗi', async () => {
+    for (const theme of ['dark', 'light'] as const) {
+      const page = await finish({ gained: 10, first: true, streak: true }, 'hamy.8a', theme, { width: 1366, height: 650 });
+      await page.locator('.finish-flame[data-lit]').waitFor();
+      await page.waitForTimeout(700);
+      assert.deepEqual(await seriousIssues(page), []);
+      for (const size of ['normal', 'large']) for (const [width, height] of [[1366, 650], [820, 1180], [390, 700]] as const) {
+        await page.evaluate((text) => { document.documentElement.dataset.text = text; }, size);
+        await page.setViewportSize({ width, height });
+        const box = (await button(page, 'Tiếp tục').boundingBox())!;
+        assert.ok(box.y + box.height <= height && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('.finish-week')!.getBoundingClientRect().right <= innerWidth), `${width} × ${height}, cỡ ${size}`);
+      }
+      await page.context().close();
+    }
   });
   test('nút luôn nằm trong màn, không tràn ngang, axe không báo lỗi', async () => {
     for (const theme of ['dark', 'light'] as const) {

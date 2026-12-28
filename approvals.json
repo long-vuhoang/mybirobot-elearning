@@ -216,5 +216,15 @@
     "reason": "T5: màn kết thúc bài. Nối tiếp nhánh F8 và F9, duyệt chung một lượt",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/t6-chuoi-ngay",
+    "modules": [
+      "web/screens/lesson",
+      "web/data"
+    ],
+    "reason": "T6: màn chuỗi ngày sau bài đầu tiên trong ngày",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]
