@@ -165,6 +165,7 @@ Một cột rộng 640 px: "Xếp hạng lớp 8A", một dòng nói cách tính
 ### Màn lên hạng
 Hiện sau màn XP, và sau màn chuỗi ngày nếu có, khi bài vừa rồi đưa học sinh vượt lên trong lớp. Cùng khung với màn kết thúc nhưng không có hình: "Lên hạng 5!", một dòng nói hạng cũ, rồi một đoạn của bảng xếp hạng.
 - Dòng của mình đứng ở chỗ cũ 0,8 giây rồi trượt lên từng bậc, khung nhìn lia theo. Mỗi bạn vượt qua là một tiếng vút cao dần, tới nơi thì có tiếng chuông. Cả đoạn không quá khoảng 3,5 giây.
+- Tới hạng mới: pháo giấy tung ra từ dòng của mình, hào quang vàng `--star` lấp lánh quanh dòng khoảng 2 giây rồi vụt tắt, và hiện câu "Em rất cừ, tiếp tục cố gắng nhé!". Bớt chuyển động thì chỉ còn câu cổ vũ.
 - Không vượt ai thì không có màn này.
 
 ### Tài khoản

@@ -364,3 +364,4 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Vượt nhiều bạn | Mỗi bạn trượt nhanh hơn, cả đoạn không quá khoảng 3,5 giây | Vượt 14 bạn mà trượt chậm thì phải chờ hơn 6 giây |
 | Chỗ đặt mã | Module mới `web/rank`, chỉ vẽ | Màn học và màn Xếp hạng không được import lẫn nhau |
 | Xuống hạng | Không bao giờ báo | Màn này để vui, không để gây áp lực |
+| Ăn mừng | Chỉ bắt đầu khi dòng của mình đã tới hạng mới | Chủ dự án yêu cầu pháo giấy, hào quang vàng rồi vụt tắt, và câu "rất cừ, tiếp tục cố gắng nhé". Đang trượt mà đã nổ thì không nhìn được mình vượt ai |

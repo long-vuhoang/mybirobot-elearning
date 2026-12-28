@@ -42,7 +42,7 @@ Cấp học suy ra từ khối lớp trong tài khoản do trường cấp. Họ
 | Học được ngay từ Trang chủ, mỗi bài có mô tả và hình động (2026-12-28) | `purpose`, `outcome`, `demo` trong `course.<cấp>.json`, khuôn ở `docs/04` |
 | Hỏi lại trước khi thoát bài (2026-12-28) | Nút X, nút Quay lại, tải lại và đóng trang |
 | Câu hỏi hiện trọn rồi mới tải phần 3D (2026-12-28) | Áp dụng cho bài 3D và cho việc tải trước robot ở bài lý thuyết |
-| Một ít pháo giấy khi xong bài | Bung một lần ở Lộ trình, bỏ khi học sinh chọn Bớt chuyển động |
+| Một ít pháo giấy khi xong bài | Bung một lần ở Lộ trình, và một lần khi lên hạng. Bỏ khi học sinh chọn Bớt chuyển động |
 | Có chuỗi ngày học | Ở thanh trên, Trang chủ và màn riêng sau bài đầu tiên trong ngày. Không có trong màn học. Cách tính ở `docs/06` |
 | AI dựng web soạn luôn bài học | Theo khuôn và quy định ở `docs/04` |
 | Sửa gì chỉ chạm vào module đó, lan ra ngoài thì phải được duyệt | `modules.json`, `npm run check:scope`, cách làm ở `CONTRIBUTING.md` |

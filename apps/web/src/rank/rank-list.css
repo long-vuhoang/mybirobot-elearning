@@ -12,9 +12,15 @@
 /* Dòng của mình dính lại ở mép trên hoặc mép dưới khi cuộn qua. Mép trên chừa chỗ cho thanh trên cao 64. Bóng màu nền che chữ của dòng đang trôi qua bên dưới, vừa bằng khoảng cách giữa hai dòng. */
 .rank-list [data-me] { position: sticky; top: 72px; bottom: 8px; box-shadow: 0 8px 0 var(--bg), 0 -8px 0 var(--bg); }
 
-/* Lên hạng: khung cao vài dòng, dòng của mình luôn ở giữa trừ khi tới đầu hoặc cuối bảng. Mỗi dòng cao 58, cách nhau 8. */
-.climb { --pitch: 66px; --view: calc(5 * var(--pitch)); width: 100%; height: min(var(--view), calc(var(--rows) * var(--pitch))); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, black 12%, black 88%, transparent); mask-image: linear-gradient(transparent, black 12%, black 88%, transparent); }
+/* Lên hạng: khung cao vài dòng, dòng của mình luôn ở giữa trừ khi tới đầu hoặc cuối bảng. Mỗi dòng cao 58, cách nhau 8.
+   Chừa --edge ở cả bốn phía cho hào quang. Trên dưới thì các dòng đang đi ra mờ dần trong phần chừa đó. */
+.climb { --pitch: 66px; --edge: 24px; --view: calc(5 * var(--pitch)); box-sizing: content-box; width: 100%; height: min(var(--view), calc(var(--rows) * var(--pitch))); padding: var(--edge); margin: 0 calc(-1 * var(--edge)); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, black var(--edge), black calc(100% - var(--edge)), transparent); mask-image: linear-gradient(transparent, black var(--edge), black calc(100% - var(--edge)), transparent); }
 .climb-track { position: relative; height: 100%; transform: translateY(clamp(min(0px, calc(var(--view) - var(--rows) * var(--pitch))), calc(var(--view) / 2 - var(--pitch) / 2 - var(--climb-at) * var(--pitch)), 0px)); transition: transform var(--step) ease-out; }
-.climb .rank-row { position: absolute; inset: 4px 14px auto; height: 58px; transform: translateY(calc(var(--row) * var(--pitch))); transition: transform var(--step) ease-out; }
+.climb .rank-row { position: absolute; inset: 4px 0 auto; height: 58px; transform: translateY(calc(var(--row) * var(--pitch))); transition: transform var(--step) ease-out; }
 .climb .rank-row[data-me] { box-shadow: 0 0 14px color-mix(in srgb, var(--brand) 45%, transparent); }
+/* Bùng lên, nhấp nháy hai nhịp, lóe sáng lần cuối rồi vụt tắt. */
+.climb-halo { position: absolute; inset: -2px; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: 0 0 0 3px var(--star), 0 0 10px 4px var(--star), 0 0 18px 7px color-mix(in srgb, var(--star) 50%, transparent), inset 0 0 18px color-mix(in srgb, var(--star) 45%, transparent); animation: climb-halo 2.2s ease-in-out; }
+.climb-halo i { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; background: var(--star); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0; animation: climb-spark .7s ease-in-out 2; }
+@keyframes climb-halo { 0% { opacity: 0; } 10% { opacity: 1; } 32% { opacity: .5; } 50% { opacity: 1; } 70% { opacity: .5; } 88%, 93% { opacity: 1; filter: brightness(1.35); } 100% { opacity: 0; filter: brightness(1); } }
+@keyframes climb-spark { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
 @media (max-height: 760px) { .climb { --view: calc(3 * var(--pitch)); } }

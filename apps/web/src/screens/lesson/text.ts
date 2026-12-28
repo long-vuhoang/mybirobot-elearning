@@ -23,6 +23,7 @@ export const TEXT = {
   streakMore: 'Hôm nay đã học. Mai gặp lại nhé.',
   climbTitle: (rank: number) => `Lên hạng ${rank}!`,
   climbPassed: 'Vượt thêm được bạn rồi!',
+  climbCheer: (v: Voice) => `${v.You} rất cừ, tiếp tục cố gắng nhé!`,
   climbFrom: (v: Voice, rank: number) => `Tuần này ${v.you} vừa ở hạng ${rank}.`,
   climbNew: (v: Voice) => `${v.You} đã có tên trên bảng xếp hạng tuần này.`,
   climbTie: (v: Voice) => `Lúc nãy ${v.you} và bạn bằng XP nhau.`,

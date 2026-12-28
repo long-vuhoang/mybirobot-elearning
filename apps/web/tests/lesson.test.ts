@@ -251,8 +251,28 @@ describe('màn kết thúc', { concurrency: 3 }, () => {
     assert.deepEqual(seen.ranks, [...seen.ranks].sort((a, b) => b - a), 'hạng chỉ đi lên');
     assert.deepEqual([seen.ranks.at(-1), seen.xps[0], seen.xps.at(-1), seen.inside], [1, 50, 230, true]);
     await page.getByRole('heading', { name: 'Lên hạng 1!' }).waitFor();
+    await page.getByText('Em rất cừ, tiếp tục cố gắng nhé!').waitFor();
     await button(page, 'Tiếp tục').click();
     await page.waitForURL('**/lo-trinh');
+    await page.context().close();
+  });
+  test('tới hạng mới: pháo giấy, hào quang vàng rồi tắt hẳn, câu cổ vũ chỉ hiện lúc này', async () => {
+    const page = await climb(230, 180), halo = page.locator('.climb-halo');
+    await page.waitForTimeout(500);
+    const early = await page.evaluate(async () => {
+      const frame = (): Promise<number> => new Promise(requestAnimationFrame);
+      [...document.querySelectorAll('button')].find((b) => b.textContent === 'Tiếp tục')!.click();
+      while (!document.querySelector('.climb')) await frame();
+      return [document.querySelector('.finish-cheer')!.textContent, document.querySelectorAll('.climb-halo, .confetti').length];
+    });
+    assert.deepEqual(early, ['', 0], 'chưa tới nơi thì chưa ăn mừng');
+    await halo.waitFor({ state: 'attached' });
+    assert.equal(await page.locator('.confetti').count(), 1);
+    assert.equal(await page.locator('.climb [data-me]').getAttribute('data-rank'), '1');
+    await page.getByText('Em rất cừ, tiếp tục cố gắng nhé!').waitFor();
+    await halo.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((shine) => shine.finished)));
+    assert.equal(await halo.evaluate((el) => getComputedStyle(el).opacity), '0', 'hào quang tắt hẳn');
+    await page.locator('.confetti').waitFor({ state: 'detached' });
     await page.context().close();
   });
   test('không vượt ai thì về thẳng Lộ trình; Bớt chuyển động thì hiện ngay hạng mới; tải lại vẫn còn', async () => {
@@ -264,6 +284,8 @@ describe('màn kết thúc', { concurrency: 3 }, () => {
     await same.context().close();
     const still = await climb(230, 180, 'dark', 'reduce', { after: 'climb' });
     await still.locator('.climb [data-me][data-rank="1"]').waitFor();
+    await still.getByText('Em rất cừ, tiếp tục cố gắng nhé!').waitFor();
+    assert.equal(await still.locator('.climb-halo, .confetti').count(), 0);
     await still.reload();
     await still.getByRole('heading', { name: 'Lên hạng 1!' }).waitFor();
     await still.context().close();
