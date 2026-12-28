@@ -1,6 +1,7 @@
 /** Trang chủ, Lộ trình, Tài khoản, Đăng nhập và những điều mọi màn phải giữ. Cần `npm run build` và `npm run build:review` trước. */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import type { Page } from 'playwright-core';
 import { THEORY, before, button, openStage, pageOf, seriousIssues, stepsOf, withStage, type Student } from './helpers.ts';
 
 const { stage, open, checkQuiet } = withStage();
@@ -17,6 +18,53 @@ test('Lộ trình: chọn sao khác thì khung nổi đổi theo, bài đã xong
   await page.getByRole('link', { name: 'Học tiếp' }).waitFor();
   await page.goto(`${stage().origin}/hoc/thpt.c5.b3`);
   await page.getByText('Làm xong các bài trước để mở').waitFor();
+  await page.context().close();
+});
+
+/** Vào Lộ trình như vừa học xong bài id lần đầu. */
+const arrive = async (id: string, next: string, options = {}): Promise<Page> => {
+  const page = await open('/tai-khoan', 'hamy.8a', 'dark', options, before(next, 0));
+  await page.evaluate((finished) => history.pushState({ finished, first: true }, '', '/lo-trinh'), id);
+  await page.locator('.path-star').first().waitFor();
+  return page;
+};
+const starOf = (page: Page, id: string) => page.locator(`[data-lesson="${id}"]`);
+
+test('xong bài: sao rơi thẳng xuống, đường chảy tới bài sau, rồi bài đó mới sáng; tải lại không diễn lại', async () => {
+  const page = await arrive('thcs.c2.b2', 'thcs.c2.b3'), done = starOf(page, 'thcs.c2.b2'), next = starOf(page, 'thcs.c2.b3');
+  assert.equal(await next.getAttribute('data-status'), 'locked', 'bài sau còn xám');
+  const track = await done.evaluate(async (button) => {
+    const star = button.querySelector(':scope > .milestone')!, seen: [number, number][] = [];
+    while (button.hasAttribute('data-falling')) { const box = star.getBoundingClientRect(); seen.push([box.x + box.width / 2, box.y + box.height / 2]); await new Promise(requestAnimationFrame); }
+    const box = star.getBoundingClientRect();
+    return { seen, end: [box.x + box.width / 2, box.y + box.height / 2] as const };
+  });
+  assert.ok(track.seen.every(([x]) => Math.abs(x - track.end[0]) < 1), 'rơi đúng trên một trục dọc');
+  assert.ok(Math.min(...track.seen.map(([, y]) => y)) < track.end[1] - 80, 'bắt đầu từ phía trên');
+  await page.locator('.confetti').waitFor({ state: 'attached' });
+  await page.locator('.path-flow').waitFor({ state: 'attached' });
+  assert.equal(await next.getAttribute('data-status'), 'locked', 'đường chưa tới thì chưa sáng');
+  await page.locator('[data-lesson="thcs.c2.b3"][data-status="current"]').waitFor();
+  assert.equal(await page.locator('.path-flow').count(), 0);
+  await page.reload();
+  await next.waitFor();
+  assert.equal(await next.getAttribute('data-status'), 'current');
+  assert.equal(await page.locator('[data-falling], .path-flow').count(), 0);
+  await page.context().close();
+});
+
+test('xong bài cuối chương: sao rơi ở chương cũ rồi cuộn sang bài đầu chương sau', async () => {
+  const page = await arrive('thcs.c2.b6', 'thcs.c3.b1'), next = page.locator('[data-lesson="thcs.c3.b1"][data-status="current"]');
+  await page.locator('[data-lesson="thcs.c2.b6"][data-falling]').waitFor();
+  await next.waitFor();
+  await page.waitForFunction(() => { const { top, bottom } = document.querySelector('[data-lesson="thcs.c3.b1"]')!.getBoundingClientRect(), { top: head } = document.querySelector('.path-scroll')!.getBoundingClientRect(); return top > head && bottom < head + 320; });
+  await page.context().close();
+});
+
+test('Bớt chuyển động: vào Lộ trình là thấy ngay kết quả', async () => {
+  const page = await arrive('thcs.c2.b2', 'thcs.c2.b3', { reducedMotion: 'reduce' });
+  assert.equal(await starOf(page, 'thcs.c2.b3').getAttribute('data-status'), 'current');
+  assert.equal(await page.locator('[data-falling], .path-flow, .confetti').count(), 0);
   await page.context().close();
 });
 

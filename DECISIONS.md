@@ -187,3 +187,14 @@ Sửa một lỗi có từ phần 1: bấm Dừng ngay sau Chạy, lúc cảnh c
 | Đường sai số | Không ghi số trên trục | Độ lớn tùy hàm phần thưởng, so hai hàm bằng con số này là sai |
 | Trạng thái mở bài xe đẩy | 4 nơ-ron, 50 ván | Gậy đổ sau khoảng 10 bước ở cả ba seed, có chỗ để cải thiện |
 | Câu ôn `q11` chương 3 THPT | Đổi từ đếm số ô bảng Q sang hỏi đầu ra của mạng | Con lắc trong bài không còn dùng bảng |
+
+## Sao rơi ở Lộ trình
+
+Chủ dự án yêu cầu ngày 2026-12-28.
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Trình tự | Sao rơi 1 giây trên trục dọc của chỗ nó sẽ nằm, pháo giấy khi chạm chỗ, đường chảy 1,1 giây, rồi bài sau mới sáng | Đúng thứ tự chủ dự án mô tả |
+| Bài cuối chương | Đứng ở chương cũ xem sao rơi, nghỉ một nhịp, rồi cuộn sang bài đầu chương sau | Hai chương không có đường nối |
+| Khi nào diễn | Chỉ lần đầu xong bài. Học lại thì chỉ có pháo giấy như cũ | Học lại không có ngôi sao mới |
+| Bớt chuyển động | Hiện ngay trạng thái cuối | Cùng luật với các hiệu ứng khác |

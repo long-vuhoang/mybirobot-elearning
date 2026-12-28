@@ -28,7 +28,14 @@
   .path-star:hover .milestone { transform: scale(1.06); }
 }
 .path-star:active .milestone { transform: scale(.96); }
-.path-star[data-just-done] .milestone { animation: earn .6s .15s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+/* Ngôi sao đang rơi nằm trên tiêu đề chương, và để lại chỗ trống màu xám bên dưới. */
+.path-star[data-falling] { z-index: 3; }
+.path-slot { position: absolute; left: 0; line-height: 0; }
+.path-star[data-falling] > .milestone { position: relative; }
+.path-star[data-lit-now] .milestone { animation: earn .5s cubic-bezier(.3, 1.6, .5, 1); }
+/* Đoạn đường mới chảy từ ngôi sao vừa xong xuống bài kế tiếp. */
+.path-flow { stroke-dasharray: 1 2; animation: path-flow 1.1s cubic-bezier(.45, .05, .7, .95) both; }
+@keyframes path-flow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .dock { position: absolute; inset: auto 0 0; z-index: 3; padding: 0 16px 24px; background: var(--bg); }
 .dock-card { padding: 22px 16px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; border: 2px solid var(--line-strong); border-radius: var(--radius-dock); background: var(--surface-raised); }
 .dock h3 { font-size: 20px; line-height: 25px; font-weight: 700; }
