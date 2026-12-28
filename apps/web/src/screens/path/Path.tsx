@@ -126,7 +126,7 @@ function Dock({ lesson, progress, onBack }: { lesson: LessonRef; progress: Progr
         <div aria-live="polite"><h3>{lesson.title}</h3><p className="muted small">{note}</p></div>
         {status === 'current' ? <Link href={`/hoc/${lesson.id}`} className="button primary wide">{TEXT.continue}</Link> : (
           <div className="dock-actions">
-            {status === 'done' && <Link href={`/hoc/${lesson.id}`} className="button primary">{TEXT.learnAgain}</Link>}
+            {status === 'done' && <Link href={`/hoc/${lesson.id}`} className="button primary">{TEXT.practice}</Link>}
             {next && <Button kind="quiet" onClick={onBack}>{TEXT.backToCurrent}</Button>}
           </div>
         )}

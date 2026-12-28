@@ -12,7 +12,7 @@ export const TEXT = {
   doneOf: (done: number, all: number) => `Đã xong ${done} trên ${all} bài`,
   done: 'Đã xong',
   lessonCount: (n: number) => `${n} bài`,
-  learnAgain: 'Học lại',
+  practice: 'Ôn lại',
   about: ', xem mô tả',
   purpose: 'Bài này để làm gì',
   outcome: (v: Voice) => `Học xong ${v.you} sẽ`,

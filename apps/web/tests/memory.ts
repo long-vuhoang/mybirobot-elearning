@@ -18,7 +18,7 @@ async function trial(name: string, student: Student, after: string, lessons: [Re
   const seen: Awaited<ReturnType<typeof measure>>[] = [];
   for (let round = 1; round <= ROUNDS; round++) {
     await page.getByRole('button', { name: round % 2 ? lessons[0] : lessons[1] }).click();
-    await page.getByRole('link', { name: 'Học lại' }).click();
+    await page.getByRole('link', { name: 'Ôn lại' }).click();
     await page.waitForFunction(() => { const run = document.querySelector<HTMLButtonElement>('.bot-controls .quiet'); return run && !run.disabled; });
     await page.locator('.cm-content, .blocklyFlyout').first().waitFor();
     const run = page.getByRole('button', { name: 'Chạy', exact: true });

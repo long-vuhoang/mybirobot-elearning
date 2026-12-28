@@ -22,7 +22,7 @@ export const TEXT = {
     go: 'Thoát',
     notes: {
       saved: (v: Voice) => `${v.You} đang học dở. Lần sau vào lại sẽ tiếp tục từ đúng câu này.`,
-      again: (v: Voice) => `${v.You} đang học lại bài đã xong. Lần sau vào lại sẽ bắt đầu từ câu đầu.`,
+      again: (v: Voice) => `${v.You} đang ôn lại bài đã xong. Lần sau vào lại sẽ bắt đầu từ câu đầu.`,
       draft: (v: Voice) => `Phần ${v.you} đang làm được giữ lại cho tới khi đóng trình duyệt. Chưa bấm Nộp bài thì chưa có sao mới.`,
     },
   },

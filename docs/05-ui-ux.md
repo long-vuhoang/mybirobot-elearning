@@ -55,7 +55,7 @@ Khoảng cách theo bội số của 4. Bo góc: ô nhập 8, bảng nhỏ 12, l
 | Nút tròn | 44 × 44, chỉ có biểu tượng, luôn có `aria-label` |
 | Thanh trên | Cao 64, dính trên cùng. Trái: logo, Trang chủ, Lộ trình. Phải: ngọn lửa chuỗi ngày học, lớp, Tài khoản, nút sáng/tối, theo đúng thứ tự này. Mục đang mở có gạch dưới 3 px |
 | Thẻ chương | Viền 2 px, bo 24. Bấm cả dòng để mở hoặc đóng. Mỗi lúc mở một chương |
-| Dòng bài | Cao tối thiểu 74, bo 22, nền `--hue-tint`. Đã xong có dấu tích và nút Học lại, đang học có nút Học tiếp, chưa mở thì hình mờ một nửa |
+| Dòng bài | Cao tối thiểu 74, bo 22, nền `--hue-tint`. Đã xong có dấu tích và nút Ôn lại, đang học có nút Học tiếp, chưa mở thì hình mờ một nửa |
 | Rê chuột vào bài | Ở mọi nơi có bài học: chữ chuyển vàng (`--star`, nền sáng dùng vàng sẫm), viền vàng tỏa hào quang nhạt dần. Ở Lộ trình thì tỏa theo hình ngôi sao. Chọn bằng bàn phím cũng vậy |
 | Khung mô tả bài | Rộng tối đa 340, hình 16:10. Màn từ 1280 px nằm cạnh ngăn xếp, hẹp hơn thì đè lên bài bên dưới |
 | Hộp hỏi thoát | Rộng 440. Nút Học tiếp được chọn sẵn, phím Esc và bấm ra ngoài là ở lại |
@@ -76,13 +76,13 @@ Hình robot bên trái, biểu mẫu bên phải: Mã trường, Tên đăng nh�
 Một cột rộng 696 px ở giữa.
 1. "Chào Hà My". Bên dưới là khung chuỗi ngày học: số ngày và bảy ngọn lửa cho bảy ngày gần nhất.
 2. Thẻ bài đang học: tên chương, tên bài, câu hỏi gợi mở (`ask`), thanh bước, nút **Học tiếp**, hình 190 px.
-3. "Lộ trình của em": nút lọc Tất cả, Lý thuyết, 2D, 3D. Thanh tiến độ và "Đã xong 6 trên 25 bài". Danh sách chương, chương đang học mở sẵn. Bài đã mở có nút Học tiếp hoặc Học lại ngay tại chỗ. Rê chuột, chạm hoặc chọn bằng bàn phím thì hiện khung mô tả: hình động, bài để làm gì, học xong làm được gì. Khi lọc, chỉ hiện chương có bài thuộc loại đó.
+3. "Lộ trình của em": nút lọc Tất cả, Lý thuyết, 2D, 3D. Thanh tiến độ và "Đã xong 6 trên 25 bài". Danh sách chương, chương đang học mở sẵn. Bài đã mở có nút Học tiếp hoặc Ôn lại ngay tại chỗ. Rê chuột, chạm hoặc chọn bằng bàn phím thì hiện khung mô tả: hình động, bài để làm gì, học xong làm được gì. Khi lọc, chỉ hiện chương có bài thuộc loại đó.
 
 ### Lộ trình
 Cả trang cao bằng màn hình, chỉ cột phải cuộn.
 - Cột trái 487 px: thẻ khóa học với hình, tên, mô tả, số bài, thanh tiến độ.
 - Cột phải 488 px: mỗi chương có tiêu đề dính trên cùng, bên dưới là chuỗi ngôi sao nối nhau. Khung nổi ở đáy ghi tên bài đang chọn và nút Học tiếp.
-- Mở trang thì cuộn sẵn tới bài đang học. Bấm một ngôi sao khác: khung nổi đổi theo, nút thành "Về bài đang học". Bài chưa mở ghi "Làm xong các bài trước để mở". Bài đã xong có thêm nút "Học lại".
+- Mở trang thì cuộn sẵn tới bài đang học. Bấm một ngôi sao khác: khung nổi đổi theo, nút thành "Về bài đang học". Bài chưa mở ghi "Làm xong các bài trước để mở". Bài đã xong có thêm nút "Ôn lại".
 - Vừa xong một bài mới: khóa cuộn, ngôi sao rơi thẳng từ mép trên xuống chỗ của nó, pháo giấy, đường màu chảy tới bài kế tiếp rồi bài đó mới sáng. Bài cuối chương thì cuộn sang chương sau.
 
 Ngôi sao mốc học:
@@ -162,7 +162,7 @@ Template là bản mẫu để duyệt hình, nên có những chỗ giả. Bả
 | Bốn khối cố định, có nút "Bỏ khối" | Vùng ghép khối Blockly, kéo thả |
 | Tab "Bản đã sửa" ở màn viết code | Bỏ, vì đó là đáp án. Chỉ còn trình soạn code |
 | Bài lý thuyết xong thì sang màn Kết quả | Về Lộ trình, ngôi sao chuyển vàng, bài kế tiếp được chọn |
-| Bấm ngôi sao đã xong chỉ có nút Về bài đang học | Có thêm nút Học lại |
+| Bấm ngôi sao đã xong chỉ có nút Về bài đang học | Có thêm nút Ôn lại |
 | Con lắc huấn luyện ngay trong trang | Huấn luyện trong Worker |
 | Con lắc THCS và THPT hiện sẵn kết quả mẫu | Mở bài thì chưa huấn luyện, dải đáy ghi "Đặt phần thưởng rồi bấm Huấn luyện" |
 | Nền và cỡ chữ mất khi tải lại | Lưu theo tài khoản |

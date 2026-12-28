@@ -366,9 +366,9 @@ describe('vào bài', { concurrency: 3 }, () => {
     await leave(page);
     await page.getByRole('button', { name: /^Lực làm quay/ }).click();
     const quiet = await snaps(page);
-    await page.getByRole('link', { name: 'Học lại' }).click();
+    await page.getByRole('link', { name: 'Ôn lại' }).click();
     await bar.waitFor();
-    assert.equal(await snaps(page), quiet + 1, 'bấm Học lại thì kêu đúng một tiếng');
+    assert.equal(await snaps(page), quiet + 1, 'bấm Ôn lại thì kêu đúng một tiếng');
     await entered(page);
     await page.context().close();
   });
@@ -463,14 +463,14 @@ describe('hỏi trước khi thoát', { concurrency: 3 }, () => {
     assert.equal(await dialog(page).count(), 0);
     await page.context().close();
   });
-  test('phòng thực hành và bài học lại nói đúng chuyện gì xảy ra; học xong thì không hỏi', async () => {
+  test('phòng thực hành và bài ôn lại nói đúng chuyện gì xảy ra; học xong thì không hỏi', async () => {
     const lab = await open('/hoc/thpt.c4.b3', 'quanghuy.11b', 'dark', {}, before('thpt.c4.b3', 0));
     await exit(lab).click();
     await dialog(lab).getByText('Phần bạn đang làm được giữ lại cho tới khi đóng trình duyệt.').waitFor();
     await lab.context().close();
     const again = await open('/hoc/thcs.c2.b1', 'hamy.8a', 'dark', {}, before('thcs.c2.b2', 0));
     await exit(again).click();
-    await dialog(again).getByText('Em đang học lại bài đã xong.').waitFor();
+    await dialog(again).getByText('Em đang ôn lại bài đã xong.').waitFor();
     for (const width of [390, 820]) { await again.setViewportSize({ width, height: 700 }); const box = (await dialog(again).boundingBox())!; assert.ok(box.x >= 0 && box.x + box.width <= width, `hộp hỏi lọt trong ${width} px`); }
     await again.context().close();
   });

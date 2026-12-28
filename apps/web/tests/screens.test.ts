@@ -6,10 +6,10 @@ import { THEORY, before, button, openStage, pageOf, seriousIssues, stepsOf, with
 
 const { stage, open, checkQuiet } = withStage();
 
-test('Lộ trình: chọn sao khác thì khung nổi đổi theo, bài đã xong học lại được, bài khóa thì không', async () => {
+test('Lộ trình: chọn sao khác thì khung nổi đổi theo, bài đã xong ôn lại được, bài khóa thì không', async () => {
   const page = await open('/lo-trinh', 'quanghuy.11b');
   await page.getByRole('button', { name: /^Moment lực và trọng lực/ }).click();
-  await page.getByRole('link', { name: 'Học lại' }).click();
+  await page.getByRole('link', { name: 'Ôn lại' }).click();
   await page.getByRole('heading', { name: stepsOf('thpt.c1.b1')[0]!.title }).waitFor();
   await page.goto(`${stage().origin}/lo-trinh`);
   await page.getByRole('button', { name: /^Con lắc trên xe/ }).click();
@@ -99,13 +99,13 @@ test('Bớt chuyển động: vào Lộ trình là thấy ngay kết quả', asy
 
 describe('Trang chủ: học ngay từ ngăn xếp chương', { concurrency: 3 }, () => {
   const about = (page: Page, title: string) => page.locator('.lesson-about', { hasText: title }), brief = (page: Page) => page.locator('.brief');
-  test('bài đã xong có nút Học lại, bài đang học có Học tiếp, bài khóa thì nói phải xong bài nào', async () => {
+  test('bài đã xong có nút Ôn lại, bài đang học có Học tiếp, bài khóa thì nói phải xong bài nào', async () => {
     const page = await open('/', 'hamy.8a', 'dark', {}, before('thcs.c2.b4', 0));
-    assert.equal(await page.getByRole('link', { name: 'Học lại: Nâng khay bằng hai tay' }).count(), 0);
+    assert.equal(await page.getByRole('link', { name: 'Ôn lại: Nâng khay bằng hai tay' }).count(), 0);
     await about(page, 'Nâng khay bằng hai tay').hover();
     await brief(page).getByText('Xong bài "Tỉ số truyền" thì mở bài này.').waitFor();
     await page.getByRole('link', { name: 'Học tiếp: Tỉ số truyền' }).waitFor();
-    await page.getByRole('link', { name: 'Học lại: Lực làm quay' }).click();
+    await page.getByRole('link', { name: 'Ôn lại: Lực làm quay' }).click();
     await page.waitForURL('**/hoc/thcs.c2.b1');
     await page.getByRole('heading', { name: stepsOf('thcs.c2.b1')[0]!.title }).waitFor();
     await page.context().close();

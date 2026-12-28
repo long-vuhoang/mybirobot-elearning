@@ -64,7 +64,7 @@ describe('luồng học', { concurrency: 4 }, () => {
     await page.getByText('Đạt 3 trên 3 sao').waitFor();
 
     // Nộp lại kém hơn thì vẫn giữ ba sao.
-    await page.getByRole('link', { name: 'Học lại' }).click();
+    await page.getByRole('link', { name: 'Ôn lại' }).click();
     await setWeights(page, { 'Hướng lên trên': 1, 'Quay nhanh': 0, 'Dùng nhiều lực': 0 });
     await train(page);
     await button(page, 'Nộp bài').click();

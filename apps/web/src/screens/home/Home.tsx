@@ -126,7 +126,7 @@ function LessonRow({ lesson, status, before }: { lesson: LessonRef; status: 'loc
         <span>{lesson.title}</span><small>{lesson.status === 'needs-content' && status !== 'done' ? `${kind}, ${TEXT.drafting}` : kind}</small><span className="sr-only">{TEXT.about}</span>
       </button>
       {status === 'done' && <span role="img" aria-label={TEXT.done}><Icon name="check" size={24} /></span>}
-      {status !== 'locked' && <Link href={`/hoc/${lesson.id}`} className={`button ${status === 'current' ? 'primary' : 'quiet'}`} aria-label={`${status === 'current' ? TEXT.continue : TEXT.learnAgain}: ${lesson.title}`}>{status === 'current' ? TEXT.continue : TEXT.learnAgain}</Link>}
+      {status !== 'locked' && <Link href={`/hoc/${lesson.id}`} className={`button ${status === 'current' ? 'primary' : 'quiet'}`} aria-label={`${status === 'current' ? TEXT.continue : TEXT.practice}: ${lesson.title}`}>{status === 'current' ? TEXT.continue : TEXT.practice}</Link>}
       {open && <Brief id={id} lesson={lesson} waitFor={status === 'locked' ? before : null} />}
     </li>
   );

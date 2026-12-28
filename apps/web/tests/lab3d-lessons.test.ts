@@ -130,7 +130,7 @@ test('đang ở bài ngay trước bài 3D thì robot được tải trước, v
   // Ghi lại lúc màn tải đi hẳn, để so với lúc bắt đầu tải phần 3D.
   await page.evaluate(() => { const watch = new MutationObserver(() => { if (document.querySelector('.entry-room:not([inert])')) { (globalThis as any).openedAt ??= performance.now(); watch.disconnect(); } }); watch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['inert'] }); });
   await page.getByRole('button', { name: /Khớp là gì\?/ }).click();
-  await Promise.all([page.waitForRequest(/\.onnx$/), page.getByRole('link', { name: 'Học lại' }).click()]);
+  await Promise.all([page.waitForRequest(/\.onnx$/), page.getByRole('link', { name: 'Ôn lại' }).click()]);
   // Robot gồm bốn tệp nặng: hai tệp wasm và hai mạng của policy.
   for (let i = 0; i < 100 && loads.length < 4; i++) await page.waitForTimeout(100);
   const early = await page.evaluate(() => performance.getEntriesByType('resource').filter(({ name, startTime }) => /lab3d|simulation/.test(name) && startTime < (globalThis as any).openedAt).map(({ name }) => name));

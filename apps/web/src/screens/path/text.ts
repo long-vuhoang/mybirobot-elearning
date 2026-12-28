@@ -9,5 +9,5 @@ export const TEXT = {
   starsEarned: (n: number) => `Đạt ${n} trên 3 sao`,
   atStep: (step: number, all: number) => `đang ở bước ${step} trên ${all}`,
   backToCurrent: 'Về bài đang học',
-  learnAgain: 'Học lại',
+  practice: 'Ôn lại',
 } as const;
