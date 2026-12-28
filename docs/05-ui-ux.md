@@ -112,7 +112,7 @@ Mọi đường vào bài đều qua màn tải: tên chương, tên bài, thanh
 Toàn màn hình. Trên cùng: nút thoát, vạch bước, nút sáng/tối. Khung chính bo 24, cột nội dung 728 px, căn giữa theo chiều dọc.
 - Nút bút chì ở góc trái khung bật giấy nháp trong suốt phủ lên bài. Bấm lần nữa thì xóa và cất.
 - Bóng đèn vàng ở góc phải khung mở gợi ý. Đã trả lời thì đèn mờ đi.
-- Bên trái bóng đèn là số XP của các câu vừa làm, kèm biểu tượng ngôi sao bốn cánh màu `--xp`. Trả lời đúng thì số tăng từng 1 mỗi 0,07 giây, sang câu mới vẫn chạy tiếp. Chưa có XP thì không hiện.
+- Bên trái bóng đèn là số XP của các câu vừa làm, màu `--text` (trắng ở nền tối), kèm biểu tượng ngôi sao bốn cánh màu `--xp`. Trả lời đúng thì số tăng từng 1 mỗi 0,07 giây, sang câu mới vẫn chạy tiếp. Chưa có XP thì không hiện.
 - Đáy khung: **Em chưa biết** (THPT: **Mình chưa biết**) và **Kiểm tra**. Nút Kiểm tra khóa tới khi học sinh có câu trả lời. Em chưa biết là bỏ qua, sang câu sau ngay.
 - Vạch bước: câu đã trả lời thì sáng, câu bỏ qua thì không sáng, trông như câu chưa tới.
 - Câu hỏi thêm có dòng "Câu hỏi thêm, bỏ qua cũng được." dưới đề.

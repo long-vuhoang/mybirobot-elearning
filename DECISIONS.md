@@ -319,7 +319,7 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Câu hỏi thêm | Tối đa 2 câu mỗi bài | Bài lý thuyết cần giữ ngắn |
 | Câu bỏ qua | Ghi một lượt trả lời có `answer` là null | Máy chủ và ôn chương biết câu nào học sinh chưa biết |
 | Số XP khi ôn lại | Máy chủ trả riêng `worth` để hiện và `gained` là phần cộng thật | Số trên màn vẫn vui mà XP thật không sai |
-| Màu XP | Thêm `--xp` vào `ui`: xanh lá tươi ở nền tối, đậm hơn ở nền sáng | Theo biểu tượng chủ dự án gửi. Nền sáng phải đậm thì số mới đủ tương phản |
+| Màu XP | Biểu tượng màu `--xp`, xanh lá. Số màu `--text`: trắng ở nền tối, chữ đậm ở nền sáng | Biểu tượng theo ảnh chủ dự án gửi. Chủ dự án xem rồi đổi số sang trắng. Nền sáng mà để số trắng thì không đọc được |
 
 ## T5: màn kết thúc bài
 

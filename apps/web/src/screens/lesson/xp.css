@@ -1,6 +1,7 @@
 /* Nằm bên trái bóng đèn gợi ý ở góc phải khung bài. Bấm xuyên qua được. */
-.xp-count { position: fixed; top: 70px; right: 76px; z-index: 5; min-width: 84px; height: 44px; padding: 0 14px; display: grid; place-items: center; border: 2px solid var(--line-strong); border-radius: 22px; background: var(--surface-raised); color: var(--xp); font-size: 15px; font-weight: 700; pointer-events: none; animation: xp-in .2s ease-out; transition: border-color .25s, box-shadow .25s; }
+.xp-count { position: fixed; top: 70px; right: 76px; z-index: 5; min-width: 84px; height: 44px; padding: 0 14px; display: grid; place-items: center; border: 2px solid var(--line-strong); border-radius: 22px; background: var(--surface-raised); color: var(--text); font-size: 15px; font-weight: 700; pointer-events: none; animation: xp-in .2s ease-out; transition: border-color .25s, box-shadow .25s; }
 .xp-count span { display: flex; align-items: center; gap: 6px; }
+.xp-count svg { color: var(--xp); }
 .xp-count b { font-size: 20px; font-variant-numeric: tabular-nums; animation: xp-hop .12s ease-out; }
 .xp-count[data-counting] { border-color: var(--xp); box-shadow: 0 0 18px color-mix(in srgb, var(--xp) 45%, transparent); }
 @keyframes xp-in { from { opacity: 0; transform: translateY(-8px) scale(.9); } }

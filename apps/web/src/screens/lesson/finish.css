@@ -6,9 +6,9 @@
 .finish-art img { position: relative; z-index: 1; width: 170px; height: 150px; object-fit: contain; animation: finish-float 2.4s ease-in-out infinite alternate; }
 .finish-art i { width: 136px; height: 40px; margin-top: 2px; border-radius: 50%; background: radial-gradient(closest-side, var(--line-strong) 62%, var(--track) 64%); box-shadow: 0 9px 0 var(--track); }
 .finish-body h1 { font-size: 32px; line-height: 1.25; }
-.finish-xp { margin-top: 20px; display: flex; align-items: center; gap: 8px; color: var(--xp); font-size: 20px; font-weight: 700; }
+.finish-xp { margin-top: 20px; display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 20px; font-weight: 700; }
 .finish-xp b { font-size: 44px; line-height: 1.1; font-variant-numeric: tabular-nums; animation: finish-hop .12s ease-out; }
-.finish-xp svg { transition: filter .25s; }
+.finish-xp svg { color: var(--xp); transition: filter .25s; }
 .finish-xp[data-counting] svg { filter: drop-shadow(0 0 10px var(--xp)); }
 /* Chỗ của câu cổ vũ có sẵn từ đầu, để lúc hiện ra các phần trên không nhảy. */
 .finish-cheer { min-height: 1.5em; font-weight: 600; opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s; }
