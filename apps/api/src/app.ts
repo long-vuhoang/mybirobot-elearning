@@ -1,0 +1,33 @@
+/** Ứng dụng HTTP: gắn các nhóm đường dẫn, đổi lỗi thành ApiError, ghi log. Không tự mở cổng, để kiểm thử gọi thẳng được. */
+import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
+import { accountRoutes } from './account.ts';
+import type { Sql } from './db.ts';
+import { Failure } from './failure.ts';
+
+/** Một dòng log. Không có mật khẩu, họ tên, tên đăng nhập hay nội dung gửi lên, theo docs/02. */
+export interface LogLine { id: string; method: string; path: string; status: number; ms: number; error?: string }
+
+const MAX_BODY = 64 * 1024;
+
+export function createApp(sql: Sql, log: (line: LogLine) => void): Hono {
+  const app = new Hono();
+  app.use(async (c, next) => {
+    const id = crypto.randomUUID(), began = performance.now();
+    c.header('x-request-id', id);
+    // Dữ liệu riêng của từng học sinh, máy trường dùng chung: không nơi nào được giữ lại.
+    c.header('cache-control', 'no-store');
+    await next();
+    const unexpected = c.error && !(c.error instanceof Failure) ? c.error : undefined;
+    // Chỉ ghi loại lỗi và mã lỗi. Câu lỗi của PostgreSQL có thể kèm dữ liệu.
+    log({ id, method: c.req.method, path: c.req.path, status: c.res.status, ms: Math.round(performance.now() - began), ...(unexpected && { error: [unexpected.name, (unexpected as { code?: string }).code].filter(Boolean).join(' ') }) });
+  });
+  app.use(bodyLimit({ maxSize: MAX_BODY, onError: (c) => c.json(new Failure('INVALID', 'Dữ liệu gửi lên quá lớn.').toBody(), 413) }));
+  app.route('/api/v1', accountRoutes(sql));
+  app.notFound((c) => c.json(new Failure('NOT_FOUND', 'Không có đường dẫn này.').toBody(), 404));
+  app.onError((error, c) => {
+    const failure = error instanceof Failure ? error : new Failure('INTERNAL', 'Máy chủ đang gặp trục trặc. Lát nữa thử lại nhé.');
+    return c.json(failure.toBody(), failure.status);
+  });
+  return app;
+}

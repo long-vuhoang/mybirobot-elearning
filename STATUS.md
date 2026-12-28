@@ -4,7 +4,7 @@ Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xo
 
 **Phiên làm việc đang tạm dừng.** Không còn nhánh nào chờ gộp, mọi thứ nằm ở `dev`.
 
-**Việc tiếp theo: ticket M1, cơ sở dữ liệu và đăng nhập thật,** trên nhánh mới `viec/m1-dang-nhap` tạo từ `dev`. Chủ dự án đã duyệt M1 với phạm vi `api` và `rules` ngày 2026-12-28. Trước khi sửa thì thêm phê duyệt đó vào `approvals.json`. Cả kế hoạch M1 tới M5 ở mục 3 bên dưới.
+**Việc tiếp theo: chủ dự án duyệt ticket M1** trên nhánh `viec/m1-dang-nhap`, rồi xin duyệt phạm vi M2: tiến độ, lượt trả lời, XP. Cả kế hoạch M1 tới M5 ở mục 3 bên dưới.
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -80,13 +80,13 @@ Mã đã xong và đã gộp vào `dev`. Còn lại:
 
 ### 3. Giai đoạn 4: máy chủ và chấm lại
 
-Mỗi ticket một nhánh, duyệt xong mới sang ticket sau. Chỉ M1 đã được duyệt phạm vi. Tiêu chí xong ở [docs/09](docs/09-ke-hoach-dung.md).
+Mỗi ticket một nhánh, duyệt xong mới sang ticket sau. M1 đã làm xong, các ticket sau chờ duyệt phạm vi. Tiêu chí xong ở [docs/09](docs/09-ke-hoach-dung.md).
 
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
-| M1 | PostgreSQL, đăng nhập, đăng xuất, đổi mật khẩu, cài đặt, giới hạn số lần nhập sai mật khẩu | `api`, `rules` | **Làm tiếp ở đây.** Đã duyệt phạm vi |
+| M1 | PostgreSQL, đăng nhập, đăng xuất, đổi mật khẩu, cài đặt, giới hạn số lần nhập sai mật khẩu | `api`, `rules` | Xong, chờ duyệt. Cách chạy ở [README.md](README.md) |
 | M2 | Tiến độ, lượt trả lời, qua bài, XP, chuỗi ngày, xếp hạng. Bỏ qua lượt gửi trùng, bài đang khóa trả `403` | `api`, `rules` | Sau M1, chờ duyệt phạm vi |
-| M3 | Web gọi máy chủ thật thay `fake.ts`. Mỗi yêu cầu phải kèm học sinh đang hiện trên trang, máy chủ từ chối nếu khác người đang đăng nhập, như `viewer` trong `fake.ts`. Mất mạng vẫn học tiếp, có mạng thì tự gửi lại | `web/data`, `web/shell`, `rules` | Sau M2, chờ duyệt phạm vi |
+| M3 | Web gọi máy chủ thật thay `fake.ts`. Mỗi yêu cầu phải kèm `X-User-Id`, máy chủ đã biết từ chối khi khác người đang đăng nhập. Mất mạng vẫn học tiếp, có mạng thì tự gửi lại | `web/data`, `web/shell`, `rules` | Sau M2, chờ duyệt phạm vi |
 | M4 | Máy chấm tính sao chính thức, chạy code học sinh trong container không có mạng | `grader`, `api`, `rules` | Chờ duyệt phạm vi |
 | M5 | Web hiện "Đang chấm lại" rồi cập nhật sao chính thức. Thử 40 bài nộp cùng lúc | `web/data`, `web/screens/lesson`, `rules` | Sau M3 và M4, chờ duyệt phạm vi |
 
@@ -94,7 +94,8 @@ Mỗi ticket một nhánh, duyệt xong mới sang ticket sau. Chỉ M1 đã đ�
 
 - Bản dùng thử ở cổng 4173 vẫn dùng dữ liệu giả, để xem giao diện mà không cần bật máy chủ.
 - Giai đoạn này chỉ dùng tài khoản mẫu, không có dữ liệu học sinh thật.
-- M1 cần thêm thư viện, ví dụ để nối PostgreSQL và băm mật khẩu bằng Argon2id. Phải liệt kê từng thư viện khi gửi duyệt M1.
+- M1 thêm bốn thư viện, chỉ dùng ở máy chủ: `hono`, `@hono/node-server`, `postgres`, `@node-rs/argon2`.
+- Bắt học sinh đổi mật khẩu ở lần đăng nhập đầu để lại cho M3: cần thêm một trường vào `Me` trong `contracts` và một màn chưa có thiết kế. M1 đã lưu sẵn cột `must_change_password`.
 
 Máy của chủ dự án có Docker và Podman, chưa cài PostgreSQL. `fake.ts` đang đóng vai máy chủ và có đủ các luật cần chép lại: qua bài, XP, chuỗi ngày, xếp hạng.
 
@@ -135,7 +136,8 @@ Mỗi lỗi có kiểm thử tái hiện, đánh dấu `todo` nên chưa làm h�
 - **Chạy đủ bộ kiểm thử một lần đạt chưa chắc là sạch.** Kiểm thử mới thì chạy lặp 5 tới 10 lần, cả lúc máy bận, rồi mới commit.
 - **Kiểm thử trong bài học phải chờ:** `entered(page)` cho màn tải, `arrived(page)` cho câu mới trượt vào, `leave(page)` để thoát. Đo vị trí hay độ tương phản khi còn đang chuyển động là sai.
 - **Lệnh của Playwright được tính là thao tác của người dùng.** Thử chuyện "chưa bấm gì" như chặn âm thanh thì phải để yên trang.
-- **Bước nào trong `npm run ci` cũng độc lập,** trừ kiểm thử trình duyệt phải chờ hai bản build. Chạy song song thì xong trong khoảng một phút trên máy 20 nhân.
+- **Bước nào trong `npm run ci` cũng độc lập,** trừ kiểm thử trình duyệt phải chờ hai bản build và phải tránh `test:api`. Chạy song song thì xong trong khoảng một phút trên máy 20 nhân.
+- **Đừng chạy `test:api` cùng lúc với `test:build`.** Docker mở hay tắt container thì mạng của máy đổi, Chrome ngắt các tải đang dở và báo `ERR_NETWORK_CHANGED`.
 - **Kiểm thử trình duyệt đọc bản build,** nên sửa mã xong phải chạy `npm run build:review` trước, nếu không là thử mã cũ.
 - **Vẽ 3D trong máy kiểm thử rất chậm** vì chạy bằng CPU. Kiểm thử về luồng học nên tắt WebGL, xem `apps/web/tests/robot-lab.ts`.
 - **Xem ảnh cả lúc chưa bấm gì.** Lỗi robot vẽ dồn một chỗ từng lọt qua vì chỉ xem ảnh sau khi chạy.
@@ -187,4 +189,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 145, `npm run test:build` đạt 219, `npm run test:grader` đạt 48 và 2 `todo`, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 145, `npm run test:build` đạt 219, `npm run test:api` đạt 29, `npm run test:grader` đạt 48 và 2 `todo`, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

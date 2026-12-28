@@ -26,8 +26,11 @@
     "test": "node --test \"packages/{contracts,scoring,lab2d}/src/*.test.*\" \"packages/grading/src/*/*.test.ts\" \"apps/web/src/**/*.test.ts\" \"tools/*.test.ts\"",
     "test:build": "node --test \"apps/web/tests/*.test.ts\"",
     "test:grader": "node --test apps/grader/src/regrade.test.ts",
+    "test:api": "node --test \"apps/api/src/*.test.ts\"",
     "test:sdk": "npm test --prefix sdk",
-    "ci": "npm run check:content && npm run lint && npm run typecheck && npm test && npm run build && npm run build:review && npm run test:build && npm run test:grader && npm run test:sdk",
+    "api": "node apps/api/src/server.ts",
+    "api:setup": "node apps/api/src/setup.ts",
+    "ci": "npm run check:content && npm run lint && npm run typecheck && npm test && npm run build && npm run build:review && npm run test:build && npm run test:api && npm run test:grader && npm run test:sdk",
     "prepare": "node -e \"require('node:child_process').spawnSync('git',['config','core.hooksPath','.githooks'])\""
   },
   "overrides": {

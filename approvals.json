@@ -276,5 +276,15 @@
     "reason": "Đổi học sinh ở tab khác thì câu trả lời và XP không ghi vào tài khoản của bạn kia",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/m1-dang-nhap",
+    "modules": [
+      "api",
+      "rules"
+    ],
+    "reason": "M1: cơ sở dữ liệu và đăng nhập thật. Thêm thư viện hono, @hono/node-server, postgres, @node-rs/argon2; kiểm thử bằng PostgreSQL 18 trong Docker",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]

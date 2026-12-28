@@ -26,7 +26,7 @@
     { "id": "web/screens/login", "what": "Màn Đăng nhập", "paths": ["apps/web/src/screens/login/**"], "entry": ["apps/web/src/screens/login/index.ts"], "uses": ["ui", "web/data", "web/lang", "web/pictures"], "npm": ["react"] },
     { "id": "web/app", "what": "Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn", "paths": ["apps/web/src/app/**"], "entry": [], "uses": ["ui", "web/data", "web/lang", "web/screens/account", "web/screens/home", "web/screens/lesson", "web/screens/login", "web/screens/path", "web/screens/rank", "web/shell"], "npm": ["react", "react-dom", "wouter", "@tanstack/react-query"] },
 
-    { "id": "api", "what": "Máy chủ API. Mới có lược đồ cơ sở dữ liệu", "paths": ["apps/api/**"], "entry": [], "uses": [], "npm": [] },
+    { "id": "api", "what": "Máy chủ API và cơ sở dữ liệu. Mới có đăng nhập, tài khoản và cài đặt", "paths": ["apps/api/**"], "entry": [], "uses": ["contracts", "scoring"], "npm": ["node:*", "hono", "@hono/node-server", "postgres", "@node-rs/argon2"] },
     { "id": "grader", "what": "Máy chấm: chạy lại bài thực hành và tự đo kết quả", "paths": ["apps/grader/**"], "entry": [], "uses": ["sdk"], "npm": ["node:*"] },
 
     { "id": "content/lop5", "what": "Bài học lớp 5", "paths": ["content/course.lop5.json", "content/{lessons,labs,banks}/lop5.*.json", "content/demos/lop5.*"], "entry": [], "uses": [], "npm": [] },

@@ -44,6 +44,16 @@ create table sessions (
 );
 create index on sessions (user_id);
 
+-- Những lần thử mật khẩu gần đây, để chặn dò. account là "trường/tên đăng nhập" đúng như người dùng gõ, kể cả khi không có thật:
+-- chỉ đếm tài khoản có thật thì nhìn vào việc bị khóa hay không là biết tên nào có thật.
+create table login_tries (
+  id bigint generated always as identity primary key,
+  account text not null,
+  tried_at timestamptz not null default now()
+);
+create index on login_tries (account, tried_at);
+create index on login_tries (tried_at);
+
 -- Một dòng cho mỗi bài học sinh đã mở. Bài chưa có dòng thì chưa bắt đầu.
 create table lesson_progress (
   user_id uuid not null references users on delete cascade,

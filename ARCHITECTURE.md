@@ -34,6 +34,8 @@ flowchart TD
   widgets --> ui[ui]
   player --> ui
   grader[grader] --> sdk[sdk]
+  api[api] --> contracts
+  api --> scoring
 ```
 
 Mũi tên là "được dùng". Không có đường ngược lại, và các màn không dùng lẫn nhau.
@@ -66,7 +68,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/screens/rank` | Riêng | Màn Xếp hạng trong lớp | `contracts`, `web/data`, `web/lang`, `web/rank`, `web/shell` |
 | `web/screens/login` | Riêng | Màn Đăng nhập | `ui`, `web/data`, `web/lang`, `web/pictures` |
 | `web/app` | Riêng | Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn | `ui`, `web/data`, `web/lang`, `web/screens/account`, `web/screens/home`, `web/screens/lesson`, `web/screens/login`, `web/screens/path`, `web/screens/rank`, `web/shell` |
-| `api` | Riêng | Máy chủ API. Mới có lược đồ cơ sở dữ liệu | Không |
+| `api` | Riêng | Máy chủ API và cơ sở dữ liệu. Mới có đăng nhập, tài khoản và cài đặt | `contracts`, `scoring` |
 | `grader` | Riêng | Máy chấm: chạy lại bài thực hành và tự đo kết quả | `sdk` |
 | `content/lop5` | Riêng | Bài học lớp 5 | Không |
 | `content/thcs` | Riêng | Bài học THCS | Không |
@@ -97,6 +99,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 4. `web/player` nhận bài học và báo ra ngoài bằng `onPick`, `onAttempt`, `onStep`, `onFinish`. Nó không biết gì về dữ liệu, âm thanh hay đường dẫn. `web/screens/lesson/theory.tsx` nối các phần đó lại.
 5. Mọi đường vào bài đi qua `web/screens/lesson/Entry.tsx`: màn tải và tiếng búng tay nằm ở đó, không đặt ở từng nút. Nó báo `opened` khi học sinh đã thấy trọn bài, và phần nặng chỉ được tải sau tín hiệu này.
 6. `web/widgets` nhận tham số và giá trị. Hình không biết mình đang ở bài nào.
+7. `apps/api`: `app.ts` gắn các nhóm đường dẫn, đổi lỗi thành `ApiError` và ghi log. Nhóm nào cần biết ai đang gọi thì gọi `sessionOf`. Lỗi báo cho người dùng thì ném `Failure`, lỗi khác đều thành câu chung và mã 500.
 
 ## Muốn thêm thứ gì thì sửa ở đâu
 

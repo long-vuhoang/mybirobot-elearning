@@ -8,6 +8,7 @@ Kiểu dữ liệu nằm trong `reference/contracts.ts`, lược đồ bảng tr
 |---|---|
 | `schools`, `classes`, `users`, `teacher_classes` | Trường, lớp, tài khoản, giáo viên phụ trách lớp nào |
 | `sessions` | Phiên đăng nhập, chỉ lưu mã băm của token |
+| `login_tries` | Các lần thử mật khẩu trong 15 phút gần đây, để chặn dò. Đếm cả tên không có thật |
 | `lesson_progress` | Mỗi học sinh một dòng cho mỗi bài đã mở: bước đang dở, số sao cao nhất, thời điểm xong |
 | `step_attempts` | Nhật ký trả lời và bỏ qua câu ở bài lý thuyết. Không vào điểm chương, dùng để tính XP và xét qua bài |
 | `xp_awards` | Sổ XP: mỗi lần được cộng là một dòng, có giờ kiếm được |
@@ -50,8 +51,9 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `POST /users/:id/reset-password` | Giáo viên, quản trị | Sinh mật khẩu mới, hiện một lần |
 | `POST /imports/students` | Quản trị | Nhập danh sách lớp |
 
-Hai quy tắc chung:
+Ba quy tắc chung:
 
+- Web gửi tiêu đề `X-User-Id` là `Me.id` của người đang hiện trên trang. Khác người đang đăng nhập thì máy chủ trả `401`, vì các tab dùng chung một phiên và bạn khác có thể vừa đăng nhập ở tab kia.
 - Bài đang khóa trả `403 LOCKED`. Máy chủ tự tính bài nào mở, không tin trình duyệt.
 - Mọi lệnh ghi của học sinh nhận tiêu đề `Idempotency-Key`, vì web sẽ gửi lại khi mạng chập chờn.
 

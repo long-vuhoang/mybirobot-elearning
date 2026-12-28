@@ -389,3 +389,19 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Đã đăng xuất ở tab khác | Mở Đăng nhập ở tab mới, tab đang học giữ nguyên | Chuyển ngay tab này thì mất câu trả lời chưa lưu |
 | Lượt trả lời gửi hỏng | Giữ lại, gửi lần lượt ở lần sau. Giữa bài thì không báo | XP tính theo thứ tự các lượt. Báo giữa bài làm học sinh phân tâm mà không làm gì được |
 | Bạn khác đăng nhập ở tab khác | API từ chối mọi việc của trang cũ, coi như đã đăng xuất | Câu trả lời và XP không được ghi vào tài khoản của bạn khác. Kiểm ngay lúc ghi, không kiểm trước rồi mới ghi |
+
+## M1: máy chủ và đăng nhập
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Khung API | Hono trên Node | Không kéo theo gói nào, gọi thẳng được trong kiểm thử mà không cần mở cổng |
+| Truy vấn | Viết SQL thẳng bằng `postgres` | Lược đồ đã viết sẵn bằng SQL. Thêm một lớp ánh xạ là thêm một nơi phải sửa theo |
+| Phiên | Đúng 8 giờ từ lúc đăng nhập, không gia hạn khi dùng | `docs/01` ghi 8 giờ. Máy dùng chung mà tự gia hạn thì phiên bỏ quên sống mãi |
+| Bạn sau đăng nhập đè lên | Hủy phiên của bạn trước | Máy trường dùng chung |
+| Đếm lần nhập sai | Ghi trước khi so mật khẩu, trong cơ sở dữ liệu | Đếm sau thì gửi 100 lần cùng lúc là lọt cả 100. Đếm trong bộ nhớ thì khởi động lại là mất |
+| Tên không có thật | Cũng đếm, cũng khóa, cũng băm một lần | Nếu khác đi thì dò được tên nào có thật |
+| Dò mật khẩu cũ ở màn đổi mật khẩu | Đếm riêng với đăng nhập | Kẻ ngồi vào máy bỏ quên không khóa được đường đăng nhập của chủ tài khoản |
+| Sai mật khẩu trả mã 400, không phải 401 | `INVALID` | `401` để dành cho "phiên đã hết", web gặp nó thì mời đăng nhập lại |
+| Mật khẩu mới | Từ 8 tới 200 ký tự, phải khác mật khẩu cũ | Bắt đổi ở lần đầu mà cho đặt lại y cũ thì vô nghĩa |
+| Tài khoản mẫu | Chỉ thêm khi cơ sở dữ liệu chưa có trường nào | Mật khẩu mẫu nằm trong mã nguồn, không được lọt vào nơi có học sinh thật |
+| `api` dùng `scoring` | Lấy cấp học theo khối lớp | M2 cũng cần gói này để tính XP |
