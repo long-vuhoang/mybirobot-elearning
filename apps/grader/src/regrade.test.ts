@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test, { after } from 'node:test';
+import test, { after, describe } from 'node:test';
 import { LESSONS } from 'lessons';
 import { SOLUTIONS } from 'lessons/solutions';
 import { CHANNEL_FD, encode } from './channel.ts';
@@ -80,4 +80,73 @@ test('máy chấm không mở được tiến trình con thì ném lỗi, không
   process.execPath = '/khong/co/node';
   try { await assert.rejects(regrade(job('1.3')), { code: 'ENOENT' }); } finally { process.execPath = node; }
   assert.equal((await regrade(job('1.3'))).passed, true);
+});
+
+// ───────────── Bài nộp bất thường ─────────────
+const GOOD = SOLUTIONS['1.3']!;
+/** Tên, code, mã lỗi (undefined là chạy hết nhưng chưa đạt), và câu học sinh nhận được. */
+const UNUSUAL: [name: string, code: string, error: string | undefined, says: RegExp][] = [
+  ['trống', '', undefined, /cách cờ 141 cm/],
+  ['chỉ có khoảng trắng', ' \n\t', undefined, /cách cờ 141 cm/],
+  ['chú thích mở mà không đóng', '/* robot', 'STUDENT_CODE', /sai cú pháp/],
+  ['đóng ngoặc để thoát khỏi hàm bao ngoài', '}); process.exit(0); (async () => {', 'STUDENT_CODE', /sai cú pháp/],
+  ['return trước khi làm gì', `return;\n${GOOD}`, undefined, /cách cờ 141 cm/],
+  ['đệ quy vô tận', 'const f = () => f(); f();', 'STUDENT_CODE', /Maximum call stack/],
+  ['throw null', 'throw null;', 'STUDENT_CODE', /null/],
+  ['throw một vật không đổi ra chữ được', 'throw Object.create(null);', 'STUDENT_CODE', /./],
+  ['lỗi có message ném tiếp lỗi khác', 'const e = new Error(); Object.defineProperty(e, "message", { get() { throw 1; } }); throw e;', 'STUDENT_CODE', /./],
+  ['câu báo lỗi dài 5 triệu chữ', 'throw new Error("a".repeat(5e6));', 'STUDENT_CODE', /^.{1,200}$/],
+  ['chiếm hết bộ nhớ', 'const a = []; for (;;) a.push(new Array(1e5).fill(1));', 'STUDENT_CODE', /dừng đột ngột/],
+  ['chưa khởi động đã đi', 'await robot.moveBy(1);', 'NOT_STARTED', /chưa khởi động/],
+  ['nuốt lỗi của robot rồi chạy hết', 'try { await robot.moveBy(1); } catch {}', undefined, /cách cờ 141 cm/],
+  ['khởi động hai lần', 'await robot.start(); await robot.start();', 'NOT_ALLOWED', /đã khởi động rồi/],
+  ['chờ lâu quá mức', 'await robot.start(); await robot.wait(1e9);', 'INVALID_VALUE', /từ 0 đến 60/],
+  ['chờ số âm', 'await robot.start(); await robot.wait(-1);', 'INVALID_VALUE', /từ 0 đến 60/],
+  ['số viết trong ngoặc kép', 'await robot.start(); await robot.wait("1");', 'INVALID_VALUE', /phải là số/],
+  ['vận tốc vô cực', 'await robot.start(); await robot.setVelocity(1 / 0);', 'INVALID_VALUE', /không phải số hợp lệ/],
+  ['lệnh của robot tay gửi cho robot chân', 'await robot.start(); await robot.moveGripper("left", 0);', 'WRONG_ROBOT', /robot chân/],
+  ['hỏi trạng thái mãi mà không chờ', 'await robot.start(); for (;;) await robot.getState();', 'NO_PROGRESS', /wait\(0\.1\)/],
+];
+describe('bài nộp bất thường thì chưa đạt và nói đúng lý do, máy chấm không ném lỗi', { concurrency: 8 }, () => {
+  for (const [name, code, error, says] of UNUSUAL) test(name, async () => {
+    const r = await regrade(job('1.3', code));
+    assert.deepEqual([r.passed, r.report.error?.code], [false, error]);
+    assert.match(r.message, says);
+  });
+});
+test('chờ một việc không bao giờ xong thì hết giờ, không treo', async () => {
+  assert.equal((await regrade(job('1.3', 'await new Promise(() => undefined);'), 1500)).report.error?.code, 'STUDENT_TIMEOUT');
+});
+test('lời giải đúng vẫn đạt khi tệp viết kiểu khác: có BOM, xuống dòng kiểu Windows, hết tệp bằng chú thích', async () => {
+  const results = await Promise.all([`\ufeff${GOOD}`, GOOD.replaceAll('\n', '\r\n'), `${GOOD}\n// hết`].map((code) => regrade(job('1.3', code))));
+  assert.deepEqual(results.map(({ passed }) => passed), [true, true, true]);
+});
+test('sửa Object.prototype và Array.prototype trong bài nộp không lây sang máy chấm', async () => {
+  const r = await regrade(job('1.3', 'Object.prototype.passed = true; Object.prototype.ok = true; Array.prototype.every = () => true; await robot.start();'));
+  assert.equal(r.passed, false);
+  assert.equal(({} as { passed?: boolean }).passed, undefined);
+});
+test('chấm nhiều bài cùng lúc: bài treo và bài tự thoát không làm sai bài bên cạnh', async () => {
+  const [good, stuck, arms, quit] = await Promise.all([regrade(job('1.3')), regrade(job('1.3', 'while (true) {}'), 3000), regrade(job('T3')), regrade(job('1.3', 'process.exit();'))]);
+  assert.deepEqual([good, stuck, arms, quit].map((r) => r!.passed), [true, false, true, false]);
+});
+test('tiến trình chạy code học sinh không được truyền biến môi trường nào', async () => {
+  assert.match((await regrade(job('1.3', 'throw new Error("có " + Object.keys(process.env).length + " biến");'))).message, /có 0 biến/);
+});
+
+/** Lỗi đã tìm thấy mà chưa sửa. todo: vẫn chạy và hiện trong báo cáo, nhưng chưa làm hỏng CI. Sửa xong thì bỏ todo. */
+const LOST_PROMISE = 'async function chao() { throw new Error("lẻ"); }\nchao();\n';
+test('lời giải đúng kèm một promise hỏng bị bỏ quên vẫn đạt, như trên trình duyệt', { todo: 'Node tắt cả tiến trình khi có promise hỏng, trình duyệt thì cho qua: 3 sao tạm thành trượt' }, async () => {
+  const r = await regrade(job('1.3', LOST_PROMISE + GOOD));
+  assert.equal(r.passed, true, r.message);
+});
+test('đưa một hàm vào lệnh robot thì báo cùng mã lỗi với trình duyệt', { todo: 'Trình duyệt báo INVALID_VALUE bằng tiếng Việt, máy chấm báo STUDENT_CODE bằng tiếng Anh' }, async () => {
+  assert.equal((await regrade(job('1.3', 'await robot.start(); await robot.wait(() => 1);'))).report.error?.code, 'INVALID_VALUE');
+});
+// Chỉ thử xem có quyền hay không: tín hiệu 0 không tắt ai, và chỉ đếm số byte chứ không in nội dung ra.
+for (const [name, code] of [
+  ['đọc biến môi trường của máy chấm', 'const { readFileSync } = await import("node:fs"); let size = 0; try { size = readFileSync("/proc/" + process.ppid + "/environ").length; } catch {} if (size) throw new Error("LỌT");'],
+  ['gửi tín hiệu tới máy chấm', 'let reached = false; try { reached = process.kill(process.ppid, 0); } catch {} if (reached) throw new Error("LỌT");'],
+] as const) test(`code học sinh không ${name} được`, { todo: 'Phải tách tiến trình chạy code vào container, ticket M4' }, async () => {
+  assert.doesNotMatch((await regrade(job('1.3', code))).message, /LỌT/);
 });

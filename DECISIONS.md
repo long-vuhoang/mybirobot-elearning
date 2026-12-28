@@ -374,3 +374,11 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Hai cửa vào | `grading/lab2d` và `grading/lab3d`, không có cửa chung | Phòng 2D không phải tải SDK của phòng 3D |
 | Thay `Math.sin`, `Math.cos` | Thành hàm `shareTrig()`, nơi nào cần thì gọi | Trước đây chỉ có trong Worker của web, máy chấm rất dễ quên |
 | Để lại ở web | Bản nháp, thanh trượt làm khó robot, câu nhận xét | Thuộc về giao diện, không ảnh hưởng tới số sao |
+
+## Kiểm thử trường hợp ngoại lệ
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Lỗi tìm thấy mà chưa sửa | Kiểm thử tái hiện đánh dấu `todo`, để cùng nhánh | `docs/11` bảo để nhánh riêng vì CI sẽ hỏng. Có `todo` thì CI không hỏng, mà lần chạy nào cũng nhắc lỗi còn đó |
+| Phạm vi | `grader` và `apps/web/tests` | Thêm kiểm thử vào `scoring`, `web/data` hay `grading` là sửa module Chung, phải duyệt trước |
+| Thử quyền của code học sinh với máy chấm | Chỉ gửi tín hiệu 0 và chỉ xem tệp có đọc được không | Biết được lỗ hổng mà không tắt máy chấm, không in biến môi trường ra |

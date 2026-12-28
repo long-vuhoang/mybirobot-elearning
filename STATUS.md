@@ -111,7 +111,21 @@ Lỗi tìm thấy khi review mã, phải xử lý trong lúc dựng máy chủ:
 
 Sau đó làm giai đoạn 5, 6 theo `docs/09`.
 
-### 4. Việc nhỏ, làm khi tiện
+### 4. Lỗi tìm thấy khi thử trường hợp ngoại lệ
+
+Mỗi lỗi có kiểm thử tái hiện, đánh dấu `todo` nên chưa làm hỏng CI. Sửa xong thì bỏ `todo`. Kiểm thử ở `apps/web/tests/unusual.test.ts` và `apps/grader/src/regrade.test.ts`.
+
+| Mức | Lỗi | Sửa ở |
+|---|---|---|
+| Chặn | Phòng 2D: code học sinh gọi `postMessage` với kết quả hoặc đợt học rỗng thì cả màn học trắng | `web/lab2d`, `useTraining.ts` |
+| Chặn M4 | Lời giải đúng nhưng có một promise hỏng bị bỏ quên: trình duyệt cho 3 sao, máy chấm đánh trượt | `grader`, `program-host.ts` |
+| Chặn M4 | Code học sinh đọc được biến môi trường và gửi được tín hiệu tới máy chấm (đã biết, xem mục 3) | `grader` |
+| Cần sửa, trước M3 | Đăng xuất ở tab khác hoặc không lưu được tiến độ: bấm Hoàn thành bài không có gì xảy ra, cũng không báo | `web/screens/lesson`, `theory.tsx` |
+| Cần sửa, trước M3 | Đổi học sinh ở tab khác: câu trả lời và XP của bài đang mở ghi vào tài khoản của bạn kia | `web/data` |
+| Cần sửa | Hai cú bấm Nộp bài dồn sát nhau: XP thật đủ, nhưng màn kết thúc báo đã có XP từ trước | `web/screens/lesson`, `useLabWiring.tsx` |
+| Cần sửa | Đưa một hàm vào lệnh robot: máy chấm báo khác mã lỗi và bằng tiếng Anh | `grader`, `program-host.ts` |
+
+### 5. Việc nhỏ, làm khi tiện
 
 - [ ] `policies/walk-default/shapes.json` còn chép lưới robot chân cũ, bị thủng. Chạy lại `verify-policy.ts` trước khi dựng màn Kiểm định ở giai đoạn 5.
 - [ ] Quay hình động cho 71 bài còn lại: `apps/web/tests/demos.ts`. Nên chờ giao diện bài học ổn định.
@@ -178,4 +192,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 141, `npm run test:build` đạt 183, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 141, `npm run test:build` đạt 211 và 7 `todo`, `npm run test:grader` đạt 43 và 4 `todo`, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
