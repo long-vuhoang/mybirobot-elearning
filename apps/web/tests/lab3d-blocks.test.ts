@@ -10,8 +10,20 @@ const { openLab, ready, run, foot } = robotLab(stage, open), FLAG = 'lop5.c4.b2'
 
 /** Khối trong khung ghép, không tính khối trong cột khối. */
 const CANVAS = '.blocklySvg > .blocklyWorkspace > .blocklyBlockCanvas', PLACED = `${CANVAS} > .blocklyDraggable`;
+/** Vừa thả khối thì Blockly còn vẽ lại, chuỗi khối cao hơn thật vì còn bóng của khối. Chờ nó đứng yên năm khung hình rồi mới đo. */
+const settled = (page: Page): Promise<unknown> => page.evaluate((placed) => new Promise<void>((resolve) => {
+  let last = '', still = 0;
+  const look = (): void => {
+    const now = [...document.querySelectorAll(placed)].map((block) => { const { x, y, height } = block.getBoundingClientRect(); return [x, y, height].join(); }).join(' ');
+    still = now === last && !document.querySelector('.blocklyDragging, .blocklyInsertionMarker') ? still + 1 : 0;
+    last = now;
+    if (still < 5) requestAnimationFrame(look); else resolve();
+  };
+  look();
+}), PLACED);
 /** Kéo một khối từ cột khối, thả ngay dưới chuỗi đang có, hoặc vào chỗ trống nếu chưa có khối nào. */
 async function dragBlock(page: Page, type: string): Promise<void> {
+  await settled(page);
   const block = (await page.locator(`.blocklyFlyout .blocklyDraggable.${type}`).boundingBox())!, stack = await page.locator(PLACED).count() ? (await page.locator(PLACED).first().boundingBox())! : null;
   const flyout = (await page.locator('.blocklyFlyoutBackground').boundingBox())!, [x, y] = stack ? [stack.x + 4, stack.y + stack.height - 4] : [flyout.x + flyout.width + 40, flyout.y + 40];
   await page.mouse.move(block.x + 12, block.y + 14);
