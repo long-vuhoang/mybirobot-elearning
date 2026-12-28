@@ -3,7 +3,7 @@
 import type { BrowserType, Page } from 'playwright-core';
 import { chromium, firefox, webkit } from 'playwright-core';
 import { SOLUTIONS } from 'lessons/solutions';
-import { before, openStage, pageOf, type Student } from './helpers.ts';
+import { before, entered, openStage, pageOf, type Student } from './helpers.ts';
 
 const CASES: { id: string; student: Student; name: string; set(page: Page): Promise<unknown>; expect: string }[] = [
   ...([['Quay thật nhanh', '0'], ['Nằm yên', '0'], ['Hướng lên trên', '10']] as const).map(([card, wins]) => ({ id: 'lop5.c5.b3', student: 'minhan.5a' as const, name: card, set: (page: Page) => page.getByRole('button', { name: card }).click(), expect: `${wins} lần | ` })),
@@ -64,6 +64,8 @@ for (const type of [chromium, firefox, webkit] as BrowserType[]) {
   // Ghép khối: kéo thật một khối bằng chuột, rồi chạy được.
   const kid = await pageOf(stage, 'minhan.5a', 'dark', {}, before('lop5.c4.b2', 0)), flyout = kid.locator('.blocklyFlyoutBackground');
   await kid.goto(`${stage.origin}/hoc/lop5.c4.b2`);
+  // Màn tải còn phủ thì chuột không chạm tới khối.
+  await entered(kid);
   const block = (await kid.locator('.blocklyFlyout .blocklyDraggable.robot_start').boundingBox())!, side = (await flyout.boundingBox())!;
   await kid.mouse.move(block.x + 12, block.y + 14);
   await kid.mouse.down();
