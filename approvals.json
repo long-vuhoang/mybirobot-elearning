@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "branch": "viec/review-md",
+    "modules": [
+      "rules"
+    ],
+    "reason": "Thêm REVIEW.md, chỉ dẫn riêng cho việc review, và khai báo tệp này trong modules.json",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
+  }
+]
