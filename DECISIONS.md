@@ -264,4 +264,4 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Bấm X | Hộp hỏi của web, nói rõ phần đang làm có mất không | Học sinh biết chuyện gì xảy ra rồi mới chọn |
 | Nút chọn sẵn | Học tiếp. Phím Esc và bấm ra ngoài cũng là ở lại | Lỡ tay thì không mất gì |
 | Tải lại, đóng trang | Hộp hỏi của trình duyệt | Trình duyệt không cho web tự vẽ hộp này hay đổi câu chữ. Nó chỉ hiện khi đã có thao tác trên trang |
-| Nút Quay lại của trình duyệt | Không hỏi | Chủ dự án chỉ nêu nút X và tải lại trang. Tiến độ vẫn được lưu |
+| Nút Quay lại của trình duyệt | Hỏi bằng hộp của web. Vào bài thì đặt thêm một mốc cùng địa chỉ trong lịch sử | Bấm Quay lại chỉ lùi khỏi mốc đó, bài còn nguyên trên màn để hỏi. Chưa bấm gì trong bài thì Chrome bỏ qua mốc và lùi hẳn ra |

@@ -309,6 +309,38 @@ describe('hỏi trước khi thoát', { concurrency: 3 }, () => {
     assert.equal(asked.length, 2, 'ở Lộ trình thì tải lại không hỏi');
     await page.context().close();
   });
+  test('nút Quay lại của trình duyệt cũng hỏi: ở lại thì bài còn nguyên, thoát rồi thì Quay lại không rơi vào bài nữa', async () => {
+    const page = await open('/', 'hamy.8a'), back = (): Promise<void> => page.evaluate(() => { history.back(); });
+    await page.getByRole('link', { name: 'Học tiếp' }).first().click();
+    await entered(page);
+    await page.getByRole('slider').fill('25');
+    for (let i = 0; i < 2; i++) {
+      await back();
+      await dialog(page).waitFor();
+      await dialog(page).getByRole('button', { name: 'Học tiếp' }).click();
+      assert.equal(await page.getByRole('slider').inputValue(), '25', 'ở lại thì bài còn nguyên');
+    }
+    await button(page, 'Kiểm tra').click(); await button(page, 'Tiếp tục').click();
+    await page.getByRole('heading', { name: stepsOf('thcs.c2.b2')[3]!.title }).waitFor();
+    await back();
+    await dialog(page).getByRole('button', { name: 'Thoát', exact: true }).click();
+    await page.waitForURL('**/lo-trinh');
+    await back();
+    await page.getByRole('heading', { name: 'Chào Hà My' }).waitFor();
+    assert.equal(await dialog(page).count(), 0);
+    await page.context().close();
+  });
+  test('học xong rồi bấm Quay lại ở Lộ trình thì không bị hỏi ở đó', async () => {
+    const page = await open('/hoc/thcs.c2.b2', 'hamy.8a', 'dark', { reducedMotion: 'reduce' }, before('thcs.c2.b2', 4));
+    await button(page, stepsOf('thcs.c2.b2')[4]!.options![0]!).click(); await button(page, 'Kiểm tra').click(); await button(page, 'Hoàn thành bài').click();
+    await page.waitForURL('**/lo-trinh');
+    assert.equal(await dialog(page).count(), 0);
+    await page.getByRole('link', { name: 'Trang chủ', exact: true }).click();
+    await page.evaluate(() => { history.back(); });
+    await page.waitForURL('**/lo-trinh');
+    assert.equal(await dialog(page).count(), 0);
+    await page.context().close();
+  });
   test('phòng thực hành và bài học lại nói đúng chuyện gì xảy ra; học xong thì không hỏi', async () => {
     const lab = await open('/hoc/thpt.c4.b3', 'quanghuy.11b', 'dark', {}, before('thpt.c4.b3', 0));
     await exit(lab).click();
