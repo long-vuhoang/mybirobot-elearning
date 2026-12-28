@@ -388,3 +388,4 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Không hoàn thành được bài | Màn "Chưa lưu được bài" ghép từ khung màn kết thúc, có nút Thử lại | Trước đây bấm Hoàn thành bài mà không có gì xảy ra |
 | Đã đăng xuất ở tab khác | Mở Đăng nhập ở tab mới, tab đang học giữ nguyên | Chuyển ngay tab này thì mất câu trả lời chưa lưu |
 | Lượt trả lời gửi hỏng | Giữ lại, gửi lần lượt ở lần sau. Giữa bài thì không báo | XP tính theo thứ tự các lượt. Báo giữa bài làm học sinh phân tâm mà không làm gì được |
+| Bạn khác đăng nhập ở tab khác | API từ chối mọi việc của trang cũ, coi như đã đăng xuất | Câu trả lời và XP không được ghi vào tài khoản của bạn khác. Kiểm ngay lúc ghi, không kiểm trước rồi mới ghi |

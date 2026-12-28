@@ -267,5 +267,14 @@
     "reason": "Chuyển hàm chấm sao của bài 2D và 3D ra gói chung grading, để máy chủ và web chấm cùng một cách",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/dung-nguoi-hoc",
+    "modules": [
+      "web/data"
+    ],
+    "reason": "Đổi học sinh ở tab khác thì câu trả lời và XP không ghi vào tài khoản của bạn kia",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]

@@ -86,7 +86,7 @@ Mỗi ticket một nhánh, duyệt xong mới sang ticket sau. Chỉ M1 đã đ�
 |---|---|---|---|
 | M1 | PostgreSQL, đăng nhập, đăng xuất, đổi mật khẩu, cài đặt, giới hạn số lần nhập sai mật khẩu | `api`, `rules` | **Làm tiếp ở đây.** Đã duyệt phạm vi |
 | M2 | Tiến độ, lượt trả lời, qua bài, XP, chuỗi ngày, xếp hạng. Bỏ qua lượt gửi trùng, bài đang khóa trả `403` | `api`, `rules` | Sau M1, chờ duyệt phạm vi |
-| M3 | Web gọi máy chủ thật thay `fake.ts`. Mất mạng vẫn học tiếp, có mạng thì tự gửi lại | `web/data`, `web/shell`, `rules` | Sau M2, chờ duyệt phạm vi |
+| M3 | Web gọi máy chủ thật thay `fake.ts`. Mỗi yêu cầu phải kèm học sinh đang hiện trên trang, máy chủ từ chối nếu khác người đang đăng nhập, như `viewer` trong `fake.ts`. Mất mạng vẫn học tiếp, có mạng thì tự gửi lại | `web/data`, `web/shell`, `rules` | Sau M2, chờ duyệt phạm vi |
 | M4 | Máy chấm tính sao chính thức, chạy code học sinh trong container không có mạng | `grader`, `api`, `rules` | Chờ duyệt phạm vi |
 | M5 | Web hiện "Đang chấm lại" rồi cập nhật sao chính thức. Thử 40 bài nộp cùng lúc | `web/data`, `web/screens/lesson`, `rules` | Sau M3 và M4, chờ duyệt phạm vi |
 
@@ -118,10 +118,10 @@ Mỗi lỗi có kiểm thử tái hiện, đánh dấu `todo` nên chưa làm h�
 | Mức | Lỗi | Sửa ở |
 |---|---|---|
 | Chặn M4 | Code học sinh đọc được biến môi trường và gửi được tín hiệu tới máy chấm (đã biết, xem mục 3) | `grader` |
-| Cần sửa, trước M3 | Đổi học sinh ở tab khác: câu trả lời và XP của bài đang mở ghi vào tài khoản của bạn kia | `web/data` |
 
 ### 5. Việc nhỏ, làm khi tiện
 
+- [ ] Nộp bài thực hành khi đã đăng xuất ở tab khác: web nhắc "Kiểm tra mạng", nên nói rõ là đã đăng xuất. Bài làm không mất. Sửa ở `web/lab2d` và `web/lab3d`.
 - [ ] `policies/walk-default/shapes.json` còn chép lưới robot chân cũ, bị thủng. Chạy lại `verify-policy.ts` trước khi dựng màn Kiểm định ở giai đoạn 5.
 - [ ] Quay hình động cho 71 bài còn lại: `apps/web/tests/demos.ts`. Nên chờ giao diện bài học ổn định.
 - [ ] `check:scope` bỏ qua chính `approvals.json`, nên một nhánh tự thêm phê duyệt mà không bị báo. Sửa ở `tools/modules.ts`, cần duyệt `rules`.
@@ -187,4 +187,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 144, `npm run test:build` đạt 216 và 1 `todo`, `npm run test:grader` đạt 48 và 2 `todo`, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 145, `npm run test:build` đạt 219, `npm run test:grader` đạt 48 và 2 `todo`, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

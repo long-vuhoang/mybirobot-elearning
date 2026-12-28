@@ -49,15 +49,17 @@ export function progressOf(course: Course, { done, steps, days, xp, attempts }: 
   };
 }
 
-export function createFakeApi(content: Content): Api {
+/** viewer: tên đăng nhập của học sinh đang hiện trên trang, undefined khi chưa biết. Các tab dùng chung một lần đăng nhập, nên người đang đăng nhập có thể đã là bạn khác. */
+export function createFakeApi(content: Content, viewer: () => string | undefined = () => undefined): Api {
   const read = (): Saved => {
     try { return JSON.parse(localStorage.getItem(KEY) ?? '') as Saved; } catch { return { user: null, settings: {}, learned: {} }; }
   };
   const write = (change: (saved: Saved) => void): void => { const saved = read(); change(saved); localStorage.setItem(KEY, JSON.stringify(saved)); };
   const reply = <T>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), DELAY_MS));
   const student = () => {
-    const user = DEMO_USERS.find((u) => u.username === read().user);
-    if (!user) throw new ApiFailure('UNAUTHENTICATED', 'Em cần đăng nhập lại.');
+    const user = DEMO_USERS.find((u) => u.username === read().user), expected = viewer();
+    // Không từ chối thì bài làm của bạn này ghi vào tài khoản của bạn kia.
+    if (!user || (expected !== undefined && expected !== user.username)) throw new ApiFailure('UNAUTHENTICATED', 'Em cần đăng nhập lại.');
     return user;
   };
   const settingsOf = (username: string): Settings => ({ theme: 'dark', textSize: 'normal', motion: 'full', sound: 'on', ...read().settings[username] });

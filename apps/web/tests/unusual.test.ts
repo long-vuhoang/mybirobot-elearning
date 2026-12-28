@@ -270,13 +270,42 @@ describe('không hoàn thành được bài thì báo rõ, giữ câu trả lờ
   });
 });
 
-/** Lỗi đã tìm thấy mà chưa sửa. todo: vẫn chạy và hiện trong báo cáo, nhưng chưa làm hỏng CI. Sửa xong thì bỏ todo. */
-test('đổi học sinh ở tab khác: câu trả lời không ghi vào tài khoản của bạn kia', { todo: 'web/data: lượt trả lời ghi cho người đang đăng nhập lúc gửi, không phải người mở bài' }, async () => {
-  const page = await finishAfter(switchTo('minhan.5a'));
-  await page.waitForTimeout(1500);
-  const other = await learnedBy(page, 'minhan.5a');
-  await page.context().close();
-  assert.equal(other?.attempts[LESSON], undefined, 'Minh An nhận câu trả lời và XP của Hà My');
+describe('bạn khác đăng nhập ở tab khác, vì các tab dùng chung một lần đăng nhập', { concurrency: 3 }, () => {
+  test('học xong bài: không ghi gì cho bạn kia; đúng người quay lại thì bấm Thử lại là đủ XP', async () => {
+    const page = await finishAfter(switchTo('minhan.5a'));
+    await page.getByRole('heading', { name: 'Em đã đăng xuất' }).waitFor();
+    assert.equal(await learnedBy(page, 'minhan.5a'), undefined, 'Minh An không được nhận gì của Hà My');
+    await switchTo('hamy.8a')(page);
+    await button(page, 'Thử lại').click();
+    await page.getByRole('status').getByText('Được cộng 10 XP.').waitFor({ state: 'attached' });
+    assert.equal(await totalXp(page), 10);
+    await page.context().close();
+  });
+  test('nộp bài thực hành: không cộng sao và XP cho bạn kia, có báo chưa nộp được', async () => {
+    const page = await openLoose('/hoc/lop5.c5.b3', 'minhan.5a', 'dark', { reducedMotion: 'reduce' }, before('lop5.c5.b3', 0));
+    await entered(page);
+    await button(page, 'Hướng lên trên').click();
+    await button(page, 'Dạy con lắc').click();
+    await button(page, 'Nộp bài').waitFor({ timeout: 30_000 });
+    await switchTo('hamy.8a')(page);
+    await button(page, 'Nộp bài').click();
+    await page.getByText('Chưa nộp được.').waitFor();
+    assert.equal(await learnedBy(page, 'hamy.8a'), undefined);
+    await page.context().close();
+  });
+  test('đổi nền ở trang cũ: không sửa cài đặt của bạn kia, trang chuyển hẳn sang bạn kia với tiến độ của bạn ấy', async () => {
+    const page = await openLoose('/', 'hamy.8a');
+    await page.getByRole('heading', { name: 'Chào Hà My' }).waitFor();
+    await switchTo('minhan.5a')(page);
+    await button(page, 'Đổi sang nền sáng').click();
+    await page.getByRole('heading', { name: 'Chào Minh An' }).waitFor();
+    assert.equal(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).settings['minhan.5a'], KEY), undefined);
+    // Đi trong trang, không tải lại, vì tải lại thì bộ nhớ đệm mất sẵn rồi.
+    await page.getByRole('link', { name: 'Lộ trình' }).first().click();
+    await page.locator('.path-star[data-status="current"]').waitFor();
+    assert.equal(await page.locator('.path-star[data-status="current"]').getAttribute('data-lesson'), 'lop5.c2.b2');
+    await page.context().close();
+  });
 });
 
 checkQuiet();

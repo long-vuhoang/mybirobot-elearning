@@ -23,9 +23,22 @@ const api = createFakeApi({
   version: __CONTENT_VERSION__,
   course: (level) => queryClient.fetchQuery(courseQuery(level)),
   lesson: (id) => queryClient.fetchQuery(lessonQuery(id)),
-});
+}, () => shownUser());
 
-const meQuery = { queryKey: ['me'], queryFn: () => api.me() };
+/** Học sinh đang hiện trên trang này. */
+const shownUser = (): string | undefined => queryClient.getQueryData<Me | null>(['me'])?.username;
+/** Đổi học sinh thì bỏ hết dữ liệu riêng của học sinh trước. Máy trường dùng chung. */
+const forget = (client: QueryClient): void => { for (const key of ['progress', 'rank']) client.removeQueries({ queryKey: [key] }); };
+
+const meQuery = {
+  queryKey: ['me'],
+  queryFn: async (): Promise<Me | null> => {
+    const before = shownUser(), me = await api.me();
+    // Tải lại mà thấy bạn khác đã đăng nhập ở tab khác.
+    if (before !== undefined && before !== me?.username) forget(queryClient);
+    return me;
+  },
+};
 const isFromToday = (updatedAt: number): boolean => dayOf(new Date(updatedAt)) === dayOf(new Date());
 /** Chuỗi ngày học tính theo hôm nay, nên tiến độ tải từ hôm trước là đã cũ: tải lại khi mở màn khác hoặc quay lại trang. */
 const progressQuery = {
@@ -56,9 +69,6 @@ export function useCourse(level: Level) {
     retry: () => { void course.refetch(); void progress.refetch(); },
   };
 }
-
-/** Đổi học sinh thì bỏ hết dữ liệu riêng của học sinh trước. Máy trường dùng chung. */
-const forget = (client: QueryClient): void => { for (const key of ['progress', 'rank']) client.removeQueries({ queryKey: [key] }); };
 
 export function useLogin() {
   const client = useQueryClient();
@@ -103,7 +113,8 @@ export async function sendAttempt(lessonId: string, attempt: StepAttempt): Promi
 }
 export function saveStep(lessonId: string, stepIndex: number): void {
   patchProgress((progress) => (progress.next?.lessonId === lessonId ? { ...progress, next: { ...progress.next, stepIndex } } : progress));
-  void api.saveStep(lessonId, stepIndex);
+  // Hỏng thì thôi: câu sau lại ghi bước mới, và lúc hoàn thành bài mới cần báo.
+  api.saveStep(lessonId, stepIndex).catch(() => undefined);
 }
 export const useCompleteLesson = () => {
   const client = useQueryClient();

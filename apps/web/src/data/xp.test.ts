@@ -69,6 +69,21 @@ test('bỏ qua hết thì chưa qua bài, làm lại đủ điểm thì qua và 
   assert.deepEqual([passed.redo, passed.progress.lessons[LESSON]?.status], [[], 'done']);
   assert.notEqual(passed.progress.next?.lessonId, LESSON);
 });
+test('trang đang hiện một học sinh mà bạn khác đã đăng nhập: mọi việc ghi và đọc đều bị từ chối, không đụng tới bạn kia', async () => {
+  start(upTo());
+  let shown: string | undefined;
+  const api = createFakeApi({ version: 'v1', course: async (level) => load<Course>(`course.${level}`), lesson: async (id) => load<TheoryLesson>(`lessons/${id}`) }, () => shown);
+  assert.equal((await api.progress()).xp, 0, 'chưa biết đang hiện ai thì không chặn');
+  shown = 'minhan.5a';
+  const saved = store.get(KEY), refused = { code: 'UNAUTHENTICATED' };
+  for (const act of [
+    () => api.sendAttempts(LESSON, [answer(choice.id)]), () => api.saveStep(LESSON, 1), () => api.completeLesson(LESSON), () => api.submitLab(LAB, { kind: 'lab2d', mode: 'sliders', weights: { up: 1, spin: 0, force: 0 } }, 3),
+    () => api.saveSettings({ theme: 'light' }), () => api.changePassword({ current: 'x', next: '12345678' }), () => api.progress(), () => api.rank(),
+  ]) await assert.rejects(act, refused);
+  assert.equal(store.get(KEY), saved);
+  shown = 'hamy.8a';
+  assert.equal((await api.sendAttempts(LESSON, [answer(choice.id)])).gained, 10, 'đúng người quay lại thì ghi được ngay');
+});
 test('bỏ qua câu rồi sang câu sau cùng lúc: giữ được cả lượt bỏ qua lẫn bước đang dở', async () => {
   start(upTo());
   const api = open();
