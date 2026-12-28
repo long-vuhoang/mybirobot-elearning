@@ -353,3 +353,14 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Tải lại | Mỗi lần mở màn hoặc quay lại trang | Bạn cùng lớp học thêm lúc nào không biết |
 | Bạn cùng lớp ở bản dùng thử | 15 tên giả, XP cố định theo lớp và theo tuần | Mở lại không nhảy lung tung, vẫn thử được việc sang tuần |
 | Thanh trên | Từ 640 px trở xuống chỉ còn biểu tượng, từ 900 px thì ẩn tên lớp | Thêm một mục thì chữ không vừa |
+
+## T8: hiệu ứng lên hạng
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Hạng cũ | Bảng hiện tại trừ đi XP của bài vừa xong | Không phải tải bảng lúc mở bài, và bạn khác học thêm cùng lúc cũng không làm sai |
+| Bằng XP | Trước bài thì đứng sau bạn đó, sau bài thì đứng trước | Thấy được mình vượt lên |
+| Chưa tải kịp bảng | Bỏ qua màn này | Mạng chậm thì không bắt học sinh chờ một hiệu ứng |
+| Vượt nhiều bạn | Mỗi bạn trượt nhanh hơn, cả đoạn không quá khoảng 3,5 giây | Vượt 14 bạn mà trượt chậm thì phải chờ hơn 6 giây |
+| Chỗ đặt mã | Module mới `web/rank`, chỉ vẽ | Màn học và màn Xếp hạng không được import lẫn nhau |
+| Xuống hạng | Không bao giờ báo | Màn này để vui, không để gây áp lực |

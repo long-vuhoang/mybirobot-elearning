@@ -24,6 +24,7 @@ flowchart TD
   player --> widgets[web/widgets]
   widgets --> pictures[web/pictures]
   screens --> celebrate[web/celebrate]
+  screens --> rank[web/rank]
   shell --> data
   data --> lang[web/lang]
   data --> contracts[contracts]
@@ -48,6 +49,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/data` | Chung | Dữ liệu cho các màn: API, bộ nhớ đệm, lộ trình, chuỗi ngày học, XP, xếp hạng | `contracts`, `scoring`, `web/lang` |
 | `web/pictures` | Riêng | Hình minh họa tra theo tên | Không |
 | `web/celebrate` | Riêng | Âm thanh phản hồi trong bài và pháo giấy | Không |
+| `web/rank` | Riêng | Bảng xếp hạng và hiệu ứng lên hạng, chỉ phần vẽ | `contracts`, `ui` |
 | `web/shell` | Riêng | Thanh trên, nút đổi nền, màn báo tin | `contracts`, `ui`, `web/data`, `web/lang` |
 | `web/widgets` | Riêng | Hình tương tác trong bài lý thuyết, mỗi loại một tệp | `contracts`, `ui`, `web/lang`, `web/pictures` |
 | `web/player` | Riêng | Trình phát bài lý thuyết: máy trạng thái, dải phản hồi, giấy nháp | `contracts`, `ui`, `web/lang`, `web/widgets` |
@@ -55,9 +57,9 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/lab3d` | Riêng | Phòng thực hành 3D: robot trong mô phỏng, trình soạn code, đồ thị vận tốc, chấm sao | `contracts`, `scoring`, `sdk`, `ui`, `web/lang`, `web/pictures` |
 | `web/screens/home` | Riêng | Màn Trang chủ | `contracts`, `ui`, `web/data`, `web/lang`, `web/pictures`, `web/shell` |
 | `web/screens/path` | Riêng | Màn Lộ trình | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/pictures`, `web/shell` |
-| `web/screens/lesson` | Riêng | Màn học: tra loại bài ra màn tương ứng, nối trình phát với dữ liệu | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lab2d`, `web/lab3d`, `web/lang`, `web/pictures`, `web/player`, `web/shell` |
+| `web/screens/lesson` | Riêng | Màn học: tra loại bài ra màn tương ứng, nối trình phát với dữ liệu | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lab2d`, `web/lab3d`, `web/lang`, `web/pictures`, `web/player`, `web/rank`, `web/shell` |
 | `web/screens/account` | Riêng | Màn Tài khoản và cài đặt | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang` |
-| `web/screens/rank` | Riêng | Màn Xếp hạng trong lớp | `contracts`, `ui`, `web/data`, `web/lang`, `web/shell` |
+| `web/screens/rank` | Riêng | Màn Xếp hạng trong lớp | `contracts`, `web/data`, `web/lang`, `web/rank`, `web/shell` |
 | `web/screens/login` | Riêng | Màn Đăng nhập | `ui`, `web/data`, `web/lang`, `web/pictures` |
 | `web/app` | Riêng | Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn | `ui`, `web/data`, `web/lang`, `web/screens/account`, `web/screens/home`, `web/screens/lesson`, `web/screens/login`, `web/screens/path`, `web/screens/rank`, `web/shell` |
 | `api` | Riêng | Máy chủ API. Mới có lược đồ cơ sở dữ liệu | Không |
@@ -118,6 +120,7 @@ Quên một mắt xích thì máy báo: thiếu hình trong bảng đăng ký ho
 - **`web/lab3d` chỉ được `import()` từ `players.tsx`.** Import thường thì mọi trang phải tải three.js và SDK.
 - **Dọn khung 3D bằng `useLayoutEffect`.** Dọn bằng `useEffect` thì `OrbitControls` giữ lại cả màn cũ sau mỗi lần đổi bài. Kiểm tra bằng `node apps/web/tests/memory.ts`.
 - **Nút thoát đặt thêm một mốc trong lịch sử trình duyệt.** Nhờ vậy nút Quay lại mới hỏi được. Chuyển trang từ trong bài bằng cách khác thì xem lại `ExitButton.tsx`.
+- **Biến CSS `--at` đã được đăng ký bằng `@property` trong `entry.css`.** Đăng ký có hiệu lực cho cả trang và biến này không kế thừa, nên nơi khác đặt trùng tên thì luôn ra 0.
 - **Màn tải phải cao hơn mọi lớp của Blockly** (tới 99999), nếu không cột khối nổi lên trên.
 - **Âm lượng của Web Audio mặc định mở hết.** Không đặt `gain.value` về gần 0 trước thì mỗi tiếng lẫn một tiếng lách tách.
 - **`three` ghim ở 0.180.0** bằng `overrides` trong `package.json`.

@@ -4,20 +4,22 @@ import { useState } from 'react';
 import { Button, Icon } from 'ui';
 import { Redirect, useLocation } from 'wouter';
 import { useHistoryState } from 'wouter/use-browser-location';
-import { findLesson, firstStreakToday, useCourse, useMe, useVoice } from '../../data/index.ts';
+import { findLesson, firstStreakToday, useCourse, useMe, useRank, useVoice } from '../../data/index.ts';
+import { climbOf } from '../../rank/index.ts';
 import { LoadFailed } from '../../shell/index.ts';
+import { ClimbRoom } from './ClimbRoom.tsx';
 import { FinishFrame } from './FinishFrame.tsx';
 import { StreakRoom } from './StreakRoom.tsx';
 import { TEXT } from './text.ts';
 import { useCountUp } from './useCountUp.ts';
 
 /** Đi theo lịch sử trình duyệt nên tải lại trang vẫn còn. gained: XP thật vừa được cộng. first: lần đầu xong bài, Lộ trình sẽ cho sao rơi. */
-export interface FinishState { gained: number; first: boolean; /** Đang ở màn chuỗi ngày, ngay sau màn XP. */ streak?: boolean }
+export interface FinishState { gained: number; first: boolean; /** Đang ở màn nào sau màn XP. */ after?: 'streak' | 'climb' }
 /** Bài thực hành được tới 60 XP. Số lớn thì đếm nhanh hơn để không phải chờ lâu. */
 const LONGEST_MS = 1800, stepFor = (gained: number): number => Math.max(30, Math.min(70, LONGEST_MS / gained));
 
 export function Finish({ id, level }: { id: string; level: Level }) {
-  const [, navigate] = useLocation(), username = useMe().data?.username ?? '', state = useHistoryState() as Partial<FinishState> | null, { data, failed, retry } = useCourse(level);
+  const [, navigate] = useLocation(), username = useMe().data?.username ?? '', state = useHistoryState() as Partial<FinishState> | null, { data, failed, retry } = useCourse(level), rank = useRank();
   if (failed) return <LoadFailed retry={retry} />;
   if (!data) return null;
   const lesson = findLesson(data.course, id)?.lesson;
@@ -25,9 +27,17 @@ export function Finish({ id, level }: { id: string; level: Level }) {
   if (!lesson || state?.gained === undefined) return <Redirect to="/lo-trinh" replace />;
   const { gained, first = false } = state, { streak } = data.progress, kid = level === 'lop5';
   const toPath = (): void => navigate('/lo-trinh', { replace: true, state: { finished: id, first } });
-  if (state.streak) return <StreakRoom streak={streak} kid={kid} onward={toPath} />;
-  // Bài đầu tiên trong ngày làm chuỗi dài thêm thì xem chuỗi đã rồi mới về.
-  const onward = (): void => { if (streak.today && firstStreakToday(username)) navigate(`/hoc/${id}/xong`, { replace: true, state: { gained, first, streak: true } satisfies FinishState }); else toPath(); };
+  const show = (after: FinishState['after']): void => navigate(`/hoc/${id}/xong`, { replace: true, state: { gained, first, after } satisfies FinishState });
+  // Bảng còn nhớ từ trước bài học thì chưa có XP vừa cộng, nên chỉ dùng bảng tải sau khi vào màn này. Chưa tải kịp thì bỏ qua, không bắt chờ.
+  const climb = rank.isFetchedAfterMount && rank.data ? climbOf(rank.data.rows, gained) : null, toClimb = (): void => { if (climb) show('climb'); else toPath(); };
+  if (state.after === 'streak') return <StreakRoom streak={streak} kid={kid} onward={toClimb} />;
+  if (state.after === 'climb') {
+    if (climb) return <ClimbRoom climb={climb} kid={kid} onward={toPath} />;
+    // Tải lại trang ở đây thì chờ bảng một chút.
+    return rank.isFetching ? null : <Redirect to="/lo-trinh" replace state={{ finished: id, first }} />;
+  }
+  // Bài đầu tiên trong ngày làm chuỗi dài thêm thì xem chuỗi trước.
+  const onward = (): void => { if (streak.today && firstStreakToday(username)) show('streak'); else toClimb(); };
   return <FinishRoom picture={lesson.picture} title={lesson.title} kid={kid} gained={gained} first={first} onward={onward} />;
 }
 

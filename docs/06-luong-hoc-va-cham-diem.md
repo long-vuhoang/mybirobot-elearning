@@ -101,6 +101,8 @@ Máy chủ tính XP chính thức, như điểm. Số trình duyệt tính chỉ
 - Bằng XP thì cùng hạng, hạng sau nhảy cách: 1, 2, 2, 4.
 - Tuần này chưa có XP thì chưa có hạng.
 - Lớp 5 cũng thấy. Bạn khác chỉ hiện dạng "Hà My".
+- Hạng cũ ở màn lên hạng tính từ bảng hiện tại trừ đi XP của bài vừa xong, không phải bảng lúc mở bài. Vì vậy màn này chỉ nói về phần học sinh vừa làm được.
+- Không bao giờ báo xuống hạng.
 
 ## Sao của bài thực hành
 

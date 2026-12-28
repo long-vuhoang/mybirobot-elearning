@@ -2,9 +2,9 @@
 
 Cập nhật: 2026-12-28, cuối phiên. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Đang chờ: chủ dự án thử T7** trên nhánh `viec/t7-xep-hang`. Duyệt xong thì gộp vào `dev`.
+**Đang chờ: chủ dự án thử T8** trên nhánh `viec/t8-len-hang`. Duyệt xong thì gộp vào `dev`.
 
-**Việc tiếp theo: ticket T8, hiệu ứng lên hạng.** Cần so hạng trước và sau bài học. `useRank` hiện chỉ có hạng lúc này, nên phải lấy thêm một lần lúc mở bài. Các màn không được import lẫn nhau, nên phần vẽ bảng dùng chung phải có chỗ đặt riêng.
+**Việc tiếp theo:** hết ticket trải nghiệm bài học, trừ T9 chủ dự án bảo để sau. Tiếp theo là giai đoạn 4, dựng máy chủ. Trước đó phải xong mục 3 bên dưới, và cần chủ dự án trả lời về gói `grading`.
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -56,8 +56,8 @@ Chủ dự án yêu cầu ngày 2026-12-28, theo mẫu Brilliant. Làm lần lư
 | F9. Học lại thành Ôn lại | Đổi chữ ở mọi nút và câu nhắc | `web/screens/home`, `web/screens/path`, `web/screens/lesson` | Xong, đã duyệt |
 | T5. Màn kết thúc bài | XP chạy lên, rồi một câu cổ vũ ngẫu nhiên. Dùng cho cả bài lý thuyết và thực hành. Ôn lại thì báo đã có XP | `web/screens/lesson`, `web/app` | Xong, đã duyệt |
 | T6. Màn chuỗi ngày | Bài đầu tiên trong ngày: hiện chuỗi tăng 1 và các ngày trong tuần | `web/screens/lesson`, `web/data` | Xong, đã duyệt |
-| T7. Bảng xếp hạng | Màn xem hạng theo XP | `contracts`, `web/data`, `api`, `rules`, `web/app`, `web/shell`, module mới `web/screens/rank` | Xong mã, chờ duyệt. Nhánh `viec/t7-xep-hang`. Bạn cùng lớp là dữ liệu giả ở `web/data/rank.ts`, bỏ khi có máy chủ |
-| T8. Hiệu ứng lên hạng | Sau màn kết thúc bài, nếu lên hạng: khung nhìn lia theo tên học sinh đi lên | `web/screens/rank`, `web/screens/lesson` | Sau T7 |
+| T7. Bảng xếp hạng | Màn xem hạng theo XP | `contracts`, `web/data`, `api`, `rules`, `web/app`, `web/shell`, module mới `web/screens/rank` | Xong, đã duyệt. Bạn cùng lớp là dữ liệu giả ở `web/data/rank.ts`, bỏ khi có máy chủ |
+| T8. Hiệu ứng lên hạng | Sau màn kết thúc bài, nếu lên hạng: khung nhìn lia theo tên học sinh đi lên | `web/rank` mới, `web/screens/rank`, `web/screens/lesson`, `web/celebrate`, `rules` | Xong mã, chờ duyệt. Nhánh `viec/t8-len-hang` |
 | T9. Tài khoản admin | Tài khoản riêng, mở khóa mọi bài | `contracts`, `web/data`, `web/screens/login`, `api` | Chủ dự án bảo để sau |
 
 Công thức XP ở `docs/06`, cách xếp hạng ở `docs/01`. Từ T4 trở đi có giao diện, nên gửi ảnh hoặc cho chủ dự án thử ở http://localhost:4173 trước khi gộp.
@@ -157,4 +157,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 134, `npm run test:build` đạt 179, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 140, `npm run test:build` đạt 182, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

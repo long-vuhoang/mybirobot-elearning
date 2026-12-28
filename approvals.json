@@ -241,5 +241,19 @@
     "reason": "T7: bảng xếp hạng trong lớp theo XP của tuần, module mới web/screens/rank, và ghi màn chuỗi ngày vào tài liệu",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/t8-len-hang",
+    "modules": [
+      "web/rank",
+      "web/screens/rank",
+      "web/screens/lesson",
+      "web/data",
+      "web/celebrate",
+      "rules"
+    ],
+    "reason": "T8: hiệu ứng lên hạng sau bài học, tách phần vẽ bảng xếp hạng ra module mới web/rank",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]

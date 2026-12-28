@@ -1,4 +1,4 @@
-/** Khung chung của màn kết thúc, màn cần làm lại và màn chuỗi ngày: hình trên bệ, tiêu đề, nội dung, nút ở đáy. */
+/** Khung chung của màn kết thúc, cần làm lại, chuỗi ngày và lên hạng: hình trên bệ nếu có, tiêu đề, nội dung, nút ở đáy. */
 import type { ReactNode } from 'react';
 import { pictureUrl } from '../../pictures/index.ts';
 import './finish.css';
@@ -7,7 +7,7 @@ export function FinishFrame({ picture, art, title, label, kid, actions, children
   return (
     <main className="finish" data-kid={kid || undefined}>
       <div className="finish-body scalable">
-        <div className="finish-art">{picture ? <img src={pictureUrl(picture)} alt="" /> : art}<i aria-hidden="true" /></div>
+        {(picture || art) && <div className="finish-art">{picture ? <img src={pictureUrl(picture)} alt="" /> : art}<i aria-hidden="true" /></div>}
         <h1 aria-label={label}>{title}</h1>
         {children}
       </div>

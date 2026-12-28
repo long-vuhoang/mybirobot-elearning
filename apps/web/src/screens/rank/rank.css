@@ -1,16 +1,4 @@
 .rank { max-width: 640px; margin: 0 auto; padding: 32px 24px 48px; }
 .rank h1 + p { margin-top: 6px; }
 .rank-hint { margin-top: 16px; padding: 12px 18px; border-radius: 16px; background: var(--brand-tint); }
-.rank-list { margin: 20px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.rank-list li { min-height: 58px; padding: 8px 20px 8px 12px; display: flex; align-items: center; gap: 14px; border: 2px solid var(--line); border-radius: 18px; background: var(--surface); }
-.rank-list strong { flex: 1; min-width: 0; font-weight: 600; }
-.rank-list small { font-size: 14px; font-weight: 400; color: var(--text-muted); }
-.rank-no { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; font-weight: 700; color: var(--text-muted); }
-.rank-list [data-rank="1"] .rank-no { background: var(--star); color: var(--on-force); }
-.rank-list [data-rank="2"] .rank-no { background: var(--star-later); color: var(--text); }
-.rank-list [data-rank="3"] .rank-no { background: var(--star-now); color: var(--on-force); }
-.rank-xp { flex: none; display: flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.rank-xp svg { color: var(--xp); }
-/* Dòng của mình dính lại ở mép trên hoặc mép dưới khi cuộn qua. Mép trên chừa chỗ cho thanh trên cao 64. Bóng màu nền che chữ của dòng đang trôi qua bên dưới, vừa bằng khoảng cách giữa hai dòng. */
-.rank-list [data-me] { position: sticky; top: 72px; bottom: 8px; z-index: 1; border-color: var(--brand); background: var(--brand-tint); box-shadow: 0 8px 0 var(--bg), 0 -8px 0 var(--bg); }
 @media (max-width: 720px) { .rank { padding: 24px 14px 32px; } }

@@ -162,6 +162,11 @@ Hiện sau màn kết thúc của bài đầu tiên trong ngày làm chuỗi dà
 ### Xếp hạng
 Một cột rộng 640 px: "Xếp hạng lớp 8A", một dòng nói cách tính, rồi cả lớp từ cao xuống thấp. Ba hạng đầu có vòng tròn màu. Dòng của học sinh đang xem có viền `--brand`, và dính lại ở mép màn khi cuộn qua. Ai chưa có XP tuần này thì không có hạng, chỉ có dấu gạch.
 
+### Màn lên hạng
+Hiện sau màn XP, và sau màn chuỗi ngày nếu có, khi bài vừa rồi đưa học sinh vượt lên trong lớp. Cùng khung với màn kết thúc nhưng không có hình: "Lên hạng 5!", một dòng nói hạng cũ, rồi một đoạn của bảng xếp hạng.
+- Dòng của mình đứng ở chỗ cũ 0,8 giây rồi trượt lên từng bậc, khung nhìn lia theo. Mỗi bạn vượt qua là một tiếng vút cao dần, tới nơi thì có tiếng chuông. Cả đoạn không quá khoảng 3,5 giây.
+- Không vượt ai thì không có màn này.
+
 ### Tài khoản
 Tab Tài khoản: họ tên, lớp, trường, tên đăng nhập (chỉ xem), đổi mật khẩu, đăng xuất. Tab Màn hình học: nền, cỡ chữ, chuyển động, âm thanh.
 
@@ -212,6 +217,5 @@ Ghép từ thành phần ở trên, gửi ảnh để duyệt trước khi làm 
 - Kết quả ôn chương: điểm chương. Lớp 5 chỉ thấy nhận xét.
 - Phần nhập ngưỡng và phần viết kết luận của bài kiểm định, cho sao 2 và sao 3.
 - Con lắc điều khiển bằng tay, viết PD cho con lắc.
-- Hiệu ứng lên hạng: ticket T8 trong `STATUS.md`, theo mẫu Brilliant chủ dự án gửi.
 - Đổi mật khẩu lần đầu, lỗi tải trang, trình duyệt không hỗ trợ.
 - Toàn bộ phần giáo viên và quản trị.

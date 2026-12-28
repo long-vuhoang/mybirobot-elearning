@@ -65,6 +65,12 @@ export const SOUNDS = {
     tone(context, start, 1450 * pitch, 1150 * pitch, 0.09, 0.04, 'triangle');
     tone(context, start, 520 * pitch, 430 * pitch, 0.05, 0.03);
   },
+  /** Vượt qua một bạn trên bảng xếp hạng: tiếng vút ngắn đi lên, bạn sau cao hơn bạn trước. */
+  pass(context, start, nth) {
+    const pitch = 1.06 ** Math.min(nth, 12);
+    tone(context, start, 392 * pitch, 587 * pitch, 0.11, 0.12, 'triangle', 0.01);
+    noise(context, start, 'bandpass', 900 * pitch, 2200 * pitch, 1.2, 0.05, 0.11, 0.03);
+  },
 } satisfies Record<string, Draw>;
 
 let audio: AudioContext | undefined;
@@ -85,3 +91,5 @@ export const chime = (): void => play('chime');
 export const popSound = (): void => play('pop');
 /** Quân domino thứ nth. */
 export const dominoSound = (nth: number): void => play('domino', nth);
+/** Vượt qua bạn thứ nth. */
+export const passSound = (nth: number): void => play('pass', nth);

@@ -1,0 +1,20 @@
+.rank-list { margin: 20px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.rank-row { min-height: 58px; padding: 8px 20px 8px 12px; display: flex; align-items: center; gap: 14px; border: 2px solid var(--line); border-radius: 18px; background: var(--surface); text-align: left; }
+.rank-row strong { flex: 1; min-width: 0; font-weight: 600; }
+.rank-row small { font-size: 14px; font-weight: 400; color: var(--text-muted); }
+.rank-no { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; font-weight: 700; color: var(--text-muted); }
+[data-rank="1"] > .rank-no { background: var(--star); color: var(--on-force); }
+[data-rank="2"] > .rank-no { background: var(--star-later); color: var(--text); }
+[data-rank="3"] > .rank-no { background: var(--star-now); color: var(--on-force); }
+.rank-xp { flex: none; display: flex; align-items: center; gap: 6px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rank-xp svg { color: var(--xp); }
+.rank-row[data-me] { z-index: 1; border-color: var(--brand); background: var(--brand-tint); }
+/* Dòng của mình dính lại ở mép trên hoặc mép dưới khi cuộn qua. Mép trên chừa chỗ cho thanh trên cao 64. Bóng màu nền che chữ của dòng đang trôi qua bên dưới, vừa bằng khoảng cách giữa hai dòng. */
+.rank-list [data-me] { position: sticky; top: 72px; bottom: 8px; box-shadow: 0 8px 0 var(--bg), 0 -8px 0 var(--bg); }
+
+/* Lên hạng: khung cao vài dòng, dòng của mình luôn ở giữa trừ khi tới đầu hoặc cuối bảng. Mỗi dòng cao 58, cách nhau 8. */
+.climb { --pitch: 66px; --view: calc(5 * var(--pitch)); width: 100%; height: min(var(--view), calc(var(--rows) * var(--pitch))); overflow: hidden; -webkit-mask-image: linear-gradient(transparent, black 12%, black 88%, transparent); mask-image: linear-gradient(transparent, black 12%, black 88%, transparent); }
+.climb-track { position: relative; height: 100%; transform: translateY(clamp(min(0px, calc(var(--view) - var(--rows) * var(--pitch))), calc(var(--view) / 2 - var(--pitch) / 2 - var(--climb-at) * var(--pitch)), 0px)); transition: transform var(--step) ease-out; }
+.climb .rank-row { position: absolute; inset: 4px 14px auto; height: 58px; transform: translateY(calc(var(--row) * var(--pitch))); transition: transform var(--step) ease-out; }
+.climb .rank-row[data-me] { box-shadow: 0 0 14px color-mix(in srgb, var(--brand) 45%, transparent); }
+@media (max-height: 760px) { .climb { --view: calc(3 * var(--pitch)); } }

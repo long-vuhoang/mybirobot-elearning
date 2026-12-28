@@ -203,15 +203,17 @@ describe('màn kết thúc', { concurrency: 3 }, () => {
     await page.reload();
     await today.waitFor();
     await button(page, 'Tiếp tục').click();
+    await page.locator('.climb, .path').first().waitFor();
+    if (await page.locator('.climb').count()) await button(page, 'Tiếp tục').click();
     await page.waitForURL('**/lo-trinh');
-    await page.evaluate(() => { history.pushState({ gained: 10, first: false }, '', '/hoc/thcs.c2.b2/xong'); });
+    await page.evaluate(() => { history.pushState({ gained: 0, first: false }, '', '/hoc/thcs.c2.b2/xong'); });
     await button(page, 'Tiếp tục').click();
     await page.waitForURL('**/lo-trinh');
     await page.context().close();
   });
   test('màn chuỗi ngày: nút nằm trong màn, không tràn ngang, axe không báo lỗi', async () => {
     for (const theme of ['dark', 'light'] as const) {
-      const page = await finish({ gained: 10, first: true, streak: true }, 'hamy.8a', theme, { width: 1366, height: 650 });
+      const page = await finish({ gained: 10, first: true, after: 'streak' }, 'hamy.8a', theme, { width: 1366, height: 650 });
       await page.locator('.finish-flame[data-lit]').waitFor();
       await page.waitForTimeout(700);
       assert.deepEqual(await seriousIssues(page), []);
@@ -220,6 +222,62 @@ describe('màn kết thúc', { concurrency: 3 }, () => {
         await page.setViewportSize({ width, height });
         const box = (await button(page, 'Tiếp tục').boundingBox())!;
         assert.ok(box.y + box.height <= height && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('.finish-week')!.getBoundingClientRect().right <= innerWidth), `${width} × ${height}, cỡ ${size}`);
+      }
+      await page.context().close();
+    }
+  });
+  /** Tuần này được xp, trong đó gained là của bài vừa xong. */
+  const climb = async (xp: number, gained: number, theme: 'dark' | 'light' = 'dark', motion: 'reduce' | 'no-preference' = 'no-preference', extra: object = {}): Promise<Page> => {
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }), page = await open('/', 'hamy.8a', theme, { viewport: { width: 1366, height: 650 }, reducedMotion: motion }, { ...before('thcs.c2.b3', 0), xp: { [today]: xp } });
+    await page.evaluate((state) => { history.pushState(state, '', '/hoc/thcs.c2.b2/xong'); }, { gained, first: true, ...extra });
+    await page.locator('.finish').waitFor();
+    return page;
+  };
+  test('lên hạng: dòng của mình trượt từng bậc từ hạng cũ tới hạng thật, khung nhìn luôn giữ nó trong tầm mắt', async () => {
+    const page = await climb(230, 180);
+    // Bảng xếp hạng tải xong trong lúc XP còn đang chạy.
+    await page.waitForTimeout(500);
+    const seen = await page.evaluate(async () => {
+      const rows: { rank: number; xp: number; inside: boolean }[] = [], frame = (): Promise<number> => new Promise(requestAnimationFrame), began = performance.now();
+      [...document.querySelectorAll('button')].find((b) => b.textContent === 'Tiếp tục')!.click();
+      while (performance.now() - began < 5500) {
+        const mine = document.querySelector('.climb [data-me]');
+        if (mine) { const box = mine.getBoundingClientRect(), view = document.querySelector('.climb')!.getBoundingClientRect(); rows.push({ rank: Number(mine.getAttribute('data-rank')), xp: Number(mine.querySelector('.rank-xp')!.childNodes[0]!.textContent), inside: box.top >= view.top - 1 && box.bottom <= view.bottom + 1 }); }
+        await frame();
+      }
+      return { ranks: [...new Set(rows.map(({ rank }) => rank))], xps: [...new Set(rows.map(({ xp }) => xp))], inside: rows.every(({ inside }) => inside) };
+    });
+    assert.ok(seen.ranks.length > 5, `chỉ thấy ${seen.ranks}`);
+    assert.deepEqual(seen.ranks, [...seen.ranks].sort((a, b) => b - a), 'hạng chỉ đi lên');
+    assert.deepEqual([seen.ranks.at(-1), seen.xps[0], seen.xps.at(-1), seen.inside], [1, 50, 230, true]);
+    await page.getByRole('heading', { name: 'Lên hạng 1!' }).waitFor();
+    await button(page, 'Tiếp tục').click();
+    await page.waitForURL('**/lo-trinh');
+    await page.context().close();
+  });
+  test('không vượt ai thì về thẳng Lộ trình; Bớt chuyển động thì hiện ngay hạng mới; tải lại vẫn còn', async () => {
+    const same = await climb(900, 10);
+    await same.waitForTimeout(500);
+    await button(same, 'Tiếp tục').click();
+    await same.waitForURL('**/lo-trinh');
+    assert.equal(await same.locator('.climb').count(), 0);
+    await same.context().close();
+    const still = await climb(230, 180, 'dark', 'reduce', { after: 'climb' });
+    await still.locator('.climb [data-me][data-rank="1"]').waitFor();
+    await still.reload();
+    await still.getByRole('heading', { name: 'Lên hạng 1!' }).waitFor();
+    await still.context().close();
+  });
+  test('màn lên hạng: nút nằm trong màn, không tràn ngang, axe không báo lỗi', async () => {
+    for (const theme of ['dark', 'light'] as const) {
+      const page = await climb(230, 180, theme, 'reduce', { after: 'climb' });
+      await page.locator('.climb').waitFor();
+      assert.deepEqual(await seriousIssues(page), []);
+      for (const size of ['normal', 'large']) for (const [width, height] of [[1366, 650], [820, 1180], [390, 700]] as const) {
+        await page.evaluate((text) => { document.documentElement.dataset.text = text; }, size);
+        await page.setViewportSize({ width, height });
+        const box = (await button(page, 'Tiếp tục').boundingBox())!;
+        assert.ok(box.y + box.height <= height && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} × ${height}, cỡ ${size}`);
       }
       await page.context().close();
     }
