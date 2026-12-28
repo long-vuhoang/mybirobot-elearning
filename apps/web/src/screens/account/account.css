@@ -1,0 +1,22 @@
+.account { max-width: 976px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px; }
+.account-tabs { flex: 1 1 240px; max-width: 280px; padding: 16px; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line-strong); border-radius: var(--radius-panel); background: var(--surface); }
+.account-tabs button { min-height: 44px; padding: 8px 16px; border: 0; border-radius: 8px; text-align: left; background: transparent; color: var(--text-muted); }
+.account-tabs [aria-selected="true"] { background: var(--tab-active); color: var(--text); font-weight: 600; }
+.account-panel { flex: 999 1 420px; min-width: 0; max-width: 592px; display: flex; flex-direction: column; gap: 32px; }
+.account-panel section, .account-panel form { display: flex; flex-direction: column; gap: 20px; }
+.account hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line-strong); }
+.account dl { border: 1px solid var(--line-strong); border-radius: var(--radius-panel); background: var(--surface); }
+.account dl > div { padding: 14px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.account dl > div + div { border-top: 1px solid var(--line); }
+.account dt { color: var(--text-muted); }
+.account dd { font-weight: 500; }
+.setting { padding: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; border: 1px solid var(--line-strong); border-radius: var(--radius-panel); background: var(--surface); }
+.setting > div:first-child { flex: 1 1 200px; }
+.setting strong { font-weight: 600; }
+.setting p { margin-top: 2px; }
+.setting [role="group"] { display: flex; gap: 8px; }
+.setting button { min-height: 44px; min-width: 76px; padding: 0 16px; border: 2px solid var(--line-strong); border-radius: var(--radius-pill); background: transparent; font-weight: 500; }
+.setting button[aria-pressed="true"] { border-color: var(--hue); background: var(--hue-tint); }
+@media (max-width: 720px) {
+  .account-tabs { max-width: none; flex-basis: 100%; }
+}

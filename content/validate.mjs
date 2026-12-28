@@ -2,12 +2,11 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sliderOf } from '../packages/contracts/src/slider.ts';
+import { sliderOf, WIDGET_TYPES } from '../packages/contracts/src/slider.ts';
 
 const root = process.argv[2] ?? dirname(fileURLToPath(import.meta.url));
 const errors = [], waiting = [];
 const read = (file) => JSON.parse(readFileSync(join(root, file), 'utf8'));
-const WIDGETS = ['none', 'image', 'armCompare', 'armSlider', 'armAngle', 'formula', 'robotJoint', 'seesaw', 'gears', 'spring', 'lean', 'joint', 'score', 'qline', 'route', 'relation'];
 const RULES = {
   lab2d: ['winsAtLeast', 'meanTorqueAtMost'],
   lab3d: ['sdkChecks', 'goalWithin', 'maxBlocks', 'passesWithGoals', 'passesWithFaults'],
@@ -26,7 +25,7 @@ function checkVoice(level, step, where, fail) {
 function checkStep(step, where, fail) {
   if (!step.title) fail(`${where}: thiếu title.`);
   if (step.title?.length > 140) fail(`${where}: title dài ${step.title.length} ký tự, tối đa 140.`);
-  if (!WIDGETS.includes(step.widget?.type)) fail(`${where}: không có widget "${step.widget?.type}".`);
+  if (!WIDGET_TYPES.includes(step.widget?.type)) fail(`${where}: không có widget "${step.widget?.type}".`);
   if (!step.feedback?.correct || !step.feedback?.wrong) fail(`${where}: cần feedback.correct và feedback.wrong.`);
   if ('choice' in (step.answer ?? {})) {
     if (!(step.options?.length >= 2)) fail(`${where}: câu chọn cần ít nhất 2 lựa chọn.`);

@@ -38,6 +38,7 @@ Cấp học suy ra từ khối lớp trong tài khoản do trường cấp. Họ
 | Một ít pháo giấy khi xong bài | Bung một lần ở Lộ trình, bỏ khi học sinh chọn Bớt chuyển động |
 | Có chuỗi ngày học | Ở thanh trên và Trang chủ, không có trong màn học. Cách tính ở `docs/06` |
 | AI dựng web soạn luôn bài học | Theo khuôn và quy định ở `docs/04` |
+| Sửa gì chỉ chạm vào module đó, lan ra ngoài thì phải được duyệt | `modules.json`, `npm run check:scope`, cách làm ở `CONTRIBUTING.md` |
 | Phần 2D chỉ gồm bài huấn luyện chạy được trên CPU | Không mở rộng 2D thành trò chơi hay mô phỏng khác |
 
 ## Kiến trúc sư đã chọn, kèm lý do
@@ -70,7 +71,7 @@ Chủ dự án chưa nói tới những điểm này. Cứ dựng theo mặc đ�
 | Kết quả trình duyệt và máy chủ khác nhau | Theo máy chủ, báo cho học sinh bằng một câu |
 | Phiên đăng nhập | 8 giờ, hết khi đóng trình duyệt, vì trường dùng máy chung |
 | Thiết bị chính | Laptop và máy tính bảng ngang. Điện thoại xem được, không tối ưu cho khối lệnh 3D |
-| Ngôn ngữ | Chỉ tiếng Việt. Câu chữ gom vào một chỗ để dịch sau |
+| Ngôn ngữ | Chỉ tiếng Việt. Câu chữ gom vào `text.ts` của từng module và `web/lang` để dịch sau |
 
 ## Còn chờ dự án cung cấp
 

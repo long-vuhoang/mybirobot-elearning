@@ -1,6 +1,10 @@
 /** Thanh kéo của từng loại hình. Trình phát bài và bộ kiểm tra nội dung dùng chung. */
 import type { Widget } from './types.ts';
 
+/** Mọi loại hình. Thiếu hoặc thừa một loại thì typecheck báo lỗi. */
+const KINDS: Record<Widget['type'], true> = { none: true, image: true, armCompare: true, armSlider: true, armAngle: true, formula: true, robotJoint: true, seesaw: true, gears: true, spring: true, lean: true, joint: true, score: true, qline: true, route: true, relation: true };
+export const WIDGET_TYPES = Object.keys(KINDS) as Widget['type'][];
+
 export interface SliderRange { from: number; min: number; max: number; step: number }
 
 /** null nếu hình không kéo được. */

@@ -1,11 +1,13 @@
 /** Hàm thuần trên lộ trình, dùng chung cho Trang chủ, Lộ trình và dữ liệu giả. */
 import type { Chapter, Course, LessonKind, LessonRef, Progress } from 'contracts';
 
-/** Loại bài web đã có màn để học. Mỗi giai đoạn dựng xong thì thêm loại của giai đoạn đó. */
-export const BUILT_KINDS: readonly LessonKind[] = ['theory'];
+/** Loại bài web đã có màn để học. Thêm loại vào đây thì phải thêm màn vào screens/lesson/players.tsx. */
+export const BUILT_KINDS = ['theory'] as const satisfies readonly LessonKind[];
+export type BuiltKind = (typeof BUILT_KINDS)[number];
+export const isBuilt = (kind: LessonKind): kind is BuiltKind => (BUILT_KINDS as readonly LessonKind[]).includes(kind);
 
 /** Bản phát hành ẩn cả chương còn bài chưa có nội dung hoặc chưa có màn để học. Bản phát triển và bản duyệt hiện hết. */
-export function visibleCourse(course: Course, showDrafts: boolean, built = BUILT_KINDS): Course {
+export function visibleCourse(course: Course, showDrafts: boolean, built: readonly LessonKind[] = BUILT_KINDS): Course {
   return showDrafts ? course : { ...course, chapters: course.chapters.filter((chapter) => chapter.lessons.every((lesson) => lesson.status === 'ready' && built.includes(lesson.kind))) };
 }
 

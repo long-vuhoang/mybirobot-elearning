@@ -47,7 +47,7 @@ policies/         mỗi policy một thư mục
 tools/            kiểm tra nội dung, quét policy, nhập danh sách lớp
 ```
 
-Quy tắc phụ thuộc, nên kiểm tra bằng lint:
+Quy tắc phụ thuộc, `npm run lint` kiểm tra theo `modules.json`:
 
 - `contracts`, `scoring`, `lab2d` không phụ thuộc gì ngoài chính nó. Không dùng DOM, không dùng Node.
 - `ui` chỉ phụ thuộc `contracts`.
@@ -62,14 +62,13 @@ Khi nâng `@mujoco/mujoco` hoặc `onnxruntime-web`, kết quả mô phỏng có
 
 ## Bên trong web
 
-| Vùng | Trách nhiệm | Không làm |
+Web chia thành module, danh sách và ranh giới nằm ở [ARCHITECTURE.md](../ARCHITECTURE.md). Ba phần sẽ thêm về sau, mỗi phần là một module riêng:
+
+| Phần | Trách nhiệm | Không làm |
 |---|---|---|
-| `routes/` | Một thư mục cho mỗi màn | Tính điểm, gọi thẳng `fetch` |
-| `player/` | Máy trạng thái bài lý thuyết và danh mục hình tương tác | Biết bài cụ thể nào |
-| `labs/lab2d/` | Màn con lắc, điều khiển Worker 2D | Tự viết lại thuật toán học |
-| `labs/lab3d/` | Khối lệnh, trình soạn code, khung 3D, nối SDK | Biết về vật lý |
-| `labs/verify/` | Bảng kiểm định, phát lại | Tự chạy quét trên máy học sinh |
-| `data/` | Gọi API, bộ nhớ đệm, hàng chờ gửi lại khi mất mạng | |
+| Con lắc 2D | Màn con lắc, điều khiển Worker 2D | Tự viết lại thuật toán học |
+| Phòng 3D | Khối lệnh, trình soạn code, khung 3D, nối SDK | Biết về vật lý |
+| Kiểm định | Bảng kiểm định, phát lại | Tự chạy quét trên máy học sinh |
 
 Dữ liệu từ máy chủ dùng một thư viện truy vấn có bộ nhớ đệm. Trạng thái trong một bài dùng reducer thuần, để kiểm thử được mà không cần trình duyệt.
 

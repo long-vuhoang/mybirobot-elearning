@@ -1,17 +1,26 @@
-# MyBiRobot Học: knowledge để dựng web
+# MyBiRobot Học
 
-Bạn là AI được giao dựng web và soạn bài học robot humanoid cho học sinh lớp 5-THCS và THPT. Tài liệu này là kiến trúc đã chốt, không phải mã nguồn của web. Đọc hết phần này trước khi viết dòng code đầu tiên.
+Bạn là AI tiếp tục dựng web và soạn bài học robot humanoid cho học sinh lớp 5, THCS và THPT. Dự án đang làm dở, không bắt đầu lại từ đầu.
+
+## Bắt đầu phiên làm việc
+
+1. Đọc tệp này, rồi [STATUS.md](STATUS.md): đang ở đâu, việc tiếp theo là gì.
+2. Đọc [ARCHITECTURE.md](ARCHITECTURE.md): mã chia module thế nào, thêm thứ gì thì sửa ở đâu.
+3. Đọc [CONTRIBUTING.md](CONTRIBUTING.md): cách làm việc, khi nào phải xin duyệt, chạy kiểm tra gì.
+4. Đọc tệp `docs/` ứng với việc sắp làm, theo bảng bên dưới.
+
+**Ràng buộc quan trọng nhất:** mỗi việc chỉ sửa trong một module. Phải đụng tới module khác hoặc module dùng chung thì dừng lại, xin chủ dự án duyệt trước.
 
 ## Bạn dựng gì
 
-Khung web: đăng nhập, trang chủ, lộ trình, trình phát bài lý thuyết, phòng thực hành 2D , phòng thực hành 3D nối với `mybirobot_sdk`, màn kiểm định policy, bài ôn, tính điểm, tài khoản, và phần cho giáo viên. Chủ dự án cũng giao bạn soạn nội dung bài học, để trong tệp JSON theo khuôn ở `docs/04`.
+Khung web: đăng nhập, trang chủ, lộ trình, trình phát bài lý thuyết, phòng thực hành 2D, phòng thực hành 3D nối với `mybirobot_sdk`, màn kiểm định policy, bài ôn, tính điểm, tài khoản, và phần cho giáo viên. Chủ dự án cũng giao bạn soạn nội dung bài học, để trong tệp JSON theo khuôn ở `docs/04`.
 
 ## Bạn không dựng gì
 
 - Policy. Dự án cung cấp sau. Web chỉ có chỗ cắm.
 - Bài mới trong SDK, điều khiển robot thật, học sinh nộp policy, bảng xếp hạng, XP, thanh toán.
 
-## Thứ tự đọc
+## Tài liệu theo việc
 
 | Tệp | Trả lời câu hỏi |
 |---|---|
@@ -25,7 +34,7 @@ Khung web: đăng nhập, trang chủ, lộ trình, trình phát bài lý thuy�
 | [docs/08-sdk-va-policy.md](docs/08-sdk-va-policy.md) | Nối `mybirobot_sdk`, chấm lại, gói policy |
 | [docs/09-ke-hoach-dung.md](docs/09-ke-hoach-dung.md) | Dựng theo thứ tự nào, xong là khi nào |
 
-`reference/` chứa phần đã chạy thử được, nên dùng lại thay vì viết lại:
+`reference/` có:
 
 | Thư mục | Có gì |
 |---|---|
@@ -38,7 +47,7 @@ Khung web: đăng nhập, trang chủ, lộ trình, trình phát bài lý thuy�
 | `reference/db/schema.sql` | Lược đồ PostgreSQL |
 | `reference/ui/` | `tokens.css`, ảnh 29 màn, hình minh họa, mã nguồn các màn mẫu |
 
-Bạn cần thêm kho `mybirobot_sdk` do dự án đưa riêng. Nó không nằm trong gói này.
+`reference/` là bản gốc lúc bắt đầu dự án, chỉ để đối chiếu. Bản đang dùng nằm ở `packages/`, `content/`, `policies/` và `apps/`. SDK đã có sẵn ở `packages/` và `sdk/`.
 
 ## Luật không được phá
 
@@ -51,14 +60,11 @@ Bạn cần thêm kho `mybirobot_sdk` do dự án đưa riêng. Nó không nằm
 7. Không chấm điểm bằng phần thưởng do học sinh viết. Chấm bằng thước đo riêng.
 8. Lớp 5 không bao giờ thấy điểm số.
 9. Màn học không có gì ngoài bài học: không thông báo, không quảng bá, không số đếm người học, không chuỗi ngày học. Tiếng ting ting khi đúng là phản hồi của bài nên được phép.
-10. Màn nào ghi "chưa có thiết kế" thì ghép từ thành phần có sẵn, gửi ảnh cho người duyệt, được duyệt mới làm tiếp.
+10. Mỗi việc chỉ sửa trong một module. Lan sang module khác, sửa module dùng chung hoặc sửa cổng vào thì phải được chủ dự án duyệt trước, cách làm ở `CONTRIBUTING.md`.
+11. Màn nào ghi "chưa có thiết kế" thì ghép từ thành phần có sẵn, gửi ảnh cho người duyệt, được duyệt mới làm tiếp.
 
 ## Cách làm việc
 
 Làm lần lượt từng giai đoạn trong `docs/09`. Cuối mỗi giai đoạn: chạy hết kiểm thử, chụp ảnh các màn vừa làm ở nền tối và nền sáng, đặt cạnh ảnh trong `reference/ui/man-hinh`, ghi những chỗ khác nhau và lý do. Chỉ báo xong khi mọi tiêu chí của giai đoạn đó đạt.
 
-Gặp chỗ tài liệu không nói tới: chọn cách đơn giản nhất không phá luật ở trên, ghi vào `DECISIONS.md`, rồi làm tiếp. Chỉ dừng lại hỏi khi lựa chọn đó ảnh hưởng tới điểm số, dữ liệu học sinh hoặc hợp đồng dữ liệu.
-
-## Câu lệnh mở đầu cho phiên làm việc đầu tiên
-
-> Đọc `AGENTS.md` và toàn bộ `docs/`. Tóm tắt lại phạm vi, kiến trúc và mười luật bằng lời của bạn trong một trang. Liệt kê những gì bạn còn thiếu để làm giai đoạn 0. Sau đó làm giai đoạn 0 trong `docs/09-ke-hoach-dung.md` và dừng lại báo cáo.
+Gặp chỗ tài liệu không nói tới: chọn cách đơn giản nhất không phá luật ở trên, ghi vào `DECISIONS.md`, rồi làm tiếp. Dừng lại hỏi khi lựa chọn đó ảnh hưởng tới điểm số, dữ liệu học sinh, hợp đồng dữ liệu, hoặc phải sửa ngoài module đang làm.

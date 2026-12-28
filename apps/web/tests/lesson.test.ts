@@ -1,0 +1,167 @@
+/** Học bài lý thuyết. Cần `npm run build` và `npm run build:review` trước. */
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import type { Step } from 'contracts';
+import type { Page } from 'playwright-core';
+import { describe, test } from 'node:test';
+import { LESSONS_DIR, THEORY, before, button, pageOf, seriousIssues, stepsOf, withStage } from './helpers.ts';
+
+const { stage, open, checkQuiet } = withStage();
+
+/** Học trọn một bài. act là cách bấm: chuột, chạm hoặc phím. */
+async function learn(page: Page, steps: Step[], act: { press(name: string): Promise<void>; drag(value: number, step: Step): Promise<void> }): Promise<void> {
+  for (const [i, step] of steps.entries()) {
+    await page.getByRole('heading', { level: 1, name: step.title }).waitFor();
+    assert.equal(await button(page, 'Kiểm tra').isDisabled(), true, `${step.id}: Kiểm tra phải khóa khi chưa trả lời`);
+    if ('min' in step.answer) await act.drag(step.answer.min, step); else await act.press(step.options![step.answer.choice]!);
+    await act.press('Kiểm tra');
+    await page.getByText('Đúng rồi').waitFor();
+    await act.press(i === steps.length - 1 ? 'Hoàn thành bài' : 'Tiếp tục');
+  }
+  await page.waitForURL('**/lo-trinh');
+}
+
+describe('học trọn ba bài mẫu', { concurrency: true }, () => {
+  for (const [id, student] of THEORY) {
+    const steps = stepsOf(id);
+    test(`${id} bằng chuột`, async () => {
+      const page = await open(`/hoc/${id}`, student, 'dark', {}, before(id, 0));
+      await learn(page, steps, {
+        press: (name) => button(page, name).click(),
+        async drag(value) {
+          const slider = page.getByRole('slider'), box = (await slider.boundingBox())!;
+          const [min, max, now] = await slider.evaluate((el: HTMLInputElement) => [+el.min, +el.max, +el.value]) as [number, number, number];
+          const x = (v: number): number => box.x + 16 + ((v - min) / (max - min)) * (box.width - 32), y = box.y + box.height / 2;
+          await page.mouse.move(x(now), y);
+          await page.mouse.down();
+          await page.mouse.move(x(value), y, { steps: 8 });
+          await page.mouse.up();
+        },
+      });
+      const lesson = await page.locator('[data-just-done]').textContent();
+      assert.match(lesson!, /đã xong/);
+      await page.context().close();
+    });
+
+    test(`${id} bằng bàn phím`, async () => {
+      const page = await open(`/hoc/${id}`, student, 'dark', {}, before(id, 0));
+      const tabTo = async (matches: () => Promise<boolean>): Promise<void> => { for (let i = 0; i < 25; i++) { if (await matches()) return; await page.keyboard.press('Tab'); } assert.fail('Tab 25 lần vẫn chưa tới'); };
+      await learn(page, steps, {
+        async press(name) { await tabTo(() => button(page, name).evaluate((el) => el === document.activeElement)); await page.keyboard.press('Enter'); },
+        async drag(value) {
+          const slider = page.getByRole('slider');
+          await tabTo(() => slider.evaluate((el) => el === document.activeElement));
+          for (let i = 0; i < 60 && Number(await slider.inputValue()) !== value; i++) await page.keyboard.press(Number(await slider.inputValue()) < value ? 'ArrowRight' : 'ArrowLeft');
+        },
+      });
+      await page.context().close();
+    });
+
+    test(`${id} bằng cảm ứng trên máy tính bảng`, async () => {
+      const page = await open(`/hoc/${id}`, student, 'light', { hasTouch: true, viewport: { width: 820, height: 1180 } }, before(id, 0));
+      const touch = await page.context().newCDPSession(page);
+      await learn(page, steps, {
+        press: (name) => button(page, name).tap(),
+        async drag(value) {
+          const slider = page.getByRole('slider'), box = (await slider.boundingBox())!;
+          const [min, max, now] = await slider.evaluate((el: HTMLInputElement) => [+el.min, +el.max, +el.value]) as [number, number, number];
+          const at = (v: number) => [{ x: box.x + 16 + ((v - min) / (max - min)) * (box.width - 32), y: box.y + box.height / 2 }];
+          await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(now) });
+          for (let i = 1; i <= 8; i++) await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(now + ((value - now) * i) / 8) });
+          await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        },
+      });
+      await page.context().close();
+    });
+  }
+});
+
+test('sai thì được thử lại, thoát ra vào lại đúng bước đang dở', async () => {
+  const page = await open('/', 'hamy.8a');
+  await page.getByRole('link', { name: 'Học tiếp' }).first().click();
+  await page.getByRole('slider').fill('35');
+  await button(page, 'Kiểm tra').click();
+  await page.getByText('Gần đúng rồi, thử lại nhé').waitFor();
+  await button(page, 'Thử lại').click();
+  assert.equal(await page.getByRole('slider').inputValue(), '35');
+  await page.getByRole('slider').fill('25');
+  await button(page, 'Kiểm tra').click();
+  await button(page, 'Tiếp tục').click();
+  await page.getByRole('link', { name: 'Thoát, tiến độ đã được lưu' }).click();
+  await page.getByText('đang ở bước 4 trên 5').waitFor();
+  await page.reload();
+  await page.getByText('đang ở bước 4 trên 5').waitFor();
+  await page.context().close();
+});
+
+describe('mọi bài lý thuyết: học hết được, laptop 1366 × 650 không phải cuộn, điện thoại không tràn ngang, axe không báo lỗi', { concurrency: 8 }, () => {
+  for (const file of readdirSync(LESSONS_DIR)) {
+    const id = file.replace('.json', ''), student = THEORY.find(([sample]) => sample.split('.')[0] === id.split('.')[0])![1];
+    test(id, async () => {
+      const page = await open(`/hoc/${id}`, student, id.length % 2 || id.endsWith('b2') ? 'light' : 'dark', { viewport: { width: 1366, height: 650 }, reducedMotion: 'reduce' }, before(id, 0)), steps = stepsOf(id);
+      assert.equal(await page.getByRole('button', { name: id.startsWith('thpt') ? 'Mình chưa biết' : 'Em chưa biết', exact: true }).count(), 1);
+      for (const [i, step] of steps.entries()) {
+        await page.getByRole('heading', { level: 1, name: step.title }).waitFor();
+        await page.waitForFunction(() => [...document.querySelectorAll('img')].every((img) => img.complete || getComputedStyle(img).display === 'none'));
+        const hidden = await page.locator('.player-scroll').evaluate((el) => el.scrollHeight - el.clientHeight);
+        assert.ok(hidden <= 0, `bước ${i + 1} khuất ${hidden} px`);
+        assert.deepEqual(await seriousIssues(page), [], `bước ${i + 1}`);
+        await page.setViewportSize({ width: 390, height: 800 });
+        assert.ok(await page.locator('.player-scroll').evaluate((el) => el.scrollWidth <= el.clientWidth), `bước ${i + 1} tràn ngang ở 390 px`);
+        await page.setViewportSize({ width: 1366, height: 650 });
+        if ('min' in step.answer) await page.getByRole('slider').fill(String(step.answer.min)); else await button(page, step.options![step.answer.choice]!).click();
+        await button(page, 'Kiểm tra').click();
+        await page.getByText('Đúng rồi').waitFor();
+        await button(page, i === steps.length - 1 ? 'Hoàn thành bài' : 'Tiếp tục').click();
+      }
+      await page.waitForURL('**/lo-trinh');
+      await page.context().close();
+    });
+  }
+});
+
+test('trả lời đúng thì có tiếng và chuỗi ngày học dài thêm, xong bài có pháo giấy một lần', async () => {
+  const page = await pageOf(stage(), 'hamy.8a');
+  await page.addInitScript(() => { (globalThis as any).notes = 0; const start = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...args) { (globalThis as any).notes++; return start.apply(this, args); }; });
+  const notes = (): Promise<number> => page.evaluate(() => (globalThis as any).notes as number);
+  await page.goto(stage().origin);
+  await page.getByText('Chuỗi 2 ngày').waitFor();
+  await page.getByRole('link', { name: 'Học tiếp' }).first().click();
+  await page.getByRole('slider').fill('35');
+  await button(page, 'Kiểm tra').click();
+  assert.equal(await notes(), 0, 'trả lời sai thì không kêu');
+  await button(page, 'Thử lại').click();
+  await page.getByRole('slider').fill('25');
+  await button(page, 'Kiểm tra').click();
+  assert.ok(await notes() > 0);
+  await button(page, 'Tiếp tục').click();
+  await button(page, '4 N·m').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Tiếp tục').click();
+  await button(page, 'Hông, đá chân trước sau').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Hoàn thành bài').click();
+  await page.locator('.confetti').waitFor({ state: 'attached' });
+  await page.getByRole('link', { name: 'Chuỗi 3 ngày' }).waitFor();
+  await page.locator('.confetti').waitFor({ state: 'detached' });
+  await page.reload();
+  await page.getByRole('link', { name: 'Chuỗi 3 ngày' }).waitFor();
+  assert.equal(await page.locator('.confetti').count(), 0);
+  await page.context().close();
+});
+
+test('tắt âm thanh thì không kêu, bật Bớt chuyển động thì không có pháo giấy', async () => {
+  const page = await open('/tai-khoan', 'hamy.8a');
+  await page.getByRole('tab', { name: 'Màn hình học' }).click();
+  await page.getByRole('group', { name: 'Âm thanh' }).getByRole('button', { name: 'Tắt' }).click();
+  await page.getByRole('group', { name: 'Chuyển động' }).getByRole('button', { name: 'Bớt' }).click();
+  await page.waitForTimeout(200);
+  await page.addInitScript(() => { (globalThis as any).AudioContext = class { constructor() { throw new Error('không được phát tiếng'); } }; (globalThis as any).made = 0; const make = document.createElement.bind(document); document.createElement = ((tag: string, o?: any) => { const el = make(tag, o); if (tag === 'i') (globalThis as any).made++; return el; }) as any; });
+  await page.goto(`${stage().origin}/hoc/thcs.c2.b2`);
+  await page.getByRole('slider').fill('25');
+  await button(page, 'Kiểm tra').click(); await button(page, 'Tiếp tục').click();
+  await button(page, '4 N·m').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Tiếp tục').click();
+  await button(page, 'Hông, đá chân trước sau').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Hoàn thành bài').click();
+  await page.waitForURL('**/lo-trinh');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.confetti').count(), 0);
+  await page.context().close();
+});
+
+checkQuiet();

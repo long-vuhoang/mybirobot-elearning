@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "ask": [
+      "Edit(/*.json)",
+      "Edit(/.claude/**)",
+      "Edit(/.githooks/**)",
+      "Edit(/.github/**)",
+      "Edit(/.gitignore)",
+      "Edit(/.nvmrc)",
+      "Edit(/AGENTS.md)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/NOTICE)",
+      "Edit(/apps/web/content-plugin.ts)",
+      "Edit(/apps/web/index.html)",
+      "Edit(/apps/web/package.json)",
+      "Edit(/apps/web/public/**)",
+      "Edit(/apps/web/src/data/**)",
+      "Edit(/apps/web/src/lang/**)",
+      "Edit(/apps/web/vite.config.ts)",
+      "Edit(/content/nguon-tham-khao.md)",
+      "Edit(/content/validate.mjs)",
+      "Edit(/docs/**)",
+      "Edit(/packages/blockly-bridge/**)",
+      "Edit(/packages/contracts/**)",
+      "Edit(/packages/lab2d/**)",
+      "Edit(/packages/lessons/**)",
+      "Edit(/packages/mybirobot-sdk/**)",
+      "Edit(/packages/scoring/**)",
+      "Edit(/packages/sim-core/**)",
+      "Edit(/packages/ui/**)",
+      "Edit(/packages/viewer-adapter/**)",
+      "Edit(/reference/**)",
+      "Edit(/sdk/**)",
+      "Edit(/tools/**)"
+    ]
+  }
+}

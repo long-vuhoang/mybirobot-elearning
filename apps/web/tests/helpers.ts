@@ -1,10 +1,13 @@
+import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
-import type { Course } from 'contracts';
-import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright-core';
+import { after, before as beforeAll, test } from 'node:test';
+import type { Course, Step, TheoryLesson } from 'contracts';
+import { chromium, type Locator, type Browser, type BrowserContextOptions, type Page } from 'playwright-core';
 import { preview, type PreviewServer } from 'vite';
 
-const CHROME = [process.env['CHROME_PATH'], '/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find((path) => path && existsSync(path));
+const CHROME = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find((path) => path && existsSync(path));
 
 export interface Stage { origin: string; browser: Browser; close(): Promise<void> }
 /** Mở bản dựng sẵn bằng Chrome thật, có CSP như máy chủ thật. */
@@ -33,4 +36,41 @@ export function before(id: string, step: number): object {
   const course = JSON.parse(readFileSync(join(import.meta.dirname, `../../../content/course.${id.split('.')[0]}.json`), 'utf8')) as Course;
   const ids = course.chapters.flatMap((chapter) => chapter.lessons.map((lesson) => lesson.id));
   return { done: Object.fromEntries(ids.slice(0, ids.indexOf(id)).map((done) => [done, null])), steps: { [id]: step } };
+}
+
+export const THEORY: [string, Student][] = [['lop5.c2.b2', 'minhan.5a'], ['thcs.c2.b2', 'hamy.8a'], ['thpt.c1.b1', 'quanghuy.11b']];
+export const LESSONS_DIR = join(import.meta.dirname, '../../../content/lessons');
+export const stepsOf = (id: string): Step[] => (JSON.parse(readFileSync(join(LESSONS_DIR, `${id}.json`), 'utf8')) as TheoryLesson).steps;
+export const button = (page: Page, name: string): Locator => page.getByRole('button', { name, exact: true });
+
+const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+/** Lỗi tiếp cận nghiêm trọng do axe tìm thấy. Nạp axe qua CDP vì CSP của trang chặn script lạ. */
+export async function seriousIssues(page: Page): Promise<string[]> {
+  if (!(await page.evaluate(() => 'axe' in globalThis))) await (await page.context().newCDPSession(page)).send('Runtime.evaluate', { expression: AXE });
+  return page.evaluate(async () => {
+    const { violations } = await (globalThis as any).axe.run();
+    return violations.filter((v: any) => ['serious', 'critical'].includes(v.impact)).map((v: any) => `${v.id}: ${v.nodes.map((n: any) => n.target.join(' ')).slice(0, 4).join(' | ')}`) as string[];
+  });
+}
+
+type PageOptions = Parameters<typeof pageOf> extends [Stage, ...infer Rest] ? Rest : never;
+/** Mở bản duyệt cho cả tệp kiểm thử. Cuối tệp tự kiểm tra không có lỗi trong console và không gọi ra ngoài. */
+export function withStage(): { stage(): Stage; open(path: string, ...options: PageOptions): Promise<Page>; checkQuiet(): void } {
+  let stage: Stage;
+  const errors: string[] = [], outside: string[] = [];
+  beforeAll(async () => { stage = await openStage('dist-duyet'); });
+  after(() => stage?.close());
+  return {
+    stage: () => stage,
+    async open(path, ...options) {
+      const page = await pageOf(stage, ...options);
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+      page.on('request', (request) => { if (new URL(request.url()).origin !== stage.origin) outside.push(request.url()); });
+      await page.goto(stage.origin + path);
+      await page.locator('h1').first().waitFor();
+      return page;
+    },
+    checkQuiet: () => { test('không có lỗi trong console và không gọi ra ngoài', () => { assert.deepEqual(errors, []); assert.deepEqual(outside, []); }); },
+  };
 }

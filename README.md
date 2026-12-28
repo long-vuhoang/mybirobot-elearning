@@ -2,7 +2,12 @@
 
 Web học robot humanoid cho học sinh lớp 5, THCS và THPT. Phạm vi và luật dựng ở [AGENTS.md](AGENTS.md), kiến trúc ở [docs/](docs/).
 
-**Đang ở đâu:** nhánh `dev` có giai đoạn 0 và 1 trong [docs/09](docs/09-ke-hoach-dung.md), đang chờ duyệt. Tiếp theo là giai đoạn 2.
+| Muốn biết | Đọc |
+|---|---|
+| Đang ở đâu, việc tiếp theo | [STATUS.md](STATUS.md) |
+| Mã chia thế nào, thêm thứ gì thì sửa ở đâu | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Cách làm việc, xin duyệt, kiểm tra | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Vì sao chọn như vậy | [DECISIONS.md](DECISIONS.md) |
 
 ## Chạy
 
@@ -32,14 +37,17 @@ Hai lệnh này cần `npm run build:review` trước.
 
 | Lệnh | Việc |
 |---|---|
+| `npm run lint` | Lỗi mã và ranh giới giữa các module |
+| `npm run check:scope` | Thay đổi có nằm gọn trong một module không |
+| `npm run impact -- <module>` | Sửa module này thì nơi nào có thể bị ảnh hưởng |
 | `npm run check:content` | Nội dung bài học đúng khuôn |
 | `npm run content:print` | In toàn bộ bài học kèm đáp án ra `test-results/noi-dung.md` để duyệt câu chữ |
 | `npm run typecheck` | Kiểu dữ liệu |
-| `npm test` | Kiểm thử đơn vị, nội dung, ranh giới giữa các gói |
+| `npm test` | Kiểm thử đơn vị và nội dung |
 | `npm run build`, `npm run build:review`, rồi `npm run test:build` | Không lộ đáp án. Học trọn cả 32 bài lý thuyết, ba bài mẫu thử thêm bằng phím và cảm ứng. Không tràn ngang, đạt kiểm tra tiếp cận |
 | `npm run test:grader` | Chấm lại bài ở máy chủ |
 | `npm run test:sdk` | Toàn bộ kiểm thử của SDK |
-| `npm run ci` | Tất cả các lệnh trên |
+| `npm run ci` | Tất cả các kiểm tra |
 
 Máy chưa có Chrome thì chạy `npx playwright-core install chromium`, rồi đặt `CHROME_PATH` tới tệp `chrome` vừa tải. Thiếu `CHROME_PATH` thì kiểm thử trình duyệt của SDK tự bỏ qua.
 

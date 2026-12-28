@@ -1,0 +1,3 @@
+#!/bin/sh
+# Chặn commit khi sửa lan ra ngoài phạm vi mà chưa được duyệt, hoặc khi lint báo lỗi.
+npm run -s check:scope && npm run -s lint

@@ -1,6 +1,6 @@
 name: CI
 on:
-  push: { branches: [main] }
+  push: { branches: [main, dev] }
   pull_request:
 
 permissions: { contents: read }
@@ -11,9 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
+      - name: Thay đổi nằm trong phạm vi hoặc đã được duyệt
+        if: github.event_name == 'pull_request'
+        run: npm run check:scope -- --base origin/${{ github.base_ref }}
+      - run: npm run lint
       - run: npm run check:content
       - run: npm run typecheck
       - run: npm test

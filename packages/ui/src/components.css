@@ -58,3 +58,19 @@
 .feedback p { margin-top: 2px; font-size: 16px; text-wrap: pretty; }
 .feedback .button { min-width: 180px; }
 @keyframes rise { from { transform: translateY(12px); opacity: 0; } }
+
+/* Lớp dùng ở nhiều màn */
+.muted { color: var(--text-muted); text-wrap: pretty; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.small { font-size: 14px; }
+.form-error { color: var(--retry-text); }
+.card { border: 2px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+.logo { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+.course-progress { display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--text-muted); }
+@keyframes earn { from { transform: scale(.5) rotate(-40deg); opacity: .3; } }
+@media (max-width: 720px) {
+  .wide-only { display: none; }
+  .feedback { padding: 14px 14px 18px; min-height: 0; }
+  .feedback-body { flex-basis: 100%; }
+  .feedback .button { width: 100%; }
+}

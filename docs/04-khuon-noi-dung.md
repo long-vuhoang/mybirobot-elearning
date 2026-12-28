@@ -71,11 +71,11 @@ Ví dụ một bước, lấy từ `reference/content/lessons/thcs.c2.b2.json`:
 | `route` | Đường đi trên lưới, vẽ ra sau khi kiểm tra | cờ, chương trình ứng với từng lựa chọn | Chọn |
 | `relation` | Đồ thị một đại lượng theo một đại lượng | hệ số, số mũ hoặc cơ số, vạch giới hạn | Kéo đại lượng đầu vào |
 
-Phép tính của chín hình cuối nằm ở `apps/web/src/player/widgets/physics.ts`, có kiểm thử. `seesaw` lấy g = 10 m/s². `spring` mô phỏng khớp có quán tính 0,05 kg·m² trong một giây.
+Phép tính của chín hình cuối nằm ở `apps/web/src/widgets/physics.ts`, có kiểm thử. `seesaw` lấy g = 10 m/s². `spring` mô phỏng khớp có quán tính 0,05 kg·m² trong một giây.
 
 `armSlider` lấy g = 10 m/s² để ra số chẵn cho THCS. `armAngle` lấy g = 9,8 m/s². Giữ đúng như vậy, vì câu chữ của bài mẫu dựa vào các số này.
 
-Mỗi hình là một thành phần nhận `params`, `value`, `onChange` và không biết gì về bài học. Thêm hình mới gồm ba việc: thêm kiểu vào `contracts`, viết thành phần, thêm một dòng vào bảng trên. Các bài khác không bị ảnh hưởng.
+Mỗi hình là một thành phần nhận tham số và giá trị, không biết gì về bài học. Thêm hình mới gồm bốn việc: thêm kiểu, schema và thanh kéo vào `contracts` (phải được duyệt), viết một tệp trong `apps/web/src/widgets/`, thêm một dòng vào `registry.tsx` ở đó, và thêm một dòng vào bảng trên. Các bài khác không bị ảnh hưởng.
 
 ## Bài thực hành
 

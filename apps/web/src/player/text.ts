@@ -1,0 +1,15 @@
+import { COMMON, type Voice } from '../lang/index.ts';
+
+export const TEXT = {
+  ...COMMON,
+  dontKnow: (v: Voice) => `${v.Me} chưa biết`,
+  check: 'Kiểm tra',
+  next: 'Tiếp tục',
+  finish: 'Hoàn thành bài',
+  retry: 'Thử lại',
+  feedback: { correct: 'Đúng rồi', guessWrong: 'Chưa phải, nhưng đoán là để học', wrong: 'Gần đúng rồi, thử lại nhé', hint: 'Gợi ý' },
+  openPad: 'Mở giấy nháp',
+  closePad: 'Xóa và cất giấy nháp',
+  pad: 'Giấy nháp',
+  guessNote: 'Cứ đoán thử, câu này không tính điểm.',
+} as const;

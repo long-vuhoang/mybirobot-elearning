@@ -1,5 +1,5 @@
-import { useEffect, useRef, type PointerEvent } from 'react';
-import { TEXT } from '../text.ts';
+import { useCallback, useEffect, useRef, type PointerEvent } from 'react';
+import { TEXT } from './text.ts';
 
 type Stroke = [x: number, y: number][];
 
@@ -7,13 +7,13 @@ type Stroke = [x: number, y: number][];
 export function ScratchPad() {
   const canvas = useRef<HTMLCanvasElement>(null), strokes = useRef<Stroke[]>([]), current = useRef<Stroke | null>(null);
 
-  const draw = (stroke: Stroke, from = 0): void => {
+  const draw = useCallback((stroke: Stroke, from = 0): void => {
     const context = canvas.current?.getContext('2d');
     if (!context) return;
     context.beginPath();
     stroke.slice(Math.max(0, from - 1)).forEach(([x, y], i) => (i ? context.lineTo(x, y) : context.moveTo(x, y)));
     context.stroke();
-  };
+  }, []);
 
   useEffect(() => {
     const element = canvas.current!;
@@ -29,7 +29,7 @@ export function ScratchPad() {
     const observer = new ResizeObserver(fit);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [draw]);
 
   const down = (event: PointerEvent<HTMLCanvasElement>): void => {
     event.currentTarget.setPointerCapture(event.pointerId);

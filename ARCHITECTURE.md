@@ -1,0 +1,105 @@
+# Kiến trúc mã nguồn
+
+Tệp này mô tả mã đang có. Lý do chọn công nghệ và phần máy chủ chưa dựng nằm ở [docs/02](docs/02-kien-truc.md).
+
+## Ý chính
+
+Mã chia thành module. Mỗi module có một việc, một cổng vào, và danh sách module được phép dùng. Tất cả khai báo trong [modules.json](modules.json), và `npm run lint` báo lỗi khi mã không khớp với khai báo đó.
+
+```mermaid
+flowchart TD
+  app[web/app] --> screens[web/screens/*]
+  screens --> shell[web/shell]
+  screens --> data[web/data]
+  lesson[web/screens/lesson] --> player[web/player]
+  lesson --> data
+  app --> lesson
+  player --> widgets[web/widgets]
+  widgets --> pictures[web/pictures]
+  screens --> celebrate[web/celebrate]
+  shell --> data
+  data --> lang[web/lang]
+  data --> contracts[contracts]
+  widgets --> ui[ui]
+  player --> ui
+  grader[grader] --> sdk[sdk]
+```
+
+Mũi tên là "được dùng". Không có đường ngược lại, và các màn không dùng lẫn nhau.
+
+## Bảng module
+
+<!-- bảng module: sinh từ modules.json bằng npm run docs:modules -->
+| Module | Mức | Việc | Được dùng |
+|---|---|---|---|
+| `contracts` | Chung | Hợp đồng dữ liệu: kiểu và schema của nội dung, API, policy | Không |
+| `scoring` | Chung | Công thức điểm và sao | Không |
+| `lab2d` | Chung | Con lắc và Q-learning, kết quả giống nhau trên mọi máy | Không |
+| `ui` | Chung | Màu, phông, nút, thanh trượt, dải phản hồi | Không |
+| `sdk` | Chung | Năm gói mybirobot_sdk và bộ kiểm thử của nó. Không sửa, chỉ ghi vào SDK-CHANGES.md | Không |
+| `web/lang` | Chung | Xưng hô theo cấp, cách viết số, câu dùng ở nhiều phần | `contracts` |
+| `web/data` | Chung | Dữ liệu cho các màn: API, bộ nhớ đệm, lộ trình, chuỗi ngày học | `contracts`, `web/lang` |
+| `web/pictures` | Riêng | Hình minh họa tra theo tên | Không |
+| `web/celebrate` | Riêng | Tiếng ting ting và pháo giấy | Không |
+| `web/shell` | Riêng | Thanh trên, nút đổi nền, màn báo tin | `contracts`, `ui`, `web/data`, `web/lang` |
+| `web/widgets` | Riêng | Hình tương tác trong bài lý thuyết, mỗi loại một tệp | `contracts`, `ui`, `web/lang`, `web/pictures` |
+| `web/player` | Riêng | Trình phát bài lý thuyết: máy trạng thái, dải phản hồi, giấy nháp | `contracts`, `ui`, `web/lang`, `web/widgets` |
+| `web/screens/home` | Riêng | Màn Trang chủ | `contracts`, `ui`, `web/data`, `web/lang`, `web/pictures`, `web/shell` |
+| `web/screens/path` | Riêng | Màn Lộ trình | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/pictures`, `web/shell` |
+| `web/screens/lesson` | Riêng | Màn học: tra loại bài ra màn tương ứng, nối trình phát với dữ liệu | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/player`, `web/shell` |
+| `web/screens/account` | Riêng | Màn Tài khoản và cài đặt | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang` |
+| `web/screens/login` | Riêng | Màn Đăng nhập | `ui`, `web/data`, `web/lang`, `web/pictures` |
+| `web/app` | Riêng | Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn | `ui`, `web/data`, `web/lang`, `web/screens/account`, `web/screens/home`, `web/screens/lesson`, `web/screens/login`, `web/screens/path`, `web/shell` |
+| `api` | Riêng | Máy chủ API. Mới có lược đồ cơ sở dữ liệu | Không |
+| `grader` | Riêng | Máy chấm: chạy lại bài thực hành và tự đo kết quả | `sdk` |
+| `content/lop5` | Riêng | Bài học lớp 5 | Không |
+| `content/thcs` | Riêng | Bài học THCS | Không |
+| `content/thpt` | Riêng | Bài học THPT | Không |
+| `policies` | Riêng | Gói policy do dự án cung cấp | Không |
+| `rules` | Chung | Luật của dự án: cấu hình, công cụ kiểm tra, CI, tài liệu đã chốt, phê duyệt | `contracts`, `sdk` |
+| `notes` | Kèm | Nhật ký và kiểm thử trên trình duyệt, được sửa kèm mọi việc | `contracts`, `rules` |
+<!-- hết bảng module -->
+
+- **Riêng:** sửa thoải mái bên trong. Sửa cổng vào thì phải được duyệt nếu có nơi đang dùng.
+- **Chung:** nhiều nơi dựa vào, sửa là phải được duyệt.
+- **Kèm:** được sửa cùng với mọi việc.
+
+## Bên trong một module web
+
+| Tệp | Việc |
+|---|---|
+| `index.ts` | Cổng vào. Chỉ xuất ra, không có mã xử lý |
+| `text.ts` | Câu chữ của riêng module. Câu dùng ở từ hai module trở lên nằm ở `web/lang` |
+| `<tên>.css` | Kiểu dáng của riêng module. Mỗi lớp CSS có một chủ, màu lấy từ biến của `ui` |
+| `*.test.ts` | Kiểm thử phần tính toán, đặt cạnh mã |
+
+## Dữ liệu đi thế nào
+
+1. `content/` là nguồn bài học. `apps/web/content-plugin.ts` phát phần công khai ở `/content/<mã băm>/`. Ngân hàng ôn chương không bao giờ được phát.
+2. Màn gọi hàm của `web/data`, ví dụ `useCourse`. Màn không gọi `fetch` và không biết dữ liệu là thật hay giả.
+3. `web/data/api.ts` là hợp đồng với máy chủ. `fake.ts` đang đóng vai máy chủ. Giai đoạn 4 viết bản thật theo cùng hợp đồng, các màn không phải sửa.
+4. `web/player` nhận bài học và báo ra ngoài bằng `onAttempt`, `onStep`, `onFinish`. Nó không biết gì về dữ liệu, âm thanh hay đường dẫn. `web/screens/lesson/theory.tsx` nối các phần đó lại.
+5. `web/widgets` nhận tham số và giá trị. Hình không biết mình đang ở bài nào.
+
+## Muốn thêm thứ gì thì sửa ở đâu
+
+| Việc | Sửa | Cần duyệt |
+|---|---|---|
+| Sửa câu chữ, bố cục một màn | Module của màn đó | Không |
+| Sửa một hình đang có | Tệp của hình trong `web/widgets` | Không |
+| Thêm hình mới | Tệp mới và một dòng trong `web/widgets/registry.tsx`; kiểu, schema và `slider.ts` trong `contracts` | `contracts` |
+| Sửa hoặc thêm bài học | `content/<cấp>` | Không |
+| Thêm loại bài có màn riêng, ví dụ con lắc 2D | Module mới, một dòng trong `web/screens/lesson/players.tsx`, thêm loại vào `BUILT_KINDS` ở `web/data` | `rules`, `web/data`, `web/screens/lesson` |
+| Thêm màn mới | Module mới dưới `screens/`, một dòng trong `web/app/App.tsx` | `rules`, `web/app` |
+| Đổi API giả sang thật | `web/data` | `web/data` |
+| Đổi màu, nút, thanh trượt | `ui` | `ui` |
+
+Quên một mắt xích thì máy báo: thiếu hình trong bảng đăng ký hoặc thiếu màn cho một loại bài là lỗi kiểu, còn thiếu khai báo module là lỗi lint.
+
+## Những chỗ dễ sai
+
+- **Hai nơi giữ kích thước hình khi màn thấp.** `player.css` đặt biến `--widget-around`, `--widget-min`, `--image-around`. `widgets.css` đọc các biến đó. Thêm biến mới thì có giá trị mặc định ở nơi đọc.
+- **`sin`, `cos` trong `lab2d` tự viết có chủ đích.** Thay bằng `Math.sin` thì kết quả học khác nhau giữa các trình duyệt.
+- **`three` ghim ở 0.180.0** bằng `overrides` trong `package.json`.
+- **`sdk/packages` và `sdk/node_modules` là liên kết tượng trưng.** Trên Windows cần `git config core.symlinks true`.
+- **Bản phát hành đang trống có chủ đích.** Nó ẩn chương có loại bài chưa dựng màn. Xem giao diện bằng `npm run review`.

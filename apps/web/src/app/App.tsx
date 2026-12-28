@@ -1,0 +1,43 @@
+import { useEffect } from 'react';
+import { Link, Redirect, Route, Switch } from 'wouter';
+import { useMe } from '../data/index.ts';
+import { Account } from '../screens/account/index.ts';
+import { Home } from '../screens/home/index.ts';
+import { Lesson } from '../screens/lesson/index.ts';
+import { Login } from '../screens/login/index.ts';
+import { Path } from '../screens/path/index.ts';
+import { LoadFailed, Notice, TopBar } from '../shell/index.ts';
+import { TEXT } from './text.ts';
+
+/** Nhớ nền vừa dùng để tải lại trang không chớp tối rồi mới sáng. Lựa chọn thật nằm trong tài khoản. */
+const LAST_THEME = 'mybirobot.nen';
+export function applyLastTheme(): void { document.documentElement.dataset.theme = localStorage.getItem(LAST_THEME) === 'light' ? 'light' : 'dark'; }
+
+export function App() {
+  const { data: me, isError, refetch } = useMe(), settings = me?.settings;
+  useEffect(() => {
+    if (!settings) return;
+    Object.assign(document.documentElement.dataset, { theme: settings.theme, text: settings.textSize, motion: settings.motion });
+    localStorage.setItem(LAST_THEME, settings.theme);
+  }, [settings]);
+
+  if (isError) return <LoadFailed retry={() => void refetch()} />;
+  if (me === undefined) return null;
+  if (me === null || !me.class) return <Switch><Route path="/dang-nhap"><Login /></Route><Route><Redirect to="/dang-nhap" replace /></Route></Switch>;
+  const { level } = me.class;
+  return (
+    <Switch>
+      <Route path="/hoc/:id">{({ id }) => <Lesson key={id} id={id} level={level} />}</Route>
+      <Route path="/dang-nhap"><Redirect to="/" replace /></Route>
+      <Route>
+        <TopBar me={me} />
+        <Switch>
+          <Route path="/"><Home me={me} level={level} /></Route>
+          <Route path="/lo-trinh"><Path level={level} /></Route>
+          <Route path="/tai-khoan"><Account me={me} /></Route>
+          <Route><Notice title={TEXT.notFound}><Link href="/" className="button primary">{TEXT.backHome}</Link></Notice></Route>
+        </Switch>
+      </Route>
+    </Switch>
+  );
+}
