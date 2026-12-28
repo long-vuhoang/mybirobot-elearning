@@ -130,6 +130,9 @@ Làm lại không giới hạn, giữ số sao cao nhất. Không trừ sao khi 
 4. Mỗi câu chỉ nhận câu trả lời đầu tiên. Trả lời xong hiện đúng hay sai và lời giải thích, rồi sang câu kế.
 5. Thoát giữa chừng thì lần sau quay lại đúng câu đang dở.
 6. Giữ lần có nhiều câu đúng nhất.
+7. Máy chủ xáo thứ tự lựa chọn riêng cho mỗi lần ôn. Quay lại giữa chừng thì thứ tự vẫn như cũ. Vì vậy không viết lựa chọn kiểu "Cả A và B" hay "Câu trên".
+8. Nộp đủ 8 câu là mở chương sau, không xét điểm. Nộp xong thì chỉ ra những bài vừa trả lời sai để xem lại.
+9. Lớp 5: máy chủ không gửi số câu đúng, chỉ gửi lời nhận xét.
 
 ## Điểm chương
 

@@ -343,5 +343,16 @@
     "reason": "M3b: bắt đổi mật khẩu ở lần đăng nhập đầu, thêm mustChangePassword vào Me và một màn mới",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/o1-on-chuong-may-chu",
+    "modules": [
+      "contracts",
+      "api",
+      "rules"
+    ],
+    "reason": "O1: máy chủ chọn 8 câu ôn chương, xáo lựa chọn, chấm từng câu, tính điểm chương",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]

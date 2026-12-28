@@ -477,3 +477,8 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 |---|---|---|
 | Mở chương sau | Nộp đủ 8 câu là mở, không cần đủ điểm | Chủ dự án chốt ngày 2026-12-29. Điểm chương đã cho thấy học tốt hay chưa |
 | Lớp 5 | Máy chủ không gửi số câu đúng, chỉ gửi lời nhận xét | Chủ dự án chốt ngày 2026-12-29. Có số câu đúng và số sao là tính ra được điểm |
+| Xáo lựa chọn | Tính ra từ mã lần ôn và mã câu, không lưu thứ tự | Quay lại lúc nào cũng ra đúng thứ tự cũ. Cơ sở dữ liệu giữ câu trả lời theo thứ tự gốc nên giáo viên thống kê được |
+| Gửi lại câu trả lời khác | Trả kết quả của lần đầu, không báo lỗi | Mạng chập chờn làm web gửi hai lần. Báo lỗi thì học sinh kẹt giữa bài |
+| Bài yếu | Tính cả câu bỏ qua ở lần đầu | `docs/06` chỉ nói sai và xem gợi ý, nhưng bấm Em chưa biết cũng là chưa biết |
+| Ngân hàng vừa bỏ một câu của lần ôn dở | Xóa lần ôn dở, mở lần mới | Không xét được câu đã bỏ. Giữ lại thì học sinh không bao giờ nộp được |
+| "Em nên xem lại" | Có, chủ dự án duyệt ngày 2026-12-29 | Biết điểm mà không biết sửa ở đâu thì điểm không giúp gì |

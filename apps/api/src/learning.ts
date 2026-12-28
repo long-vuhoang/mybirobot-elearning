@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { type ClassRank, type LessonFinish, type LessonRef, type Progress, type StepAttempt, stepAttemptSchema, type Submission, submissionPayloadSchema, type TheoryLesson, type XpGain } from 'contracts';
 import { type Context, Hono } from 'hono';
-import { attemptXps, levelOfGrade, starXp, stepsToRedo } from 'scoring';
+import { attemptXps, levelOfGrade, REVIEW_QUESTIONS, starXp, stepsToRedo } from 'scoring';
 import { readBody, sessionOf } from './account.ts';
 import type { Content, Track } from './content.ts';
 import type { Sql, Tx } from './db.ts';
@@ -30,10 +30,10 @@ const SAY = {
   letters: 'Bài làm có ký tự không lưu được. Xóa ký tự lạ rồi nộp lại.',
 };
 
-interface Student { user: User; track: Track }
-interface Place extends Student { tx: Tx; opened: Map<string, Opened>; index: number; lesson: LessonRef }
+export interface Student { user: User; track: Track }
+export interface Place extends Student { tx: Tx; opened: Map<string, Opened>; index: number; lesson: LessonRef }
 
-const studentOf = async (c: Context, sql: Sql, content: Content): Promise<Student> => {
+export const studentOf = async (c: Context, sql: Sql, content: Content): Promise<Student> => {
   const { user } = await sessionOf(c, sql);
   if (user.role !== 'student' || user.grade === null) throw new Failure('FORBIDDEN', SAY.studentsOnly);
   // Mật khẩu nhà trường phát được in ra giấy, bạn khác có thể đã thấy.
@@ -55,7 +55,7 @@ async function xpOf(tx: Tx, userId: string): Promise<number> {
   return row!.xp;
 }
 
-async function readProgress(tx: Tx, { user, track }: Student, content: Content): Promise<Progress> {
+export async function readProgress(tx: Tx, { user, track }: Student, content: Content): Promise<Progress> {
   const opened = await openedOf(tx, user.id), next = nextOf(track, opened), steps = (next && content.theory(next.id)?.steps) ?? [];
   const [clock] = await tx<{ today: string }[]>`select to_char(now() at time zone ${VIETNAM}, 'YYYY-MM-DD') as today`;
   const days = await tx<{ day: string }[]>`
@@ -63,11 +63,15 @@ async function readProgress(tx: Tx, { user, track }: Student, content: Content):
       select (answered_at at time zone ${VIETNAM})::date as day from step_attempts where user_id = ${user.id} and correct
       union select (created_at at time zone ${VIETNAM})::date from submissions where user_id = ${user.id}
     ) studied`;
-  return progressOf(track, content.version, { opened, xp: await xpOf(tx, user.id), days: days.map(({ day }) => day), today: clock!.today, attempts: steps.length ? await attemptsOf(tx, user.id, next!.id) : [], steps });
+  const reviews = await tx<{ chapter: string; correct: number }[]>`select chapter_id as chapter, max(correct_count)::int as correct from review_attempts where user_id = ${user.id} and finished_at is not null group by chapter_id`;
+  const grading = await tx<{ lesson: string }[]>`select distinct lesson_id as lesson from submissions where user_id = ${user.id} and status = 'provisional'`;
+  const chapter = next?.kind === 'review' ? track.course.chapters.find(({ lessons }) => lessons.includes(next))?.id : undefined;
+  const [doing] = chapter ? await tx<{ answered: number }[]>`select (select count(*) from jsonb_object_keys(answers))::int as answered from review_attempts where user_id = ${user.id} and chapter_id = ${chapter} and finished_at is null` : [];
+  return progressOf(track, content.version, { reviews: new Map(reviews.map((row) => [row.chapter, row.correct])), grading: new Set(grading.map((row) => row.lesson)), answered: Math.min(doing?.answered ?? 0, REVIEW_QUESTIONS - 1), opened, xp: await xpOf(tx, user.id), days: days.map(({ day }) => day), today: clock!.today, attempts: steps.length ? await attemptsOf(tx, user.id, next!.id) : [], steps });
 }
 
 /** Ghi bài đã xong và mở bài kế tiếp. */
-async function finishLesson({ tx, user, track, index, lesson }: Place): Promise<void> {
+export async function finishLesson({ tx, user, track, index, lesson }: Place): Promise<void> {
   await tx`insert into lesson_progress (user_id, lesson_id, completed_at) values (${user.id}, ${lesson.id}, now())
     on conflict (user_id, lesson_id) do update set completed_at = coalesce(lesson_progress.completed_at, now()), updated_at = now()`;
   const after = track.lessons[index + 1];
@@ -118,20 +122,22 @@ const isMoment = (at: string): boolean => { const year = new Date(at).getUTCFull
 interface SubmissionRow { id: string; lessonId: string; status: Submission['status']; stars: number; before: number; message: string | null; createdAt: Date }
 const submissionOf = ({ id, lessonId, status, stars, before, message, createdAt }: SubmissionRow): Submission => ({ id, lessonId, status, stars, gained: starXp(before, stars), message: message ?? '', createdAt: createdAt.toISOString() });
 
+/** Mọi việc ghi vào một bài: giữ khóa của học sinh để các yêu cầu cùng lúc làm lần lượt, rồi kiểm tra bài có thật và đã mở. */
+export async function withLesson<T>(c: Context, sql: Sql, content: Content, lessonId: string, work: (place: Place) => Promise<T>): Promise<T> {
+  const student = await studentOf(c, sql, content), index = student.track.at.get(lessonId);
+  if (index === undefined) throw new Failure('NOT_FOUND', SAY.noLesson);
+  return sql.begin(async (tx) => {
+    await tx`select pg_advisory_xact_lock(hashtextextended(${`hoc/${student.user.id}`}, 0))`;
+    const opened = await openedOf(tx, student.user.id);
+    if (!isOpen(student.track, opened, index)) throw new Failure('LOCKED', SAY.locked);
+    return work({ ...student, tx, opened, index, lesson: student.track.lessons[index]! });
+  }) as Promise<T>;
+}
+
 export function learningRoutes(sql: Sql, content: Content): Hono {
   const routes = new Hono();
 
-  /** Mọi việc ghi vào một bài: giữ khóa của học sinh để các yêu cầu cùng lúc làm lần lượt, rồi kiểm tra bài có thật và đã mở. */
-  const inLesson = async <T>(c: Context, work: (place: Place) => Promise<T>): Promise<T> => {
-    const student = await studentOf(c, sql, content), index = student.track.at.get(c.req.param('id')!);
-    if (index === undefined) throw new Failure('NOT_FOUND', SAY.noLesson);
-    return sql.begin(async (tx) => {
-      await tx`select pg_advisory_xact_lock(hashtextextended(${`hoc/${student.user.id}`}, 0))`;
-      const opened = await openedOf(tx, student.user.id);
-      if (!isOpen(student.track, opened, index)) throw new Failure('LOCKED', SAY.locked);
-      return work({ ...student, tx, opened, index, lesson: student.track.lessons[index]! });
-    }) as Promise<T>;
-  };
+  const inLesson = <T>(c: Context, work: (place: Place) => Promise<T>): Promise<T> => withLesson(c, sql, content, c.req.param('id')!, work);
   const theoryAt = ({ lesson: { id } }: Place): TheoryLesson => { const lesson = content.theory(id); if (!lesson) throw new Failure('INVALID', SAY.wrongKind); return lesson; };
 
   routes.get('/me/progress', async (c) => {

@@ -4,7 +4,7 @@ Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xo
 
 **Phiên làm việc đang tạm dừng.** Không còn nhánh nào chờ gộp, mọi thứ nằm ở `dev`.
 
-**Việc tiếp theo: chủ dự án duyệt ảnh hai màn ôn chương** ở `test-results/on-chuong`, dựng trên nhánh `viec/on-chuong-thiet-ke`. Duyệt xong mới xin phạm vi để viết mã. Hai câu hỏi về ôn chương đã được trả lời, ghi ở cuối [DECISIONS.md](DECISIONS.md).
+**Việc tiếp theo: chủ dự án duyệt ticket O1** trên nhánh `viec/o1-on-chuong-may-chu`, rồi xin duyệt phạm vi O2: hai màn ôn chương trên web, theo ảnh đã duyệt ở `test-results/on-chuong` (dựng lại bằng `node test-results/on-chuong/chup.ts`, thư mục này không vào Git).
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -25,7 +25,7 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 | 3. Thực hành 3D, phần 2 | Xong, đã duyệt ảnh. Ghép khối cho robot hai chân (1.2, 1.3, 1.4, 1.5, 2.1, 2.4, 2.5) |
 | 3. Thực hành 3D, phần 3 | Xong, đã duyệt ảnh. Robot tay (T1 tới T5), thanh trượt làm khó robot (1.6, 2.7), tải trước robot. Còn thiếu đo trên máy thật |
 | 4. Máy chủ và chấm lại | Xong mã, đã duyệt. Đủ sáu tiêu chí trên máy này. Chưa triển khai lên máy chủ thật |
-| 5. Ôn chương, kiểm định, giáo viên | Đang chờ duyệt ảnh hai màn ôn chương |
+| 5. Ôn chương, kiểm định, giáo viên | Đang làm ôn chương: ảnh đã duyệt, phần máy chủ (O1) xong và chờ duyệt, phần web (O2) chưa làm |
 | 6 | Chưa làm |
 | Nội dung | 69 trên 74 bài. Chưa có người chuyên môn duyệt |
 
@@ -122,7 +122,8 @@ Sau đó làm giai đoạn 5, 6 theo `docs/09`.
 - [ ] Quay hình động cho 71 bài còn lại: `apps/web/tests/demos.ts`. Nên chờ giao diện bài học ổn định.
 - [ ] `check:scope` bỏ qua chính `approvals.json`, nên một nhánh tự thêm phê duyệt mà không bị báo. Sửa ở `tools/modules.ts`, cần duyệt `rules`.
 - [ ] Khung phòng 2D và 3D có phần CSS giống nhau, và màu robot nằm ở `web/lab3d/palette.ts`. Nên đưa vào `ui`, cần duyệt `ui`.
-- [ ] Bộ kiểm tra nội dung chưa bắt câu ôn dễ đoán: đáp án đúng luôn dài nhất, hoặc dồn vào một vị trí. Nên thêm vào `content/validate.mjs` sau khi AI bài học sửa xong ngân hàng, cần duyệt `rules`.
+- [ ] **Sửa ngân hàng câu ôn trước khi cho học sinh thật dùng:** ở 145 trên 240 câu, đáp án đúng là lựa chọn dài nhất, nên cứ chọn câu dài nhất là đúng khoảng 60%. Nặng nhất: `lop5.c5`, `thcs.c5`, `thpt.c3`, `thpt.c4`, `thpt.c5`. Việc của AI bài học. Vị trí đáp án thì máy chủ đã xáo.
+- [ ] Bộ kiểm tra nội dung chưa bắt câu ôn dễ đoán: đáp án đúng luôn dài nhất. Nên thêm vào `content/validate.mjs` sau khi AI bài học sửa xong ngân hàng, cần duyệt `rules`.
 - [ ] Tên thứ trong tuần (CN, T2...) đang nằm ở cả `web/screens/home` và `web/screens/lesson`. Nên đưa vào `web/lang`, cần duyệt module đó.
 - [ ] Khi trình duyệt chặn bộ nhớ trang thì bản duyệt không đăng nhập được, vì API giả lưu ở đó. Hết khi có máy chủ thật.
 
@@ -182,4 +183,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 166, `npm run test:build` đạt 241, `npm run test:server` đạt 17, `npm run test:api` đạt 58, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 167, `npm run test:build` đạt 241, `npm run test:server` đạt 17, `npm run test:api` đạt 80, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

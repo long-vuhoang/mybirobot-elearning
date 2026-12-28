@@ -118,7 +118,12 @@ export type VerifyRule = { rule: 'weakestFound' } | { rule: 'allThresholdsFound'
 // ───────────── Ôn chương ─────────────
 /** Ngân hàng câu hỏi chỉ nằm ở máy chủ. Trình duyệt nhận ReviewQuestion, không nhận đáp án. */
 export interface ReviewLesson extends LessonBase { kind: 'review'; bank: (Step & { lessonId: string })[] }
+/** options đã được máy chủ xáo thứ tự riêng cho lần ôn này. */
 export type ReviewQuestion = Pick<Step, 'id' | 'title' | 'widget' | 'options'>;
+/** Máy chủ trả về sau khi học sinh trả lời. answer là vị trí theo thứ tự lựa chọn đã xáo, giống như lúc gửi lên. */
+export interface ReviewAnswer { questionId: string; answer: number; correct: boolean; explanation: string }
+/** Một lần ôn đang làm. answered chỉ có những câu đã trả lời, nên không lộ đáp án của câu chưa làm. */
+export interface Review { id: string; chapterId: string; questions: ReviewQuestion[]; answered: ReviewAnswer[] }
 
 // ───────────── Gói policy do dự án cung cấp ─────────────
 /** policies/<id>/policy.json. Học sinh không nộp, không sửa, không tải policy lên. */
@@ -148,8 +153,16 @@ export interface Progress {
   streak: Streak;
   /** Tổng XP từ trước tới nay. Không phải điểm học tập nên lớp 5 cũng thấy. */
   xp: number;
-  /** Lớp 5: score luôn là null, web chỉ hiện label. */
-  chapters: Record<string, { correct: number | null; questions: number; stars: number; maxStars: number; score: number | null; label: string }>;
+  /** correct là lần ôn có nhiều câu đúng nhất. Lớp 5: correct và score luôn là null, web chỉ hiện label. */
+  chapters: Record<string, { correct: number | null; questions: number; stars: number; maxStars: number; score: number | null; label: string; /** Còn bài thực hành đang chấm lại nên điểm có thể đổi. */ provisional?: boolean }>;
+}
+/** Trả về khi nộp xong lần ôn. Điểm chương nằm ở progress.chapters. */
+export interface ReviewFinish {
+  /** Số câu đúng của chính lần này. null với lớp 5. */
+  correct: number | null;
+  /** Những bài có câu trả lời sai, theo thứ tự lộ trình. */
+  weakLessons: string[];
+  progress: Progress;
 }
 
 /** Chuỗi ngày học. Một ngày được tính khi có ít nhất một câu trả lời đúng hoặc một bài thực hành đã nộp, theo giờ Việt Nam. */

@@ -153,7 +153,7 @@ create table review_attempts (
   chapter_id text not null,                            -- ví dụ thcs.c2
   content_version text not null,
   question_ids text[] not null check (cardinality(question_ids) = 8),
-  answers jsonb not null default '{}',                 -- { mã câu: { answer, correct } }, mỗi câu ghi một lần
+  answers jsonb not null default '{}',                 -- { mã câu: câu trả lời theo thứ tự lựa chọn gốc }, mỗi câu ghi một lần. Đúng hay sai thì tính lại từ ngân hàng
   correct_count smallint check (correct_count between 0 and 8),
   started_at timestamptz not null default now(),
   finished_at timestamptz,

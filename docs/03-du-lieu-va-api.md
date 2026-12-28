@@ -43,9 +43,9 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `POST /me/lessons/:id/complete` | Học sinh | Học tới cuối bài lý thuyết. Máy chủ xét qua bài bằng `stepsToRedo`, trả `LessonFinish`: đã xong, hoặc danh sách câu phải làm lại |
 | `POST /me/lessons/:id/submissions` | Học sinh | Nộp bài thực hành: `{ payload, stars }` gồm `SubmissionPayload` và số sao tạm. Trả 202 và `Submission` |
 | `GET /me/submissions/:id` | Học sinh | Trạng thái chấm |
-| `POST /me/chapters/:id/reviews` | Học sinh | Bắt đầu ôn hoặc trả về lần ôn đang dở. Trả 8 `ReviewQuestion` |
-| `POST /me/reviews/:id/answers` | Học sinh | Trả lời một câu, chỉ nhận lần đầu. Trả đúng hoặc sai và lời giải thích |
-| `POST /me/reviews/:id/finish` | Học sinh | Chốt, trả điểm chương |
+| `POST /me/chapters/:id/reviews` | Học sinh | Bắt đầu ôn hoặc trả về lần ôn đang dở. Trả `Review`: 8 câu, và kết quả của những câu đã trả lời |
+| `POST /me/reviews/:id/answers` | Học sinh | Nhận `{ questionId, answer }`, trả `ReviewAnswer`: đúng hay sai và lời giải thích. Chỉ nhận lần đầu, gửi lại thì nhận kết quả cũ |
+| `POST /me/reviews/:id/finish` | Học sinh | Nộp khi đủ 8 câu. Trả `ReviewFinish`: số câu đúng, những bài nên xem lại, và tiến độ có điểm chương |
 | `GET /classes/:id/progress` | Giáo viên | Tiến độ và điểm từng em |
 | `GET /classes/:id/submissions?status=needs_teacher` | Giáo viên | Bài cần chấm tay |
 | `POST /submissions/:id/mark` | Giáo viên | Chấm phần viết của bài kiểm định |

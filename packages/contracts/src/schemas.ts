@@ -98,6 +98,8 @@ export const verifyLessonSchema = z.strictObject({
 // ───────────── Ôn chương ─────────────
 export const reviewLessonSchema = z.strictObject({ ...lessonBase, kind: z.literal('review'), bank: z.array(z.strictObject({ ...stepSchema.shape, lessonId: id })) });
 export const reviewQuestionSchema = stepSchema.pick({ id: true, title: true, widget: true, options: true });
+export const reviewAnswerSchema = z.strictObject({ questionId: id, answer: z.number(), correct: z.boolean(), explanation: text });
+export const reviewSchema = z.strictObject({ id, chapterId: id, questions: z.array(reviewQuestionSchema), answered: z.array(reviewAnswerSchema) });
 export const lessonSchema = z.discriminatedUnion('kind', [theoryLessonSchema, lab2dLessonSchema, lab3dLessonSchema, verifyLessonSchema, reviewLessonSchema]);
 
 // ───────────── Gói policy ─────────────
@@ -128,8 +130,9 @@ export const progressSchema = z.strictObject({
   lessons: z.record(z.string(), z.strictObject({ status: lessonStatusSchema, stars: starCount.nullable() })),
   streak: z.strictObject({ days: count, today: z.boolean(), week: z.array(z.boolean()) }),
   xp: count,
-  chapters: z.record(z.string(), z.strictObject({ correct: count.nullable(), questions: count, stars: count, maxStars: count, score: z.number().nullable(), label: text })),
+  chapters: z.record(z.string(), z.strictObject({ correct: count.nullable(), questions: count, stars: count, maxStars: count, score: z.number().nullable(), label: text, provisional: z.boolean().optional() })),
 });
+export const reviewFinishSchema = z.strictObject({ correct: count.nullable(), weakLessons: z.array(id), progress: progressSchema });
 export const stepAttemptSchema = z.strictObject({ stepId: id, answer: z.number().nullable(), correct: z.boolean(), usedHint: z.boolean(), at: text });
 export const xpGainSchema = z.strictObject({ worth: count, gained: count, xp: count });
 export const lessonFinishSchema = z.strictObject({ redo: z.array(id), progress: progressSchema });
@@ -157,6 +160,9 @@ same<typeof widgetSchema, T.Widget>(true);
 same<typeof stepSchema, T.Step>(true);
 same<typeof lessonSchema, T.Lesson>(true);
 same<typeof reviewQuestionSchema, T.ReviewQuestion>(true);
+same<typeof reviewAnswerSchema, T.ReviewAnswer>(true);
+same<typeof reviewSchema, T.Review>(true);
+same<typeof reviewFinishSchema, T.ReviewFinish>(true);
 same<typeof policyPackSchema, T.PolicyPack>(true);
 same<typeof policyVerifySchema, T.PolicyVerify>(true);
 same<typeof roleSchema, T.Role>(true);
