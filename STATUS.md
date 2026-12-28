@@ -34,7 +34,7 @@ Xong khi đạt bốn tiêu chí của giai đoạn 2 trong `docs/09`.
 
 ## Đang chờ chủ dự án
 
-- Duyệt giao diện và nội dung trên nhánh `dev`. Duyệt xong thì tạo nhánh `main` từ `dev`.
+- Duyệt giao diện và nội dung trên nhánh `dev`. Việc xong và đạt kiểm tra thì gộp vào `dev`. Nhánh `main` chỉ tạo khi chủ dự án duyệt bản hoạt động đầy đủ đầu tiên.
 - Người có chuyên môn đọc lại bài học: `npm run content:print`. Nên soát kỹ các bài mô-men, đòn bẩy và "Phần thưởng của robot hai chân", vì nguồn của chúng chỉ đọc được một phần.
 - Bốn việc trong [SDK-CHANGES.md](SDK-CHANGES.md).
 - Đáp án câu "Policy này yếu nhất ở điểm nào?" đang nằm trong tệp gửi xuống trình duyệt. Muốn giấu thì phải đổi `contracts`, quyết trước giai đoạn 5.
@@ -52,4 +52,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 67, `npm run test:build` đạt 76, `npm run test:grader` đạt 6, `npm run test:sdk` đạt 119. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 67, `npm run test:build` đạt 76, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

@@ -78,3 +78,12 @@ Sáu bài chưa có nội dung vì cần công cụ chưa có:
 | Câu chữ và CSS | Tách theo module | Trước đó 15 tệp dùng chung một tệp câu chữ, mọi màn dùng chung một tệp CSS |
 | Trình phát bài | Không còn biết dữ liệu, âm thanh, đường dẫn | Dùng lại được cho màn ôn chương |
 | Duyệt sửa lan | `approvals.json` theo nhánh, kiểm tra ở git hook và CI | Có dấu vết ai duyệt gì, và hết hiệu lực khi nhánh xong |
+
+## Máy chấm chịu được code phá
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Kênh với tiến trình chạy code học sinh | Kênh riêng ở `apps/grader/src/channel.ts`, không dùng `fork` và `process.send`. Khác bản gốc trong `reference/sdk` | Một dòng `process.send(null)` hoặc vài byte rác làm tắt cả máy chấm. Node ném lỗi khi tự giải mã tin nên không bắt được |
+| Mã hóa tin | `node:v8`, không dùng JSON | JSON đổi `NaN` thành `null`, khi đó SDK lấy giá trị mặc định và bài sai có thể thành đạt |
+| Lệnh gọi liền nhau | Gửi chung một lần | Trước đó cùng một bài quên `await` được chấm lúc báo lỗi, lúc không |
+| Máy chấm hỏng | `regrade` ném lỗi, không trả kết quả | Không mở được tiến trình con là lỗi của máy, không tính cho học sinh. Nơi gọi để bài đó chấm lại |
