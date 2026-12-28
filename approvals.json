@@ -438,5 +438,15 @@
     "reason": "R2 tới R6: Robot của em. Tách phần vẽ robot 3D, màn trang trí, lưu theo tài khoản, đường vào từ thanh trên và từ phần hướng dẫn",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/playground-p1",
+    "modules": [
+      "game/sim",
+      "rules"
+    ],
+    "reason": "P1: bộ mô phỏng mới cho Playground trên MuJoCo, chạy ba policy có sẵn trên trình duyệt và so với số đo gốc",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]

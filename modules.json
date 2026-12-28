@@ -30,6 +30,8 @@
     { "id": "web/screens/login", "what": "Màn Đăng nhập", "paths": ["apps/web/src/screens/login/**"], "entry": ["apps/web/src/screens/login/index.ts"], "uses": ["ui", "web/data", "web/lang", "web/pictures"], "npm": ["react"] },
     { "id": "web/app", "what": "Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn", "paths": ["apps/web/src/app/**"], "entry": [], "uses": ["ui", "web/data", "web/lang", "web/screens/account", "web/screens/home", "web/screens/lesson", "web/screens/login", "web/screens/path", "web/screens/rank", "web/screens/robot", "web/shell", "web/tour", "web/welcome"], "npm": ["react", "react-dom", "wouter", "@tanstack/react-query"] },
 
+    { "id": "game/sim", "what": "Bộ mô phỏng của Playground: robot, cảnh và policy trên MuJoCo. Tách hẳn SDK bài học", "paths": ["game/sim/**"], "entry": ["game/sim/src/{index,node,browser}.ts"], "uses": [], "npm": ["node:**", "@mujoco/mujoco", "onnxruntime-web"] },
+
     { "id": "api", "what": "Máy chủ API và cơ sở dữ liệu: đăng nhập, tiến độ, XP, xếp hạng, nhận bài nộp", "paths": ["apps/api/**"], "entry": [], "uses": ["contracts", "rules", "scoring"], "npm": ["node:*", "hono", "@hono/node-server", "postgres", "@node-rs/argon2"] },
     { "id": "grader", "what": "Máy chấm: lấy bài nộp từ hàng đợi, chạy lại trong container và tự đo số sao", "paths": ["apps/grader/**"], "entry": [], "uses": ["contracts", "grading", "lab2d", "scoring", "sdk"], "npm": ["node:*", "postgres", "vite"] },
 
@@ -39,6 +41,6 @@
     { "id": "policies", "what": "Gói policy do dự án cung cấp", "paths": ["policies/**"], "entry": [], "uses": [], "npm": [] },
 
     { "id": "rules", "what": "Luật của dự án: cấu hình, công cụ kiểm tra, CI, tài liệu đã chốt, phê duyệt", "shared": true, "paths": ["*.json", ".gitignore", ".nvmrc", ".githooks/**", ".github/**", ".claude/**", "AGENTS.md", "CLAUDE.md", "REVIEW.md", "NOTICE", "docs/**", "reference/**", "tools/**", "content/validate.mjs", "content/nguon-tham-khao.md", "apps/web/{package.json,vite.config.ts,content-plugin.ts,index.html}", "apps/web/public/**"], "entry": ["tools/{public-content,find-leaks}.ts"], "uses": ["contracts", "sdk"], "npm": ["node:*", "vite", "@vitejs/plugin-react"] },
-    { "id": "notes", "what": "Nhật ký và kiểm thử trên trình duyệt, được sửa kèm mọi việc", "companion": true, "paths": ["README.md", "ARCHITECTURE.md", "STATUS.md", "CONTRIBUTING.md", "DECISIONS.md", "SDK-CHANGES.md", "apps/web/tests/**"], "entry": [], "uses": ["contracts", "rules", "sdk"], "npm": ["node:*", "playwright-core", "vite"] }
+    { "id": "notes", "what": "Nhật ký và kiểm thử trên trình duyệt, được sửa kèm mọi việc", "companion": true, "paths": ["README.md", "ARCHITECTURE.md", "STATUS.md", "CONTRIBUTING.md", "DECISIONS.md", "SDK-CHANGES.md", "apps/web/tests/**"], "entry": [], "uses": ["contracts", "game/sim", "rules", "sdk"], "npm": ["node:*", "playwright-core", "vite"] }
   ]
 }

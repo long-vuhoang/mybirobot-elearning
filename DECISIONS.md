@@ -536,3 +536,6 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Mục Playground khi chưa có phần chơi | Mở thẳng màn trang trí robot, lần nào cũng vậy | Đã có thứ để chơi ngay. P3 làm màn chọn robot thì chỉ lần đầu mới qua màn này |
 | Thanh trên ở điện thoại | Bỏ logo từ 480 px trở xuống. Dưới 375 px bỏ thêm nút đổi nền | Thêm mục Playground thì không đủ chỗ. Trang chủ dẫn về cùng chỗ với logo, đổi nền vẫn có trong Tài khoản |
 | Thoát khi chưa lưu | Tự lưu rồi thoát. Mất mạng thì ở lại và báo, bấm lần nữa mới bỏ | Không để học sinh mất công trang trí |
+| Chạy policy của Playground bằng gì | onnxruntime-web, như phòng 3D | Policy nào xuất ra ONNX cũng chạy được, kể cả policy học sinh tự train sau này. Học sinh đã mở phòng 3D thì không phải tải lại |
+| Mô hình robot của Playground | Chép từ kho train, bỏ lưới và cảm biến, còn 8 tới 10 KB | Hình va chạm chỉ là khối đơn giản. Lưới chỉ để vẽ, và đã có ở `web/scene3d` |
+| Lấy gì làm chuẩn cho bộ mô phỏng mới | Một lượt ghi từ mã Python gốc, so từng 20 ms | So trung bình thì lỗi nhỏ như sai thứ tự đầu vào hay lệch một nhịp vẫn lọt |

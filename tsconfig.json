@@ -4,6 +4,6 @@
     "jsx": "react-jsx", "strict": true, "noUncheckedIndexedAccess": true, "noImplicitOverride": true, "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true, "allowImportingTsExtensions": true, "resolveJsonModule": true, "noEmit": true, "skipLibCheck": true
   },
-  "include": ["apps", "packages/contracts", "packages/scoring", "packages/lab2d", "packages/grading", "packages/ui", "tools"],
+  "include": ["apps", "packages/contracts", "packages/scoring", "packages/lab2d", "packages/grading", "packages/ui", "game", "tools"],
   "exclude": ["**/node_modules", "**/dist", "**/dist-duyet", "**/dist-may-chu"]
 }

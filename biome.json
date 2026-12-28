@@ -13,6 +13,7 @@
       "packages/scoring/**",
       "packages/lab2d/**",
       "packages/grading/**",
+      "game/**",
       "tools/**",
       "content/*.mjs",
       "!**/dist",
@@ -62,6 +63,7 @@
         "**/tests/**",
         "**/*.test.ts",
         "tools/**",
+        "game/*/tools/**",
         "content/*.mjs"
       ],
       "linter": {

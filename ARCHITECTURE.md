@@ -74,6 +74,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/screens/robot` | Riêng | Màn Robot của em: trang trí hai robot | `contracts`, `ui`, `web/data`, `web/lang`, `web/scene3d`, `web/shell` |
 | `web/screens/login` | Riêng | Màn Đăng nhập | `ui`, `web/data`, `web/lang`, `web/pictures` |
 | `web/app` | Riêng | Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn | `ui`, `web/data`, `web/lang`, `web/screens/account`, `web/screens/home`, `web/screens/lesson`, `web/screens/login`, `web/screens/path`, `web/screens/rank`, `web/screens/robot`, `web/shell`, `web/tour`, `web/welcome` |
+| `game/sim` | Riêng | Bộ mô phỏng của Playground: robot, cảnh và policy trên MuJoCo. Tách hẳn SDK bài học | Không |
 | `api` | Riêng | Máy chủ API và cơ sở dữ liệu: đăng nhập, tiến độ, XP, xếp hạng, nhận bài nộp | `contracts`, `rules`, `scoring` |
 | `grader` | Riêng | Máy chấm: lấy bài nộp từ hàng đợi, chạy lại trong container và tự đo số sao | `contracts`, `grading`, `lab2d`, `scoring`, `sdk` |
 | `content/lop5` | Riêng | Bài học lớp 5 | Không |
@@ -81,7 +82,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `content/thpt` | Riêng | Bài học THPT | Không |
 | `policies` | Riêng | Gói policy do dự án cung cấp | Không |
 | `rules` | Chung | Luật của dự án: cấu hình, công cụ kiểm tra, CI, tài liệu đã chốt, phê duyệt | `contracts`, `sdk` |
-| `notes` | Kèm | Nhật ký và kiểm thử trên trình duyệt, được sửa kèm mọi việc | `contracts`, `rules`, `sdk` |
+| `notes` | Kèm | Nhật ký và kiểm thử trên trình duyệt, được sửa kèm mọi việc | `contracts`, `game/sim`, `rules`, `sdk` |
 <!-- hết bảng module -->
 
 - **Riêng:** sửa thoải mái bên trong. Sửa cổng vào thì phải được duyệt nếu có nơi đang dùng.
@@ -120,6 +121,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | Thêm hay đổi âm thanh | `web/celebrate/sounds.ts`; nơi gọi là `web/screens/lesson` | Không, nếu chỉ sửa một module |
 | Thêm loại bài có màn riêng, ví dụ con lắc 2D | Module mới, một dòng trong `web/screens/lesson/players.tsx`, thêm loại vào `BUILT_KINDS` ở `web/data` và ở `apps/api/src/content.ts` | `rules`, `web/data`, `web/screens/lesson`, `api` |
 | Thêm màn mới | Module mới dưới `screens/`, một dòng trong `web/app/App.tsx` | `rules`, `web/app` |
+| Thêm policy hay robot cho Playground | Tệp trong `game/sim/assets`, một mục trong `skills.ts` hoặc `robots.ts` của `game/sim` | Không, nếu chỉ sửa một module |
 | Thêm một lệnh API | `apps/api`, `docs/03`; ở web là `api.ts`, `remote.ts` và `fake.ts` của `web/data` | `web/data`, `rules` |
 | Đổi màu, nút, thanh trượt | `ui` | `ui` |
 
@@ -129,6 +131,8 @@ Quên một mắt xích thì máy báo: thiếu hình trong bảng đăng ký ho
 
 - **Ôn chương không đi qua hàng chờ.** Đáp án chỉ có ở máy chủ nên mất mạng thì báo để thử lại. Bản dùng thử không được mang ngân hàng câu theo, nên `fakeReview.ts` mượn câu của bài lý thuyết.
 - **Gói policy đi chung phiên bản với nội dung.** `tools/public-content.ts` tính cả thư mục `policies/`, và chỉ phát phần để xem. Bản dùng thử không có đáp án bài kiểm định, nên `fakeVerify.ts` suy ra từ bảng số liệu.
+- **`game/sim` đọc hướng thân trễ một nhịp vật lý, 2,5 ms.** Mã gốc lúc train cũng vậy. Gọi `refresh()` giữa hai bước để lấy số mới thì policy nghĩ khác bản gốc.
+- **Đổi mô hình hay policy ở `game/sim`:** chạy lại `node game/sim/tools/import.ts <kho train>`, rồi `game/sim/tools/reference.py` để có lượt ghi mới cho kiểm thử.
 - **Tệp robot ở `web/scene3d/robots` được đóng gói từ SDK.** Đổi mô hình trong SDK thì chạy lại `node apps/web/tests/robot-files.ts`, kiểm thử sẽ nhắc. Thêm phụ kiện thì sửa `dress.ts`, thêm tên trong `text.ts` của màn Robot, rồi chạy `node apps/web/tests/wear-pictures.ts`.
 - **Hai nơi giữ kích thước hình khi màn thấp.** `player.css` đặt biến `--widget-around`, `--widget-min`, `--image-around`. `widgets.css` đọc các biến đó. Thêm biến mới thì có giá trị mặc định ở nơi đọc.
 - **`sin`, `cos`, `exp` trong `lab2d` tự viết có chủ đích.** Thay bằng `Math.sin` thì kết quả học khác nhau giữa các trình duyệt.

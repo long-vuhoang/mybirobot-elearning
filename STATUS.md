@@ -2,7 +2,7 @@
 
 Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Đang tập trung: học sinh mới vào lần đầu**, xem mục "Ticket: học sinh mới, Robot của em, Playground". Phần chào và hướng dẫn đã xong. Robot của em (R2 tới R6) đã xong. Việc tiếp theo là P1, thử kỹ thuật cho Playground.
+**Đang tập trung: học sinh mới vào lần đầu**, xem mục "Ticket: học sinh mới, Robot của em, Playground". Phần chào và hướng dẫn đã xong. Robot của em (R2 tới R6) đã xong. P1, thử kỹ thuật cho Playground, chờ duyệt. Việc tiếp theo là P2, ảnh thiết kế Playground.
 
 **Phần giáo viên tạm dừng** theo ý chủ dự án ngày 2026-12-29, để sau. Khi làm lại thì bắt đầu bằng ảnh thiết kế: tiến độ lớp, đặt lại mật khẩu, chấm phần kết luận của bài kiểm định, nhập danh sách lớp. Chưa có phần này thì học sinh chưa lấy được sao thứ ba của bài kiểm định.
 
@@ -96,12 +96,23 @@ Là một trò chơi tách hẳn khỏi phần học: bộ mô phỏng riêng, k
 
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
-| P1 | Thử kỹ thuật: chạy `hop`, `gap_jump`, `skate` của `mybipedal_rl_lab3` trên trình duyệt, so với số đo của `eval_policy.py`. SDK bài học chỉ có một robot, một policy và sàn phẳng, nên dựng bộ mô phỏng mới từ đầu trên MuJoCo, để sẵn chỗ cho nhiều robot và nhiều policy | `game/sim` mới, `rules` | |
+| P1 | Thử kỹ thuật: chạy `hop`, `gap_jump`, `skate` của `mybipedal_rl_lab3` trên trình duyệt bằng bộ mô phỏng mới trên MuJoCo, so với `eval_policy.py` | `game/sim` mới, `rules` | Xong mã, chờ duyệt ở nhánh `viec/playground-p1`. Kết quả ở ngay dưới bảng |
 | P2 | Ảnh thiết kế: chọn robot, chọn cảnh, màn chơi, bảng xếp hạng | Không sửa mã | |
 | P3 | Màn chọn robot (MyBimanual ghi Sắp mở) và cảnh thi chạy. Vào lần đầu thì qua màn trang trí robot trước, các lần sau vào thẳng, có nút đổi trang trí | `game/play` mới, `web/app`, `web/shell`, `rules` | |
 | P4 | Nhảy cao, nhảy qua khe, trượt patin | `game/sim`, `game/play` | |
 | P5 | Leo dốc, địa hình, sân bóng. Chưa có policy riêng: thử bằng policy đi bộ, cảnh nào ngã suốt thì ghi Sắp mở | `game/sim`, `game/play` | |
 | P6 | Bảng xếp hạng trong lớp bằng dữ liệu mẫu, ghi rõ là mẫu, chỉ có ở bản dùng thử. Nút So sánh bị khóa | `game/play` | |
+
+**Kết quả P1, đo ngày 2026-12-29:**
+
+- **Đúng:** cùng chỗ bắt đầu, chạy liền ba giây thì góc khớp và vị trí lệch bản gốc dưới 0,0001 (rad hoặc mét) ở mọi bước, đo thử thì chỉ cỡ 0,000005, dù bản gốc dùng MuJoCo 3.12 còn web dùng 4.2. Trung bình 100 lượt của mỗi trường hợp cũng trùng bảng gốc.
+- **Nhanh:** mỗi giây mô phỏng tốn 13 tới 33 ms trên máy này, Chrome và Firefox như nhau. Mở xong trong khoảng 0,3 giây khi tệp có sẵn trong máy.
+- **Tải lần đầu:** khoảng 7 MB: MuJoCo 1,8 MB, máy chạy policy 3,8 MB, mỗi policy 1,4 MB. Học sinh đã mở phòng 3D thì có sẵn hai tệp đầu.
+- **Policy trượt patin yếu ở hai mức:** đặt 0,3 m/s thì chỉ đi 0,14, đặt 1,0 thì chỉ đi 0,77. Bản gốc cũng vậy. Khi thiết kế trò chơi nên cho chọn từ 0,6 m/s, hoặc train lại.
+- **Nhảy qua khe:** robot tự chạy đà và nhảy, không biết đứng chờ. Người chơi chỉ chọn được bề rộng khe và chỗ xuất phát.
+- **Chưa đo:** máy yếu thật và Safari.
+
+Trang thử vẽ bằng khối đơn giản, không nằm trong kho: `node test-results/playground-thu/mo.ts`, mở http://localhost:4177.
 
 **Để sau, chờ điều kiện:**
 
@@ -242,4 +253,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 200, `npm run test:build` đạt 316, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 206, `npm run test:build` đạt 317, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

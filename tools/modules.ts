@@ -49,12 +49,13 @@ export function dependentsOf(id: string, modules = MODULES): string[] {
 
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*|@import\s+)['"]([^'"\n]+)['"]/g;
 const withoutComments = (code: string): string => code.replace(/(^|\s)\/\*[\s\S]*?\*\//g, '$1').replace(/^\s*\/\/.*$/gm, '');
-/** Tên gói trong kho, ví dụ "ui" hay "lessons/solutions", thành tệp thật. */
+/** Tên gói trong kho, ví dụ "ui", "lessons/solutions" hay "game-sim", thành tệp thật. */
 function workspaceFile(name: string): string | null {
-  const [folder, ...rest] = name.split('/'), manifest = `packages/${folder}/package.json`;
-  if (!existsSync(join(ROOT, manifest))) return null;
+  const [folder, ...rest] = name.split('/'), home = [`packages/${folder}`, `game/${folder!.replace(/^game-/, '')}`].find((path) => existsSync(join(ROOT, path, 'package.json')));
+  if (!folder || !home) return null;
+  const manifest = `${home}/package.json`;
   const target = (JSON.parse(text(manifest)) as { exports?: Record<string, string | { default: string }> }).exports?.[rest.length ? `./${rest.join('/')}` : '.'];
-  return target ? normalize(`packages/${folder}/${typeof target === 'string' ? target : target.default}`) : `packages/${folder}`;
+  return target ? normalize(`${home}/${typeof target === 'string' ? target : target.default}`) : home;
 }
 
 /** Lỗi ranh giới của một tệp. Tách riêng để kiểm thử được mà không cần tạo tệp. */

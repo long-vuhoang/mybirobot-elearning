@@ -6,6 +6,9 @@ https://github.com/long-vuhoang/mybimanual_isaac_lab (Apache-2.0), vốn dựa t
 
 examples/minimal-web/public/blockly-media chép từ gói npm blockly (Apache-2.0).
 
+Playground: mô hình robot và ba policy trong game/sim/assets, cùng các bài đo trong game/sim/src/trials.ts, chép từ mybipedal_rl_lab3 của dự án
+(Apache-2.0). Kho đó có phần dựa trên microduck_rl của Pollen Robotics và openarm_isaac_lab của Enactic, Inc., đều Apache-2.0.
+
 Phòng thực hành 2D: vật lý, số đo và màu của con lắc và xe đẩy theo Gymnasium (https://github.com/Farama-Foundation/Gymnasium),
 giấy phép MIT, Copyright (c) 2016 OpenAI, Copyright (c) 2022 Farama Foundation. Hình được vẽ lại, không chép tệp ảnh.
 Cách huấn luyện dựa theo dqn.py và ppo.py của CleanRL (https://github.com/vwxyzjn/cleanrl), giấy phép MIT, Copyright (c) 2019 CleanRL developers.

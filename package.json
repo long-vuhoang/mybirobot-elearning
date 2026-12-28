@@ -6,6 +6,7 @@
   "workspaces": [
     "apps/*",
     "packages/*",
+    "game/*",
     "sdk/examples/*"
   ],
   "engines": {
@@ -23,7 +24,7 @@
     "impact": "node tools/modules.ts impact",
     "docs:modules": "node tools/modules.ts docs",
     "typecheck": "tsc --noEmit",
-    "test": "node --test \"packages/{contracts,scoring,lab2d}/src/*.test.*\" \"packages/grading/src/*/*.test.ts\" \"apps/web/src/**/*.test.ts\" \"tools/*.test.ts\"",
+    "test": "node --test \"packages/{contracts,scoring,lab2d}/src/*.test.*\" \"packages/grading/src/*/*.test.ts\" \"game/*/src/*.test.ts\" \"apps/web/src/**/*.test.ts\" \"tools/*.test.ts\"",
     "test:build": "node --test \"apps/web/tests/*.test.ts\"",
     "build:grader": "node apps/grader/build.ts",
     "grader": "npm run build:grader && node apps/grader/src/main.ts",

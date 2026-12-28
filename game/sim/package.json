@@ -1,0 +1,1 @@
+{ "name": "game-sim", "version": "0.0.0", "private": true, "type": "module", "exports": { ".": "./src/index.ts", "./node": "./src/node.ts", "./browser": "./src/browser.ts" }, "dependencies": { "@mujoco/mujoco": "4.2.0", "onnxruntime-web": "1.31.1" } }

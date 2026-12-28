@@ -7,7 +7,7 @@ import type { Course, Step, TheoryLesson } from 'contracts';
 import { chromium, type Locator, type Browser, type BrowserContextOptions, type BrowserType, type Page } from 'playwright-core';
 import { preview, type PreviewServer } from 'vite';
 
-const CHROME = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find((path) => path && existsSync(path));
+export const CHROME = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find((path) => path && existsSync(path));
 
 export interface Stage { origin: string; browser: Browser; close(): Promise<void> }
 /** Mở bản dựng sẵn bằng Chrome thật, có CSP như máy chủ thật. */
