@@ -4,7 +4,7 @@ Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xo
 
 **Phiên làm việc đang tạm dừng.** Không còn nhánh nào chờ gộp, mọi thứ nằm ở `dev`.
 
-**Việc tiếp theo: chủ dự án duyệt ticket M3b** trên nhánh `viec/m3b-doi-mat-khau`. Sau đó là giai đoạn 5: ôn chương, kiểm định, giáo viên. Trước khi viết mã phải có ảnh các màn chưa thiết kế và câu trả lời cho ba câu hỏi ở mục "Đang chờ chủ dự án".
+**Việc tiếp theo: chủ dự án duyệt ảnh hai màn ôn chương** ở `test-results/on-chuong`, dựng trên nhánh `viec/on-chuong-thiet-ke`. Duyệt xong mới xin phạm vi để viết mã. Hai câu hỏi về ôn chương đã được trả lời, ghi ở cuối [DECISIONS.md](DECISIONS.md).
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -24,8 +24,9 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 | 3. Thực hành 3D, phần 1 | Xong, đã duyệt ảnh. Khung 3D và bài viết code (3.1, 3.4) |
 | 3. Thực hành 3D, phần 2 | Xong, đã duyệt ảnh. Ghép khối cho robot hai chân (1.2, 1.3, 1.4, 1.5, 2.1, 2.4, 2.5) |
 | 3. Thực hành 3D, phần 3 | Xong, đã duyệt ảnh. Robot tay (T1 tới T5), thanh trượt làm khó robot (1.6, 2.7), tải trước robot. Còn thiếu đo trên máy thật |
-| 4. Máy chủ và chấm lại | Xong mã, còn chờ duyệt M3b. Đủ sáu tiêu chí trên máy này. Chưa triển khai lên máy chủ thật |
-| 5, 6 | Chưa làm |
+| 4. Máy chủ và chấm lại | Xong mã, đã duyệt. Đủ sáu tiêu chí trên máy này. Chưa triển khai lên máy chủ thật |
+| 5. Ôn chương, kiểm định, giáo viên | Đang chờ duyệt ảnh hai màn ôn chương |
+| 6 | Chưa làm |
 | Nội dung | 69 trên 74 bài. Chưa có người chuyên môn duyệt |
 
 ## Phiên 2026-12-28 đã làm gì
@@ -88,7 +89,7 @@ Mỗi ticket một nhánh, duyệt xong mới sang ticket sau. Mọi ticket đã
 | M1 | PostgreSQL, đăng nhập, đăng xuất, đổi mật khẩu, cài đặt, giới hạn số lần nhập sai mật khẩu | `api`, `rules` | Xong, đã duyệt. Cách chạy ở [README.md](README.md) |
 | M2 | Tiến độ, lượt trả lời, qua bài, XP, chuỗi ngày, xếp hạng. Nhận bài thực hành với sao tạm. Bỏ qua lượt gửi trùng, bài đang khóa trả `403` | `api`, `rules` | Xong, đã duyệt |
 | M3 | Web gọi máy chủ thật thay `fake.ts`. Mỗi yêu cầu phải kèm `X-User-Id`, máy chủ đã biết từ chối khi khác người đang đăng nhập. Mất mạng vẫn học tiếp, có mạng thì tự gửi lại | `web/data`, `web/shell`, `rules` | Xong, đã duyệt. Thử với máy chủ thật: xem [README.md](README.md) |
-| M3b | Bắt đổi mật khẩu ở lần đăng nhập đầu | `contracts`, `api`, `web/data`, `web/app`, `web/screens/login`, `rules` | Xong, chờ duyệt |
+| M3b | Bắt đổi mật khẩu ở lần đăng nhập đầu | `contracts`, `api`, `web/data`, `web/app`, `web/screens/login`, `rules` | Xong, đã duyệt |
 | M4 | Máy chấm tính sao chính thức, ghi XP của sao vào `xp_awards`, chạy code học sinh trong container không có mạng | `grader`, `api`, `rules` | Xong, đã duyệt. Cách chạy ở [README.md](README.md) |
 | M5 | Web hiện "Đang chấm lại" rồi cập nhật sao chính thức. Thử 40 bài nộp cùng lúc | `web/data`, `web/screens/lesson`, `rules` | Xong, đã duyệt. 40 bài cùng lúc đã đo ở M4: 32 và 53 giây |
 
@@ -164,8 +165,6 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 - Người có chuyên môn đọc lại bài học: `npm run content:print`, và mô tả của 74 bài trong `content/course.<cấp>.json`.
 - Ba việc còn lại trong [SDK-CHANGES.md](SDK-CHANGES.md).
 - Đáp án câu "Policy này yếu nhất ở điểm nào?" đang nằm trong tệp gửi xuống trình duyệt. Muốn giấu thì phải đổi `contracts`, quyết trước giai đoạn 5.
-- `Progress` của lớp 5 không có điểm, nhưng vẫn có số câu đúng và số sao, đủ để tính ra điểm. Cần quyết như vậy có trái `docs/06` không, trước giai đoạn 5.
-- Bài ôn chương có cần đủ điểm mới mở chương sau không. `docs/06` đang ghi nộp đủ 8 câu là xong. Quyết trước giai đoạn 5.
 - Các màn chưa có thiết kế ở cuối `docs/05`.
 - Đưa kho lên GitHub, để CI chạy và `/code-review` tự đọc [REVIEW.md](REVIEW.md).
 
