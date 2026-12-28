@@ -11,7 +11,7 @@ const load = <T>(path: string): T => JSON.parse(readFileSync(new URL(`../../../.
 const store = new Map<string, string>();
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => { store.set(key, value); } } });
 
-const open = () => createFakeApi({ version: 'v1', course: async (level) => load<Course>(`course.${level}`), lesson: async (id) => load<TheoryLesson>(`lessons/${id}`) });
+const open = () => createFakeApi({ version: 'v1', course: async (level) => load<Course>(`course.${level}`), lesson: async (id) => load<TheoryLesson>(`lessons/${id}`), verify: () => Promise.reject(new Error('không dùng')) });
 const { steps } = load<TheoryLesson>(`lessons/${LESSON}`), guess = steps.find((step) => step.guess)!, choice = steps.find((step) => !step.guess && 'choice' in step.answer)!;
 const answer = (stepId: string, correct = true, usedHint = false): StepAttempt => ({ stepId, answer: 0, correct, usedHint, at: new Date().toISOString() });
 const start = (learned: object = { 'hamy.8a': { done: {}, steps: {} } }): void => { store.set(KEY, JSON.stringify({ user: 'hamy.8a', settings: {}, learned })); };
@@ -72,7 +72,7 @@ test('bỏ qua hết thì chưa qua bài, làm lại đủ điểm thì qua và 
 test('trang đang hiện một học sinh mà bạn khác đã đăng nhập: mọi việc ghi và đọc đều bị từ chối, không đụng tới bạn kia', async () => {
   start(upTo());
   let shown: string | undefined;
-  const api = createFakeApi({ version: 'v1', course: async (level) => load<Course>(`course.${level}`), lesson: async (id) => load<TheoryLesson>(`lessons/${id}`) }, () => shown);
+  const api = createFakeApi({ version: 'v1', course: async (level) => load<Course>(`course.${level}`), lesson: async (id) => load<TheoryLesson>(`lessons/${id}`), verify: () => Promise.reject(new Error('không dùng')) }, () => shown);
   assert.equal((await api.progress()).xp, 0, 'chưa biết đang hiện ai thì không chặn');
   shown = 'minhan.5a';
   const saved = store.get(KEY), refused = { code: 'UNAUTHENTICATED' };

@@ -75,6 +75,18 @@ const review = (upTo?: number) => async (page: Page): Promise<void> => {
   }
   await page.waitForURL('**/ket-qua');
 };
+/** Màn Kiểm định: xem ô 30 ms rồi đi tới câu step. Bước 4 là nộp bài. */
+const verify = (step: number) => async (page: Page): Promise<void> => {
+  page.setDefaultTimeout(60_000);
+  await page.locator('.bot-cover').waitFor({ state: 'detached' });
+  await page.getByRole('button', { name: /^Tín hiệu chậm 30 ms/ }).click();
+  await button(page, 'Tín hiệu chậm').click();
+  if (step > 1) await button(page, 'Câu tiếp theo').click();
+  if (step > 1) for (const [row, level] of [['Độ bám của sàn', '0,1'], ['Tín hiệu chậm', '30 ms'], ['Độ cứng khớp', '60%'], ['Đeo thêm', '8 kg']] as const) await page.getByLabel(`${row}: ngã từ mức`).selectOption({ label: level });
+  if (step > 2) { await button(page, 'Câu tiếp theo').click(); await page.getByRole('textbox').fill('Policy yếu nhất khi tín hiệu chậm: chậm 20 ms còn đi được 9 trên 10 lần, tới 30 ms thì ngã cả 10 lần.'); }
+  if (step > 3) { await button(page, 'Nộp bài').click(); await page.waitForURL('**/ket-qua'); return; }
+  await page.waitForTimeout(8500);
+};
 const LAB = { lop5: 'lop5.c5.b3', thcs: 'thcs.c5.b2', thpt: 'thpt.c4.b3' } as Record<string, string>;
 const SHOTS: { name: string; path: string; student: Student | null; fullPage?: boolean; size?: { width: number; height: number }; learned?: object; act?(page: Page): Promise<void> }[] = [
   ...['trang-chu-thcs-sang', 'trang-chu-thcs-toi', 'trang-chu-lop5-toi', 'trang-chu-thpt-toi'].map((name) => ({ name, path: '/', student: STUDENT[name.split('-')[2]!]!, fullPage: true })),
@@ -103,6 +115,9 @@ const SHOTS: { name: string; path: string; student: Student | null; fullPage?: b
   ...['on-chuong-sang', 'on-chuong-toi'].map((name) => ({ name, path: '/hoc/thcs.c2.b6', student: 'hamy.8a' as const, learned: before('thcs.c2.b6', 0), act: review(3) })),
   ...['diem-chuong-sang', 'diem-chuong-toi'].map((name) => ({ name, path: '/hoc/thcs.c2.b6', student: 'hamy.8a' as const, learned: before('thcs.c2.b6', 0), act: review() })),
   { name: 'diem-chuong-lop5-sang', path: '/hoc/lop5.c1.b5', student: 'minhan.5a', learned: before('lop5.c1.b5', 0), act: review() },
+  ...([['kiem-dinh-policy-toi', 1], ['kiem-dinh-policy-sang', 1], ['kiem-dinh-cau-2-sang', 2], ['kiem-dinh-cau-3-toi', 3], ['kiem-dinh-ket-qua-sang', 4]] as const).map(([name, step]) => ({ name, path: '/hoc/thpt.c5.b2', student: 'quanghuy.11b' as const, learned: before('thpt.c5.b2', 0), act: verify(step) })),
+  { name: 'kiem-dinh-cau-2-laptop-thap-toi', path: '/hoc/thpt.c5.b2', student: 'quanghuy.11b', size: { width: 1366, height: 650 }, learned: before('thpt.c5.b2', 0), act: verify(2) },
+  { name: 'kiem-dinh-cau-2-dien-thoai-sang', path: '/hoc/thpt.c5.b2', student: 'quanghuy.11b', size: { width: 390, height: 844 }, fullPage: true, learned: before('thpt.c5.b2', 0), act: verify(2) },
   ...['tai-khoan-sang', 'tai-khoan-toi'].map((name) => ({ name, path: '/tai-khoan', student: 'hamy.8a' as const, fullPage: true })),
   ...['dang-nhap-sang', 'dang-nhap-toi'].map((name) => ({ name, path: '/dang-nhap', student: null })),
 ];

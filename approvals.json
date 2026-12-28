@@ -378,5 +378,18 @@
     "reason": "K1: máy chủ chấm bài kiểm định, giấu đáp án khỏi nội dung gửi xuống trình duyệt, ngưỡng ngã là mức đầu tiên mà robot ngã quá nửa số lần",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/k2-man-kiem-dinh",
+    "modules": [
+      "web/lab3d",
+      "web/data",
+      "web/screens/lesson",
+      "api",
+      "rules"
+    ],
+    "reason": "K2: màn Kiểm định theo ảnh đã duyệt: bảng số liệu, xem lại robot, ba câu hỏi, kết quả; phát gói policy xuống trình duyệt, bật loại bài kiểm định",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]

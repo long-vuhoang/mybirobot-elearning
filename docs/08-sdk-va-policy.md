@@ -106,6 +106,8 @@ policies/walk-default/
 
 Không chạy mô phỏng trên máy học sinh. Màn đọc `verify.json` để vẽ bảng, `shapes.json` để dựng robot bằng `RobotView`, và tải tệp `.f32` khi học sinh bấm một ô. Mỗi khung hình có `số hình × 7` số thực 32 bit, phát ở `replayHz` khung hình mỗi giây, nội suy bằng `PoseBuffer`. Hình đầu tiên là mặt sàn, ẩn đi nếu web vẽ sàn riêng. Trong `shapes.json`, mảng của lưới được mã hóa base64: `vertices` là `Float32Array`, `indices` là `Uint32Array`.
 
+Các tệp này được phát ở `/content/<phiên bản>/policies/<mã>/`. Tệp khác trong gói, ví dụ mạng nơ-ron, không được phát. `verify.json` khi phát bỏ `program`, vì có dòng trùng với lời giải của bài điều khiển robot, và thay bằng `seconds`. Danh sách gói tự sinh từ thư mục `policies/`.
+
 Có từ hai gói policy trở lên thì đầu bảng thêm danh sách chọn policy. Có một gói thì không hiện.
 
 Số liệu của `walk-default`, mỗi mức 10 seed, đi 8 giây ở lệnh 0,5 m/s:

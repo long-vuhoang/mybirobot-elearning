@@ -79,6 +79,25 @@ test('bài kiểm định xuống trình duyệt không kèm đáp án; bài th�
   }
   assert.ok(verifies > 0);
 });
+test('gói policy: phát phần để xem, không phát mạng nơ-ron hay tệp lạ; đổi gói thì đổi phiên bản, thêm gói thì có tên trong danh sách', () => {
+  const dir = copy('co-policy'), packs = `${dir}-goi`, ids = (files: Map<string, Buffer>): string[] => JSON.parse(files.get('policies/index.json')!.toString('utf8')).map(({ id }: { id: string }) => id);
+  cpSync(join(ROOT, 'policies'), packs, { recursive: true });
+  const one = readPublicContent(dir, packs), { size } = one.files;
+  assert.deepEqual(ids(one.files), readdirSync(packs));
+  assert.ok(['verify.json', 'shapes.json', 'delayMs_3.f32'].every((file) => one.files.has(`policies/walk-default/${file}`)));
+  const { program, ...measured } = json(join(packs, 'walk-default/verify.json'));
+  assert.ok(program);
+  assert.deepEqual(JSON.parse(one.files.get('policies/walk-default/verify.json')!.toString('utf8')), { ...measured, seconds: 8 }, 'có số giây, không có chương trình đo');
+  for (const name of ['actor.onnx', 'config.json', 'ghi-chu.txt']) writeFileSync(join(packs, 'walk-default', name), 'x');
+  const same = readPublicContent(dir, packs);
+  assert.deepEqual([same.files.size, same.version], [size, one.version]);
+  mkdirSync(join(packs, 'walk-hai'));
+  writeFileSync(join(packs, 'walk-hai/policy.json'), JSON.stringify({ ...json(join(packs, 'walk-default/policy.json')), id: 'walk-hai' }));
+  const two = readPublicContent(dir, packs);
+  assert.deepEqual(ids(two.files), ['walk-default', 'walk-hai']);
+  assert.notEqual(two.version, one.version);
+  assert.deepEqual(ids(readPublicContent(CONTENT).files), readdirSync(join(ROOT, 'policies')), 'mặc định đọc thư mục policies cạnh content');
+});
 test('bài kiểm định có đáp án trỏ ra ngoài thì bị báo', () => {
   const dir = copy('kiem-dinh-sai'), file = join(dir, 'labs/thpt.c5.b2.json'), lesson = json(file);
   lesson.weakest.choice = 3; lesson.weakest.wrong = '';

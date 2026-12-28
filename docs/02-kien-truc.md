@@ -64,7 +64,7 @@ Khi nâng `@mujoco/mujoco` hoặc `onnxruntime-web`, kết quả mô phỏng có
 
 ## Bên trong web
 
-Web chia thành module, danh sách và ranh giới nằm ở [ARCHITECTURE.md](../ARCHITECTURE.md). Trách nhiệm của ba phần nặng nhất. Kiểm định chưa dựng:
+Web chia thành module, danh sách và ranh giới nằm ở [ARCHITECTURE.md](../ARCHITECTURE.md). Trách nhiệm của ba phần nặng nhất:
 
 | Phần | Trách nhiệm | Không làm |
 |---|---|---|

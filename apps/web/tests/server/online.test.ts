@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import type { ReviewLesson } from 'contracts';
+import type { ReviewLesson, VerifyLesson } from 'contracts';
 import { SOLUTIONS } from 'lessons/solutions';
 import type { Page } from 'playwright-core';
 import { findLeaks } from '../../../../tools/find-leaks.ts';
@@ -277,6 +277,35 @@ test('ôn chương với ngân hàng câu thật: không gói tin nào lộ đá
   assert.deepEqual([chapters['thcs.c2']!.correct, lessons[REVIEW]!.status], [6, 'done']);
   assert.notEqual(lessons['thcs.c3.b1']!.status, 'locked');
   assert.deepEqual(leaked(), []);
+  await page.context().close();
+});
+
+test('kiểm định policy: máy chủ chấm bằng đáp án thật, đáp án chỉ tới trình duyệt sau khi đã nộp đúng', async () => {
+  const VERIFY = 'thpt.c5.b2', { weakest } = (JSON.parse(readFileSync(join(import.meta.dirname, `../../../../content/labs/${VERIFY}.json`), 'utf8')) as VerifyLesson), wrong = weakest.options.find((_, i) => i !== weakest.choice)!;
+  await all.stand(HUY, VERIFY);
+  const page = await signedIn(HUY), replies: string[] = [];
+  page.on('response', async (response) => { if (/json/.test(response.headers()['content-type'] ?? '')) replies.push(await response.text().catch(() => '')); });
+  const options = page.getByRole('group', { name: weakest.question }), next = button(page, 'Câu tiếp theo');
+  await openLesson(page, origin, VERIFY);
+  await options.getByRole('button', { name: wrong }).click();
+  await next.click(); await next.click();
+  await button(page, 'Nộp bài').click();
+  await page.getByRole('heading', { name: 'Chưa phải điểm yếu nhất' }).waitFor();
+  await page.getByText(weakest.wrong).waitFor();
+  assert.equal(replies.some((body) => body.includes(weakest.correct)), false);
+  await page.getByRole('link', { name: 'Làm lại', exact: true }).click();
+  await page.waitForURL(`**/hoc/${VERIFY}`);
+  await button(page, 'Quay lại').click(); await button(page, 'Quay lại').click();
+  await options.getByRole('button', { name: weakest.options[weakest.choice]! }).click();
+  await next.click();
+  for (const [row, level] of [['Độ bám của sàn', '0,1'], ['Tín hiệu chậm', '30 ms'], ['Độ cứng khớp', '60%'], ['Đeo thêm', '8 kg']] as const) await page.getByLabel(`${row}: ngã từ mức`).selectOption({ label: level });
+  await next.click();
+  await page.getByRole('textbox').fill('Chậm 30 ms là ngã cả 10 lần.');
+  await button(page, 'Nộp bài').click();
+  await page.getByText(weakest.correct).waitFor();
+  await page.getByText('Chờ thầy cô chấm').waitFor();
+  const { lessons } = await all.progress(HUY);
+  assert.deepEqual([lessons[VERIFY], lessons['thpt.c5.b3']!.status], [{ status: 'done', stars: 2 }, 'current']);
   await page.context().close();
 });
 

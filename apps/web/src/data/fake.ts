@@ -4,6 +4,7 @@ import { attemptXps, chapterScore, REVIEW_QUESTIONS, scoreLabel, starXp, stepsTo
 import { ApiFailure, type Api } from './api.ts';
 import { isLab, lessonsOf, shortName } from './course.ts';
 import { answerFake, correctIn, type FakeQuestion, type FakeReview, lendersOf, lessonOfQuestion, pickFake, questionFake, questionsIn } from './fakeReview.ts';
+import { gradeFake, type VerifyFile } from './fakeVerify.ts';
 import { fakeClassmates, mondayOf, rankRows } from './rank.ts';
 import { dayOf, shiftDay, streakOf } from './streak.ts';
 
@@ -36,7 +37,7 @@ export const HANDED_OUT = 'lan-dau';
 export const DEMO_ENTRY = '(nút lớp mẫu)';
 /** Người thử có thể gõ mật khẩu mình hay dùng, nên không cất nguyên chữ. */
 const hashOf = async (username: string, password: string): Promise<string> => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${username}/${password}`)))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-interface Content { version: string; course(level: Level): Promise<Course>; lesson(id: string): Promise<TheoryLesson> }
+interface Content { version: string; course(level: Level): Promise<Course>; lesson(id: string): Promise<TheoryLesson>; verify(id: string): Promise<VerifyFile> }
 
 const isWritten = ({ kind, status }: LessonRef): boolean => kind === 'theory' && status === 'ready';
 const sum = (amounts: Record<string, number>): number => Object.values(amounts).reduce((total, amount) => total + amount, 0);
@@ -178,16 +179,17 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
       return reply({ redo, progress: await progress() });
     },
     // Bài xong khi có ít nhất một sao, giữ lần cao nhất.
-    async submitLab(lessonId: string, _payload: SubmissionPayload, clientStars: number) {
+    async submitLab(lessonId: string, payload: SubmissionPayload, clientStars: number) {
+      const graded = payload.kind === 'verify' ? gradeFake(await content.verify(lessonId), payload) : { status: 'provisional' as const, stars: clientStars, message: '' }, { stars } = graded;
       let gained = 0;
       await update((learned) => {
         const best = learned.done[lessonId] ?? 0;
         studyToday(learned);
-        gained = starXp(best, clientStars);
+        gained = starXp(best, stars);
         earn(learned, gained);
-        if (clientStars > 0) learned.done[lessonId] = Math.max(best, clientStars);
+        if (stars > 0) learned.done[lessonId] = Math.max(best, stars);
       });
-      const submission: Submission = { id: crypto.randomUUID(), lessonId, status: 'provisional', stars: clientStars, gained, message: '', createdAt: new Date().toISOString() };
+      const submission: Submission = { id: crypto.randomUUID(), lessonId, ...graded, gained, createdAt: new Date().toISOString() };
       submissions.set(submission.id, submission);
       return reply(submission);
     },

@@ -124,6 +124,7 @@ Quên một mắt xích thì máy báo: thiếu hình trong bảng đăng ký ho
 ## Những chỗ dễ sai
 
 - **Ôn chương không đi qua hàng chờ.** Đáp án chỉ có ở máy chủ nên mất mạng thì báo để thử lại. Bản dùng thử không được mang ngân hàng câu theo, nên `fakeReview.ts` mượn câu của bài lý thuyết.
+- **Gói policy đi chung phiên bản với nội dung.** `tools/public-content.ts` tính cả thư mục `policies/`, và chỉ phát phần để xem. Bản dùng thử không có đáp án bài kiểm định, nên `fakeVerify.ts` suy ra từ bảng số liệu.
 - **Hai nơi giữ kích thước hình khi màn thấp.** `player.css` đặt biến `--widget-around`, `--widget-min`, `--image-around`. `widgets.css` đọc các biến đó. Thêm biến mới thì có giá trị mặc định ở nơi đọc.
 - **`sin`, `cos`, `exp` trong `lab2d` tự viết có chủ đích.** Thay bằng `Math.sin` thì kết quả học khác nhau giữa các trình duyệt.
 - **Worker chạy code học sinh phải có tên bắt đầu bằng `student-`.** `vite.config.ts` xếp nó vào `/student/`, nơi máy chủ gắn CSP chặn mạng. Đặt tên khác thì code học sinh gọi được mạng.

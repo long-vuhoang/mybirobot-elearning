@@ -499,3 +499,6 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Nơi chấm | API chấm ngay lúc nộp | Chỉ so số, không chạy code học sinh, nên không cần container hay hàng đợi |
 | Viết kết luận khi chưa đủ hai sao | Không đưa cho thầy cô, báo cho học sinh biết | Sao cộng dồn nên chấm cũng không thêm được gì |
 | Đang chờ thầy cô chấm | Điểm chương không ghi là điểm tạm | Có thể chờ nhiều ngày. Web cũng sẽ hỏi máy chủ mãi |
+| Chọn mức ngã ở đâu | Ngay ở từng hàng của bảng, chỉ hiện từ câu 2 | Chủ dự án duyệt ảnh ngày 2026-12-29. Không phải nhìn qua lại giữa bảng và dải đáy |
+| Có thêm lựa chọn "Không ngã" | Có, ở mọi hàng | Gói policy sau này có thể có điều kiện không bao giờ ngã |
+| Bản dùng thử chấm thế nào | Suy ra điều kiện ngã sớm nhất từ bảng số liệu | Bản nào của web cũng không được mang đáp án. Lời giải thích vì vậy khác bản thật |

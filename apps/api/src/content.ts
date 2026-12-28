@@ -6,7 +6,7 @@ import { readPublicContent } from '../../../tools/public-content.ts';
 import type { VerifySource } from './verifying.ts';
 
 /** Loại bài web đã có màn để học. Phải khớp BUILT_KINDS ở apps/web/src/data/course.ts. */
-const BUILT_KINDS: readonly LessonKind[] = ['theory', 'lab2d', 'lab3d', 'review'];
+const BUILT_KINDS: readonly LessonKind[] = ['theory', 'lab2d', 'lab3d', 'verify', 'review'];
 
 export interface Track { course: Course; lessons: LessonRef[]; at: Map<string, number> }
 export interface Content {

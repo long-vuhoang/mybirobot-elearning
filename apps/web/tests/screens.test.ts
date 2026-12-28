@@ -295,7 +295,7 @@ test('bản phát hành ẩn chương chưa đủ nội dung và phần dành ch
   const release = await openStage('dist');
   try {
     const page = await pageOf(release, null), { chapters } = JSON.parse(readFileSync(join(import.meta.dirname, '../../../content/course.thcs.json'), 'utf8')) as Course;
-    const whole = chapters.filter(({ lessons }) => lessons.every(({ status, kind }) => status === 'ready' && kind !== 'verify')), hidden = chapters.filter((chapter) => !whole.includes(chapter));
+    const whole = chapters.filter(({ lessons }) => lessons.every(({ status }) => status === 'ready')), hidden = chapters.filter((chapter) => !whole.includes(chapter));
     assert.ok(whole.length && hidden.length, 'cần có cả chương hiện lẫn chương ẩn thì mới thử được');
     // Bản phát hành gọi máy chủ thật. Ở đây chỉ cần đủ để đăng nhập, còn máy chủ thật có kiểm thử riêng ở tests/server.
     const me = { id: '1', displayName: 'Nguyễn Hà My', username: 'hamy.8a', role: 'student', school: { code: 'THU', name: 'Trường' }, class: { id: '1', name: '8A', grade: 8, level: 'thcs' }, settings: { theme: 'dark', textSize: 'normal', motion: 'full', sound: 'on' }, mustChangePassword: false };

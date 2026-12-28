@@ -15,7 +15,7 @@ let api: Api;
 async function stand(username: string, level: Level, lessonId: string): Promise<void> {
   const lessons = lessonsOf(load<Course>(`course.${level}`));
   store.set('mybirobot.ban-duyet', JSON.stringify({ user: null, settings: {}, learned: { [username]: { done: Object.fromEntries(lessons.slice(0, lessons.findIndex(({ id }) => id === lessonId)).map(({ id, kind }) => [id, kind.startsWith('lab') ? 2 : null])), steps: {}, days: [], attempts: {}, xp: {} } } }));
-  api = createFakeApi({ version: 'v', course: async (of) => load<Course>(`course.${of}`), lesson: async (id) => load<TheoryLesson>(`lessons/${id}`) });
+  api = createFakeApi({ version: 'v', course: async (of) => load<Course>(`course.${of}`), lesson: async (id) => load<TheoryLesson>(`lessons/${id}`), verify: () => Promise.reject(new Error('không dùng')) });
   await api.login({ schoolCode: DEMO_SCHOOL, username, password: DEMO_ENTRY });
 }
 beforeEach(() => stand('hamy.8a', 'thcs', 'thcs.c2.b6'));

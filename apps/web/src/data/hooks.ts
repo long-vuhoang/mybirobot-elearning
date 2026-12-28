@@ -1,10 +1,11 @@
 /** Dữ liệu cho các màn: nội dung tĩnh và API, đều qua bộ nhớ đệm của React Query. */
-import type { Course, Lab2dLesson, Lab3dLesson, Level, Me, Progress, Review, ReviewAnswer, Settings, StepAttempt, Submission, SubmissionPayload, TheoryLesson, XpGain } from 'contracts';
+import type { Course, Lab2dLesson, Lab3dLesson, Level, Me, PolicyPack, Progress, Review, ReviewAnswer, Settings, StepAttempt, Submission, SubmissionPayload, TheoryLesson, VerifyTask, XpGain } from 'contracts';
 import { QueryCache, QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { VOICES, type Voice } from '../lang/index.ts';
 import { type Api, ApiFailure, Unreachable } from './api.ts';
 import { visibleCourse } from './course.ts';
 import { createFakeApi, DEMO_ENTRY, HANDED_OUT } from './fake.ts';
+import type { PolicyReport } from './fakeVerify.ts';
 import { createWatch, pauseAfter } from './grading.ts';
 import { browserLock, browserShelf } from './outbox.ts';
 import { createRemoteApi } from './remote.ts';
@@ -32,11 +33,26 @@ export const queryClient: QueryClient = new QueryClient({
     queries: { networkMode: 'always', staleTime: Infinity, refetchOnWindowFocus: false, retry: (failures, error) => failures < 1 && (!(error instanceof ApiFailure) || error instanceof Unreachable) },
   },
 });
+/** Bản phát lại của gói policy: số thực 32 bit, không phải JSON. Tệp thiếu thì máy chủ tĩnh trả về trang chính, nên phải xem loại. */
+export async function getReplay(policyId: string, file: string): Promise<ArrayBuffer> {
+  const response = await fetch(`/content/${__CONTENT_VERSION__}/policies/${policyId}/${file}`);
+  if (!response.ok || response.headers.get('content-type')?.includes('html')) throw new Error(`Không tải được ${file}`);
+  return response.arrayBuffer();
+}
+const policyQuery = <T,>(policyId: string, file: string) => ({ queryKey: ['policy', policyId, file], queryFn: () => getContent<T>(`policies/${policyId}/${file}`) });
+const reportQuery = (policyId: string, file: string) => policyQuery<PolicyReport>(policyId, file);
+const packsQuery = { queryKey: ['policies'], queryFn: () => getContent<PolicyPack[]>('policies/index.json') };
+const verifyQuery = (id: string) => ({ queryKey: ['lab', id], queryFn: () => getContent<VerifyTask>(`labs/${id}.json`) });
 const courseQuery = (level: Level) => ({ queryKey: ['course', level], queryFn: async () => visibleCourse(await getContent<Course>(`course.${level}.json`), SHOW_DRAFTS) });
 const lessonQuery = (id: string) => ({ queryKey: ['lesson', id], queryFn: () => getContent<TheoryLesson>(`lessons/${id}.json`) });
 
 /** Học sinh đang hiện trên trang này. */
 const shownUser = (): string | undefined => queryClient.getQueryData<Me | null>(['me'])?.id;
+/** Bài kiểm định và số liệu của gói policy trong bài, để bản dùng thử tự chấm. */
+const verifyFileOf = async (id: string) => {
+  const task = await queryClient.fetchQuery(verifyQuery(id)), pack = (await queryClient.fetchQuery(packsQuery)).find((one) => one.id === task.policyId)!;
+  return { task, report: await queryClient.fetchQuery(reportQuery(pack.id, pack.verify)) };
+};
 const lessonOf = (id: string): Promise<TheoryLesson> => queryClient.fetchQuery(lessonQuery(id));
 
 const WAITING = ['cho-mang'];
@@ -47,7 +63,7 @@ const remote = USES_SERVER ? createRemoteApi({
   onCaughtUp: (user) => { if (user === shownUser()) for (const key of ['progress', 'rank']) void queryClient.invalidateQueries({ queryKey: [key] }); },
 }) : null;
 // Hỏi lại USES_SERVER thay vì viết remote ?? ..., để trình đóng gói biết mà bỏ hẳn dữ liệu giả khỏi bản phát hành.
-const api: Api = USES_SERVER ? remote! : createFakeApi({ version: __CONTENT_VERSION__, course: (level) => queryClient.fetchQuery(courseQuery(level)), lesson: lessonOf }, shownUser);
+const api: Api = USES_SERVER ? remote! : createFakeApi({ version: __CONTENT_VERSION__, course: (level) => queryClient.fetchQuery(courseQuery(level)), lesson: lessonOf, verify: verifyFileOf }, shownUser);
 /** Có câu trả lời đang nằm trong máy vì chưa có mạng. */
 export const useWaiting = (): boolean => useQuery({ queryKey: WAITING, queryFn: () => false, initialData: false }).data;
 
@@ -115,6 +131,12 @@ export const useLesson = (id: string) => useQuery(lessonQuery(id));
 const useLab = <T,>(id: string) => useQuery({ queryKey: ['lab', id], queryFn: () => getContent<T>(`labs/${id}.json`) });
 export const useLab2d = (id: string) => useLab<Lab2dLesson>(id);
 export const useLab3d = (id: string) => useLab<Lab3dLesson>(id);
+export const useVerify = (id: string) => useQuery(verifyQuery(id));
+/** Mọi gói policy của dự án, theo thứ tự tên. */
+export const usePolicies = () => useQuery(packsQuery);
+export const usePolicyReport = (pack: PolicyPack | undefined) => useQuery({ ...reportQuery(pack?.id ?? '', pack?.verify ?? ''), enabled: pack !== undefined });
+/** Hình để vẽ robot của gói, đúng như trong tệp. Nặng hơn 1 MB nên màn chỉ gọi khi sắp vẽ. */
+export const getPolicyShapes = (policyId: string): Promise<unknown> => queryClient.fetchQuery(policyQuery<unknown>(policyId, 'shapes.json'));
 /** Tải sẵn bài kế tiếp để bấm Học tiếp là vào ngay. */
 export const prefetchLesson = (id: string): Promise<void> => queryClient.prefetchQuery(lessonQuery(id));
 

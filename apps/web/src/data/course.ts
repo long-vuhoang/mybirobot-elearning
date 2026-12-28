@@ -3,7 +3,7 @@ import type { Chapter, Course, LessonKind, LessonRef, Progress } from 'contracts
 import { chapterScore, PRACTICE_WEIGHT, REVIEW_WEIGHT, scoreLabel } from 'scoring';
 
 /** Loại bài web đã có màn để học. Thêm loại vào đây thì phải thêm màn vào screens/lesson/players.tsx. */
-export const BUILT_KINDS = ['theory', 'lab2d', 'lab3d', 'review'] as const satisfies readonly LessonKind[];
+export const BUILT_KINDS = ['theory', 'lab2d', 'lab3d', 'verify', 'review'] as const satisfies readonly LessonKind[];
 export type BuiltKind = (typeof BUILT_KINDS)[number];
 export const isBuilt = (kind: LessonKind): kind is BuiltKind => (BUILT_KINDS as readonly LessonKind[]).includes(kind);
 

@@ -1,6 +1,6 @@
 import type { Lab3dRule } from 'contracts';
 import type { Check } from 'lessons';
-import { formatNumber as num } from '../lang/index.ts';
+import { formatNumber as num, type Voice } from '../lang/index.ts';
 
 /** Chữ trên khối ứng với lệnh mà các bài khối bắt buộc dùng. */
 export const BLOCK_LABEL: Record<string, string> = {
@@ -112,6 +112,49 @@ export const TEXT = {
     title: 'Robot đã làm được',
     goalTitle: 'Robot đã tới đích',
     closing: 'Robot thật cũng được thử như vậy: đổi chỗ, làm khó, rồi mới tin là chạy được.',
+  },
+
+  /** Màn Kiểm định policy. */
+  verify: {
+    table: 'Kết quả kiểm định',
+    pack: 'Policy',
+    howTo: (seeds: number, seconds: number | null) => `Mỗi ô là ${seeds} lần đi${seconds === null ? '' : ` ${num(seconds)} giây`} với ${seeds} seed khác nhau. Bấm một ô để xem lại.`,
+    cell: (label: string, level: string, survived: number, seeds: number) => `${label} ${level}: ${survived} trên ${seeds} lần không ngã`,
+    source: (title: string) => `Policy: ${title}. Số liệu chạy trong mô phỏng, chưa phải kết quả trên robot thật.`,
+    fallsFrom: 'Ngã từ mức',
+    fallsFromOf: (label: string) => `${label}: ngã từ mức`,
+    choose: 'Chọn',
+    never: 'Không ngã',
+    replays: 'Xem lại',
+    stage: 'Robot trong lần chạy đang xem lại, kéo để xoay góc nhìn',
+    loading: 'Đang tải bản xem lại…',
+    loadFailed: 'Không tải được bản xem lại. Kiểm tra mạng rồi thử lại.',
+    noWebgl: 'Máy này không mở được khung 3D. Bảng số liệu vẫn đủ để trả lời.',
+    showing: (label: string, level: string) => `${label}: ${level}`,
+    fellAt: (seconds: number) => `Seed 1: Robot bị ngã ở giây ${num(seconds)}.`,
+    stayedUp: (seconds: number | null) => (seconds === null ? 'Seed 1: Robot không ngã.' : `Seed 1: Robot đi hết ${num(seconds)} giây, không ngã.`),
+    noReplay: 'Ô này không có bản xem lại.',
+    again: 'Xem lại',
+    no: ['Câu 1 trên 3, cho sao thứ nhất', 'Câu 2 trên 3, cho sao thứ hai', 'Câu 3 trên 3, cho sao thứ ba'],
+    weakestNote: 'So xem mỗi điều kiện chịu được mấy mức trước khi ngã.',
+    askThresholds: 'Robot bắt đầu ngã từ mức nào?',
+    thresholdsNote: 'Ở mỗi hàng, chọn mức đầu tiên mà robot ngã quá nửa số lần.',
+    askNote: (v: Voice) => `${v.You} kết luận gì về policy này?`,
+    noteNote: 'Nêu ít nhất một số trong bảng. Thầy cô sẽ đọc và chấm câu này.',
+    notePlaceholder: 'Policy này yếu nhất khi…',
+    next: 'Câu tiếp theo',
+    back: 'Quay lại',
+    otherPack: (title: string) => `Đang xem: ${title}`,
+    otherPackNote: 'Câu hỏi của bài là về policy khác.',
+    backToPack: 'Về policy của bài',
+    result: {
+      found: 'Đã tìm ra điểm yếu của policy',
+      notFound: 'Chưa phải điểm yếu nhất',
+      weakest: 'Điểm yếu nhất', right: 'Đúng', wrong: 'Chưa đúng',
+      thresholds: 'Ngưỡng ngã', rightOf: (right: number, of: number) => `Đúng ${right} trên ${of}`,
+      note: 'Kết luận',
+      notes: { none: 'Chưa viết', held: 'Cần đủ hai sao trước', waiting: 'Chờ thầy cô chấm', accepted: 'Thầy cô đã duyệt', declined: 'Thầy cô chưa duyệt' },
+    },
   },
 } as const;
 

@@ -147,7 +147,13 @@ Trái: hình con lắc hoặc xe đẩy như Gymnasium, dòng ghi đích, 10 vò
 Khối lệnh: trái là khối, phải là khung 3D với nút Chạy, Làm lại, tốc độ 1×, 2×, 4×. Viết code: trái là trình soạn code, phải là khung 3D và đồ thị vận tốc lệnh so với vận tốc thật. Đáy là dải kết quả. Bài có thanh trượt làm khó robot thì đặt dưới khung 3D.
 
 ### Kiểm định policy
-Trái: bốn hàng điều kiện, mỗi hàng bảy ô ghi số lần không ngã trên 10. Bấm một ô để xem lại lần chạy đó ở khung bên phải. Đáy: câu hỏi "Policy này yếu nhất ở điểm nào?".
+Chủ dự án duyệt ảnh ngày 2026-12-29.
+
+- **Trái:** mỗi điều kiện một hàng, mỗi ô ghi số lần không ngã trên 10. Bấm một ô để xem lại lần chạy đó ở khung bên phải. Mở màn thì chọn sẵn ô đầu tiên. Không ghi ngưỡng ngã ở hàng nào, vì đó là đáp án.
+- **Phải:** robot phát lại, tên ô đang xem, giây bị ngã, nút Xem lại. Bớt chuyển động thì hiện ngay lúc cuối, bấm Xem lại mới chạy.
+- **Đáy:** ba câu, mỗi câu một sao. Câu 1 chọn điểm yếu nhất. Câu 2 hiện thêm ô "Ngã từ mức" ở từng hàng của bảng. Câu 3 viết kết luận cho thầy cô chấm. Câu 2 và 3 bỏ trống được.
+- **Có từ hai gói policy:** đầu bảng có danh sách chọn. Câu hỏi luôn là về gói của bài, nên xem gói khác thì dải đáy đổi thành nút Về policy của bài.
+- **Kết quả:** từng câu đúng hay chưa, kèm lời giải thích của máy chủ. Trả lời sai điểm yếu nhất thì chỉ nói cách tìm.
 
 ### Kết quả
 Hình, ba sao, tiêu đề, danh sách điều kiện đạt và chưa đạt kèm số đo, một câu nối với robot thật. Hai nút: làm lại, và Tiếp tục để sang màn kết thúc.
@@ -230,7 +236,6 @@ Tiểu học và THCS gọi học sinh là "em". THPT gọi là "bạn", học s
 
 Ghép từ thành phần ở trên, gửi ảnh để duyệt trước khi làm chi tiết.
 
-- Phần nhập ngưỡng và phần viết kết luận của bài kiểm định, cho sao 2 và sao 3.
 - Con lắc điều khiển bằng tay, viết PD cho con lắc.
 - Lỗi tải trang, trình duyệt không hỗ trợ.
 - Toàn bộ phần giáo viên và quản trị.

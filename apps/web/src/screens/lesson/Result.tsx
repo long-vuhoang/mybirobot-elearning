@@ -49,10 +49,11 @@ function LabResultRoom({ id, level }: { id: string; level: Level }) {
             {passed ? <Icon name="check" size={24} /> : <i aria-hidden="true" />}<span className="sr-only">{passed ? TEXT.passed : TEXT.notPassed}: </span><span>{label}</span><strong>{value}</strong>
           </li>)}</ul>}
           {/* Câu nối với robot thật chỉ hợp khi đã làm được. */}
-          {stars > 0 && <p className="muted">{result.closing}</p>}
+          {/* Bài kiểm định thì đây là lời giải thích của máy chủ, chưa đạt lại càng cần. */}
+          {(stars > 0 || state?.submission?.verify) && <p className="muted">{result.closing}</p>}
         </div>
         <div className="result-actions scalable">
-          {undone ? <Link href="/lo-trinh" className="button quiet">{TEXT.backPath}</Link> : <Link href={`/hoc/${id}`} state={carried} className="button quiet">{TEXT.again[stars]}</Link>}
+          {undone ? <Link href="/lo-trinh" className="button quiet">{TEXT.backPath}</Link> : <Link href={`/hoc/${id}`} state={carried} className="button quiet">{state?.submission?.verify?.note === 'waiting' ? TEXT.again[0] : TEXT.again[stars]}</Link>}
           {undone ? <Link href={`/hoc/${id}`} state={carried} className="button primary">{TEXT.again[0]}</Link> : <Link href={`/hoc/${id}/xong`} state={state} className="button primary">{TEXT.onward}</Link>}
         </div>
       </main>
