@@ -19,7 +19,7 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 | 2. Thực hành 2D | Bản dùng bảng Q đã xong và đang chạy. Chủ dự án chốt **làm lại bằng mạng nơ-ron và hình Gymnasium**, mới có thiết kế |
 | 3. Thực hành 3D, phần 1 | Xong, đã duyệt ảnh. Khung 3D và bài viết code (3.1, 3.4) |
 | 3. Thực hành 3D, phần 2 | Xong, đã duyệt ảnh. Ghép khối cho robot hai chân (1.2, 1.3, 1.4, 1.5, 2.1, 2.4, 2.5) |
-| 3. Thực hành 3D, phần 3 | Làm xong trên nhánh `viec/thuc-hanh-3d`, **chờ chủ dự án duyệt ảnh** rồi mới gộp vào `dev`. Robot tay (T1 tới T5), thanh trượt làm khó robot (1.6, 2.7), tải trước robot. Còn thiếu đo trên máy thật |
+| 3. Thực hành 3D, phần 3 | Xong, đã duyệt ảnh. Robot tay (T1 tới T5), thanh trượt làm khó robot (1.6, 2.7), tải trước robot. Còn thiếu đo trên máy thật |
 | 4, 5, 6 | Chưa làm |
 | Nội dung | 68 trên 74 bài. Chưa có người chuyên môn duyệt |
 
@@ -41,10 +41,9 @@ Yêu cầu mới của chủ dự án ngày 2026-12-28. Đọc mục "Bản mớ
 
 ### 2. Giai đoạn 3, phần 3
 
-Mã đã xong ở nhánh `viec/thuc-hanh-3d`. Còn lại:
+Mã đã xong và đã gộp vào `dev`. Còn lại:
 
-- [ ] **Duyệt ảnh, rồi gộp vào `dev`.** Chạy `npm run build:review && node apps/web/tests/shots.ts`, xem `robot-tay-*` và `lam-kho-*` trong `test-results/man-hinh`.
-- [ ] **So lại trên Firefox và WebKit** sau khi gộp: máy làm phần này chỉ có Chrome. Cài bằng `npx playwright-core install firefox webkit`, chạy `node apps/web/tests/browsers.ts`.
+- [ ] **So lại trên Firefox và WebKit**: máy làm phần này chỉ có Chrome. Cài bằng `npx playwright-core install firefox webkit`, chạy `node apps/web/tests/browsers.ts`.
 - [ ] **Đo trên máy thật:** cần chủ dự án, xem mục cuối.
 
 ### 3. Trước khi làm giai đoạn 4
@@ -95,8 +94,6 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 
 ## Đang chờ chủ dự án
 
-- **Duyệt sửa các module cho phòng 2D bằng mạng nơ-ron:** `lab2d`, `contracts`, `ui`, `rules`, `web/lab2d`, `web/data`, `web/screens/lesson`, `content/thpt`.
-- **Hai bài làm khó robot (1.6, 2.7) có nên bắt buộc kéo thanh trượt không.** Điều kiện sao hiện chỉ đòi dùng đúng khối, nên học sinh chạy một lần, chưa kéo thanh nào, cũng được ba sao. Muốn bắt buộc thì bài nộp phải ghi giá trị thanh trượt, tức là sửa `contracts`.
 - **Thử phòng 3D trên một laptop yếu và một máy tính bảng thật.** Bấm Chạy rồi ghi lại số hình mỗi giây ở góc khung 3D. Thử luôn kéo khối bằng tay. Đây là tiêu chí còn thiếu của giai đoạn 3.
 - Người có chuyên môn đọc lại bài học: `npm run content:print`.
 - Ba việc còn lại trong [SDK-CHANGES.md](SDK-CHANGES.md).
@@ -117,4 +114,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 87, `npm run test:build` đạt 134, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 87, `npm run test:build` đạt 135, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

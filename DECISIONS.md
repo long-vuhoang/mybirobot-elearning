@@ -164,6 +164,7 @@ Chỗ khác ảnh mẫu:
 | Chấm bài có thanh trượt | Lần chạy học sinh xem dùng cảnh đã làm khó. Sao thì chạy lại ngầm trong cảnh gốc | Bài nộp không ghi giá trị thanh trượt, nên máy chấm chỉ biết cảnh gốc. Hai nơi phải ra cùng số sao |
 | Robot ngã ở hai bài này | Dải đáy vẫn xanh, ghi "Robot bị ngã ở giây…" và mức vừa thử | Tìm ra chỗ robot ngã là mục đích của bài, không phải làm sai |
 | Đổi nhiều thanh cùng lúc | Vẫn cho, nhưng nhắc thử từng thứ một | Đúng ý bài 2.7, và học sinh tự thấy vì sao |
+| Chưa kéo thanh nào vẫn được ba sao | Tạm giữ, chủ dự án đồng ý ngày 2026-12-28 | Muốn bắt buộc thì bài nộp phải ghi giá trị thanh trượt, tức là sửa `contracts` |
 | Giá trị thanh trượt | Không lưu vào bản nháp | Bản nháp cùng khuôn với bài nộp, khuôn đó chưa có chỗ |
 | Camera robot tay | Lùi tới khi thấy trọn hai tay giơ cao và phần bàn đặt vật | Số lấy từ đo lúc chạy lời giải năm bài. Lúc vẫy, tay cao tới 1,54 m |
 | Mặt bàn | Hai màu theo nền, ở `palette.ts` | Màu gỗ của SDK là mảng sáng nhất màn ở nền tối, lấn át vật cần nhìn |

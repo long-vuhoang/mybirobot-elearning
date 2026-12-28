@@ -33,6 +33,7 @@ const SOLVED: Record<string, object> = {
   'thcs.c1.b4': program(joint('arm_joint', 'left_shoulder_roll', -100), { type: 'arm_home' }),
   [TRAY]: program(...lift('both', 'tray', 10), wait(1)),
   'thcs.c3.b3': program(velocity(50), wait(4.9), { type: 'robot_stop' }),
+  [SABOTAGE]: program(velocity(50), wait(8), { type: 'robot_stop' }),
 };
 const openWith = async (id: string, workspace: object, options = {}, theme: 'dark' | 'light' = 'dark'): Promise<Page> => {
   const page = await openLab(id, false, options, theme), user = id.startsWith('lop5') ? 'minhan.5a' : 'hamy.8a';
