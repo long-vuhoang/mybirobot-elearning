@@ -4,7 +4,7 @@ import type { Role, Settings } from 'contracts';
 import type { Sql } from './db.ts';
 
 export interface User {
-  id: string; username: string; displayName: string; role: Role; settings: Partial<Settings>; passwordHash: string;
+  id: string; username: string; displayName: string; role: Role; settings: Partial<Settings>; passwordHash: string; mustChangePassword: boolean;
   schoolCode: string; schoolName: string;
   classId: string | null; className: string | null; grade: number | null;
 }
@@ -13,7 +13,7 @@ export interface Session { user: User; tokenHash: Buffer }
 const hashOf = (token: string): Buffer => createHash('sha256').update(token).digest();
 
 const userFields = (sql: Sql) => sql`
-  u.id, u.username, u.display_name as "displayName", u.role, u.settings, u.password_hash as "passwordHash",
+  u.id, u.username, u.display_name as "displayName", u.role, u.settings, u.password_hash as "passwordHash", u.must_change_password as "mustChangePassword",
   s.code as "schoolCode", s.name as "schoolName", c.id as "classId", c.name as "className", c.grade`;
 
 export async function findUser(sql: Sql, schoolCode: string, username: string): Promise<User | null> {

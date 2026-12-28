@@ -153,11 +153,12 @@ test('tài khoản tạo từ trước khi có thêm một cài đặt vẫn đ�
 const change = (cookie: string, current: unknown, next: unknown): Promise<Response> => call('POST', '/me/password', { current, next }, { cookie });
 test('đổi mật khẩu: phiên này còn, phiên khác hết, mật khẩu cũ hết dùng được, thôi bắt đổi', async () => {
   await db.sql`update users set must_change_password = true`;
+  assert.equal(meSchema.parse(await (await signIn()).json()).mustChangePassword, true);
   const [here, elsewhere, friend] = [await session(), await session(), await session('minhan.5a')];
   assert.equal((await change(here, DEMO_PASSWORD, 'mật khẩu mới 🤖')).status, 204);
   assert.deepEqual([await signedIn(here), await signedIn(elsewhere), await signedIn(friend)], [true, false, true]);
   await failed(await signIn(), 400, 'INVALID');
-  assert.equal((await signIn('hamy.8a', 'mật khẩu mới 🤖')).status, 200);
+  assert.equal(meSchema.parse(await (await signIn('hamy.8a', 'mật khẩu mới 🤖')).json()).mustChangePassword, false);
   const rows = await db.sql<{ username: string; must: boolean; hash: string }[]>`select username, must_change_password as must, password_hash as hash from users order by username`;
   assert.deepEqual(rows.map(({ username, must }) => [username, must]), [['hamy.8a', false], ['minhan.5a', true], ['quanghuy.11b', true]]);
   assert.match(rows[0]!.hash, /^\$argon2id\$/);

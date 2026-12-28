@@ -236,6 +236,13 @@ test('giáo viên và người chưa đăng nhập không vào được phần c
     await failed(await call(method, path, body, { as: '' }), 401, 'UNAUTHENTICATED');
   }
 });
+test('chưa đổi mật khẩu nhà trường phát thì chưa vào được phần học, đổi xong là vào ngay', async () => {
+  await db.sql`update users set must_change_password = true where username = 'hamy.8a'`;
+  for (const [method, path, body] of [['GET', '/me/progress'], ['GET', '/me/rank'], ['POST', `/me/lessons/${LESSON}/attempts`, { attempts: [attempt(choice)] }]] as const) await failed(await call(method, path, body), 403, 'FORBIDDEN');
+  for (const [method, path, body] of [['GET', '/me'], ['PATCH', '/me/settings', { theme: 'light' }]] as const) assert.equal((await call(method, path, body)).status, 200);
+  assert.equal((await call('POST', '/me/password', { current: DEMO_PASSWORD, next: 'mat-khau-cua-em' })).status, 204);
+  assert.equal((await progress()).next?.lessonId, LESSON);
+});
 test('lên cấp: thấy lộ trình của cấp mới, XP và tiến độ cũ vẫn còn', async () => {
   await send([attempt(choice)]);
   await db.sql`update classes set grade = 10 where name = '8A'`;

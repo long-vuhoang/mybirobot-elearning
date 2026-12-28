@@ -29,7 +29,7 @@ export function meOf(user: User): Me {
     id: user.id, displayName: user.displayName, username: user.username, role: user.role, school: { code: user.schoolCode, name: user.schoolName },
     class: user.classId === null ? null : { id: user.classId, name: user.className!, grade: user.grade!, level: levelOfGrade(user.grade!) },
     // Tài khoản tạo từ trước khi có thêm một cài đặt thì lấy giá trị mặc định.
-    settings: { ...DEFAULT_SETTINGS, ...user.settings },
+    settings: { ...DEFAULT_SETTINGS, ...user.settings }, mustChangePassword: user.mustChangePassword,
   };
 }
 

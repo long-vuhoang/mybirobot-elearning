@@ -26,7 +26,9 @@ interface Learned {
   /** XP kiếm được theo ngày, vì bảng xếp hạng tính theo tuần. */
   xp: Record<string, number>;
 }
-interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned> }
+interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null }
+/** Đăng nhập bằng mật khẩu này thì như lần đăng nhập đầu, để xem màn đặt mật khẩu ở bản dùng thử. */
+const FIRST_LOGIN = 'lan-dau';
 interface Content { version: string; course(level: Level): Promise<Course>; lesson(id: string): Promise<TheoryLesson> }
 
 const isWritten = ({ kind, status }: LessonRef): boolean => kind === 'theory' && status === 'ready';
@@ -65,7 +67,7 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
   const settingsOf = (username: string): Settings => ({ theme: 'dark', textSize: 'normal', motion: 'full', sound: 'on', ...read().settings[username] });
   const meOf = (user: (typeof DEMO_USERS)[number]): Me => ({
     id: user.username, displayName: user.name, username: user.username, role: 'student', school: { code: DEMO_SCHOOL, name: 'Trường dùng thử' },
-    class: { id: user.className, name: user.className, grade: user.grade, level: user.level }, settings: settingsOf(user.username),
+    class: { id: user.className, name: user.className, grade: user.grade, level: user.level }, settings: settingsOf(user.username), mustChangePassword: read().mustChange === user.username,
   });
   const learnedOf = async (user: (typeof DEMO_USERS)[number]): Promise<{ course: Course; learned: Learned }> => {
     const course = await content.course(user.level), saved = read().learned[user.username];
@@ -105,7 +107,7 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
       const user = DEMO_USERS.find((u) => u.username === username.trim().toLowerCase());
       await reply(null);
       if (!user || !password || schoolCode.trim().toUpperCase() !== DEMO_SCHOOL) throw new ApiFailure('INVALID', 'Mã trường, tên đăng nhập hoặc mật khẩu chưa đúng.');
-      write((saved) => { saved.user = user.username; });
+      write((saved) => { saved.user = user.username; saved.mustChange = password === FIRST_LOGIN ? user.username : null; });
       return meOf(user);
     },
     async logout() { write((saved) => { saved.user = null; }); return reply(undefined); },
@@ -115,7 +117,13 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
       write((saved) => { saved.settings[user.username] = merged; });
       return reply(merged);
     },
-    async changePassword({ next }) { student(); await reply(null); if (next.length < 8) throw new ApiFailure('INVALID', 'Mật khẩu mới cần ít nhất 8 ký tự.'); },
+    async changePassword({ current, next }) {
+      student();
+      await reply(null);
+      if (next.length < 8) throw new ApiFailure('INVALID', 'Mật khẩu mới cần ít nhất 8 ký tự.');
+      if (next === current) throw new ApiFailure('INVALID', 'Mật khẩu mới phải khác mật khẩu hiện tại.');
+      write((saved) => { saved.mustChange = null; });
+    },
     progress,
     async rank() {
       const user = student(), { learned } = await learnedOf(user), week = mondayOf(dayOf(new Date()));

@@ -19,7 +19,7 @@ test('mạng nơ-ron chỉ nhận các mức trong danh sách, đúng môi trư�
   for (const { hidden, learningRate, games } of Object.values(NETWORK_CHOICES)) for (const one of hidden) assert.equal(send({ hidden: one, learningRate: learningRate[0], games: games[0] }), true);
 });
 test('tài khoản không nhận trường ngoài hợp đồng, ví dụ email', () => {
-  const me = { id: '1', displayName: 'A', username: 'a.8a', role: 'student', school: { code: 'X', name: 'X' }, class: null, settings: { theme: 'dark', textSize: 'normal', motion: 'full', sound: 'on' } };
+  const me = { id: '1', displayName: 'A', username: 'a.8a', role: 'student', school: { code: 'X', name: 'X' }, class: null, settings: { theme: 'dark', textSize: 'normal', motion: 'full', sound: 'on' }, mustChangePassword: false };
   assert.equal(meSchema.safeParse(me).success, true);
   assert.equal(meSchema.safeParse({ ...me, email: 'a@b.c' }).success, false);
 });

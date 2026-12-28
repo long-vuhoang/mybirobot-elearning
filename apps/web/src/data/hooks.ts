@@ -71,8 +71,11 @@ export const useGrading = (submission: Submission | undefined): Grading | null =
   queryFn: (): Grading => { watch.start(submission!); return firstGrading(submission!); },
 }).data ?? null;
 
+/** Mật khẩu nhà trường phát, chỉ nhớ trong trang từ lúc đăng nhập tới lúc đổi xong. Không bao giờ cất vào bộ nhớ trình duyệt. */
+let handedOut: string | null = null;
 /** Đổi học sinh thì bỏ hết dữ liệu riêng của học sinh trước. Máy trường dùng chung. */
 const forget = (client: QueryClient): void => {
+  handedOut = null;
   watch.stopAll();
   for (const key of ['progress', 'rank', 'submission']) client.removeQueries({ queryKey: [key] });
   client.setQueryData(WAITING, false);
@@ -135,8 +138,26 @@ export function useLogin() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: login,
-    onSuccess: (me) => { forget(client); client.setQueryData<Me | null>(['me'], me); catchUp(me); },
+    onSuccess: (me, { password }) => {
+      forget(client);
+      if (me.mustChangePassword) handedOut = password;
+      client.setQueryData<Me | null>(['me'], me);
+      catchUp(me);
+    },
   });
+}
+/** Lần đăng nhập đầu. Vừa gõ mật khẩu được phát ở màn trước thì không hỏi lại, tải lại trang rồi mới phải hỏi. */
+export function useFirstPassword() {
+  const client = useQueryClient();
+  return {
+    needsCurrent: handedOut === null,
+    change: useMutation({
+      mutationFn: ({ current, next }: { current: string; next: string }) => api.changePassword({ current: handedOut ?? current, next }),
+      onSuccess: () => { handedOut = null; client.setQueryData<Me | null>(['me'], (me) => me && { ...me, mustChangePassword: false }); },
+      // Hết phiên thì về màn Đăng nhập.
+      onError: (error) => { if (error instanceof ApiFailure && error.code === 'UNAUTHENTICATED') void client.invalidateQueries({ queryKey: ['me'] }); },
+    }),
+  };
 }
 export function useLogout() {
   const client = useQueryClient();

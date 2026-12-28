@@ -1,4 +1,4 @@
-import { COMMON } from '../../lang/index.ts';
+import { COMMON, type Voice } from '../../lang/index.ts';
 
 export const TEXT = {
   ...COMMON,
@@ -9,5 +9,14 @@ export const TEXT = {
   login: 'Đăng nhập',
   forgot: 'Quên mật khẩu? Nhờ thầy cô chủ nhiệm đặt lại.',
   loginRobot: 'Robot hai chân MyBipedal',
+  firstTitle: ({ you }: Voice) => `Đặt mật khẩu của riêng ${you}`,
+  firstNote: ({ You }: Voice) => `Mật khẩu nhà trường phát chỉ để vào lần đầu. ${You} đặt mật khẩu mới, nhớ kỹ và đừng cho người khác biết.`,
+  givenPassword: 'Mật khẩu nhà trường phát',
+  newPassword: 'Mật khẩu mới',
+  newPasswordRule: 'Ít nhất 8 ký tự.',
+  repeatPassword: 'Nhập lại mật khẩu mới',
+  mismatch: 'Hai lần nhập chưa giống nhau.',
+  savePassword: 'Lưu và vào học',
+  notMe: (name: string) => `Không phải ${name}? Đăng xuất`,
   demoTitle: 'Bản duyệt: vào bằng học sinh mẫu',
 } as const;

@@ -14,7 +14,7 @@ interface Server { /** Câu trả lời khi hỏi bài nộp. */ graded: { statu
 async function handIn(server: Partial<Server> = {}, theme: 'dark' | 'light' = 'dark', options: BrowserContextOptions = {}): Promise<{ page: Page; server: Server }> {
   const now: Server = { graded: { status: 'provisional', stars: 3, gained: 60 }, done: true, xp: 0, asked: 0, ...server };
   const page = await pageOf(stage, null, theme, { reducedMotion: 'reduce', ...options });
-  const me = { id: '1', displayName: 'Trần Minh An', username: 'x', role: 'student', school: { code: 'THU', name: 'Trường' }, class: { id: '1', name: '5A', grade: 5, level: 'lop5' }, settings: { theme, textSize: 'normal', motion: 'reduced', sound: 'off' } };
+  const me = { id: '1', displayName: 'Trần Minh An', username: 'x', role: 'student', school: { code: 'THU', name: 'Trường' }, class: { id: '1', name: '5A', grade: 5, level: 'lop5' }, settings: { theme, textSize: 'normal', motion: 'reduced', sound: 'off' }, mustChangePassword: false };
   const submission = { id: '6f9619ff-8b86-4d01-b42d-00cf4fc964ff', lessonId: LAB, createdAt: '2026-12-29T00:00:00.000Z', message: '' };
   let handed = false;
   await page.route('**/api/v1/**', (route) => {

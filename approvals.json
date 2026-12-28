@@ -329,5 +329,19 @@
     "reason": "M5: nộp bài thực hành xong thì hiện Đang chấm lại, rồi tự cập nhật sao chính thức và XP, sao đổi thì nói vì sao",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/m3b-doi-mat-khau",
+    "modules": [
+      "contracts",
+      "api",
+      "web/data",
+      "web/app",
+      "web/screens/login",
+      "rules"
+    ],
+    "reason": "M3b: bắt đổi mật khẩu ở lần đăng nhập đầu, thêm mustChangePassword vào Me và một màn mới",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]

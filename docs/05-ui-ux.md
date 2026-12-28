@@ -72,6 +72,9 @@ Khoảng cách theo bội số của 4. Bo góc: ô nhập 8, bảng nhỏ 12, l
 ### Đăng nhập
 Hình robot bên trái, biểu mẫu bên phải: Mã trường, Tên đăng nhập, Mật khẩu. Dòng cuối: "Quên mật khẩu? Nhờ thầy cô chủ nhiệm đặt lại."
 
+### Đặt mật khẩu lần đầu
+Cùng khung với màn Đăng nhập: "Đặt mật khẩu của riêng em", Mật khẩu mới, Nhập lại mật khẩu mới, nút Lưu và vào học, nút phụ "Không phải Hà My? Đăng xuất". Chưa đặt xong thì mọi địa chỉ đều ra màn này. Vừa đăng nhập thì không hỏi lại mật khẩu nhà trường phát, tải lại trang mới hỏi.
+
 ### Trang chủ
 Một cột rộng 696 px ở giữa.
 1. "Chào Hà My". Bên dưới là khung chuỗi ngày học: số ngày và bảy ngọn lửa cho bảy ngày gần nhất.
@@ -221,5 +224,5 @@ Ghép từ thành phần ở trên, gửi ảnh để duyệt trước khi làm 
 - Kết quả ôn chương: điểm chương. Lớp 5 chỉ thấy nhận xét.
 - Phần nhập ngưỡng và phần viết kết luận của bài kiểm định, cho sao 2 và sao 3.
 - Con lắc điều khiển bằng tay, viết PD cho con lắc.
-- Đổi mật khẩu lần đầu, lỗi tải trang, trình duyệt không hỗ trợ.
+- Lỗi tải trang, trình duyệt không hỗ trợ.
 - Toàn bộ phần giáo viên và quản trị.

@@ -118,7 +118,7 @@ export const roleSchema = z.enum(['student', 'teacher', 'school_admin']);
 export const settingsSchema = z.strictObject({ theme: z.enum(['dark', 'light']), textSize: z.enum(['normal', 'large']), motion: z.enum(['full', 'reduced']), sound: z.enum(['on', 'off']) });
 export const meSchema = z.strictObject({
   id, displayName: text, username: text, role: roleSchema, school: z.strictObject({ code: text, name: text }),
-  class: z.strictObject({ id, name: text, grade: count, level: levelSchema }).nullable(), settings: settingsSchema,
+  class: z.strictObject({ id, name: text, grade: count, level: levelSchema }).nullable(), settings: settingsSchema, mustChangePassword: z.boolean(),
 });
 export const lessonStatusSchema = z.enum(['locked', 'current', 'done']);
 const starCount = z.number().int().min(0).max(3);

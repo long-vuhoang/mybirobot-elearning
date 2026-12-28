@@ -459,3 +459,13 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Màn lên hạng | Chỉ xét khi đã chấm xong | XP chưa chấm thì chưa có trong bảng, trừ đi sẽ ra một hạng cũ không có thật |
 | Máy chấm chịu thua (`failed`) | Giữ sao tạm, không báo gì | Không phải lỗi của học sinh |
 | Bản dùng thử | Lần hỏi đầu báo đã chấm xong với đúng số sao | Để xem được dòng Đang chấm lại mà không cần máy chủ |
+
+## M3b: đặt mật khẩu lần đầu
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Chặn ở đâu | Cả màn lẫn API | Chỉ chặn ở màn thì gọi thẳng API là lách được |
+| Hỏi lại mật khẩu được phát | Vừa đăng nhập thì không, tải lại trang thì có | Học sinh lớp 5 vừa gõ xong mà phải gõ lần nữa thì dễ nản. Web chỉ nhớ trong trang, không cất vào bộ nhớ trình duyệt |
+| Nhập hai lần | Có | Gõ nhầm là phải nhờ thầy cô đặt lại |
+| Nút đăng xuất | "Không phải Hà My? Đăng xuất" | Lấy nhầm tờ giấy của bạn thì phải biết trước khi đặt mật khẩu |
+| Chỗ đặt mã | `web/screens/login`, `web/app` đưa nó ra trước mọi màn | Đổi xong thì địa chỉ đang mở hiện ra luôn |

@@ -4,7 +4,7 @@ import { useMe } from '../data/index.ts';
 import { Account } from '../screens/account/index.ts';
 import { Home } from '../screens/home/index.ts';
 import { Finish, Lesson, Result } from '../screens/lesson/index.ts';
-import { Login } from '../screens/login/index.ts';
+import { FirstPassword, Login } from '../screens/login/index.ts';
 import { Path } from '../screens/path/index.ts';
 import { Rank } from '../screens/rank/index.ts';
 import { LoadFailed, Notice, TopBar } from '../shell/index.ts';
@@ -28,6 +28,7 @@ export function App() {
   if (isError) return <LoadFailed retry={() => void refetch()} />;
   if (me === undefined) return null;
   if (me === null || !me.class) return <Switch><Route path="/dang-nhap"><Login /></Route><Route><Redirect to="/dang-nhap" replace /></Route></Switch>;
+  if (me.mustChangePassword) return <FirstPassword fullName={me.displayName} />;
   const { level } = me.class;
   return (
     <Switch>

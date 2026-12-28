@@ -52,8 +52,9 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `POST /users/:id/reset-password` | Giáo viên, quản trị | Sinh mật khẩu mới, hiện một lần |
 | `POST /imports/students` | Quản trị | Nhập danh sách lớp |
 
-Ba quy tắc chung:
+Bốn quy tắc chung:
 
+- `Me.mustChangePassword` là đúng thì chỉ gọi được phần tài khoản. Các lệnh học trả `403 FORBIDDEN` tới khi đổi mật khẩu, vì mật khẩu nhà trường phát được in ra giấy.
 - Web gửi tiêu đề `X-User-Id` là `Me.id` của người đang hiện trên trang. Khác người đang đăng nhập thì máy chủ trả `401`, vì các tab dùng chung một phiên và bạn khác có thể vừa đăng nhập ở tab kia.
 - Bài đang khóa trả `403 LOCKED`. Máy chủ tự tính bài nào mở, không tin trình duyệt.
 - Gửi lượt trả lời và nộp bài nhận tiêu đề `Idempotency-Key`, vì web sẽ gửi lại khi mạng chập chờn. Cùng khóa thì nhận đúng câu trả lời cũ trong bảy ngày. Lưu bước và hoàn thành bài làm lại bao nhiêu lần cũng như nhau nên không cần khóa.

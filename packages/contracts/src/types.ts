@@ -136,7 +136,7 @@ export interface PolicyVerify {
 
 // ───────────── API ─────────────
 export type Role = 'student' | 'teacher' | 'school_admin';
-export interface Me { id: string; displayName: string; username: string; role: Role; school: { code: string; name: string }; class: { id: string; name: string; grade: number; level: Level } | null; settings: Settings }
+export interface Me { id: string; displayName: string; username: string; role: Role; school: { code: string; name: string }; class: { id: string; name: string; grade: number; level: Level } | null; settings: Settings; /** Đang dùng mật khẩu nhà trường phát. Phải đổi rồi mới vào học được. */ mustChangePassword: boolean }
 export interface Settings { theme: 'dark' | 'light'; textSize: 'normal' | 'large'; motion: 'full' | 'reduced'; sound: 'on' | 'off' }
 
 export type LessonStatus = 'locked' | 'current' | 'done';

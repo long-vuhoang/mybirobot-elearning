@@ -244,9 +244,27 @@ test('bài viết code robot đi qua container thật: lời giải được ba 
   assert.deepEqual((await all.progress(HUY)).lessons[id], { status: 'done', stars: 3 });
 });
 
+test('lần đăng nhập đầu: đặt mật khẩu mới rồi vào học, mật khẩu được phát hết dùng được', async () => {
+  all.firstLogin(HUY);
+  const page = await (await all.computer()).newPage();
+  await signIn(page, origin, HUY);
+  await page.getByRole('heading', { name: 'Đặt mật khẩu của riêng bạn' }).waitFor();
+  for (const label of [/^Mật khẩu mới/, 'Nhập lại mật khẩu mới']) await page.getByLabel(label).fill('robot-cua-huy');
+  await button(page, 'Lưu và vào học').click();
+  await page.getByRole('heading', { name: 'Chào Quang Huy' }).waitFor();
+  await page.goto(`${origin}/lo-trinh`);
+  await page.locator('.path-star[data-status="current"]').first().waitFor();
+  const other = await (await all.computer()).newPage();
+  await signIn(other, origin, HUY);
+  await other.getByRole('alert').getByText('chưa đúng').waitFor();
+  await signIn(other, origin, HUY, 'robot-cua-huy');
+  await other.getByRole('heading', { name: 'Chào Quang Huy' }).waitFor();
+  await page.context().close(); await other.context().close();
+});
+
 test('bản phát hành không mang theo dữ liệu giả hay mật khẩu mẫu; bản nào cũng không lộ đáp án', () => {
   const web = join(import.meta.dirname, '../..'), code = readdirSync(join(web, 'dist/assets')).filter((name) => name.endsWith('.js')).map((name) => readFileSync(join(web, 'dist/assets', name), 'utf8')).join('\n');
-  for (const secret of ['mybirobot.ban-duyet', 'robot-thu-nghiem']) assert.equal(code.includes(secret), false, secret);
+  for (const secret of ['mybirobot.ban-duyet', 'robot-thu-nghiem', 'lan-dau']) assert.equal(code.includes(secret), false, secret);
   assert.ok(code.includes('/api/v1'));
   assert.deepEqual(findLeaks(join(web, 'dist-may-chu'), join(web, '../../content')), []);
 });

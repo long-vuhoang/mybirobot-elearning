@@ -21,6 +21,7 @@ const TRUSTED_MS = 7 * 86_400_000;
 
 const SAY = {
   studentsOnly: 'Phần này chỉ dành cho học sinh.',
+  firstPassword: 'Cần đặt mật khẩu mới trước khi vào học.',
   noLesson: 'Không tìm thấy bài này.',
   locked: 'Bài này chưa mở. Cần học xong bài trước đã.',
   shape: 'Dữ liệu gửi lên không đúng khuôn.',
@@ -35,6 +36,8 @@ interface Place extends Student { tx: Tx; opened: Map<string, Opened>; index: nu
 const studentOf = async (c: Context, sql: Sql, content: Content): Promise<Student> => {
   const { user } = await sessionOf(c, sql);
   if (user.role !== 'student' || user.grade === null) throw new Failure('FORBIDDEN', SAY.studentsOnly);
+  // Mật khẩu nhà trường phát được in ra giấy, bạn khác có thể đã thấy.
+  if (user.mustChangePassword) throw new Failure('FORBIDDEN', SAY.firstPassword);
   return { user, track: content.track(levelOfGrade(user.grade)) };
 };
 

@@ -10,7 +10,7 @@ after(() => stage?.close());
 /** Trang chủ của học sinh có một việc đang kẹt trong máy. */
 async function openWaiting(theme: 'dark' | 'light', width: number, textSize: 'normal' | 'large', kid: boolean) {
   const page = await pageOf(stage, null, theme, { viewport: { width, height: 700 } }), level = kid ? 'lop5' : 'thpt', lessonId = `${level}.c1.b1`;
-  const me = { id: '1', displayName: 'Nguyễn Hà My', username: 'x', role: 'student', school: { code: 'THU', name: 'Trường' }, class: { id: '1', name: kid ? '5A' : '11B', grade: kid ? 5 : 11, level }, settings: { theme, textSize, motion: 'reduced', sound: 'on' } };
+  const me = { id: '1', displayName: 'Nguyễn Hà My', username: 'x', role: 'student', school: { code: 'THU', name: 'Trường' }, class: { id: '1', name: kid ? '5A' : '11B', grade: kid ? 5 : 11, level }, settings: { theme, textSize, motion: 'reduced', sound: 'on' }, mustChangePassword: false };
   const progress = { level, contentVersion: '1', next: { lessonId, stepIndex: 1, steps: 5, skipped: [] }, lessons: { [lessonId]: { status: 'current', stars: null } }, streak: { days: 128, today: true, week: Array(7).fill(true) }, xp: 40, chapters: {} };
   await page.addInitScript((lesson) => {
     const opening = indexedDB.open('mybirobot', 1);
