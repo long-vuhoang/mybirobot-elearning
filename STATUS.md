@@ -1,47 +1,86 @@
 # Đang ở đâu
 
-Cập nhật: 2026-12-28. Sửa tệp này mỗi khi xong một việc.
+Cập nhật: 2026-12-28. **Chủ dự án đang tạm dừng công việc.** Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
+
+| Bạn là | Đọc tiếp |
+|---|---|
+| AI viết mã | Mục "Việc tiếp theo cho AI viết mã" bên dưới |
+| AI kiểm tra, dựng, review bài học | [docs/10-soan-bai-hoc.md](docs/10-soan-bai-hoc.md) |
 
 ## Đã xong
+
+Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa tạo: chỉ tạo khi chủ dự án duyệt bản hoạt động đầy đủ đầu tiên.
 
 | Giai đoạn trong [docs/09](docs/09-ke-hoach-dung.md) | Trạng thái |
 |---|---|
 | 0. Nền móng | Xong. CI đã viết cho GitHub Actions nhưng chưa chạy lần nào |
-| 1. Khung web và bài lý thuyết | Xong phần mã, chủ dự án đã góp ý một lượt và đã sửa. Chưa thử trên máy tính bảng thật, Firefox, Safari |
-| 2. Thực hành 2D | Xong, chủ dự án đã duyệt ảnh. Bốn tiêu chí đạt trên Chrome, Firefox và WebKit của Playwright. Chưa thử trên Safari và máy tính bảng thật |
-| 3. Thực hành 3D | Phần 1, khung 3D và bài viết code: xong, chủ dự án đã duyệt ảnh. Phần 2, ghép khối cho robot hai chân: xong phần mã, chờ duyệt ảnh |
-| Nội dung | 68 trên 74 bài. Đủ 32 lý thuyết và 15 ngân hàng ôn chương. Chưa có người chuyên môn duyệt |
-| Tách module | Xong. 16 màn giống bản trước khi tách tới từng điểm ảnh |
+| 1. Khung web và bài lý thuyết | Xong, chủ dự án đã duyệt một lượt |
+| 2. Thực hành 2D | Xong, chủ dự án đã duyệt ảnh. Đủ bốn tiêu chí trên Chrome, Firefox và WebKit của Playwright |
+| 3. Thực hành 3D, phần 1 | Xong, đã duyệt ảnh. Khung 3D và bài viết code (3.1, 3.4) |
+| 3. Thực hành 3D, phần 2 | Xong, đã duyệt ảnh. Ghép khối cho robot hai chân (1.2, 1.3, 1.4, 1.5, 2.1, 2.4, 2.5) |
+| 3. Thực hành 3D, phần 3 | **Chưa làm** |
+| 4, 5, 6 | Chưa làm |
+| Nội dung | 68 trên 74 bài. Chưa có người chuyên môn duyệt |
 
-## Chưa có
+## Việc tiếp theo cho AI viết mã
 
-- **Bài 3D của robot tay, bài làm hỏng robot, kiểm định, ôn chương, phần giáo viên:** có nội dung, chưa có màn.
-- **Máy chủ:** mới có lược đồ ở `apps/api/db`. Web chạy bằng dữ liệu giả trong `web/data/fake.ts`.
-- **Máy chấm:** `apps/grader` chấm được bài code 3D. Bài khối lệnh, bài 2D và container cách ly chưa làm.
-- **Sáu bài chưa có nội dung** vì cần công cụ mới, danh sách ở cuối phần "Sau lần duyệt thứ nhất" trong [DECISIONS.md](DECISIONS.md).
+Làm theo thứ tự. Mỗi phần có giao diện thì chụp ảnh gửi chủ dự án duyệt trước khi gộp vào `dev`.
 
-## Việc tiếp theo: giai đoạn 3, thực hành 3D
+### 1. Giai đoạn 3, phần 3
 
-Đọc [docs/08](docs/08-sdk-va-policy.md), phần Thực hành 3D trong [docs/05](docs/05-ui-ux.md), giai đoạn 3 trong [docs/09](docs/09-ke-hoach-dung.md) và `docs/integration.md` của SDK trong `sdk/`.
+Dùng tiếp nhánh `viec/thuc-hanh-3d`, vì phê duyệt cho `web/lab3d`, `rules`, `web/data`, `web/screens/lesson` gắn với nhánh đó: `git switch viec/thuc-hanh-3d && git merge --ff-only dev`.
 
-Làm giống con lắc 2D: module riêng, một dòng trong `web/screens/lesson/players.tsx`, thêm loại vào `BUILT_KINDS`. Màn Kết quả ở `web/screens/lesson/Result.tsx` dùng lại được. Worker chạy code học sinh phải có tên bắt đầu bằng `student-`.
+- [ ] **Robot tay:** T1, T2, T3, T4, T5, tức các bài `lop5.c1.b4`, `lop5.c3.b3`, `lop5.c3.b4`, `thcs.c2.b5`, `thcs.c1.b4`. Đang bị chặn ở `apps/web/src/screens/lesson/lab3d.tsx`. Gỡ điều kiện, rồi xem lại góc camera và màu bàn trong `scene3d.ts`. Phải thử T3 bằng lời giải của SDK, vì đó là tiêu chí của giai đoạn 3.
+- [ ] **Thanh trượt làm hỏng robot:** 1.6 và 2.7, tức `lop5.c5.b4` và `thcs.c5.b3`. Lấy `play.faultControls`, đưa giá trị vào `scene.faults` rồi `load` lại. `SubmissionPayload` không có chỗ ghi giá trị thanh trượt, nên sao phải chấm bằng cảnh gốc của bài.
+- [ ] **Thử nốt năm bài khối:** 1.2, 1.4, 1.5, 2.1, 2.4. Chúng dùng chung màn đã chạy được, nhưng mới có 1.3 và 2.5 được làm trọn tới ba sao trên trình duyệt.
+- [ ] **Tải trước SDK** khi học sinh đang ở bài ngay trước một bài 3D và máy rảnh, theo `docs/02`.
+- [ ] **Đo trên máy thật:** cần chủ dự án, xem mục cuối.
 
-Đã duyệt trên nhánh `viec/thuc-hanh-3d`: `web/lab3d`, `rules`, `web/data`, `web/screens/lesson`.
+### 2. Trước khi làm giai đoạn 4
 
-1. Khung 3D và bài viết code: xong.
-2. Bài ghép khối của robot hai chân (1.2, 1.3, 1.4, 1.5, 2.1, 2.4, 2.5): xong phần mã.
-3. Robot tay (T1 đến T5) và bài có thanh trượt làm hỏng robot (1.6, 2.7): đang hiện "Màn này chưa dựng", điều kiện ở `web/screens/lesson/lab3d.tsx`.
+Lỗi tìm thấy khi review mã, phải xử lý trong lúc dựng máy chủ:
 
-Còn thiếu của phần 1: tải trước SDK khi học sinh đang ở bài ngay trước một bài 3D (`docs/02`).
+- [ ] `apps/api/db/schema.sql`: không có cột hay ràng buộc nào để bỏ qua lượt gửi trùng và nhận `Idempotency-Key` như `docs/03` yêu cầu.
+- [ ] `apps/api/db/schema.sql`: `step_attempts` chỉ có giờ máy chủ nhận, không có giờ trả lời thật (`at`). Học lúc mất mạng thì chuỗi ngày học tính sai ngày.
+- [ ] `apps/grader`: code học sinh đọc được biến môi trường và gửi được tín hiệu tới tiến trình cha. Phải đặt riêng tiến trình chạy code vào container. Chú thích đầu `regrade.ts` bảo đặt chung là chưa đủ. **Chưa sửa thì không cho học sinh thật dùng máy chấm.**
+- [ ] `regrade` ném lỗi khi chính máy chấm hỏng. Hàng đợi phải bắt lỗi đó và chấm lại, không tính là bài sai.
+- [ ] Hàm chấm sao đang ở web: `apps/web/src/lab2d/stars.ts` và `apps/web/src/lab3d/grade.ts`. Máy chấm phải dùng đúng các hàm này, nên cần chuyển sang gói chung.
+- [ ] Máy chấm bài con lắc phải thay `Math.sin`, `Math.cos` y như `student-training.worker.ts`, nếu không điểm sẽ lệch với trình duyệt.
+- [ ] Máy chủ tĩnh phải gửi CSP riêng cho `/student/` và `/simulation/`, chép từ `apps/web/vite.config.ts`.
+
+Sau đó làm giai đoạn 4, 5, 6 theo `docs/09`.
+
+### 3. Việc nhỏ, làm khi tiện
+
+- [ ] `check:scope` bỏ qua chính `approvals.json`, nên một nhánh tự thêm phê duyệt mà không bị báo. Sửa ở `tools/modules.ts`, cần duyệt `rules`.
+- [ ] Khung phòng 2D và 3D có phần CSS giống nhau, và màu robot nằm ở `web/lab3d/palette.ts`. Nên đưa vào `ui`, cần duyệt `ui`.
+- [ ] Bộ kiểm tra nội dung chưa bắt câu ôn dễ đoán: đáp án đúng luôn dài nhất, hoặc dồn vào một vị trí. Nên thêm vào `content/validate.mjs` sau khi AI bài học sửa xong ngân hàng, cần duyệt `rules`.
+- [ ] Khi trình duyệt chặn bộ nhớ trang thì bản duyệt không đăng nhập được, vì API giả lưu ở đó. Hết khi có máy chủ thật.
+
+## Những điều dễ mất thời gian
+
+- **Bước nào trong `npm run ci` cũng độc lập,** trừ kiểm thử trình duyệt phải chờ hai bản build. Chạy song song thì xong trong khoảng một phút trên máy 20 nhân.
+- **Kiểm thử trình duyệt đọc bản build,** nên sửa mã xong phải chạy `npm run build:review` trước, nếu không là thử mã cũ.
+- **Vẽ 3D trong máy kiểm thử rất chậm** vì chạy bằng CPU. Kiểm thử về luồng học nên tắt WebGL, xem `apps/web/tests/robot-lab.ts`.
+- **Xem ảnh cả lúc chưa bấm gì.** Lỗi robot vẽ dồn một chỗ từng lọt qua vì chỉ xem ảnh sau khi chạy.
+- Các chỗ dễ sai khác ở cuối [ARCHITECTURE.md](ARCHITECTURE.md). Lý do từng quyết định ở [DECISIONS.md](DECISIONS.md).
+
+## Duyệt nội dung
+
+AI phụ trách bài học ghi vào bảng này. Chuẩn và mẫu phiếu ở [docs/10](docs/10-soan-bai-hoc.md). Bài không có trong bảng là chưa ai review.
+
+| Bài | Ngày | Kết luận | Người review | Còn lại |
+|---|---|---|---|---|
 
 ## Đang chờ chủ dự án
 
-- Thử phòng 3D trên một laptop yếu và một máy tính bảng thật, ghi lại số hình mỗi giây hiện ở góc khung 3D.
-- Duyệt giao diện và nội dung trên nhánh `dev`. Việc xong và đạt kiểm tra thì gộp vào `dev`. Nhánh `main` chỉ tạo khi chủ dự án duyệt bản hoạt động đầy đủ đầu tiên.
-- Người có chuyên môn đọc lại bài học: `npm run content:print`. Nên soát kỹ các bài mô-men, đòn bẩy và "Phần thưởng của robot hai chân", vì nguồn của chúng chỉ đọc được một phần.
+- **Thử phòng 3D trên một laptop yếu và một máy tính bảng thật.** Bấm Chạy rồi ghi lại số hình mỗi giây ở góc khung 3D. Thử luôn kéo khối bằng tay. Đây là tiêu chí còn thiếu của giai đoạn 3.
+- Người có chuyên môn đọc lại bài học: `npm run content:print`.
 - Ba việc còn lại trong [SDK-CHANGES.md](SDK-CHANGES.md).
 - Đáp án câu "Policy này yếu nhất ở điểm nào?" đang nằm trong tệp gửi xuống trình duyệt. Muốn giấu thì phải đổi `contracts`, quyết trước giai đoạn 5.
+- `Progress` của lớp 5 không có điểm, nhưng vẫn có số câu đúng và số sao, đủ để tính ra điểm. Cần quyết như vậy có trái `docs/06` không, trước giai đoạn 5.
 - Các màn chưa có thiết kế ở cuối `docs/05`.
+- Đưa kho lên GitHub, để CI chạy và `/code-review` tự đọc [REVIEW.md](REVIEW.md).
 
 ## Chạy trên máy mới
 

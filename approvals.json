@@ -41,5 +41,14 @@
     "reason": "Giai đoạn 3, thực hành 3D: khai báo module và thư viện 3D, CSP cho Worker chạy code robot, loại bài 3D, nối vào màn học",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/ban-giao",
+    "modules": [
+      "rules"
+    ],
+    "reason": "Chủ dự án yêu cầu tạo tệp hướng dẫn riêng cho AI phụ trách bài học: docs/10-soan-bai-hoc.md",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]
