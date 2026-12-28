@@ -54,7 +54,7 @@ function CurrentLesson({ course, progress, kid }: { course: Course; progress: Pr
             <span className="muted small">{TEXT.stepOf(next.stepIndex + 1, next.steps)}</span>
           </div>
         )}
-        <Link href={`/hoc/${lesson.id}`} className="button primary">{TEXT.continue}</Link>
+        <Link href={`/hoc/${lesson.id}`} className="button primary" data-tour="continue">{TEXT.continue}</Link>
       </div>
       <img src={pictureUrl(lesson.picture)} alt="" width={190} height={190} />
     </div>
@@ -68,7 +68,7 @@ function Chapters({ course, progress }: { course: Course; progress: Progress }) 
   const titleBefore = (id: string): string | null => all[all.findIndex((lesson) => lesson.id === id) - 1]?.title ?? null;
   return (
     <section>
-      <div className="chapters-head">
+      <div className="chapters-head" data-tour="chapters">
         <h2>{TEXT.yourPath(voice)}</h2>
         <div role="group" aria-label={TEXT.filterLabel} className="filters">
           {FILTERS.map((id) => <button key={id} type="button" data-kind={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>{TEXT.filters[id]}</button>)}

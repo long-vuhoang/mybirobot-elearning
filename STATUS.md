@@ -2,7 +2,7 @@
 
 Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Đang tập trung: học sinh mới vào lần đầu**, xem mục "Ticket: học sinh mới, Robot của em, Playground". N2, N3, N4 chờ duyệt để gộp. Việc tiếp theo là N5.
+**Đang tập trung: học sinh mới vào lần đầu**, xem mục "Ticket: học sinh mới, Robot của em, Playground". N5 chờ duyệt để gộp. Việc tiếp theo là R1, ảnh thiết kế Robot của em.
 
 **Phần giáo viên tạm dừng** theo ý chủ dự án ngày 2026-12-29, để sau. Khi làm lại thì bắt đầu bằng ảnh thiết kế: tiến độ lớp, đặt lại mật khẩu, chấm phần kết luận của bài kiểm định, nhập danh sách lớp. Chưa có phần này thì học sinh chưa lấy được sao thứ ba của bài kiểm định.
 
@@ -72,10 +72,10 @@ Chủ dự án yêu cầu và trả lời phỏng vấn ngày 2026-12-29, câu t
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
 | N1 | Ảnh thiết kế khoảng 12 slide chào và lớp hướng dẫn có mũi tên hoạt hình | Không sửa mã | Xong, đã duyệt. Bản mẫu của phần hướng dẫn: `node test-results/chao-moi/mo.ts`, mở http://localhost:4175/?huong-dan |
-| N2 | Phim cho slide. MyBipedal thật: `~/LongVH34/Mybipedal-deploy/doc/gifs`. MyBimanual mới có phim mô phỏng: `mybimanual_isaac_lab/doc/gifs`. Kỹ năng mới: `mybipedal_rl_lab3/videos`. Chuyển sang MP4 nhỏ, bản mẫu ở `test-results/chao-moi/phim`, cả bộ 2,5 MB. Phim đại hội robot Bắc Kinh 2025 cắt từ [China Daily](https://www.chinadaily.com.cn/a/202508/18/WS68a29582a310b236346f227a.html), kỷ lục 100 m năm 2026 theo [beijing.gov.cn](https://english.beijing.gov.cn/beijinginfo/sci/latesttrends/202608/t20260828_4840947.html). Clip báo chí: mỗi clip ghi nguồn, đường dẫn và tình trạng xin phép vào một tệp | `web/welcome` mới, `rules` | Xong mã, chờ duyệt |
-| N3 | Máy chủ nhớ học sinh đã xem phần nào, vì máy trường dùng chung | `contracts`, `api`, `web/data`, `rules` | Xong mã, chờ duyệt |
-| N4 | Các slide, hiện sau lần đăng nhập đầu. Bỏ qua được, xem lại từ Tài khoản | `web/welcome`, `web/app`, `web/screens/account`, `rules` | Xong mã, chờ duyệt. Cùng nhánh `viec/chao-hoc-sinh-moi` với N2, N3 |
-| N5 | Hướng dẫn: mũi tên chạy tới từng thứ trên Trang chủ và Lộ trình, ít chữ, hai nút Đã hiểu và Bỏ qua. Xong thì mời sang Robot của em | `web/tour` mới, `web/app`, `web/shell`, `web/screens/home`, `web/screens/path`, `rules` | Chờ N4 |
+| N2 | Phim cho slide. MyBipedal thật: `~/LongVH34/Mybipedal-deploy/doc/gifs`. MyBimanual mới có phim mô phỏng: `mybimanual_isaac_lab/doc/gifs`. Kỹ năng mới: `mybipedal_rl_lab3/videos`. Chuyển sang MP4 nhỏ, bản mẫu ở `test-results/chao-moi/phim`, cả bộ 2,5 MB. Phim đại hội robot Bắc Kinh 2025 cắt từ [China Daily](https://www.chinadaily.com.cn/a/202508/18/WS68a29582a310b236346f227a.html), kỷ lục 100 m năm 2026 theo [beijing.gov.cn](https://english.beijing.gov.cn/beijinginfo/sci/latesttrends/202608/t20260828_4840947.html). Clip báo chí: mỗi clip ghi nguồn, đường dẫn và tình trạng xin phép vào một tệp | `web/welcome` mới, `rules` | Xong, đã duyệt |
+| N3 | Máy chủ nhớ học sinh đã xem phần nào, vì máy trường dùng chung | `contracts`, `api`, `web/data`, `rules` | Xong, đã duyệt |
+| N4 | Các slide, hiện sau lần đăng nhập đầu. Bỏ qua được, xem lại từ Tài khoản | `web/welcome`, `web/app`, `web/screens/account`, `rules` | Xong, đã duyệt |
+| N5 | Hướng dẫn: mũi tên chạy tới sáu chỗ trên Trang chủ, ít chữ, hai nút Đã hiểu và Bỏ qua. Xong thì mời sang Robot của em | `web/tour` mới, `web/app`, `web/shell`, `web/screens/home`, `rules` | Xong mã, chờ duyệt ở nhánh `viec/n5-huong-dan` |
 
 **R. Robot của em**
 
@@ -241,4 +241,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 191, `npm run test:build` đạt 289, `npm run test:server` đạt 19, `npm run test:api` đạt 95, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 193, `npm run test:build` đạt 301, `npm run test:server` đạt 19, `npm run test:api` đạt 95, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

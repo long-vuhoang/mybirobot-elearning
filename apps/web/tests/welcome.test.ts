@@ -24,7 +24,7 @@ async function newcomer(student: Student = 'hamy.8a', options: BrowserContextOpt
 const plays = (page: Page): Promise<unknown> => page.waitForFunction(() => { const films = [...document.querySelectorAll<HTMLVideoElement>('.welcome-clips video')]; return films.length > 0 && films.every((film) => film.readyState >= 2 && film.currentTime > 0); });
 
 describe('chào học sinh mới', { concurrency: 4 }, () => {
-  test('lần đầu vào thấy phần chào có tên mình, phim nào cũng chạy, xem hết thì vào Trang chủ; tải lại không hiện nữa', async () => {
+  test('lần đầu vào thấy phần chào có tên mình, phim nào cũng chạy, xem hết thì tới phần hướng dẫn; tải lại không hiện nữa', async () => {
     const page = await newcomer();
     assert.equal(await greeting(page).innerText(), 'Chào Hà My!');
     const titles: string[] = [];
@@ -34,23 +34,29 @@ describe('chào học sinh mới', { concurrency: 4 }, () => {
       await button(page, i === 6 ? 'Thích! Bắt đầu thôi' : i === 12 ? 'Vào học thôi' : 'Tiếp tục').click();
     }
     assert.deepEqual([new Set(titles).size, titles[5], titles[7], titles[11]], [12, 'Em có thích không?', 'Mô-men và động cơ', 'MyBiRobot Playground']);
-    await page.getByRole('link', { name: 'Học tiếp' }).first().waitFor();
+    await page.locator('.tour').waitFor();
     await page.reload();
-    await page.getByRole('link', { name: 'Học tiếp' }).first().waitFor();
+    await page.locator('.tour').waitFor();
     assert.equal(await page.locator('.welcome').count(), 0);
     await page.context().close();
   });
-  test('Bỏ qua là vào Trang chủ ngay và không hiện lại; xem lại được từ Tài khoản', async () => {
+  test('Bỏ qua là đi tiếp ngay và không hiện lại; xem lại được từ Tài khoản, rồi tới phần hướng dẫn', async () => {
     const page = await newcomer('quanghuy.11b');
+    await button(page, 'Bỏ qua').click();
+    await page.locator('.tour').waitFor();
     await button(page, 'Bỏ qua').click();
     await page.getByRole('link', { name: 'Tài khoản' }).click();
     await page.getByRole('link', { name: 'Xem lại lời chào' }).click();
     assert.equal(await greeting(page).innerText(), 'Chào Quang Huy!');
     await page.getByText('Bạn sẵn sàng gặp robot chưa?').waitFor();
     await button(page, 'Bỏ qua').click();
-    await page.waitForURL('**/tai-khoan');
+    await page.waitForURL('**/huong-dan');
+    await page.locator('.tour').waitFor();
+    await button(page, 'Bỏ qua').click();
+    await page.waitForFunction(() => location.pathname === '/');
     await page.reload();
-    await page.getByRole('link', { name: 'Xem lại lời chào' }).waitFor();
+    await page.getByRole('link', { name: 'Học tiếp' }).first().waitFor();
+    assert.equal(await page.locator('.welcome, .tour').count(), 0);
     await page.context().close();
   });
   test('học sinh mẫu vào bằng nút lớp thì không gặp phần chào', async () => {
@@ -84,7 +90,7 @@ describe('chào học sinh mới', { concurrency: 4 }, () => {
     const page = await open('/tai-khoan', 'hamy.8a');
     const dir = join(import.meta.dirname, '../dist-duyet/assets'), chunk = readdirSync(dir).find((name) => name.endsWith('.js') && readFileSync(join(dir, name), 'utf8').includes('welcome-clips'))!;
     await page.context().route(`**/${chunk}`, (route) => route.fulfill({ status: 200, contentType: 'text/javascript', body: 'throw new Error();' }));
-    await page.evaluate(() => { const key = 'mybirobot.ban-duyet', saved = JSON.parse(localStorage.getItem(key)!); saved.seen = { 'hamy.8a': [] }; localStorage.setItem(key, JSON.stringify(saved)); });
+    await page.evaluate(() => { const key = 'mybirobot.ban-duyet', saved = JSON.parse(localStorage.getItem(key)!); saved.seen = { 'hamy.8a': ['tour'] }; localStorage.setItem(key, JSON.stringify(saved)); });
     await page.reload();
     await page.locator('.account').waitFor();
     assert.equal(await page.locator('.welcome').count(), 0);

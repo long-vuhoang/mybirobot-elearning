@@ -84,6 +84,14 @@ Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện một lần, ngay sa
 - Nút Bỏ qua luôn ở góc phải trên. Bớt chuyển động thì phim đứng yên, bấm mới chạy.
 - Slide Playground ghi "Sắp mở" cho tới khi có thật.
 
+### Hướng dẫn học sinh mới
+Hiện một lần trên Trang chủ, ngay sau phần chào. Xem lại lời chào từ Tài khoản thì cũng đi qua phần này, ở địa chỉ `/huong-dan`.
+
+- Mũi tên vàng có mắt chạy tới sáu chỗ: nút học, các chương, Lộ trình, Xếp hạng, chuỗi ngày, Tài khoản. Chỗ được chỉ sáng lên, phần còn lại tối đi và không bấm được.
+- Mỗi chỗ một tiêu đề, một câu, hai nút Đã hiểu và Bỏ qua. Phím Esc là Bỏ qua.
+- Muốn chỉ vào chỗ khác thì đặt `data-tour` lên phần tử đó và thêm một dòng trong `web/tour/text.ts`.
+- Cuối cùng có nút Trang trí robot, ghi "Sắp mở" cho tới khi có Robot của em.
+
 ### Trang chủ
 Một cột rộng 696 px ở giữa.
 1. "Chào Hà My". Bên dưới là khung chuỗi ngày học: số ngày và bảy ngọn lửa cho bảy ngày gần nhất.

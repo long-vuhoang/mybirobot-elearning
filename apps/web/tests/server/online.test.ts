@@ -318,6 +318,8 @@ test('lần đăng nhập đầu: đặt mật khẩu mới rồi vào học, m�
   await button(page, 'Lưu và vào học').click();
   await page.getByRole('heading', { name: 'Chào Quang Huy!' }).waitFor();
   await button(page, 'Bỏ qua').click();
+  await page.locator('.tour').waitFor();
+  await button(page, 'Bỏ qua').click();
   await page.getByRole('heading', { name: 'Chào Quang Huy' }).waitFor();
   await page.goto(`${origin}/lo-trinh`);
   await page.locator('.path-star[data-status="current"]').first().waitFor();
@@ -349,6 +351,8 @@ test('vào bằng nút lớp mẫu lúc phải đổi mật khẩu: vẫn đặt
   for (const label of [/^Mật khẩu mới/, 'Nhập lại mật khẩu mới']) await page.getByLabel(label).fill('robot-ba-ba-ba');
   await button(page, 'Lưu và vào học').click();
   await page.getByRole('heading', { name: 'Chào Quang Huy!' }).waitFor();
+  await button(page, 'Bỏ qua').click();
+  await page.locator('.tour').waitFor();
   await button(page, 'Bỏ qua').click();
   await page.getByRole('heading', { name: 'Chào Quang Huy' }).waitFor();
   await page.context().close();

@@ -406,5 +406,19 @@
     "reason": "N2, N3, N4: phần chào học sinh mới gồm phim và slide, máy chủ nhớ em nào đã xem, hiện sau lần đăng nhập đầu và xem lại từ Tài khoản",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/n5-huong-dan",
+    "modules": [
+      "web/tour",
+      "web/app",
+      "web/shell",
+      "web/screens/home",
+      "web/screens/path",
+      "rules"
+    ],
+    "reason": "N5: mũi tên hoạt hình hướng dẫn điều hướng cho học sinh mới, hiện sau phần chào",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]

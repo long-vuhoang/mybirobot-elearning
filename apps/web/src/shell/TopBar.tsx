@@ -17,16 +17,16 @@ const Podium = () => <svg width={17} height={17} viewBox="0 0 24 24" fill="none"
 /** Đám mây gạch chéo: chưa có mạng. */
 const Offline = () => <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.5 6.2A6 6 0 0 1 17.6 11 4 4 0 0 1 20 17.6M16 19H7a4.500 4.500 0 0 1-.9-8.900M4 4l16 16" /></svg>;
 
-function NavLink({ href, icon, label, foldable }: { href: string; icon: ReactNode; label: string; foldable?: boolean }) {
+function NavLink({ href, icon, label, foldable, tour }: { href: string; icon: ReactNode; label: string; foldable?: boolean; /** Tên chỗ này trong phần hướng dẫn học sinh mới. */ tour?: string }) {
   const [active] = useRoute(href);
-  return <Link href={href} className="nav-link" aria-label={label} aria-current={active ? 'page' : undefined}>{icon}<span className={foldable ? 'wide-only' : undefined}>{label}</span></Link>;
+  return <Link href={href} className="nav-link" data-tour={tour} aria-label={label} aria-current={active ? 'page' : undefined}>{icon}<span className={foldable ? 'wide-only' : undefined}>{label}</span></Link>;
 }
 
 /** Ngọn lửa sáng khi hôm nay đã học. Không có trong màn học. */
 export function StreakChip() {
   const streak = useProgress()?.streak;
   if (!streak) return null;
-  return <Link key={String(streak.today)} href="/" className="streak-chip" data-lit={streak.today || undefined} aria-label={TEXT.streak(streak.days)}><Icon name="flame" size={20} />{streak.days}</Link>;
+  return <Link key={String(streak.today)} href="/" className="streak-chip" data-tour="streak" data-lit={streak.today || undefined} aria-label={TEXT.streak(streak.days)}><Icon name="flame" size={20} />{streak.days}</Link>;
 }
 
 /** Chỉ hiện khi có câu trả lời đang kẹt trong máy. Không có trong màn học, vì học vẫn tiếp tục như thường. */
@@ -41,12 +41,12 @@ export function TopBar({ me }: { me: Me }) {
     <header className="topbar">
       <div className="topbar-inner">
         <Link href="/" className="logo" aria-label={TEXT.brandHome}><Logo /><strong className="wide-only">{TEXT.brand}</strong></Link>
-        <nav aria-label={TEXT.mainNav}><NavLink href="/" icon={<Icon name="home" size={17} />} label={TEXT.home} /><NavLink href="/lo-trinh" icon={<Icon name="path" size={17} />} label={TEXT.path} /><NavLink href="/xep-hang" icon={<Podium />} label={TEXT.rank} /></nav>
+        <nav aria-label={TEXT.mainNav}><NavLink href="/" icon={<Icon name="home" size={17} />} label={TEXT.home} /><NavLink href="/lo-trinh" icon={<Icon name="path" size={17} />} label={TEXT.path} tour="path" /><NavLink href="/xep-hang" icon={<Podium />} label={TEXT.rank} tour="rank" /></nav>
         <div className="topbar-end">
           <WaitingChip />
           <StreakChip />
           {me.class && <span className="class-chip wide-only">{TEXT.className(me.class.name)}</span>}
-          <NavLink href="/tai-khoan" icon={<Icon name="account" size={17} />} label={TEXT.account} foldable />
+          <NavLink href="/tai-khoan" icon={<Icon name="account" size={17} />} label={TEXT.account} foldable tour="account" />
           <ThemeButton />
         </div>
       </div>

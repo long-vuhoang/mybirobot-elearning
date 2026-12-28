@@ -6,8 +6,8 @@ import { button, seriousIssues, type Student, withStage } from './helpers.ts';
 
 const { stage, open, checkQuiet } = withStage();
 const next = (page: Page) => page.getByLabel('Mật khẩu mới', { exact: false }).first(), again = (page: Page) => page.getByLabel('Nhập lại mật khẩu mới'), given = (page: Page) => page.getByLabel('Mật khẩu nhà trường phát'), save = (page: Page) => button(page, 'Lưu và vào học');
-/** Đặt mật khẩu xong thì gặp phần chào học sinh mới, thử riêng ở welcome.test.ts. */
-const intoWeb = (page: Page): Promise<void> => button(page, 'Bỏ qua').click();
+/** Đặt mật khẩu xong thì gặp phần chào rồi phần hướng dẫn, thử riêng ở welcome.test.ts và tour.test.ts. */
+const intoWeb = async (page: Page): Promise<void> => { await page.locator('.welcome').waitFor(); await button(page, 'Bỏ qua').click(); await page.locator('.tour').waitFor(); await button(page, 'Bỏ qua').click(); await page.locator('.tour').waitFor({ state: 'detached' }); };
 async function firstTime(username: Student = 'hamy.8a', theme: 'dark' | 'light' = 'dark', options = {}): Promise<Page> {
   const page = await open('/dang-nhap', null, theme, options);
   // Đăng nhập xong thì nền lấy từ tài khoản, không phải từ nền vừa dùng trên máy.
