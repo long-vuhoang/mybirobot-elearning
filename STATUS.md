@@ -2,9 +2,9 @@
 
 Cập nhật: 2026-12-28, cuối phiên. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Đang chờ: chủ dự án thử T8** trên nhánh `viec/t8-len-hang`. Duyệt xong thì gộp vào `dev`.
+**Đang chờ: chủ dự án duyệt gộp** nhánh `viec/goi-grading`. Không đổi gì trên màn hình.
 
-**Việc tiếp theo:** hết ticket trải nghiệm bài học, trừ T9 chủ dự án bảo để sau. Tiếp theo là giai đoạn 4, dựng máy chủ. Trước đó phải xong mục 3 bên dưới, và cần chủ dự án trả lời về gói `grading`.
+**Việc tiếp theo: giai đoạn 4, dựng máy chủ,** theo `docs/09` và mục 3 bên dưới. Ticket trải nghiệm bài học đã hết, trừ T9 chủ dự án bảo để sau.
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -57,7 +57,7 @@ Chủ dự án yêu cầu ngày 2026-12-28, theo mẫu Brilliant. Làm lần lư
 | T5. Màn kết thúc bài | XP chạy lên, rồi một câu cổ vũ ngẫu nhiên. Dùng cho cả bài lý thuyết và thực hành. Ôn lại thì báo đã có XP | `web/screens/lesson`, `web/app` | Xong, đã duyệt |
 | T6. Màn chuỗi ngày | Bài đầu tiên trong ngày: hiện chuỗi tăng 1 và các ngày trong tuần | `web/screens/lesson`, `web/data` | Xong, đã duyệt |
 | T7. Bảng xếp hạng | Màn xem hạng theo XP | `contracts`, `web/data`, `api`, `rules`, `web/app`, `web/shell`, module mới `web/screens/rank` | Xong, đã duyệt. Bạn cùng lớp là dữ liệu giả ở `web/data/rank.ts`, bỏ khi có máy chủ |
-| T8. Hiệu ứng lên hạng | Sau màn kết thúc bài, nếu lên hạng: khung nhìn lia theo tên học sinh đi lên | `web/rank` mới, `web/screens/rank`, `web/screens/lesson`, `web/celebrate`, `rules` | Xong mã, chờ duyệt. Nhánh `viec/t8-len-hang` |
+| T8. Hiệu ứng lên hạng | Sau màn kết thúc bài, nếu lên hạng: khung nhìn lia theo tên học sinh đi lên | `web/rank` mới, `web/screens/rank`, `web/screens/lesson`, `web/celebrate`, `rules` | Xong, đã duyệt. Tới hạng mới thì có pháo giấy, hào quang vàng và câu cổ vũ |
 | T9. Tài khoản admin | Tài khoản riêng, mở khóa mọi bài | `contracts`, `web/data`, `web/screens/login`, `api` | Chủ dự án bảo để sau |
 
 Công thức XP ở `docs/06`, cách xếp hạng ở `docs/01`. Từ T4 trở đi có giao diện, nên gửi ảnh hoặc cho chủ dự án thử ở http://localhost:4173 trước khi gộp.
@@ -87,9 +87,9 @@ Lỗi tìm thấy khi review mã, phải xử lý trong lúc dựng máy chủ:
 - [ ] `apps/api/db/schema.sql`: `step_attempts` chỉ có giờ máy chủ nhận, không có giờ trả lời thật (`at`). Học lúc mất mạng thì chuỗi ngày học tính sai ngày. XP cũng dựa vào bảng này: lượt gửi trùng hoặc sai thứ tự làm một câu từng sai được tính trọn XP.
 - [ ] `apps/grader`: code học sinh đọc được biến môi trường và gửi được tín hiệu tới tiến trình cha. Phải đặt riêng tiến trình chạy code vào container. Chú thích đầu `regrade.ts` bảo đặt chung là chưa đủ. **Chưa sửa thì không cho học sinh thật dùng máy chấm.**
 - [ ] `regrade` ném lỗi khi chính máy chấm hỏng. Hàng đợi phải bắt lỗi đó và chấm lại, không tính là bài sai.
-- [ ] Đã đề nghị gói chung tên `grading`, chủ dự án chưa trả lời. Hàm chấm sao đang ở web: `apps/web/src/lab2d/stars.ts` và `apps/web/src/lab3d/grade.ts`. Máy chấm phải dùng đúng các hàm này, nên cần chuyển sang gói chung.
+- [ ] `apps/grader` mới trả đạt hay chưa đạt, chưa tính sao. Dùng `gradeRun` và `grade` của gói `grading`, không viết lại.
 - [ ] Chấm một bài 2D ba seed tốn khoảng 4 giây. Cần nhiều tiến trình chấm song song.
-- [ ] Máy chấm bài con lắc phải thay `Math.sin`, `Math.cos` y như `student-training.worker.ts`, nếu không điểm sẽ lệch với trình duyệt. Bài có ba núm thì gọi thêm `isNetworkFor` của `contracts/network`, vì schema không biết bài thuộc môi trường nào.
+- [ ] Tiến trình chạy hàm phần thưởng của học sinh phải gọi `shareTrig()` của `grading/lab2d` trước, nếu không điểm sẽ lệch với trình duyệt. Bài có ba núm thì gọi thêm `isNetworkFor` của `contracts/network`, vì schema không biết bài thuộc môi trường nào.
 - [ ] Máy chủ tĩnh phải gửi CSP riêng cho `/student/` và `/simulation/`, chép từ `apps/web/vite.config.ts`.
 
 Sau đó làm giai đoạn 4, 5, 6 theo `docs/09`.
@@ -137,7 +137,6 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 - **Đo phòng 2D trên cùng hai máy đó:** mở `thpt.c4.b3`, chọn 64 nơ-ron và 300 ván, bấm Huấn luyện rồi bấm giờ. Cần dưới 30 giây.
 - **Cài thư viện cho WebKit** để kiểm trên Safari: `sudo npx playwright-core install-deps webkit`.
 - Người có chuyên môn đọc lại bài học: `npm run content:print`, và mô tả của 74 bài trong `content/course.<cấp>.json`.
-- Trả lời đề nghị tạo gói `grading` cho giai đoạn 4, xem mục 3 ở trên.
 - Ba việc còn lại trong [SDK-CHANGES.md](SDK-CHANGES.md).
 - Đáp án câu "Policy này yếu nhất ở điểm nào?" đang nằm trong tệp gửi xuống trình duyệt. Muốn giấu thì phải đổi `contracts`, quyết trước giai đoạn 5.
 - `Progress` của lớp 5 không có điểm, nhưng vẫn có số câu đúng và số sao, đủ để tính ra điểm. Cần quyết như vậy có trái `docs/06` không, trước giai đoạn 5.
@@ -157,4 +156,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 140, `npm run test:build` đạt 183, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 141, `npm run test:build` đạt 183, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

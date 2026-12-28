@@ -2,7 +2,7 @@
 import { CARTPOLE_DT, PENDULUM_DT, wrap } from 'lab2d';
 import { useCallback, useEffect, useRef } from 'react';
 import { TEXT } from './text.ts';
-import type { Env, Play } from './training.ts';
+import type { Env, Play } from 'grading/lab2d';
 import { prefersLessMotion } from './useTraining.ts';
 
 /** Phát lại lần thử: đúng tốc độ thật, giữ 2 giây, ba vòng rồi dừng. Chơi thử lúc đang học thì nhanh gấp mười, một lần. */

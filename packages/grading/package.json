@@ -1,0 +1,1 @@
+{ "name": "grading", "version": "0.0.0", "private": true, "type": "module", "exports": { "./lab2d": "./src/lab2d/index.ts", "./lab3d": "./src/lab3d/index.ts" }, "dependencies": { "contracts": "0.0.0", "lab2d": "0.0.0", "lessons": "1.0.0", "mybirobot-sdk": "1.0.0", "scoring": "0.0.0" } }

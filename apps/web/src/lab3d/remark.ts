@@ -1,6 +1,7 @@
 /** Câu ở dải đáy sau khi robot chạy xong, và nội dung màn Kết quả. */
+import type { Evidence, Graded } from 'grading/lab3d';
 import type { Check, FaultControl } from 'lessons';
-import { changedFaults, type Evidence, type Graded } from './grade.ts';
+import { changedFaults } from './faults.ts';
 import { TEXT } from './text.ts';
 import { deadZoneOf } from './velocity.ts';
 

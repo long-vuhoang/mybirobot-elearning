@@ -1,6 +1,6 @@
 /** Chấm sao bài 3D bằng trạng thái đo trong mô phỏng. Hàm thuần: ai chạy robot thì đưa bằng chứng vào, nên web và máy chấm dùng chung được. */
 import type { Lab3dLesson, Lab3dRule } from 'contracts';
-import { type Check, checkRun, type FaultControl, type RunEvidence } from 'lessons';
+import { type Check, checkRun, type RunEvidence } from 'lessons';
 import type { Scene } from 'mybirobot-sdk';
 import { starsFrom } from 'scoring';
 
@@ -28,16 +28,6 @@ export function extraScenes(rule: Lab3dRule, scene: Scene): Scene[] {
   if (rule.rule === 'passesWithGoals') return rule.goals.map((goal) => ({ ...scene, goal }));
   if (rule.rule === 'passesWithFaults') return [{ ...scene, faults: { ...scene.faults, ...rule.faults } }];
   return [];
-}
-
-export type FaultValues = Partial<Record<FaultControl['fault'], number>>;
-/** Những thanh trượt đang khác mức bình thường trong một cảnh. */
-export const changedFaults = (controls: readonly FaultControl[], { faults }: Scene): { control: FaultControl; value: number }[] =>
-  controls.flatMap((control) => { const value = faults?.[control.fault] ?? control.value; return value === control.value ? [] : [{ control, value }]; });
-/** Cảnh sau khi học sinh kéo thanh trượt. Mọi thanh ở mức bình thường thì trả lại chính cảnh gốc. */
-export function sceneWithFaults(scene: Scene, controls: readonly FaultControl[], values: FaultValues): Scene {
-  const tried = { ...scene, faults: { ...scene.faults, ...values } };
-  return changedFaults(controls, tried).length ? tried : scene;
 }
 
 export async function gradeRun(stars: Lab3dLesson['stars'], checks: readonly Check[], first: Evidence, rerun: Rerun, onTrial: (done: number, all: number) => void = () => undefined): Promise<Graded> {

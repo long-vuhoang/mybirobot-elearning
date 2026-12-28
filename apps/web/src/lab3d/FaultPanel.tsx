@@ -1,7 +1,7 @@
 /** Các thanh trượt để học sinh làm khó robot. Nhãn và khoảng giá trị lấy từ bài của SDK. */
 import type { FaultControl } from 'lessons';
 import { Slider } from 'ui';
-import type { FaultValues } from './grade.ts';
+import type { FaultValues } from './faults.ts';
 import { TEXT } from './text.ts';
 
 export function FaultPanel({ controls, values, disabled, onChange }: { controls: readonly FaultControl[]; values: FaultValues; disabled: boolean; onChange(values: FaultValues): void }) {

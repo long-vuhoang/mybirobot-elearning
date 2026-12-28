@@ -84,6 +84,8 @@ Trước khi dùng thật, còn phải làm:
 2. Bài khối lệnh: máy chấm nhận `workspace`, tự sinh code và tự đếm khối. Không dùng code trình duyệt gửi lên.
 3. Bài 2D: `cards` và `sliders` chạy thẳng `lab2d` với tham số. `code` chạy trong tiến trình cách ly, và số lần đứng vững hoặc số bước được đo lại từ mạng nơ-ron trả về, không lấy số do tiến trình đó báo.
 
+Tính sao bằng gói `grading`, đúng gói mà web đang dùng: `gradeRun` cho bài 3D, `training` và `grade` cho bài 2D. Tiến trình chạy hàm phần thưởng của học sinh phải gọi `shareTrig()` trước.
+
 `blockly-bridge` chưa chạy thẳng bằng Node: `registerBlocks()` báo `Blockly.setLocale is not a function`. Đã thử và chạy được khi đóng gói bằng esbuild: `--platform=node --format=cjs --external:jsdom`.
 
 ## Policy

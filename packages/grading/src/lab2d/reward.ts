@@ -1,29 +1,14 @@
-/** Đổi lựa chọn của học sinh thành hàm phần thưởng. Với bài viết code thì chỉ được gọi trong Worker. */
-import type { Lab2dLesson, SubmissionPayload } from 'contracts';
-import { isNetworkFor } from 'contracts/network';
+/** Đổi lựa chọn của học sinh thành hàm phần thưởng. Với bài viết code thì chạy thẳng code đó, nên chỉ được gọi trong Worker ở trình duyệt hoặc trong tiến trình cách ly ở máy chủ. */
+import type { SubmissionPayload } from 'contracts';
 import { CARDS, type CartReward, type Reward, weightedReward } from 'lab2d';
 
 export type Lab2dPayload = Extract<SubmissionPayload, { kind: 'lab2d' }>;
-/** stuck và unloaded do trang tự phát hiện, các lý do khác do Worker báo. */
-export type Problem = { reason: 'syntax' | 'name' | 'threw'; detail: string } | { reason: 'not-number' | 'stuck' | 'unloaded' };
+/** Code của học sinh hỏng ở đâu. */
+export type CodeProblem = { reason: 'syntax' | 'name' | 'threw'; detail: string } | { reason: 'not-number' };
 
 export class RewardProblem extends Error {
-  readonly problem: Problem;
-  constructor(problem: Problem) { super(problem.reason); this.problem = problem; }
-}
-
-const within = (value: unknown, min: number, max: number): value is number => typeof value === 'number' && value >= min && value <= max;
-/** Bản nháp nằm trong trình duyệt nên có thể hỏng hoặc của bản web cũ. Không dùng được thì lấy trạng thái đầu của bài. */
-export function startPayload(lesson: Lab2dLesson, draft?: unknown): Lab2dPayload {
-  const { mode, start, env } = lesson, saved = (typeof draft === 'object' && draft !== null && (draft as Lab2dPayload).mode === mode ? draft : {}) as { card?: unknown; weights?: { up?: unknown; spin?: unknown; force?: unknown }; code?: unknown; network?: unknown };
-  if (mode === 'cards') return { kind: 'lab2d', mode, card: CARDS.find(({ id }) => id === saved.card)?.id ?? start.card ?? CARDS[0]!.id };
-  if (mode === 'code') {
-    const code = typeof saved.code === 'string' ? saved.code : start.code ?? '';
-    return { kind: 'lab2d', mode, code, ...(start.network && { network: isNetworkFor(env, saved.network) ? saved.network : start.network }) };
-  }
-  if (mode !== 'sliders') throw new Error(`Chưa có màn cho chế độ ${mode}`);
-  const { up, spin, force } = saved.weights ?? {};
-  return { kind: 'lab2d', mode, weights: within(up, 0, 1) && within(spin, -1, 1) && within(force, 0, 1) ? { up, spin, force } : start.weights ?? { up: 0, spin: 0, force: 0 } };
+  readonly problem: CodeProblem;
+  constructor(problem: CodeProblem) { super(problem.reason); this.problem = problem; }
 }
 
 export function pendulumRewardOf(payload: Lab2dPayload): Reward {
@@ -61,7 +46,7 @@ const messageOf = (error: unknown): string => (error instanceof Error ? error.me
 function guarded<T>(run: () => T): T { try { return run(); } catch (error) { throw new RewardProblem(problemOf(error)); } }
 
 /** Lỗi bất kỳ trong code học sinh thành lý do nói được bằng tiếng Việt. */
-export function problemOf(error: unknown): Problem {
+export function problemOf(error: unknown): CodeProblem {
   if (error instanceof RewardProblem) return error.problem;
   // Chrome và Firefox ghi "x is not defined", Safari ghi "Can't find variable: x".
   const missing = error instanceof ReferenceError ? /^Can't find variable: (\S+)|^(\S+) is not defined/.exec(error.message)?.slice(1).find(Boolean) : undefined;

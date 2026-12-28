@@ -17,9 +17,12 @@ flowchart TD
   lesson --> lab2dui[web/lab2d]
   lesson -.->|tải riêng| lab3dui[web/lab3d]
   lab3dui --> sdk
-  lab3dui --> scoring
+  lab3dui --> grading
   lab2dui --> lab2d[lab2d]
-  lab2dui --> scoring[scoring]
+  lab2dui --> grading[grading]
+  grading --> lab2d
+  grading --> sdk
+  grading --> scoring[scoring]
   data --> scoring
   player --> widgets[web/widgets]
   widgets --> pictures[web/pictures]
@@ -43,6 +46,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `contracts` | Chung | Hợp đồng dữ liệu: kiểu và schema của nội dung, API, policy | Không |
 | `scoring` | Chung | Công thức điểm, sao và XP | Không |
 | `lab2d` | Chung | Con lắc và xe đẩy học bằng mạng nơ-ron, kết quả giống nhau trên mọi máy | Không |
+| `grading` | Chung | Chấm sao bài thực hành 2D và 3D, dùng chung cho web và máy chấm | `contracts`, `lab2d`, `scoring`, `sdk` |
 | `ui` | Chung | Màu, phông, nút, thanh trượt, dải phản hồi | Không |
 | `sdk` | Chung | Năm gói mybirobot_sdk và bộ kiểm thử của nó. Không sửa, chỉ ghi vào SDK-CHANGES.md | Không |
 | `web/lang` | Chung | Xưng hô theo cấp, cách viết số, câu dùng ở nhiều phần | `contracts` |
@@ -53,8 +57,8 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/shell` | Riêng | Thanh trên, nút đổi nền, màn báo tin | `contracts`, `ui`, `web/data`, `web/lang` |
 | `web/widgets` | Riêng | Hình tương tác trong bài lý thuyết, mỗi loại một tệp | `contracts`, `ui`, `web/lang`, `web/pictures` |
 | `web/player` | Riêng | Trình phát bài lý thuyết: máy trạng thái, dải phản hồi, giấy nháp | `contracts`, `ui`, `web/lang`, `web/widgets` |
-| `web/lab2d` | Riêng | Phòng thực hành 2D: con lắc và xe đẩy học bằng phần thưởng, huấn luyện trong Worker | `contracts`, `lab2d`, `scoring`, `ui`, `web/lang` |
-| `web/lab3d` | Riêng | Phòng thực hành 3D: robot trong mô phỏng, trình soạn code, đồ thị vận tốc, chấm sao | `contracts`, `scoring`, `sdk`, `ui`, `web/lang`, `web/pictures` |
+| `web/lab2d` | Riêng | Phòng thực hành 2D: con lắc và xe đẩy học bằng phần thưởng, huấn luyện trong Worker | `contracts`, `grading`, `lab2d`, `ui`, `web/lang` |
+| `web/lab3d` | Riêng | Phòng thực hành 3D: robot trong mô phỏng, trình soạn code, đồ thị vận tốc, chấm sao | `contracts`, `grading`, `sdk`, `ui`, `web/lang`, `web/pictures` |
 | `web/screens/home` | Riêng | Màn Trang chủ | `contracts`, `ui`, `web/data`, `web/lang`, `web/pictures`, `web/shell` |
 | `web/screens/path` | Riêng | Màn Lộ trình | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/pictures`, `web/shell` |
 | `web/screens/lesson` | Riêng | Màn học: tra loại bài ra màn tương ứng, nối trình phát với dữ liệu | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lab2d`, `web/lab3d`, `web/lang`, `web/pictures`, `web/player`, `web/rank`, `web/shell` |

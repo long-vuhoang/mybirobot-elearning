@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { Lab2dLesson, NetworkSettings } from 'contracts';
 import { CARTPOLE_SETTINGS } from 'lab2d';
-import { type Lab2dPayload, startPayload } from './reward.ts';
-import { type Graded, grade } from './stars.ts';
-import { type SeedResult, training } from './training.ts';
+import { type Graded, grade, type Lab2dPayload, type SeedResult, training } from './index.ts';
 
 const lessonOf = (id: string): Lab2dLesson => JSON.parse(readFileSync(new URL(`../../../../content/labs/${id}.json`, import.meta.url), 'utf8')) as Lab2dLesson;
-function learn(lesson: Lab2dLesson, payload: Lab2dPayload = startPayload(lesson)): Graded {
+/** Bài nộp khi học sinh giữ nguyên code cho sẵn. */
+const startCode = ({ start }: Lab2dLesson): Extract<Lab2dPayload, { mode: 'code' }> => ({ kind: 'lab2d', mode: 'code', code: start.code!, ...(start.network && { network: start.network }) });
+function learn(lesson: Lab2dLesson, payload: Lab2dPayload = startCode(lesson)): Graded {
   return grade(lesson, lesson.seeds.map((seed): SeedResult => { const run = training(lesson.env, payload, seed); for (;;) { const step = run.next(); if (step.done) return step.value; } }));
 }
 
@@ -26,5 +26,5 @@ test('THPT: hàm mẫu được ba sao', () => assert.equal(learn(lessonOf('thpt
 test('THPT, xe đẩy: mở bài chưa có sao, cấu hình tốt được ba', () => {
   const lesson = lessonOf('thpt.c4.b4');
   assert.equal(learn(lesson).stars, 0);
-  assert.equal(learn(lesson, { ...(startPayload(lesson) as Extract<Lab2dPayload, { mode: 'code' }>), network: CARTPOLE_SETTINGS as NetworkSettings }).stars, 3);
+  assert.equal(learn(lesson, { ...startCode(lesson), network: CARTPOLE_SETTINGS as NetworkSettings }).stars, 3);
 });

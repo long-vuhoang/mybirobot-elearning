@@ -3,7 +3,7 @@ import type { NetworkSettings } from 'contracts';
 import { NETWORK_CHOICES } from 'contracts/network';
 import { Slider } from 'ui';
 import { TEXT } from './text.ts';
-import type { Env } from './training.ts';
+import type { Env } from 'grading/lab2d';
 
 const NAMES = ['hidden', 'learningRate', 'games'] as const;
 

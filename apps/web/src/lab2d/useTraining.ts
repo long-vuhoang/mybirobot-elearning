@@ -1,8 +1,8 @@
 import { ROUNDS } from 'lab2d';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Lab2dPayload, Problem } from './reward.ts';
+import type { Env, Lab2dPayload, Outcome, Play, SeedResult, Shown } from 'grading/lab2d';
+import type { Problem } from './draft.ts';
 import type { Order, Report } from './student-training.worker.ts';
-import type { Env, Outcome, Play, SeedResult, Shown } from './training.ts';
 
 /** Worker im lặng quá lâu là hàm của học sinh không dừng. */
 const SILENCE_MS = 2000;

@@ -1,4 +1,4 @@
-/** Chấm sao bằng số đo, không bao giờ bằng điểm thưởng do học sinh viết. Máy chấm ở giai đoạn 4 phải dùng đúng các hàm này. */
+/** Chấm sao bằng số đo, không bao giờ bằng điểm thưởng do học sinh viết. */
 import type { Lab2dLesson, Lab2dRule } from 'contracts';
 import { starsFrom } from 'scoring';
 import type { SeedResult } from './training.ts';

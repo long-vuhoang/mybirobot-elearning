@@ -1,6 +1,6 @@
 import { MOST_STEPS } from 'lab2d';
 import { TEXT } from './text.ts';
-import type { Env, SeedResult } from './training.ts';
+import type { Env, SeedResult } from 'grading/lab2d';
 
 /** Mười vòng tròn nhỏ của seed đầu. Con lắc: vị trí cuối của mỗi lần thử. Xe đẩy: giữ được bao nhiêu phần của 500 bước. */
 export function Trials({ env, result, torque }: { env: Env; result: SeedResult | null; /** Có hiện mô-men không. */ torque: boolean }) {

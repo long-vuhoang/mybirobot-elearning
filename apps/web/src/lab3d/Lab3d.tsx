@@ -1,4 +1,5 @@
 import type { Lab3dLesson, SubmissionPayload } from 'contracts';
+import type { Graded } from 'grading/lab3d';
 import { LESSONS } from 'lessons';
 import type { PoseFrame } from 'mybirobot-sdk';
 import { lazy, type ReactNode, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -6,7 +7,7 @@ import { Button } from 'ui';
 import { pictureUrl } from '../pictures/index.ts';
 import type { BlockProgram } from './BlockEditor.tsx';
 import { FaultPanel } from './FaultPanel.tsx';
-import { type FaultValues, type Graded, sceneWithFaults } from './grade.ts';
+import { type FaultValues, sceneWithFaults } from './faults.ts';
 import type { Theme } from './palette.ts';
 import { type LabResult, type Remark, remarkOn, remarkOnFaults, resultOf } from './remark.ts';
 import { Scene3d } from './scene3d.ts';

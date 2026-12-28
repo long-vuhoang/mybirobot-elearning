@@ -255,5 +255,17 @@
     "reason": "T8: hiệu ứng lên hạng sau bài học, tách phần vẽ bảng xếp hạng ra module mới web/rank",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/goi-grading",
+    "modules": [
+      "grading",
+      "web/lab2d",
+      "web/lab3d",
+      "rules"
+    ],
+    "reason": "Chuyển hàm chấm sao của bài 2D và 3D ra gói chung grading, để máy chủ và web chấm cùng một cách",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]

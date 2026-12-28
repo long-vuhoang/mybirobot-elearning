@@ -40,6 +40,7 @@ packages/
   contracts/      từ reference/contracts.ts, kèm schema kiểm tra lúc chạy
   scoring/        từ reference/scoring
   lab2d/          từ reference/lab2d
+  grading/        chấm sao bài 2D và 3D, dùng chung cho web và máy chấm
   ui/             token và thành phần giao diện
   mybirobot-sdk/  sim-core/  viewer-adapter/  blockly-bridge/  lessons/     (chép nguyên từ mybirobot_sdk)
 content/          course.*.json, lessons/, labs/, banks/
@@ -50,6 +51,7 @@ tools/            kiểm tra nội dung, quét policy, nhập danh sách lớp
 Quy tắc phụ thuộc, `npm run lint` kiểm tra theo `modules.json`:
 
 - `contracts`, `scoring`, `lab2d` không phụ thuộc gì ngoài chính nó. Không dùng DOM, không dùng Node.
+- `grading` dùng `contracts`, `scoring`, `lab2d` và SDK. Hai cửa vào riêng, `grading/lab2d` và `grading/lab3d`, để phòng 2D không kéo theo SDK.
 - `ui` chỉ phụ thuộc `contracts`.
 - `web` không được import `lessons/solutions`, vì đó là đáp án. Không được import `content/banks`.
 - `api` không import SDK. Chỉ `grader` và `web` dùng SDK.

@@ -110,8 +110,7 @@ Sao của bài con lắc 2D:
 ```bash
 node --input-type=module -e "
 import { readFileSync } from 'node:fs';
-import { grade } from './apps/web/src/lab2d/stars.ts';
-import { training } from './apps/web/src/lab2d/training.ts';
+import { grade, training } from 'grading/lab2d';
 const lesson = JSON.parse(readFileSync('content/labs/thcs.c5.b2.json', 'utf8'));
 const payload = { kind: 'lab2d', mode: 'sliders', weights: { up: 1, spin: 0.2, force: 0.1 } };
 const learn = (seed) => { const run = training(lesson.env, payload, seed); for (;;) { const step = run.next(); if (step.done) return step.value; } };

@@ -1,8 +1,7 @@
 import { CARDS } from 'lab2d';
 import { Slider } from 'ui';
-import type { Lab2dPayload } from './reward.ts';
 import { TEXT } from './text.ts';
-import type { Env } from './training.ts';
+import type { Env, Lab2dPayload } from 'grading/lab2d';
 
 const CARD_LOOK: Record<string, { hue: number; icon: string }> = {
   spin: { hue: 3, icon: 'M38 16a16 16 0 1 0 2 12M40 8v9h-9' },

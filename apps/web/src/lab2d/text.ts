@@ -1,5 +1,5 @@
 import { formatNumber as num, type Voice } from '../lang/index.ts';
-import type { Problem } from './reward.ts';
+import type { Problem } from './draft.ts';
 
 const nm = (value: number): string => `${value.toFixed(2).replace('.', ',')} N·m`;
 const thousands = (n: number): string => String(n).replace(/\B(?=(\d{3})+$)/g, '.');

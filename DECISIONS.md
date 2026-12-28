@@ -365,3 +365,12 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Chỗ đặt mã | Module mới `web/rank`, chỉ vẽ | Màn học và màn Xếp hạng không được import lẫn nhau |
 | Xuống hạng | Không bao giờ báo | Màn này để vui, không để gây áp lực |
 | Ăn mừng | Chỉ bắt đầu khi dòng của mình đã tới hạng mới | Chủ dự án yêu cầu pháo giấy, hào quang vàng rồi vụt tắt, và câu "rất cừ, tiếp tục cố gắng nhé". Đang trượt mà đã nổ thì không nhìn được mình vượt ai |
+
+## Gói `grading`
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Chuyển những gì | Hàm tính sao 2D và 3D, cùng phần huấn luyện và dịch hàm phần thưởng của bài 2D | Máy chủ phải tập lại y hệt thì mới ra cùng số đo, rồi mới ra cùng số sao |
+| Hai cửa vào | `grading/lab2d` và `grading/lab3d`, không có cửa chung | Phòng 2D không phải tải SDK của phòng 3D |
+| Thay `Math.sin`, `Math.cos` | Thành hàm `shareTrig()`, nơi nào cần thì gọi | Trước đây chỉ có trong Worker của web, máy chấm rất dễ quên |
+| Để lại ở web | Bản nháp, thanh trượt làm khó robot, câu nhận xét | Thuộc về giao diện, không ảnh hưởng tới số sao |

@@ -1,9 +1,8 @@
 /** Câu ở dải đáy và ở màn Kết quả. Nói về hành vi trước, con số sau. Bảng điều kiện ở docs/07. */
 import type { Lab2dLesson, Lab2dRule } from 'contracts';
+import type { Graded, Measured, SeedResult } from 'grading/lab2d';
 import type { Voice } from '../lang/index.ts';
-import type { Graded, Measured } from './stars.ts';
 import { TEXT } from './text.ts';
-import type { SeedResult } from './training.ts';
 
 const SPINNING = 3.5;
 type Said = readonly [title: string, text: string];

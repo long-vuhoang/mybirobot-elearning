@@ -1,6 +1,6 @@
 import { MOST_STEPS } from 'lab2d';
 import { TEXT } from './text.ts';
-import type { Env, Shown } from './training.ts';
+import type { Env, Shown } from 'grading/lab2d';
 
 const LEFT = 30, WIDTH = 226, TOP = 8, BOTTOM = 104;
 const lineOf = (curve: Shown[], heightOf: (round: Shown) => number): string => (curve.length ? `M${curve.map((round) => `${(LEFT + round.share * WIDTH).toFixed(1)} ${(BOTTOM - heightOf(round) * (BOTTOM - TOP)).toFixed(1)}`).join('L')}` : '');

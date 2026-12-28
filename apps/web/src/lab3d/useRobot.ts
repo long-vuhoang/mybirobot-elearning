@@ -2,7 +2,7 @@ import type { Lab3dLesson } from 'contracts';
 import type { Lesson } from 'lessons';
 import type { PoseFrame, Scene, Shape } from 'mybirobot-sdk';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { type Evidence, type Graded, gradeRun } from './grade.ts';
+import { type Evidence, type Graded, gradeRun } from 'grading/lab3d';
 import { addMessage, type Message } from './messages.ts';
 import { openRobot, type RobotLink } from './robot.ts';
 

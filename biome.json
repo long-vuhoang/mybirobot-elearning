@@ -12,6 +12,7 @@
       "packages/ui/**",
       "packages/scoring/**",
       "packages/lab2d/**",
+      "packages/grading/**",
       "tools/**",
       "content/*.mjs",
       "!**/dist",
