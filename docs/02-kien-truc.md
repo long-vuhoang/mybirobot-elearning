@@ -62,11 +62,11 @@ Khi nâng `@mujoco/mujoco` hoặc `onnxruntime-web`, kết quả mô phỏng có
 
 ## Bên trong web
 
-Web chia thành module, danh sách và ranh giới nằm ở [ARCHITECTURE.md](../ARCHITECTURE.md). Ba phần sẽ thêm về sau, mỗi phần là một module riêng:
+Web chia thành module, danh sách và ranh giới nằm ở [ARCHITECTURE.md](../ARCHITECTURE.md). Trách nhiệm của ba phần nặng nhất. Kiểm định chưa dựng:
 
 | Phần | Trách nhiệm | Không làm |
 |---|---|---|
-| Con lắc 2D | Màn con lắc, điều khiển Worker 2D | Tự viết lại thuật toán học |
+| Phòng 2D | Màn con lắc và xe đẩy, điều khiển Worker, mỗi seed một Worker | Tự viết lại thuật toán học, vì nó nằm ở `packages/lab2d` |
 | Phòng 3D | Khối lệnh, trình soạn code, khung 3D, nối SDK | Biết về vật lý |
 | Kiểm định | Bảng kiểm định, phát lại | Tự chạy quét trên máy học sinh |
 
@@ -134,15 +134,16 @@ SDK nặng, nên chỉ tải khi mở bài 3D. Đo từ bản build web mẫu c�
 | onnxruntime (wasm) | 3,6 MB |
 | MuJoCo (wasm) | 1,7 MB |
 | Policy đi bộ, hai tệp | 1,2 MB |
-| Mô hình robot tay và robot chân | 0,8 MB |
+| Mô hình robot tay và robot chân | 1,0 MB |
 | Blockly, three.js và mã của trang | 0,4 MB |
-| **Tổng** | **7,7 MB** |
+| **Tổng** | **7,9 MB** |
 
 Mục tiêu:
 
 - Trang chủ và bài lý thuyết: dưới 300 KB JavaScript nén, dùng được trong 3 giây trên mạng 4G chậm.
-- Bài 3D lần đầu: có thanh tiến trình tải. Lần sau lấy từ bộ nhớ đệm.
-- Tải trước phần SDK khi học sinh đang ở bài ngay trước một bài 3D và máy rảnh.
+- Vào bài nào cũng có thanh tải chạy ít nhất 1,1 giây. Bài tải song song bên dưới.
+- Bài 3D: đề bài và khung soạn chương trình hiện trọn trước, rồi mới dựng khung 3D và nạp robot, kèm phần trăm. Lần sau lấy từ bộ nhớ đệm.
+- Tải trước phần SDK khi học sinh đang ở bài ngay trước một bài 3D, sau khi câu hỏi đã hiện trọn và máy rảnh.
 - Tệp tĩnh có mã băm trong tên, đặt `Cache-Control: immutable`. Bật nén cho `.wasm`, `.js`, `.xml`, `.onnx`, `.json`.
 - Phông Be Vietnam Pro và JetBrains Mono để trên máy chủ của mình, không gọi Google Fonts, vì mạng trường có thể chặn.
 

@@ -130,5 +130,14 @@
     "reason": "F5 phần 2: trong bài 3D, đề bài và khung soạn chương trình hiện trọn rồi mới dựng khung 3D và nạp robot",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/cap-nhat-tai-lieu",
+    "modules": [
+      "rules"
+    ],
+    "reason": "Chủ dự án yêu cầu cập nhật tài liệu cuối phiên: giao diện bài học, XP và xếp hạng đã chốt, số đo mô hình robot",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]

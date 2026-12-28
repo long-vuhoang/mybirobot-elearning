@@ -86,8 +86,9 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 1. `content/` là nguồn bài học. `apps/web/content-plugin.ts` phát phần công khai ở `/content/<mã băm>/`. Ngân hàng ôn chương không bao giờ được phát.
 2. Màn gọi hàm của `web/data`, ví dụ `useCourse`. Màn không gọi `fetch` và không biết dữ liệu là thật hay giả.
 3. `web/data/api.ts` là hợp đồng với máy chủ. `fake.ts` đang đóng vai máy chủ. Giai đoạn 4 viết bản thật theo cùng hợp đồng, các màn không phải sửa.
-4. `web/player` nhận bài học và báo ra ngoài bằng `onAttempt`, `onStep`, `onFinish`. Nó không biết gì về dữ liệu, âm thanh hay đường dẫn. `web/screens/lesson/theory.tsx` nối các phần đó lại.
-5. `web/widgets` nhận tham số và giá trị. Hình không biết mình đang ở bài nào.
+4. `web/player` nhận bài học và báo ra ngoài bằng `onPick`, `onAttempt`, `onStep`, `onFinish`. Nó không biết gì về dữ liệu, âm thanh hay đường dẫn. `web/screens/lesson/theory.tsx` nối các phần đó lại.
+5. Mọi đường vào bài đi qua `web/screens/lesson/Entry.tsx`: màn tải và tiếng búng tay nằm ở đó, không đặt ở từng nút. Nó báo `opened` khi học sinh đã thấy trọn bài, và phần nặng chỉ được tải sau tín hiệu này.
+6. `web/widgets` nhận tham số và giá trị. Hình không biết mình đang ở bài nào.
 
 ## Muốn thêm thứ gì thì sửa ở đâu
 
@@ -97,6 +98,8 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | Sửa một hình đang có | Tệp của hình trong `web/widgets` | Không |
 | Thêm hình mới | Tệp mới và một dòng trong `web/widgets/registry.tsx`; kiểu, schema và `slider.ts` trong `contracts` | `contracts` |
 | Sửa hoặc thêm bài học | `content/<cấp>` | Không |
+| Thêm hình động minh họa cho một bài | Tệp ở `content/demos`, trường `demo` trong `course.<cấp>.json`. Quay từ web bằng `apps/web/tests/demos.ts` | Không |
+| Thêm hay đổi âm thanh | `web/celebrate/sounds.ts`; nơi gọi là `web/screens/lesson` | Không, nếu chỉ sửa một module |
 | Thêm loại bài có màn riêng, ví dụ con lắc 2D | Module mới, một dòng trong `web/screens/lesson/players.tsx`, thêm loại vào `BUILT_KINDS` ở `web/data` | `rules`, `web/data`, `web/screens/lesson` |
 | Thêm màn mới | Module mới dưới `screens/`, một dòng trong `web/app/App.tsx` | `rules`, `web/app` |
 | Đổi API giả sang thật | `web/data` | `web/data` |
@@ -112,6 +115,9 @@ Quên một mắt xích thì máy báo: thiếu hình trong bảng đăng ký ho
 - **Worker mô phỏng phải có tên bắt đầu bằng `simulation`.** Nó nằm ở `/simulation/`, nơi CSP cho MuJoCo sinh mã. Nếu không, robot không nạp được.
 - **`web/lab3d` chỉ được `import()` từ `players.tsx`.** Import thường thì mọi trang phải tải three.js và SDK.
 - **Dọn khung 3D bằng `useLayoutEffect`.** Dọn bằng `useEffect` thì `OrbitControls` giữ lại cả màn cũ sau mỗi lần đổi bài. Kiểm tra bằng `node apps/web/tests/memory.ts`.
+- **Nút thoát đặt thêm một mốc trong lịch sử trình duyệt.** Nhờ vậy nút Quay lại mới hỏi được. Chuyển trang từ trong bài bằng cách khác thì xem lại `ExitButton.tsx`.
+- **Màn tải phải cao hơn mọi lớp của Blockly** (tới 99999), nếu không cột khối nổi lên trên.
+- **Âm lượng của Web Audio mặc định mở hết.** Không đặt `gain.value` về gần 0 trước thì mỗi tiếng lẫn một tiếng lách tách.
 - **`three` ghim ở 0.180.0** bằng `overrides` trong `package.json`.
 - **`sdk/packages` và `sdk/node_modules` là liên kết tượng trưng.** Trên Windows cần `git config core.symlinks true`.
 - **Bản phát hành đang trống có chủ đích.** Nó ẩn chương có loại bài chưa dựng màn. Xem giao diện bằng `npm run review`.

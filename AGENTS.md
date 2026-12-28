@@ -18,7 +18,7 @@ Khung web: đăng nhập, trang chủ, lộ trình, trình phát bài lý thuy�
 ## Bạn không dựng gì
 
 - Policy. Dự án cung cấp sau. Web chỉ có chỗ cắm.
-- Bài mới trong SDK, điều khiển robot thật, học sinh nộp policy, bảng xếp hạng, XP, thanh toán.
+- Bài mới trong SDK, điều khiển robot thật, học sinh nộp policy, thanh toán.
 
 ## Tài liệu theo việc
 
@@ -58,8 +58,8 @@ Khung web: đăng nhập, trang chủ, lộ trình, trình phát bài lý thuy�
 5. Điểm chính thức luôn do máy chủ tính lại. Số trình duyệt gửi lên chỉ để hiện tạm.
 6. Đáp án của bài ôn chương không được gửi xuống trình duyệt.
 7. Không chấm điểm bằng phần thưởng do học sinh viết. Chấm bằng thước đo riêng.
-8. Lớp 5 không bao giờ thấy điểm số.
-9. Màn học không có gì ngoài bài học: không thông báo, không quảng bá, không số đếm người học, không chuỗi ngày học. Âm thanh phản hồi khi chọn, đúng, sai, sang câu thuộc về bài nên được phép.
+8. Lớp 5 không bao giờ thấy điểm số. XP không phải điểm số: chủ dự án cho lớp 5 thấy XP và bảng xếp hạng, xem `docs/01`.
+9. Màn học không có gì ngoài bài học: không thông báo, không quảng bá, không số đếm người học, không chuỗi ngày học. Riêng số XP nhảy ở góc màn được phép, khi ticket T4 dựng xong. Âm thanh phản hồi khi chọn, đúng, sai, sang câu thuộc về bài nên được phép.
 10. Mỗi việc chỉ sửa trong một module. Lan sang module khác, sửa module dùng chung hoặc sửa cổng vào thì phải được chủ dự án duyệt trước, cách làm ở `CONTRIBUTING.md`.
 11. Màn nào ghi "chưa có thiết kế" thì ghép từ thành phần có sẵn, gửi ảnh cho người duyệt, được duyệt mới làm tiếp.
 

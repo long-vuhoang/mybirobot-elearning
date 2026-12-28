@@ -53,7 +53,7 @@ Dùng `PoseBuffer` và `RobotView`. Trục z hướng lên, nên camera cần `u
 | Cờ, vòng đích | `--force` | `--force` |
 | Vệt đường đi trên sàn | `#1187A0` | `#1187A0` |
 
-Màu robot trong SDK đến từ mô hình. Muốn đổi theo nền thì duyệt `view.group` và đặt lại màu vật liệu ở phía web, không sửa SDK. Robot tay có khoảng 85.000 tam giác, nên đặt `setPixelRatio` tối đa 1,5 và chỉ vẽ khi có khung hình mới hoặc góc nhìn đổi.
+Màu robot trong SDK đến từ mô hình. Muốn đổi theo nền thì duyệt `view.group` và đặt lại màu vật liệu ở phía web, không sửa SDK. Robot tay có khoảng 98.000 tam giác, nên đặt `setPixelRatio` tối đa 1,5 và chỉ vẽ khi có khung hình mới hoặc góc nhìn đổi.
 
 Camera bám theo robot chân, học sinh kéo để xoay, không cho dời ngang.
 

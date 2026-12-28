@@ -55,7 +55,10 @@ Khoảng cách theo bội số của 4. Bo góc: ô nhập 8, bảng nhỏ 12, l
 | Nút tròn | 44 × 44, chỉ có biểu tượng, luôn có `aria-label` |
 | Thanh trên | Cao 64, dính trên cùng. Trái: logo, Trang chủ, Lộ trình. Phải: ngọn lửa chuỗi ngày học, lớp, Tài khoản, nút sáng/tối, theo đúng thứ tự này. Mục đang mở có gạch dưới 3 px |
 | Thẻ chương | Viền 2 px, bo 24. Bấm cả dòng để mở hoặc đóng. Mỗi lúc mở một chương |
-| Dòng bài | Cao tối thiểu 74, bo 22, nền `--hue-tint`. Đã xong có dấu tích, đang học có nút Học tiếp, chưa mở thì hình mờ một nửa |
+| Dòng bài | Cao tối thiểu 74, bo 22, nền `--hue-tint`. Đã xong có dấu tích và nút Học lại, đang học có nút Học tiếp, chưa mở thì hình mờ một nửa |
+| Rê chuột vào bài | Ở mọi nơi có bài học: chữ chuyển vàng (`--star`, nền sáng dùng vàng sẫm), viền vàng tỏa hào quang nhạt dần. Ở Lộ trình thì tỏa theo hình ngôi sao. Chọn bằng bàn phím cũng vậy |
+| Khung mô tả bài | Rộng tối đa 340, hình 16:10. Màn từ 1280 px nằm cạnh ngăn xếp, hẹp hơn thì đè lên bài bên dưới |
+| Hộp hỏi thoát | Rộng 440. Nút Học tiếp được chọn sẵn, phím Esc và bấm ra ngoài là ở lại |
 | Thanh tiến độ lộ trình | Chia đoạn theo chương, độ dài theo số bài, cách nhau 4 px |
 | Ngôi sao mốc học | Xem mục Lộ trình |
 | Vạch bước | Mỗi bước một viên 18 × 12, bước hiện tại 22 × 12 có vòng ngoài |
@@ -80,6 +83,7 @@ Cả trang cao bằng màn hình, chỉ cột phải cuộn.
 - Cột trái 487 px: thẻ khóa học với hình, tên, mô tả, số bài, thanh tiến độ.
 - Cột phải 488 px: mỗi chương có tiêu đề dính trên cùng, bên dưới là chuỗi ngôi sao nối nhau. Khung nổi ở đáy ghi tên bài đang chọn và nút Học tiếp.
 - Mở trang thì cuộn sẵn tới bài đang học. Bấm một ngôi sao khác: khung nổi đổi theo, nút thành "Về bài đang học". Bài chưa mở ghi "Làm xong các bài trước để mở". Bài đã xong có thêm nút "Học lại".
+- Vừa xong một bài mới: khóa cuộn, ngôi sao rơi thẳng từ mép trên xuống chỗ của nó, pháo giấy, đường màu chảy tới bài kế tiếp rồi bài đó mới sáng. Bài cuối chương thì cuộn sang chương sau.
 
 Ngôi sao mốc học:
 
@@ -101,11 +105,26 @@ Tâm sao thứ k của chương i (đếm từ 0): x = 104 + 60 × sin(1,2k + i)
 
 Ngôi sao mốc học cho biết đã học xong bài. Sao điểm (0 đến 3) của bài thực hành là chuyện khác: chỉ hiện ở phòng thực hành, màn kết quả và dòng ghi chú trong khung nổi, viết bằng chữ "Đạt 2 trên 3 sao".
 
+### Vào bài
+Mọi đường vào bài đều qua màn tải: tên chương, tên bài, thanh màu có vằn, hình của bài nhảy trên đầu thanh. Chạy ít nhất 1,1 giây, kèm một tiếng búng tay nếu vào bằng cú bấm.
+
 ### Bài lý thuyết
 Toàn màn hình. Trên cùng: nút thoát, vạch bước, nút sáng/tối. Khung chính bo 24, cột nội dung 728 px, căn giữa theo chiều dọc.
 - Nút bút chì ở góc trái khung bật giấy nháp trong suốt phủ lên bài. Bấm lần nữa thì xóa và cất.
 - Đáy khung: **Em chưa biết** (THPT: **Mình chưa biết**) và **Kiểm tra**. Nút Kiểm tra khóa tới khi học sinh có câu trả lời.
-- Bấm thoát thì về Lộ trình, giữ bước đang dở.
+- Trả lời đúng: viền xanh lá bao quanh khung và tỏa nhẹ ra mép màn. Sai thì khung giữ nguyên.
+- Bấm Tiếp tục: câu cũ mờ đi trong 0,28 giây, rồi câu mới trượt từ mép phải vào trong 0,55 giây.
+- Bấm thoát, Quay lại hoặc tải lại trang thì hỏi lại. Đồng ý thì về Lộ trình, giữ bước đang dở.
+
+Âm thanh trong bài, tạo bằng Web Audio ở `web/celebrate`, tắt được trong Tài khoản:
+
+| Thao tác | Tiếng |
+|---|---|
+| Chọn đáp án | "Tạch" khẽ |
+| Em chưa biết, Kiểm tra | Nút không có tiếng |
+| Đúng | Hai nốt chuông |
+| Sai | "Bụp" mềm và trầm |
+| Tiếp tục, vào bài | Búng tay nhẹ và trầm |
 
 ### Thực hành 2D
 Trái: hình con lắc hoặc xe đẩy như Gymnasium, dòng ghi đích, 10 vòng tròn nhỏ cho 10 lần thử. Phải: phần thưởng, ba núm của mạng nơ-ron (chỉ THPT), nút Huấn luyện, đường cong học, đường sai số (chỉ THPT). Đáy: ba sao, nhận xét, nút Nộp bài khi có ít nhất một sao. Ba cách đặt phần thưởng:
@@ -117,7 +136,7 @@ Trái: hình con lắc hoặc xe đẩy như Gymnasium, dòng ghi đích, 10 vò
 | THPT | Viết hàm `reward` |
 
 ### Thực hành 3D
-Khối lệnh: trái là khối, phải là khung 3D với nút Chạy, Làm lại, tốc độ 1×, 2×, 4×. Viết code: trái là trình soạn code, phải là khung 3D và đồ thị vận tốc lệnh so với vận tốc thật. Đáy là dải kết quả.
+Khối lệnh: trái là khối, phải là khung 3D với nút Chạy, Làm lại, tốc độ 1×, 2×, 4×. Viết code: trái là trình soạn code, phải là khung 3D và đồ thị vận tốc lệnh so với vận tốc thật. Đáy là dải kết quả. Bài có thanh trượt làm khó robot thì đặt dưới khung 3D.
 
 ### Kiểm định policy
 Trái: bốn hàng điều kiện, mỗi hàng bảy ô ghi số lần không ngã trên 10. Bấm một ô để xem lại lần chạy đó ở khung bên phải. Đáy: câu hỏi "Policy này yếu nhất ở điểm nào?".
@@ -173,5 +192,6 @@ Ghép từ thành phần ở trên, gửi ảnh để duyệt trước khi làm 
 - Kết quả ôn chương: điểm chương. Lớp 5 chỉ thấy nhận xét.
 - Phần nhập ngưỡng và phần viết kết luận của bài kiểm định, cho sao 2 và sao 3.
 - Con lắc điều khiển bằng tay, viết PD cho con lắc.
+- Số XP nhảy ở góc màn, màn kết thúc bài, màn chuỗi ngày, bảng xếp hạng và hiệu ứng lên hạng: ticket T4 tới T8 trong `STATUS.md`, theo mẫu Brilliant chủ dự án gửi.
 - Đổi mật khẩu lần đầu, lỗi tải trang, trình duyệt không hỗ trợ.
 - Toàn bộ phần giáo viên và quản trị.

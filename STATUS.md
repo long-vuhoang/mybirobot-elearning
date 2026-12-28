@@ -1,6 +1,8 @@
 # Đang ở đâu
 
-Cập nhật: 2026-12-28. **Chủ dự án đang tạm dừng công việc.** Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
+Cập nhật: 2026-12-28, cuối phiên. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
+
+**Việc tiếp theo: ticket T3, tính và lưu XP,** trên nhánh mới `viec/t3-xp`. Chủ dự án đã duyệt công thức và phạm vi. Trước khi sửa thì thêm phê duyệt đó vào `approvals.json`. Không còn nhánh nào chờ gộp.
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -23,6 +25,14 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 | 4, 5, 6 | Chưa làm |
 | Nội dung | 69 trên 74 bài. Chưa có người chuyên môn duyệt |
 
+## Phiên 2026-12-28 đã làm gì
+
+- **Xong giai đoạn 3:** robot tay, thanh trượt làm khó robot, tải trước robot.
+- **Làm lại phòng 2D** bằng mạng nơ-ron (DQN, PPO) và hình Gymnasium, thêm bài `thpt.c4.b4`.
+- **Vá lưới hai robot bị thủng.** Robot chuyển động giống hệt bản cũ.
+- **Trải nghiệm bài học:** sao rơi ở Lộ trình, và các ticket T1, T2, F1 tới F6 bên dưới.
+- **Sửa lỗi gặp trên đường:** bấm Dừng ngay sau Chạy thì robot vẫn chạy hết, khoảng cách làm tròn gây hiểu nhầm, và kiểm thử kéo khối chập chờn.
+
 ## Ticket: trải nghiệm bài học
 
 Chủ dự án yêu cầu ngày 2026-12-28, theo mẫu Brilliant. Làm lần lượt, mỗi ticket một nhánh, duyệt xong mới sang ticket sau. Cột Module là phạm vi dự kiến, chưa phải phê duyệt.
@@ -35,25 +45,17 @@ Chủ dự án yêu cầu ngày 2026-12-28, theo mẫu Brilliant. Làm lần lư
 | F2. Sửa: học ngay từ Trang chủ | Mỗi bài trong ngăn xếp chương có nút vào học hoặc học lại, không phải qua Lộ trình. Rê chuột hiện khung mô tả: hình động, bài để làm gì, học xong làm được gì | `web/screens/home`, `contracts`, `rules`, `content/lop5`, `content/thcs`, `content/thpt` | Xong, đã duyệt. Mới có ba bài có hình động, 71 bài còn lại dùng hình tĩnh. Mô tả chưa có người chuyên môn đọc lại |
 | F3. Vào bài | Thanh tải bắt mắt và tiếng búng tay mỗi lần vào bài, bằng đường nào cũng vậy | `web/screens/lesson` | Xong, đã duyệt |
 | F4. Hỏi trước khi thoát | Bấm X, Quay lại hoặc tải lại trang giữa bài thì hỏi lại có muốn thoát không | `web/screens/lesson` | Xong, đã duyệt |
-| F5. Phần 3D tải sau câu hỏi | Màn câu hỏi hiện trọn rồi mới tải phần nặng. Phần 1: tải trước robot ở bài lý thuyết. Phần 2: khung 3D và robot trong chính bài 3D | Phần 1 `web/screens/lesson`, phần 2 thêm `web/lab3d` | Phần 1 xong, đã duyệt. Phần 2 xong trên nhánh `viec/f5-lab-3d`, chờ duyệt |
+| F5. Phần 3D tải sau câu hỏi | Màn câu hỏi hiện trọn rồi mới tải phần nặng. Phần 1: tải trước robot ở bài lý thuyết. Phần 2: khung 3D và robot trong chính bài 3D | Phần 1 `web/screens/lesson`, phần 2 thêm `web/lab3d` | Xong, đã duyệt |
 | F6. Rê chuột vào bài | Chữ chuyển vàng, viền có hào quang nhạt dần. Áp dụng ở Trang chủ và Lộ trình | `web/screens/home`, `web/screens/path` | Xong, đã duyệt |
-| T3. Tính XP | Công thức XP, chỗ lưu, API giả. Chưa có giao diện | `contracts`, `scoring`, `web/data`, `api`, `rules` | Đã duyệt phạm vi, làm sau F5 trên nhánh `viec/t3-xp` |
+| T3. Tính XP | Công thức XP, chỗ lưu, API giả. Chưa có giao diện | `contracts`, `scoring`, `web/data`, `api`, `rules` | **Làm tiếp ở đây.** Đã duyệt công thức và phạm vi, nhánh `viec/t3-xp` |
 | T4. XP nhảy số trong bài | Góc phải, tăng từng 1 kèm tiếng domino. Lớp riêng, sang câu mới vẫn chạy tiếp | `web/celebrate`, `web/screens/lesson` | Sau T3 |
 | T5. Màn kết thúc bài | XP chạy lên, rồi một câu cổ vũ ngẫu nhiên. Dùng cho cả bài lý thuyết và thực hành | `web/screens/lesson`, `web/app` | Sau T4 |
 | T6. Màn chuỗi ngày | Bài đầu tiên trong ngày: hiện chuỗi tăng 1 và các ngày trong tuần | `web/screens/lesson`, `web/data` | Sau T5 |
-| T7. Bảng xếp hạng | Màn xem hạng theo XP | `contracts`, `web/data`, `api`, `rules`, `web/app`, `web/shell`, module mới `web/screens/rank` | Sau T3, chờ chốt phạm vi so hạng |
+| T7. Bảng xếp hạng | Màn xem hạng theo XP | `contracts`, `web/data`, `api`, `rules`, `web/app`, `web/shell`, module mới `web/screens/rank` | Sau T3. Cần duyệt phạm vi module trước khi làm |
 | T8. Hiệu ứng lên hạng | Sau màn kết thúc bài, nếu lên hạng: khung nhìn lia theo tên học sinh đi lên | `web/screens/rank`, `web/screens/lesson` | Sau T7 |
 | T9. Tài khoản admin | Tài khoản riêng, mở khóa mọi bài | `contracts`, `web/data`, `web/screens/login`, `api` | Chủ dự án bảo để sau |
 
-Công thức XP chủ dự án chốt ngày 2026-12-28:
-
-- Bài lý thuyết: câu đoán 5, câu chọn đáp án 10, câu kéo thanh trượt 15. Đã trả lời sai hoặc xem gợi ý thì được một nửa.
-- Bài thực hành: 20 XP cho mỗi sao mới.
-- Làm lại: chỉ cộng phần hơn lần tốt nhất trước đó.
-- Xếp hạng (T7): trong lớp, theo XP của tuần, đầu tuần tính lại từ 0, tên bạn khác chỉ hiện dạng "Hà My".
-- Lớp 5 vẫn thấy XP và bảng xếp hạng. XP không phải điểm học tập.
-
-Các luật phải sửa cùng ticket tương ứng: `docs/01` và `AGENTS.md` ghi không XP, không bảng xếp hạng; luật 8, 9 của `AGENTS.md`.
+Công thức XP ở `docs/06`, cách xếp hạng ở `docs/01`. Từ T4 trở đi có giao diện, nên gửi ảnh hoặc cho chủ dự án thử ở http://localhost:4173 trước khi gộp.
 
 ## Việc tiếp theo cho AI viết mã
 
@@ -80,7 +82,7 @@ Lỗi tìm thấy khi review mã, phải xử lý trong lúc dựng máy chủ:
 - [ ] `apps/api/db/schema.sql`: `step_attempts` chỉ có giờ máy chủ nhận, không có giờ trả lời thật (`at`). Học lúc mất mạng thì chuỗi ngày học tính sai ngày.
 - [ ] `apps/grader`: code học sinh đọc được biến môi trường và gửi được tín hiệu tới tiến trình cha. Phải đặt riêng tiến trình chạy code vào container. Chú thích đầu `regrade.ts` bảo đặt chung là chưa đủ. **Chưa sửa thì không cho học sinh thật dùng máy chấm.**
 - [ ] `regrade` ném lỗi khi chính máy chấm hỏng. Hàng đợi phải bắt lỗi đó và chấm lại, không tính là bài sai.
-- [ ] Hàm chấm sao đang ở web: `apps/web/src/lab2d/stars.ts` và `apps/web/src/lab3d/grade.ts`. Máy chấm phải dùng đúng các hàm này, nên cần chuyển sang gói chung.
+- [ ] Đã đề nghị gói chung tên `grading`, chủ dự án chưa trả lời. Hàm chấm sao đang ở web: `apps/web/src/lab2d/stars.ts` và `apps/web/src/lab3d/grade.ts`. Máy chấm phải dùng đúng các hàm này, nên cần chuyển sang gói chung.
 - [ ] Chấm một bài 2D ba seed tốn khoảng 4 giây. Cần nhiều tiến trình chấm song song.
 - [ ] Máy chấm bài con lắc phải thay `Math.sin`, `Math.cos` y như `student-training.worker.ts`, nếu không điểm sẽ lệch với trình duyệt. Bài có ba núm thì gọi thêm `isNetworkFor` của `contracts/network`, vì schema không biết bài thuộc môi trường nào.
 - [ ] Máy chủ tĩnh phải gửi CSP riêng cho `/student/` và `/simulation/`, chép từ `apps/web/vite.config.ts`.
@@ -90,7 +92,7 @@ Sau đó làm giai đoạn 4, 5, 6 theo `docs/09`.
 ### 4. Việc nhỏ, làm khi tiện
 
 - [ ] `policies/walk-default/shapes.json` còn chép lưới robot chân cũ, bị thủng. Chạy lại `verify-policy.ts` trước khi dựng màn Kiểm định ở giai đoạn 5.
-- [ ] `docs/08` còn ghi robot tay có 85.000 tam giác, nay là 98.000. Cần duyệt `rules`.
+- [ ] Quay hình động cho 71 bài còn lại: `apps/web/tests/demos.ts`. Nên chờ giao diện bài học ổn định.
 - [ ] `check:scope` bỏ qua chính `approvals.json`, nên một nhánh tự thêm phê duyệt mà không bị báo. Sửa ở `tools/modules.ts`, cần duyệt `rules`.
 - [ ] Khung phòng 2D và 3D có phần CSS giống nhau, và màu robot nằm ở `web/lab3d/palette.ts`. Nên đưa vào `ui`, cần duyệt `ui`.
 - [ ] Bộ kiểm tra nội dung chưa bắt câu ôn dễ đoán: đáp án đúng luôn dài nhất, hoặc dồn vào một vị trí. Nên thêm vào `content/validate.mjs` sau khi AI bài học sửa xong ngân hàng, cần duyệt `rules`.
@@ -98,6 +100,9 @@ Sau đó làm giai đoạn 4, 5, 6 theo `docs/09`.
 
 ## Những điều dễ mất thời gian
 
+- **Chạy đủ bộ kiểm thử một lần đạt chưa chắc là sạch.** Kiểm thử mới thì chạy lặp 5 tới 10 lần, cả lúc máy bận, rồi mới commit.
+- **Kiểm thử trong bài học phải chờ:** `entered(page)` cho màn tải, `arrived(page)` cho câu mới trượt vào, `leave(page)` để thoát. Đo vị trí hay độ tương phản khi còn đang chuyển động là sai.
+- **Lệnh của Playwright được tính là thao tác của người dùng.** Thử chuyện "chưa bấm gì" như chặn âm thanh thì phải để yên trang.
 - **Bước nào trong `npm run ci` cũng độc lập,** trừ kiểm thử trình duyệt phải chờ hai bản build. Chạy song song thì xong trong khoảng một phút trên máy 20 nhân.
 - **Kiểm thử trình duyệt đọc bản build,** nên sửa mã xong phải chạy `npm run build:review` trước, nếu không là thử mã cũ.
 - **Vẽ 3D trong máy kiểm thử rất chậm** vì chạy bằng CPU. Kiểm thử về luồng học nên tắt WebGL, xem `apps/web/tests/robot-lab.ts`.
@@ -124,7 +129,9 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 
 - **Thử phòng 3D trên một laptop yếu và một máy tính bảng thật.** Bấm Chạy rồi ghi lại số hình mỗi giây ở góc khung 3D. Thử luôn kéo khối bằng tay. Đây là tiêu chí còn thiếu của giai đoạn 3.
 - **Đo phòng 2D trên cùng hai máy đó:** mở `thpt.c4.b3`, chọn 64 nơ-ron và 300 ván, bấm Huấn luyện rồi bấm giờ. Cần dưới 30 giây.
-- Người có chuyên môn đọc lại bài học: `npm run content:print`.
+- **Cài thư viện cho WebKit** để kiểm trên Safari: `sudo npx playwright-core install-deps webkit`.
+- Người có chuyên môn đọc lại bài học: `npm run content:print`, và mô tả của 74 bài trong `content/course.<cấp>.json`.
+- Trả lời đề nghị tạo gói `grading` cho giai đoạn 4, xem mục 3 ở trên.
 - Ba việc còn lại trong [SDK-CHANGES.md](SDK-CHANGES.md).
 - Đáp án câu "Policy này yếu nhất ở điểm nào?" đang nằm trong tệp gửi xuống trình duyệt. Muốn giấu thì phải đổi `contracts`, quyết trước giai đoạn 5.
 - `Progress` của lớp 5 không có điểm, nhưng vẫn có số câu đúng và số sao, đủ để tính ra điểm. Cần quyết như vậy có trái `docs/06` không, trước giai đoạn 5.

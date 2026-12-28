@@ -30,9 +30,10 @@ Mở http://localhost:4173 rồi bấm một trong ba lớp mẫu ở màn đăn
 
 | Lệnh | Việc |
 |---|---|
-| `node apps/web/tests/shots.ts` | Chụp 27 màn, ghép cạnh ảnh mẫu, ghi vào `test-results/man-hinh` |
+| `node apps/web/tests/shots.ts` | Chụp các màn, ghép cạnh ảnh mẫu nếu có, ghi vào `test-results/man-hinh` |
 | `node apps/web/tests/smooth.ts` | Đo số hình mỗi giây khi CPU chậm 6 lần, và thời gian tải trên 4G chậm |
 | `node apps/web/tests/browsers.ts` | So kết quả phòng 2D và 3D giữa Chrome, Firefox và WebKit. Cần `npx playwright-core install firefox webkit` |
+| `node apps/web/tests/demos.ts <mã bài>` | Quay hình động cho khung mô tả bài ở Trang chủ. Cần `ffmpeg` |
 | `node apps/web/tests/memory.ts` | Đổi bài 3D 20 lần, xem bộ nhớ có tăng mãi không |
 
 Các lệnh này cần `npm run build:review` trước.

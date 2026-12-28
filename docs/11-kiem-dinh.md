@@ -176,3 +176,6 @@ Tính tới 2026-12-28, những phần này đã vào `dev` nhưng chưa có ai 
 2. **Máy chấm** sau khi đổi kênh nói chuyện với code học sinh: `apps/grader/src/channel.ts`.
 3. **Phòng 2D** bằng mạng nơ-ron: thuật toán ở `packages/lab2d`, màn ở `apps/web/src/lab2d`, bài mới `thpt.c4.b4`.
 4. **Mất mạng và mạng chậm** ở mọi màn: mới thử trường hợp không tải được robot.
+5. **Trải nghiệm bài học:** màn tải khi vào bài, chuyển câu, âm thanh, hỏi trước khi thoát, khung mô tả ở Trang chủ, sao rơi ở Lộ trình. Nên thử trên Safari và máy tính bảng thật, vì mới chạy trên Chrome.
+6. **Mô tả của 74 bài** (`purpose`, `outcome`): do AI viết, chưa ai đọc lại.
+7. **Lưới hai robot** sau khi dựng lại: `packages/sim-core/assets`, lý do ở `SDK-CHANGES.md`.

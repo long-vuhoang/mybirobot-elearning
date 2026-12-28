@@ -64,8 +64,8 @@ Tối đa năm Nit mỗi lần review. Còn nữa thì ghi một dòng tổng s�
 - Màn không gọi `fetch` trực tiếp. Dữ liệu đi qua `web/data`.
 - Worker chạy code học sinh có CSP riêng chặn mạng, và bị tắt khi không trả lời. Xóa tên `fetch` trong Worker không tính là chặn.
 - CSP trong `apps/web/vite.config.ts` bị nới thì phải có lý do trong `DECISIONS.md`.
-- Màn học không có thông báo, quảng bá, số người học hay chuỗi ngày học.
-- Phần nặng của SDK chỉ tải khi mở bài 3D.
+- Màn học không có thông báo, quảng bá, số người học hay chuỗi ngày học. Số XP ở góc màn thì được, khi ticket T4 dựng xong.
+- Phần nặng của SDK chỉ tải khi mở bài 3D hoặc đang ở bài ngay trước, và luôn sau khi câu hỏi hay đề bài đã hiện trọn.
 - Câu chữ nằm trong `text.ts`, xưng hô lấy qua `useVoice`.
 
 ### Bài học trong `content/`

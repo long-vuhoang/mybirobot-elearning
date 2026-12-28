@@ -48,6 +48,21 @@ Bài kế tiếp mở khi bài trước xong. Bài đã mở thì không bao gi�
 
 Một ngày được tính khi có ít nhất một câu lý thuyết trả lời đúng hoặc một bài thực hành đã nộp, theo giờ Việt Nam. Chuỗi là số ngày liền nhau tính tới hôm nay. Hôm nay chưa học thì chuỗi tới hôm qua vẫn còn; nghỉ trọn một ngày thì bắt đầu lại từ 0. Chuỗi không cộng điểm, không so với bạn khác, và không nhắc nhở kiểu dọa mất chuỗi.
 
+## XP
+
+Chủ dự án chốt ngày 2026-12-28. **Chưa dựng**, xem ticket T3 trong `STATUS.md`. XP không phải điểm học tập và không ảnh hưởng tới điểm chương.
+
+| Việc | XP |
+|---|---|
+| Câu đoán mở bài | 5 |
+| Câu chọn đáp án | 10 |
+| Câu kéo thanh trượt | 15 |
+| Đã trả lời sai hoặc xem gợi ý ở câu đó | Một nửa |
+| Mỗi sao mới ở bài thực hành | 20 |
+| Làm lại | Chỉ cộng phần hơn lần tốt nhất trước đó |
+
+Máy chủ tính XP chính thức, như điểm. Số trình duyệt tính chỉ để hiện tạm.
+
 ## Sao của bài thực hành
 
 Sao đo kết quả của robot, không đo số lần thử hay thời gian. Sao cộng dồn: sao 3 cần đạt cả ba nhóm điều kiện.
