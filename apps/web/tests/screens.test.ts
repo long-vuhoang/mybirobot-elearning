@@ -87,6 +87,25 @@ test('Lộ trình mở ra là thấy bài đang học, kể cả cỡ chữ Lớ
   }
 });
 
+test('trình duyệt chặn bộ nhớ trang thì web vẫn mở, chỉ không nhớ nền', async () => {
+  const context = await stage().browser.newContext();
+  await context.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Bị chặn', 'SecurityError'); } }));
+  const blocked = await context.newPage();
+  await blocked.goto(stage().origin);
+  await blocked.getByRole('heading', { name: 'Vào học' }).waitFor({ timeout: 4000 });
+  await context.close();
+});
+
+test('bộ nhớ trang đọc được nhưng không ghi được thì vẫn vào Trang chủ', async () => {
+  const page = await pageOf(stage(), 'hamy.8a');
+  await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('Hết chỗ', 'QuotaExceededError'); }; });
+  await page.goto(stage().origin);
+  await page.getByRole('heading', { name: 'Chào Hà My' }).waitFor({ timeout: 4000 });
+  await page.waitForTimeout(200);
+  assert.equal(await page.getByRole('heading', { name: 'Chào Hà My' }).count(), 1);
+  await page.context().close();
+});
+
 test('bản phát hành ẩn chương chưa đủ nội dung và phần dành cho người duyệt', async () => {
   const release = await openStage('dist'), page = await pageOf(release, null);
   await page.goto(release.origin);

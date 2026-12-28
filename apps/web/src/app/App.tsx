@@ -9,16 +9,19 @@ import { Path } from '../screens/path/index.ts';
 import { LoadFailed, Notice, TopBar } from '../shell/index.ts';
 import { TEXT } from './text.ts';
 
-/** Nhớ nền vừa dùng để tải lại trang không chớp tối rồi mới sáng. Lựa chọn thật nằm trong tài khoản. */
+/** Nhớ nền vừa dùng để tải lại trang không chớp tối rồi mới sáng. Lựa chọn thật nằm trong tài khoản.
+ *  Máy trường có thể chặn bộ nhớ trang. Khi đó chỉ mất phần nhớ nền, web vẫn phải mở. */
 const LAST_THEME = 'mybirobot.nen';
-export function applyLastTheme(): void { document.documentElement.dataset.theme = localStorage.getItem(LAST_THEME) === 'light' ? 'light' : 'dark'; }
+function lastTheme(): string | null { try { return localStorage.getItem(LAST_THEME); } catch { return null; } }
+function rememberTheme(theme: string): void { try { localStorage.setItem(LAST_THEME, theme); } catch { /* Không nhớ được thì lần sau mở bằng nền tối. */ } }
+export function applyLastTheme(): void { document.documentElement.dataset.theme = lastTheme() === 'light' ? 'light' : 'dark'; }
 
 export function App() {
   const { data: me, isError, refetch } = useMe(), settings = me?.settings;
   useEffect(() => {
     if (!settings) return;
     Object.assign(document.documentElement.dataset, { theme: settings.theme, text: settings.textSize, motion: settings.motion });
-    localStorage.setItem(LAST_THEME, settings.theme);
+    rememberTheme(settings.theme);
   }, [settings]);
 
   if (isError) return <LoadFailed retry={() => void refetch()} />;
