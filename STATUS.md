@@ -2,9 +2,9 @@
 
 Cập nhật: 2026-12-28, cuối phiên. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Đang chờ: chủ dự án duyệt gộp** nhánh `viec/goi-grading`. Không đổi gì trên màn hình.
+**Phiên làm việc đang tạm dừng.** Không còn nhánh nào chờ gộp, mọi thứ nằm ở `dev`.
 
-**Việc tiếp theo: giai đoạn 4, dựng máy chủ,** theo `docs/09` và mục 3 bên dưới. Ticket trải nghiệm bài học đã hết, trừ T9 chủ dự án bảo để sau.
+**Việc tiếp theo: ticket M1, cơ sở dữ liệu và đăng nhập thật,** trên nhánh mới `viec/m1-dang-nhap` tạo từ `dev`. Chủ dự án đã duyệt M1 với phạm vi `api` và `rules` ngày 2026-12-28. Trước khi sửa thì thêm phê duyệt đó vào `approvals.json`. Cả kế hoạch M1 tới M5 ở mục 3 bên dưới.
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -31,9 +31,8 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 
 - **Xong giai đoạn 3:** robot tay, thanh trượt làm khó robot, tải trước robot.
 - **Làm lại phòng 2D** bằng mạng nơ-ron (DQN, PPO) và hình Gymnasium, thêm bài `thpt.c4.b4`.
-- **Vá lưới hai robot bị thủng.** Robot chuyển động giống hệt bản cũ.
-- **Trải nghiệm bài học:** sao rơi ở Lộ trình, và các ticket T1, T2, F1 tới F6 bên dưới.
-- **Sửa lỗi gặp trên đường:** bấm Dừng ngay sau Chạy thì robot vẫn chạy hết, khoảng cách làm tròn gây hiểu nhầm, và kiểm thử kéo khối chập chờn.
+- **Xong các ticket trải nghiệm bài học:** T1 tới T8 và F1 tới F9 bên dưới. Học sinh giờ có XP, bóng đèn gợi ý, ngưỡng qua bài, màn kết thúc, chuỗi ngày, bảng xếp hạng và hiệu ứng lên hạng.
+- **Tách gói `grading`:** web và máy chấm dùng chung một cách tính sao. Cách chấm không đổi, Chrome và Firefox trùng từng số.
 
 ## Ticket: trải nghiệm bài học
 
@@ -60,7 +59,7 @@ Chủ dự án yêu cầu ngày 2026-12-28, theo mẫu Brilliant. Làm lần lư
 | T8. Hiệu ứng lên hạng | Sau màn kết thúc bài, nếu lên hạng: khung nhìn lia theo tên học sinh đi lên | `web/rank` mới, `web/screens/rank`, `web/screens/lesson`, `web/celebrate`, `rules` | Xong, đã duyệt. Tới hạng mới thì có pháo giấy, hào quang vàng và câu cổ vũ |
 | T9. Tài khoản admin | Tài khoản riêng, mở khóa mọi bài | `contracts`, `web/data`, `web/screens/login`, `api` | Chủ dự án bảo để sau |
 
-Công thức XP ở `docs/06`, cách xếp hạng ở `docs/01`. Từ T4 trở đi có giao diện, nên gửi ảnh hoặc cho chủ dự án thử ở http://localhost:4173 trước khi gộp.
+Công thức XP ở `docs/06`, cách xếp hạng ở `docs/01`. Ticket nào có giao diện thì gửi ảnh hoặc cho chủ dự án thử ở http://localhost:4173 trước khi gộp.
 
 ## Việc tiếp theo cho AI viết mã
 
@@ -79,7 +78,25 @@ Mã đã xong và đã gộp vào `dev`. Còn lại:
 - [ ] **So trên WebKit, tức Safari:** phòng 2D và 3D. Chrome và Firefox đã trùng từng số. Máy này thiếu hai thư viện hệ thống nên WebKit không mở được: `sudo npx playwright-core install-deps webkit`, rồi `node apps/web/tests/browsers.ts`.
 - [ ] **Đo trên máy thật:** cần chủ dự án, xem mục cuối.
 
-### 3. Trước khi làm giai đoạn 4
+### 3. Giai đoạn 4: máy chủ và chấm lại
+
+Mỗi ticket một nhánh, duyệt xong mới sang ticket sau. Chỉ M1 đã được duyệt phạm vi. Tiêu chí xong ở [docs/09](docs/09-ke-hoach-dung.md).
+
+| Ticket | Làm gì | Module | Trạng thái |
+|---|---|---|---|
+| M1 | PostgreSQL, đăng nhập, đăng xuất, đổi mật khẩu, cài đặt, giới hạn số lần nhập sai mật khẩu | `api`, `rules` | **Làm tiếp ở đây.** Đã duyệt phạm vi |
+| M2 | Tiến độ, lượt trả lời, qua bài, XP, chuỗi ngày, xếp hạng. Bỏ qua lượt gửi trùng, bài đang khóa trả `403` | `api`, `rules` | Sau M1, chờ duyệt phạm vi |
+| M3 | Web gọi máy chủ thật thay `fake.ts`. Mất mạng vẫn học tiếp, có mạng thì tự gửi lại | `web/data`, `web/shell`, `rules` | Sau M2, chờ duyệt phạm vi |
+| M4 | Máy chấm tính sao chính thức, chạy code học sinh trong container không có mạng | `grader`, `api`, `rules` | Chờ duyệt phạm vi |
+| M5 | Web hiện "Đang chấm lại" rồi cập nhật sao chính thức. Thử 40 bài nộp cùng lúc | `web/data`, `web/screens/lesson`, `rules` | Sau M3 và M4, chờ duyệt phạm vi |
+
+Đã nói với chủ dự án:
+
+- Bản dùng thử ở cổng 4173 vẫn dùng dữ liệu giả, để xem giao diện mà không cần bật máy chủ.
+- Giai đoạn này chỉ dùng tài khoản mẫu, không có dữ liệu học sinh thật.
+- M1 cần thêm thư viện, ví dụ để nối PostgreSQL và băm mật khẩu bằng Argon2id. Phải liệt kê từng thư viện khi gửi duyệt M1.
+
+Máy của chủ dự án có Docker và Podman, chưa cài PostgreSQL. `fake.ts` đang đóng vai máy chủ và có đủ các luật cần chép lại: qua bài, XP, chuỗi ngày, xếp hạng.
 
 Lỗi tìm thấy khi review mã, phải xử lý trong lúc dựng máy chủ:
 
@@ -92,7 +109,7 @@ Lỗi tìm thấy khi review mã, phải xử lý trong lúc dựng máy chủ:
 - [ ] Tiến trình chạy hàm phần thưởng của học sinh phải gọi `shareTrig()` của `grading/lab2d` trước, nếu không điểm sẽ lệch với trình duyệt. Bài có ba núm thì gọi thêm `isNetworkFor` của `contracts/network`, vì schema không biết bài thuộc môi trường nào.
 - [ ] Máy chủ tĩnh phải gửi CSP riêng cho `/student/` và `/simulation/`, chép từ `apps/web/vite.config.ts`.
 
-Sau đó làm giai đoạn 4, 5, 6 theo `docs/09`.
+Sau đó làm giai đoạn 5, 6 theo `docs/09`.
 
 ### 4. Việc nhỏ, làm khi tiện
 
@@ -113,6 +130,9 @@ Sau đó làm giai đoạn 4, 5, 6 theo `docs/09`.
 - **Kiểm thử trình duyệt đọc bản build,** nên sửa mã xong phải chạy `npm run build:review` trước, nếu không là thử mã cũ.
 - **Vẽ 3D trong máy kiểm thử rất chậm** vì chạy bằng CPU. Kiểm thử về luồng học nên tắt WebGL, xem `apps/web/tests/robot-lab.ts`.
 - **Xem ảnh cả lúc chưa bấm gì.** Lỗi robot vẽ dồn một chỗ từng lọt qua vì chỉ xem ảnh sau khi chạy.
+- **Đo chuyển động thì bấm và ghi ngay trong trang** bằng `page.evaluate`. Gọi từ ngoài vào thì lúc máy bận, chuyển động đã xong trước khi lệnh tới nơi.
+- **Học xong một bài thì có thể qua thêm hai màn:** chuỗi ngày và lên hạng. Kiểm thử dùng `onward(page)` để về Lộ trình.
+- **`apps/web/tests/browsers.ts` không nằm trong CI,** nên dễ cũ đi mà không ai biết. Chạy mất vài phút, đặt chạy ở nền.
 - Các chỗ dễ sai khác ở cuối [ARCHITECTURE.md](ARCHITECTURE.md). Lý do từng quyết định ở [DECISIONS.md](DECISIONS.md).
 
 ## Duyệt nội dung
@@ -147,6 +167,8 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 ## Chạy trên máy mới
 
 Cần Node từ 22.18 và Git.
+
+Kho cũ kéo bản mới về cũng phải chạy lại `npm ci`, vì có thêm gói `packages/grading`.
 
 ```bash
 npm ci
