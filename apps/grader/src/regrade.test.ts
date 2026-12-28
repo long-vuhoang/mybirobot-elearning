@@ -134,15 +134,32 @@ test('tiến trình chạy code học sinh không được truyền biến môi 
   assert.match((await regrade(job('1.3', 'throw new Error("có " + Object.keys(process.env).length + " biến");'))).message, /có 0 biến/);
 });
 
-/** Lỗi đã tìm thấy mà chưa sửa. todo: vẫn chạy và hiện trong báo cáo, nhưng chưa làm hỏng CI. Sửa xong thì bỏ todo. */
-const LOST_PROMISE = 'async function chao() { throw new Error("lẻ"); }\nchao();\n';
-test('lời giải đúng kèm một promise hỏng bị bỏ quên vẫn đạt, như trên trình duyệt', { todo: 'Node tắt cả tiến trình khi có promise hỏng, trình duyệt thì cho qua: 3 sao tạm thành trượt' }, async () => {
-  const r = await regrade(job('1.3', LOST_PROMISE + GOOD));
+test('promise hỏng bị bỏ quên: lời giải đúng vẫn đạt, bài chưa tới đích vẫn trượt, như trên trình duyệt', async () => {
+  const lost = 'async function chao() { throw new Error("lẻ"); }\nchao();\nPromise.reject(null);\n';
+  const [right, wrong] = await Promise.all([regrade(job('1.3', lost + GOOD)), regrade(job('1.3', `${lost}await robot.start(); await robot.wait(1);`))]);
+  assert.equal(right.passed, true, right.message);
+  assert.deepEqual([wrong.passed, wrong.report.error], [false, null]);
+});
+test('lỗi ném ra ngoài chương trình, trong setTimeout, thì trượt như trên trình duyệt', async () => {
+  const r = await regrade(job('1.3', `setTimeout(() => { throw new Error("muộn"); }, 0);\n${GOOD}`));
+  assert.deepEqual([r.passed, r.report.error?.code], [false, 'STUDENT_CODE']);
+});
+test('đưa hàm hoặc Symbol vào lệnh robot thì báo cùng mã lỗi, cùng câu, đúng dòng như trên trình duyệt', async () => {
+  for (const value of ['() => 1', 'Symbol("x")']) {
+    const { error } = (await regrade(job('1.3', `await robot.start();\nawait robot.wait(${value});`))).report;
+    assert.deepEqual(error, { code: 'INVALID_VALUE', message: 'Lệnh wait nhận giá trị không gửi được, ví dụ một hàm.', line: 2 });
+  }
+});
+test('gửi hỏng một lệnh rồi bắt lỗi đó: các lệnh sau vẫn chạy và bài vẫn đạt', async () => {
+  const r = await regrade(job('1.3', GOOD.replace('await robot.start();', 'await robot.start();\ntry { await robot.wait(() => 1); } catch {}')));
   assert.equal(r.passed, true, r.message);
 });
-test('đưa một hàm vào lệnh robot thì báo cùng mã lỗi với trình duyệt', { todo: 'Trình duyệt báo INVALID_VALUE bằng tiếng Việt, máy chấm báo STUDENT_CODE bằng tiếng Anh' }, async () => {
-  assert.equal((await regrade(job('1.3', 'await robot.start(); await robot.wait(() => 1);'))).report.error?.code, 'INVALID_VALUE');
+test('lỗi không cách nào đổi ra chữ được thì báo ngay, không chờ hết giờ', async () => {
+  const r = await regrade(job('1.3', 'const e = new Error(); Object.defineProperty(e, "message", { get() { throw Object.create(null); } }); throw e;'));
+  assert.equal(r.report.error?.code, 'STUDENT_CODE');
 });
+
+/** Lỗi đã biết mà chưa sửa. todo: vẫn chạy và hiện trong báo cáo, nhưng chưa làm hỏng CI. Sửa xong thì bỏ todo. */
 // Chỉ thử xem có quyền hay không: tín hiệu 0 không tắt ai, và chỉ đếm số byte chứ không in nội dung ra.
 for (const [name, code] of [
   ['đọc biến môi trường của máy chấm', 'const { readFileSync } = await import("node:fs"); let size = 0; try { size = readFileSync("/proc/" + process.ppid + "/environ").length; } catch {} if (size) throw new Error("LỌT");'],
