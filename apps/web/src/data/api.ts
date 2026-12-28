@@ -1,5 +1,5 @@
 /** Hợp đồng giữa các màn và máy chủ, theo docs/03. Giai đoạn 4 thay bản giả bằng bản gọi /api/v1. */
-import type { ApiError, LessonFinish, Me, Progress, Settings, StepAttempt, Submission, SubmissionPayload, XpGain } from 'contracts';
+import type { ApiError, ClassRank, LessonFinish, Me, Progress, Settings, StepAttempt, Submission, SubmissionPayload, XpGain } from 'contracts';
 
 export interface Api {
   login(input: { schoolCode: string; username: string; password: string }): Promise<Me>;
@@ -9,6 +9,7 @@ export interface Api {
   saveSettings(settings: Partial<Settings>): Promise<Settings>;
   changePassword(input: { current: string; next: string }): Promise<void>;
   progress(): Promise<Progress>;
+  rank(): Promise<ClassRank>;
   saveStep(lessonId: string, stepIndex: number): Promise<void>;
   /** Máy chủ tính XP từ các lượt trả lời rồi báo lại. */
   sendAttempts(lessonId: string, attempts: StepAttempt[]): Promise<XpGain>;

@@ -45,7 +45,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `ui` | Chung | Màu, phông, nút, thanh trượt, dải phản hồi | Không |
 | `sdk` | Chung | Năm gói mybirobot_sdk và bộ kiểm thử của nó. Không sửa, chỉ ghi vào SDK-CHANGES.md | Không |
 | `web/lang` | Chung | Xưng hô theo cấp, cách viết số, câu dùng ở nhiều phần | `contracts` |
-| `web/data` | Chung | Dữ liệu cho các màn: API, bộ nhớ đệm, lộ trình, chuỗi ngày học, XP | `contracts`, `scoring`, `web/lang` |
+| `web/data` | Chung | Dữ liệu cho các màn: API, bộ nhớ đệm, lộ trình, chuỗi ngày học, XP, xếp hạng | `contracts`, `scoring`, `web/lang` |
 | `web/pictures` | Riêng | Hình minh họa tra theo tên | Không |
 | `web/celebrate` | Riêng | Âm thanh phản hồi trong bài và pháo giấy | Không |
 | `web/shell` | Riêng | Thanh trên, nút đổi nền, màn báo tin | `contracts`, `ui`, `web/data`, `web/lang` |
@@ -57,8 +57,9 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/screens/path` | Riêng | Màn Lộ trình | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/pictures`, `web/shell` |
 | `web/screens/lesson` | Riêng | Màn học: tra loại bài ra màn tương ứng, nối trình phát với dữ liệu | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lab2d`, `web/lab3d`, `web/lang`, `web/pictures`, `web/player`, `web/shell` |
 | `web/screens/account` | Riêng | Màn Tài khoản và cài đặt | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang` |
+| `web/screens/rank` | Riêng | Màn Xếp hạng trong lớp | `contracts`, `ui`, `web/data`, `web/lang`, `web/shell` |
 | `web/screens/login` | Riêng | Màn Đăng nhập | `ui`, `web/data`, `web/lang`, `web/pictures` |
-| `web/app` | Riêng | Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn | `ui`, `web/data`, `web/lang`, `web/screens/account`, `web/screens/home`, `web/screens/lesson`, `web/screens/login`, `web/screens/path`, `web/shell` |
+| `web/app` | Riêng | Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn | `ui`, `web/data`, `web/lang`, `web/screens/account`, `web/screens/home`, `web/screens/lesson`, `web/screens/login`, `web/screens/path`, `web/screens/rank`, `web/shell` |
 | `api` | Riêng | Máy chủ API. Mới có lược đồ cơ sở dữ liệu | Không |
 | `grader` | Riêng | Máy chấm: chạy lại bài thực hành và tự đo kết quả | `sdk` |
 | `content/lop5` | Riêng | Bài học lớp 5 | Không |

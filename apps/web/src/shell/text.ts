@@ -6,6 +6,7 @@ export const TEXT = {
   mainNav: 'Chính',
   home: 'Trang chủ',
   path: 'Lộ trình',
+  rank: 'Xếp hạng',
   account: 'Tài khoản',
   toLight: 'Đổi sang nền sáng',
   toDark: 'Đổi sang nền tối',

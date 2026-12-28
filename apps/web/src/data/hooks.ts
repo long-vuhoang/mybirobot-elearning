@@ -37,6 +37,8 @@ export const useMe = () => useQuery(meQuery);
 /** Cách xưng hô theo cấp học của học sinh đang đăng nhập. */
 export const useVoice = (): Voice => VOICES[useMe().data?.class?.level ?? 'thcs'];
 export const useProgress = () => useQuery(progressQuery).data;
+/** Bạn cùng lớp học thêm lúc nào không biết, nên mở màn hay quay lại trang là tải lại. */
+export const useRank = () => useQuery({ queryKey: ['rank'], queryFn: () => api.rank(), staleTime: 0, refetchOnWindowFocus: true });
 export const useLesson = (id: string) => useQuery(lessonQuery(id));
 const useLab = <T,>(id: string) => useQuery({ queryKey: ['lab', id], queryFn: () => getContent<T>(`labs/${id}.json`) });
 export const useLab2d = (id: string) => useLab<Lab2dLesson>(id);
@@ -55,16 +57,19 @@ export function useCourse(level: Level) {
   };
 }
 
+/** Đổi học sinh thì bỏ hết dữ liệu riêng của học sinh trước. Máy trường dùng chung. */
+const forget = (client: QueryClient): void => { for (const key of ['progress', 'rank']) client.removeQueries({ queryKey: [key] }); };
+
 export function useLogin() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: api.login,
-    onSuccess: (me) => { client.removeQueries({ queryKey: ['progress'] }); client.setQueryData<Me | null>(['me'], me); },
+    onSuccess: (me) => { forget(client); client.setQueryData<Me | null>(['me'], me); },
   });
 }
 export function useLogout() {
   const client = useQueryClient();
-  return useMutation({ mutationFn: api.logout, onSuccess: () => { client.removeQueries({ queryKey: ['progress'] }); client.setQueryData<Me | null>(['me'], null); } });
+  return useMutation({ mutationFn: api.logout, onSuccess: () => { forget(client); client.setQueryData<Me | null>(['me'], null); } });
 }
 export const useChangePassword = () => useMutation({ mutationFn: api.changePassword });
 

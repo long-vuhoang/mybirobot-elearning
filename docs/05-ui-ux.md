@@ -53,7 +53,7 @@ Khoảng cách theo bội số của 4. Bo góc: ô nhập 8, bảng nhỏ 12, l
 | Nút chính | Cao 48, bo 54, nền `--brand`, bóng dưới 4 px `--brand-deep`. Bấm: lún 3 px, mất bóng. Khóa: nền `--track`, chữ `--text-faint` |
 | Nút phụ | Cao 48, viền 2 px `--line-strong`, bóng dưới 3 px |
 | Nút tròn | 44 × 44, chỉ có biểu tượng, luôn có `aria-label` |
-| Thanh trên | Cao 64, dính trên cùng. Trái: logo, Trang chủ, Lộ trình. Phải: ngọn lửa chuỗi ngày học, lớp, Tài khoản, nút sáng/tối, theo đúng thứ tự này. Mục đang mở có gạch dưới 3 px |
+| Thanh trên | Cao 64, dính trên cùng. Trái: logo, Trang chủ, Lộ trình, Xếp hạng. Phải: ngọn lửa chuỗi ngày học, lớp, Tài khoản, nút sáng/tối, theo đúng thứ tự này. Mục đang mở có gạch dưới 3 px |
 | Thẻ chương | Viền 2 px, bo 24. Bấm cả dòng để mở hoặc đóng. Mỗi lúc mở một chương |
 | Dòng bài | Cao tối thiểu 74, bo 22, nền `--hue-tint`. Đã xong có dấu tích và nút Ôn lại, đang học có nút Học tiếp, chưa mở thì hình mờ một nửa |
 | Rê chuột vào bài | Ở mọi nơi có bài học: chữ chuyển vàng (`--star`, nền sáng dùng vàng sẫm), viền vàng tỏa hào quang nhạt dần. Ở Lộ trình thì tỏa theo hình ngôi sao. Chọn bằng bàn phím cũng vậy |
@@ -156,6 +156,12 @@ Mọi loại bài đều qua màn này rồi mới về Lộ trình. Từ trên 
 - Ôn lại bài cũ thì tiêu đề là "Ôn lại xong rồi!".
 - Chưa đủ điểm qua bài thì dùng cùng khung: "Còn 2 câu cần làm lại", nút Làm lại và nút Về Lộ trình.
 
+### Màn chuỗi ngày
+Hiện sau màn kết thúc của bài đầu tiên trong ngày làm chuỗi dài thêm, mỗi học sinh một lần mỗi ngày. Cùng khung với màn kết thúc: ngọn lửa xám và số cũ trong 0,75 giây, rồi lửa bùng sáng, số tăng 1, kèm tiếng chuông. Bên dưới là bảy ngày gần nhất như ở Trang chủ.
+
+### Xếp hạng
+Một cột rộng 640 px: "Xếp hạng lớp 8A", một dòng nói cách tính, rồi cả lớp từ cao xuống thấp. Ba hạng đầu có vòng tròn màu. Dòng của học sinh đang xem có viền `--brand`, và dính lại ở mép màn khi cuộn qua. Ai chưa có XP tuần này thì không có hạng, chỉ có dấu gạch.
+
 ### Tài khoản
 Tab Tài khoản: họ tên, lớp, trường, tên đăng nhập (chỉ xem), đổi mật khẩu, đăng xuất. Tab Màn hình học: nền, cỡ chữ, chuyển động, âm thanh.
 
@@ -180,7 +186,9 @@ Template là bản mẫu để duyệt hình, nên có những chỗ giả. Bả
 |---|---|
 | Trên 1000 px | Như ảnh |
 | 721 đến 1000 px | Phòng thực hành và kiểm định xếp dọc, trang cuộn. Các màn khác giữ nguyên |
-| Từ 720 px trở xuống | Lộ trình xếp dọc. Thanh trên ẩn chữ MyBiRobot, tên lớp và chữ Tài khoản, giữ biểu tượng |
+| Từ 900 px trở xuống | Thanh trên ẩn chữ MyBiRobot, tên lớp và chữ Tài khoản, giữ biểu tượng |
+| Từ 720 px trở xuống | Lộ trình xếp dọc |
+| Từ 640 px trở xuống | Ba mục bên trái thanh trên chỉ còn biểu tượng |
 
 Không màn nào được tràn ngang ở bề rộng 390 px.
 
@@ -204,6 +212,6 @@ Ghép từ thành phần ở trên, gửi ảnh để duyệt trước khi làm 
 - Kết quả ôn chương: điểm chương. Lớp 5 chỉ thấy nhận xét.
 - Phần nhập ngưỡng và phần viết kết luận của bài kiểm định, cho sao 2 và sao 3.
 - Con lắc điều khiển bằng tay, viết PD cho con lắc.
-- Màn chuỗi ngày, bảng xếp hạng và hiệu ứng lên hạng: ticket T6 tới T8 trong `STATUS.md`, theo mẫu Brilliant chủ dự án gửi.
+- Hiệu ứng lên hạng: ticket T8 trong `STATUS.md`, theo mẫu Brilliant chủ dự án gửi.
 - Đổi mật khẩu lần đầu, lỗi tải trang, trình duyệt không hỗ trợ.
 - Toàn bộ phần giáo viên và quản trị.

@@ -204,7 +204,34 @@ test('đăng nhập sai có báo lỗi, đúng thì vào, đăng xuất thì ra'
   await page.context().close();
 });
 
-const SCREENS: [string, Student | null][] = [['/dang-nhap', null], ['/', 'hamy.8a'], ['/lo-trinh', 'hamy.8a'], ['/tai-khoan', 'hamy.8a'], ...THEORY.map(([id, student]): [string, Student] => [`/hoc/${id}`, student])];
+test('Xếp hạng: chưa học thì chưa có hạng, có XP tuần này thì lên bảng; dòng của mình luôn thấy; đổi học sinh thì bảng cũng đổi', async () => {
+  const page = await open('/', 'hamy.8a', 'dark', { viewport: { width: 1280, height: 620 } }, { ...before('thcs.c2.b2', 0), xp: { '2020-01-06': 5000 } }), mine = page.locator('.rank-list [data-me]');
+  await page.getByRole('link', { name: 'Xếp hạng' }).click();
+  await page.getByRole('heading', { name: 'Xếp hạng lớp 8A' }).waitFor();
+  await page.getByText('Em chưa có XP tuần này.').waitFor();
+  assert.match((await mine.textContent())!, /Chưa có hạng–Hà My \(em\)0/);
+  assert.equal(await page.locator('.rank-list li').count(), 16);
+  const inView = async (): Promise<boolean> => { const box = (await mine.boundingBox())!; return box.y >= 64 && box.y + box.height <= 620; };
+  assert.ok(await inView(), 'mở trang là thấy dòng của mình');
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  assert.ok(await inView(), 'cuộn hết trang vẫn thấy');
+  // Kiếm XP hôm nay rồi mở lại. XP của nhiều tuần trước không được tính.
+  await page.evaluate(() => { const key = 'mybirobot.ban-duyet', saved = JSON.parse(localStorage.getItem(key)!); saved.learned['hamy.8a'].xp[new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' })] = 999; localStorage.setItem(key, JSON.stringify(saved)); });
+  await page.getByRole('link', { name: 'Lộ trình', exact: true }).click();
+  await page.getByRole('link', { name: 'Xếp hạng' }).click();
+  await page.locator('.rank-list [data-me][data-rank="1"]').getByText('999').waitFor();
+  assert.equal(await page.locator('.rank-hint').count(), 0);
+  await page.getByRole('link', { name: 'Tài khoản' }).click();
+  await page.getByRole('button', { name: 'Đăng xuất' }).click();
+  await page.getByLabel('Mã trường').fill('THU'); await page.getByLabel('Tên đăng nhập').fill('quanghuy.11b'); await page.getByLabel('Mật khẩu').fill('x'); await page.keyboard.press('Enter');
+  await page.getByRole('heading', { name: 'Chào Quang Huy' }).waitFor();
+  await page.getByRole('link', { name: 'Xếp hạng' }).click();
+  await page.getByRole('heading', { name: 'Xếp hạng lớp 11B' }).waitFor();
+  assert.match((await mine.textContent())!, /Quang Huy \(bạn\)/);
+  await page.context().close();
+});
+
+const SCREENS: [string, Student | null][] = [['/dang-nhap', null], ['/', 'hamy.8a'], ['/lo-trinh', 'hamy.8a'], ['/tai-khoan', 'hamy.8a'], ['/xep-hang', 'hamy.8a'], ...THEORY.map(([id, student]): [string, Student] => [`/hoc/${id}`, student])];
 describe('mọi màn', { concurrency: 4 }, () => {
   for (const [path, student] of SCREENS) {
     test(`${path} không tràn ngang ở 390, 820, 1280 px, kể cả cỡ chữ Lớn`, async () => {

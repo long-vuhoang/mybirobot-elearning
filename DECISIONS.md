@@ -341,3 +341,15 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Các ngày trong tuần | Bảy ngày gần nhất, hôm nay ở cuối | Giống khung chuỗi ngày ở Trang chủ |
 | Chuyển động | Hiện số cũ 0,75 giây, rồi tăng 1, lửa bùng sáng kèm tiếng chuông | Thấy số cũ rồi mới thấy nó tăng |
 | Câu chữ | "Mai gặp lại nhé", không nói gì về mất chuỗi | `docs/06` cấm nhắc kiểu dọa |
+
+## T7: bảng xếp hạng
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Chưa có XP tuần này | Không có hạng, hiện dấu gạch | Sáng thứ Hai cả lớp đều 0 XP, để vậy thì ai cũng hạng nhất |
+| Bằng XP | Cùng hạng, hạng sau nhảy cách, xếp theo tên | Cách xếp hạng quen thuộc ở trường |
+| Dữ liệu về bạn khác | Chỉ tên gọi và số XP, không có mã | Trình duyệt không cần biết thêm |
+| Dòng của mình | Dính ở mép màn khi cuộn | Lớp đông vẫn thấy ngay mình ở đâu |
+| Tải lại | Mỗi lần mở màn hoặc quay lại trang | Bạn cùng lớp học thêm lúc nào không biết |
+| Bạn cùng lớp ở bản dùng thử | 15 tên giả, XP cố định theo lớp và theo tuần | Mở lại không nhảy lung tung, vẫn thử được việc sang tuần |
+| Thanh trên | Từ 640 px trở xuống chỉ còn biểu tượng, từ 900 px thì ẩn tên lớp | Thêm một mục thì chữ không vừa |

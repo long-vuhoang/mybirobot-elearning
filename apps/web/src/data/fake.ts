@@ -2,7 +2,8 @@
 import type { Course, LessonRef, Level, Me, Progress, Settings, Step, StepAttempt, SubmissionPayload, TheoryLesson } from 'contracts';
 import { attemptXps, starXp, stepsToRedo, stepXps } from 'scoring';
 import { ApiFailure, type Api } from './api.ts';
-import { isLab, lessonsOf } from './course.ts';
+import { isLab, lessonsOf, shortName } from './course.ts';
+import { fakeClassmates, mondayOf, rankRows } from './rank.ts';
 import { dayOf, shiftDay, streakOf } from './streak.ts';
 
 export const DEMO_USERS: { name: string; username: string; className: string; grade: number; level: Level; next: string; step: number }[] = [
@@ -112,6 +113,11 @@ export function createFakeApi(content: Content): Api {
     },
     async changePassword({ next }) { student(); await reply(null); if (next.length < 8) throw new ApiFailure('INVALID', 'Mật khẩu mới cần ít nhất 8 ký tự.'); },
     progress,
+    async rank() {
+      const user = student(), { learned } = await learnedOf(user), week = mondayOf(dayOf(new Date()));
+      const xp = sum(Object.fromEntries(Object.entries(learned.xp).filter(([day]) => day >= week)));
+      return reply({ week, rows: rankRows([...fakeClassmates(user.className, week), { name: shortName(user.name), xp, me: true }]) });
+    },
     async saveStep(lessonId, stepIndex) { await update((learned) => { if (!(lessonId in learned.done)) learned.steps[lessonId] = stepIndex; }); return reply(undefined); },
     async sendAttempts(lessonId: string, attempts: StepAttempt[]) {
       const { steps } = await content.lesson(lessonId);

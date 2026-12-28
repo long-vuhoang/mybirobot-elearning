@@ -95,6 +95,13 @@ Chi tiết dễ sai:
 
 Máy chủ tính XP chính thức, như điểm. Số trình duyệt tính chỉ để hiện tạm.
 
+## Xếp hạng
+
+- Trong một lớp, theo XP kiếm được từ 0 giờ thứ Hai, giờ Việt Nam. Sang tuần mới thì tính lại từ 0, tổng XP không đổi.
+- Bằng XP thì cùng hạng, hạng sau nhảy cách: 1, 2, 2, 4.
+- Tuần này chưa có XP thì chưa có hạng.
+- Lớp 5 cũng thấy. Bạn khác chỉ hiện dạng "Hà My".
+
 ## Sao của bài thực hành
 
 Sao đo kết quả của robot, không đo số lần thử hay thời gian. Sao cộng dồn: sao 3 cần đạt cả ba nhóm điều kiện.

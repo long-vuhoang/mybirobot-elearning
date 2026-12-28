@@ -6,6 +6,7 @@ import { Home } from '../screens/home/index.ts';
 import { Finish, Lesson, Result } from '../screens/lesson/index.ts';
 import { Login } from '../screens/login/index.ts';
 import { Path } from '../screens/path/index.ts';
+import { Rank } from '../screens/rank/index.ts';
 import { LoadFailed, Notice, TopBar } from '../shell/index.ts';
 import { TEXT } from './text.ts';
 
@@ -39,6 +40,7 @@ export function App() {
         <Switch>
           <Route path="/"><Home me={me} level={level} /></Route>
           <Route path="/lo-trinh"><Path level={level} /></Route>
+          <Route path="/xep-hang"><Rank me={me} /></Route>
           <Route path="/tai-khoan"><Account me={me} /></Route>
           <Route><Notice title={TEXT.notFound}><Link href="/" className="button primary">{TEXT.backHome}</Link></Notice></Route>
         </Switch>

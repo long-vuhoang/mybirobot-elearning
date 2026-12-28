@@ -133,6 +133,8 @@ export const progressSchema = z.strictObject({
 export const stepAttemptSchema = z.strictObject({ stepId: id, answer: z.number().nullable(), correct: z.boolean(), usedHint: z.boolean(), at: text });
 export const xpGainSchema = z.strictObject({ worth: count, gained: count, xp: count });
 export const lessonFinishSchema = z.strictObject({ redo: z.array(id), progress: progressSchema });
+export const rankRowSchema = z.strictObject({ rank: z.number().int().min(1).nullable(), name: z.string().min(1), xp: count, me: z.boolean() });
+export const classRankSchema = z.strictObject({ week: z.iso.date(), rows: z.array(rankRowSchema) });
 export const submissionPayloadSchema = z.union([
   z.strictObject({ kind: z.literal('lab2d'), mode: z.literal('cards'), card: text }),
   z.strictObject({ kind: z.literal('lab2d'), mode: z.literal('sliders'), weights: weightsSchema }),
@@ -163,6 +165,7 @@ same<typeof progressSchema, T.Progress>(true);
 same<typeof stepAttemptSchema, T.StepAttempt>(true);
 same<typeof xpGainSchema, T.XpGain>(true);
 same<typeof lessonFinishSchema, T.LessonFinish>(true);
+same<typeof classRankSchema, T.ClassRank>(true);
 same<typeof submissionPayloadSchema, T.SubmissionPayload>(true);
 same<typeof submissionSchema, T.Submission>(true);
 same<typeof apiErrorSchema, T.ApiError>(true);

@@ -155,6 +155,11 @@ export interface Progress {
 /** Chuỗi ngày học. Một ngày được tính khi có ít nhất một câu trả lời đúng hoặc một bài thực hành đã nộp, theo giờ Việt Nam. */
 export interface Streak { days: number; today: boolean; /** Bảy ngày gần nhất, ngày cuối là hôm nay. */ week: boolean[] }
 
+/** Xếp hạng trong lớp theo XP của tuần này, đã sắp từ cao xuống thấp. */
+export interface ClassRank { /** Thứ Hai đầu tuần, giờ Việt Nam, dạng 2026-12-28. */ week: string; rows: RankRow[] }
+/** Về bạn khác chỉ có tên gọi như "Hà My", không có họ, mã hay tên đăng nhập. rank là null khi tuần này chưa có XP. */
+export interface RankRow { rank: number | null; name: string; xp: number; me: boolean }
+
 /** answer là null khi học sinh bỏ qua câu, lúc đó correct là false. */
 export interface StepAttempt { stepId: string; answer: number | null; correct: boolean; usedHint: boolean; at: string }
 /** Trả về sau khi gửi lượt trả lời. */

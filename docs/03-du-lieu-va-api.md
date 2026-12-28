@@ -35,6 +35,7 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `PATCH /me/settings` | Đã đăng nhập | Nền, cỡ chữ, chuyển động, âm thanh |
 | `POST /me/password` | Đã đăng nhập | Mật khẩu cũ và mới, tối thiểu 8 ký tự. Hủy các phiên khác |
 | `GET /me/progress` | Học sinh | `Progress`, đủ để vẽ Trang chủ và Lộ trình |
+| `GET /me/rank` | Học sinh | `ClassRank`: XP tuần này của cả lớp. Về bạn khác chỉ có tên gọi và số XP |
 | `PUT /me/lessons/:id/step` | Học sinh | Lưu bước đang dở |
 | `POST /me/lessons/:id/attempts` | Học sinh | Một lô `StepAttempt`, trả `XpGain`. Gửi trùng thì bỏ qua |
 | `POST /me/lessons/:id/complete` | Học sinh | Học tới cuối bài lý thuyết. Máy chủ xét qua bài bằng `stepsToRedo`, trả `LessonFinish`: đã xong, hoặc danh sách câu phải làm lại |

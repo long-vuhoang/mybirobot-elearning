@@ -114,6 +114,13 @@ create index on xp_awards (user_id, earned_at);
 -- Tổng XP:           select coalesce(sum(gained), 0) from xp_awards where user_id = $1;
 -- XP của tuần này:   thêm  and earned_at >= date_trunc('week', now() at time zone 'Asia/Ho_Chi_Minh') at time zone 'Asia/Ho_Chi_Minh'
 
+-- Xếp hạng tuần này trong lớp. Chỉ trả tên gọi (hai chữ cuối của họ tên), không trả mã hay tên đăng nhập của bạn khác:
+--   select u.id = $1 as me, u.display_name, coalesce(sum(x.gained), 0) as xp, rank() over (order by coalesce(sum(x.gained), 0) desc)
+--   from users u left join xp_awards x on x.user_id = u.id and x.earned_at >= date_trunc('week', now() at time zone 'Asia/Ho_Chi_Minh') at time zone 'Asia/Ho_Chi_Minh'
+--   where u.class_id = (select class_id from users where id = $1) and u.role = 'student' and u.disabled_at is null
+--   group by u.id;
+-- Ai có 0 XP thì hạng là null.
+
 create table review_attempts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references users on delete cascade,

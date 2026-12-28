@@ -226,5 +226,20 @@
     "reason": "T6: màn chuỗi ngày sau bài đầu tiên trong ngày",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/t7-xep-hang",
+    "modules": [
+      "contracts",
+      "web/data",
+      "api",
+      "rules",
+      "web/app",
+      "web/shell",
+      "web/screens/rank"
+    ],
+    "reason": "T7: bảng xếp hạng trong lớp theo XP của tuần, module mới web/screens/rank, và ghi màn chuỗi ngày vào tài liệu",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]
