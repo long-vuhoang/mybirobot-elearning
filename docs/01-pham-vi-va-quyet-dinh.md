@@ -34,7 +34,7 @@ Cấp học suy ra từ khối lớp trong tài khoản do trường cấp. Họ
 | Lý thuyết lấy từ nguồn có sẵn, không tự nghĩ | Mỗi bài lý thuyết phải có mục `sources` |
 | Màn học tối giản, nền tối hoặc trắng nhẹ | Luật 9 trong `AGENTS.md` |
 | Xưng hô theo cấp | Tiểu học và THCS gọi học sinh là "em". THPT gọi là "bạn", học sinh tự xưng "mình". Không ghi gạch chéo. Bộ kiểm tra nội dung bắt lỗi này |
-| Âm thanh phản hồi trong bài (2026-12-28) | Chọn đáp án: tiếng tạch khẽ. Nhấn nút Kiểm tra: tiếng búng tay nhẹ. Đúng: hai nốt chuông. Sai: tiếng bụp mềm và trầm. Tắt được trong Tài khoản |
+| Âm thanh phản hồi trong bài (2026-12-28) | Chọn đáp án: tiếng tạch khẽ. Đúng: hai nốt chuông. Sai: tiếng bụp mềm và trầm. Bấm Tiếp tục: tiếng búng tay nhẹ và trầm. Bản thân nút Em chưa biết và Kiểm tra không có tiếng Tắt được trong Tài khoản |
 | Một ít pháo giấy khi xong bài | Bung một lần ở Lộ trình, bỏ khi học sinh chọn Bớt chuyển động |
 | Có chuỗi ngày học | Ở thanh trên và Trang chủ, không có trong màn học. Cách tính ở `docs/06` |
 | AI dựng web soạn luôn bài học | Theo khuôn và quy định ở `docs/04` |

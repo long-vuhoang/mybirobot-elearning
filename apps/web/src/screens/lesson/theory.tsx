@@ -24,10 +24,12 @@ function TheoryPlayer({ lesson, kid, again, startAt }: { lesson: TheoryLesson; k
     void sendAttempt(id, attempt);
   }, [id, sound]);
   const onPick = useCallback(() => { if (sound) tapSound(); }, [sound]);
-  const onPress = useCallback(() => { if (sound) snapSound(); }, [sound]);
-  const onStep = useCallback((index: number) => { if (!opened.again) saveStep(id, index); }, [id, opened]);
+  const onStep = useCallback((index: number) => {
+    if (sound) snapSound();
+    if (!opened.again) saveStep(id, index);
+  }, [id, opened, sound]);
   const onFinish = (): void => { if (!complete.isPending) complete.mutate(id, { onSuccess: () => navigate('/lo-trinh', { state: { finished: id, first: !opened.again } }) }); };
   return <Player lesson={lesson} startAt={opened.startAt} kid={kid} voice={voice} tools={<ThemeButton />}
     exit={<Link href="/lo-trinh" className="icon-button" aria-label={TEXT.exitLesson}><Icon name="close" size={22} /></Link>}
-    onPick={onPick} onPress={onPress} onAttempt={onAttempt} onStep={onStep} onFinish={onFinish} />;
+    onPick={onPick} onAttempt={onAttempt} onStep={onStep} onFinish={onFinish} />;
 }
