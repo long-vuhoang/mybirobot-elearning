@@ -23,6 +23,14 @@ const submitTwoStars = async (page: Page): Promise<void> => {
   await page.getByRole('button', { name: 'Nộp bài' }).click();
   await page.waitForURL('**/ket-qua');
 };
+/** Bài viết code 3D: chạy code cho sẵn như ảnh mẫu. */
+const runRobot = async (page: Page): Promise<void> => {
+  page.setDefaultTimeout(80_000);
+  await page.getByRole('button', { name: '4×' }).click();
+  await page.getByRole('button', { name: 'Chạy', exact: true }).click();
+  await page.getByText(/^Robot dừng cách cờ/).waitFor();
+  await page.waitForTimeout(1500);
+};
 const LAB = { lop5: 'lop5.c5.b3', thcs: 'thcs.c5.b2', thpt: 'thpt.c4.b3' } as Record<string, string>;
 const SHOTS: { name: string; path: string; student: Student | null; fullPage?: boolean; learned?: object; act?(page: Page): Promise<void> }[] = [
   ...['trang-chu-thcs-sang', 'trang-chu-thcs-toi', 'trang-chu-lop5-toi', 'trang-chu-thpt-toi'].map((name) => ({ name, path: '/', student: STUDENT[name.split('-')[2]!]!, fullPage: true })),
@@ -32,6 +40,7 @@ const SHOTS: { name: string; path: string; student: Student | null; fullPage?: b
   { name: 'bai-hoc-lop5-sang', path: '/hoc/lop5.c2.b2', student: 'minhan.5a', learned: before('lop5.c2.b2', 0) },
   { name: 'bai-hoc-thpt-toi', path: '/hoc/thpt.c1.b1', student: 'quanghuy.11b', learned: before('thpt.c1.b1', 1) },
   ...['thuc-hanh-2d-lop5-sang', 'thuc-hanh-2d-thcs-sang', 'thuc-hanh-2d-thcs-toi', 'thuc-hanh-2d-thpt-sang', 'thuc-hanh-2d-thpt-toi'].map((name) => { const level = name.split('-')[3]!; return { name, path: `/hoc/${LAB[level]}`, student: STUDENT[level]!, learned: before(LAB[level]!, 0), act: trainLab }; }),
+  ...['thuc-hanh-3d-code-sang', 'thuc-hanh-3d-code-toi'].map((name) => ({ name, path: '/hoc/thpt.c2.b3', student: 'quanghuy.11b' as const, learned: before('thpt.c2.b3', 0), act: runRobot })),
   ...['ket-qua-sang', 'ket-qua-toi'].map((name) => ({ name, path: `/hoc/${LAB.thcs}`, student: 'hamy.8a' as const, learned: before(LAB.thcs!, 0), act: submitTwoStars })),
   ...['tai-khoan-sang', 'tai-khoan-toi'].map((name) => ({ name, path: '/tai-khoan', student: 'hamy.8a' as const, fullPage: true })),
   ...['dang-nhap-sang', 'dang-nhap-toi'].map((name) => ({ name, path: '/dang-nhap', student: null })),

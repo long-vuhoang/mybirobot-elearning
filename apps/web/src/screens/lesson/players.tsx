@@ -1,8 +1,12 @@
 /** Mỗi loại bài một màn. Loại nào có trong BUILT_KINDS của phần data mà thiếu ở đây thì `npm run typecheck` báo lỗi. */
-import type { ComponentType } from 'react';
+import { type ComponentType, lazy } from 'react';
 import type { BuiltKind } from '../../data/index.ts';
 import { Lab } from './lab2d.tsx';
+import { PartFailed } from './NotBuilt.tsx';
 import { Theory } from './theory.tsx';
 
 export interface LessonPlayerProps { id: string; kid: boolean; /** Bài đã xong, đang học lại. */ again: boolean; startAt: number }
-export const PLAYERS: Record<BuiltKind, ComponentType<LessonPlayerProps>> = { theory: Theory, lab2d: Lab };
+/** Phòng 3D kéo theo three.js và SDK nên tải riêng. Tải hỏng thì mời tải lại trang, không để màn trắng. */
+const Robot = lazy(() => import('./lab3d.tsx').then(({ RobotLab }) => ({ default: RobotLab }), () => ({ default: PartFailed })));
+
+export const PLAYERS: Record<BuiltKind, ComponentType<LessonPlayerProps>> = { theory: Theory, lab2d: Lab, lab3d: Robot };

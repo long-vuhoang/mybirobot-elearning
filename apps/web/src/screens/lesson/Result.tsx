@@ -23,7 +23,7 @@ export function Result({ id, level }: { id: string; level: Level }) {
     <div className="result" data-kid={level === 'lop5' || undefined}>
       <main className="result-frame">
         <div className="result-body scalable">
-          <img src={pictureUrl(lesson.picture)} alt={TEXT.resultPicture} />
+          <img src={pictureUrl(lesson.picture)} alt="" />
           <Stars earned={result.stars} size={52} />
           <h1>{result.title}</h1>
           <ul>{result.lines.map(({ label, value, passed }) => <li key={label} data-passed={passed || undefined}>

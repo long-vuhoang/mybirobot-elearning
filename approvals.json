@@ -29,5 +29,17 @@
     "reason": "Giai đoạn 2, con lắc 2D: khai báo module web/lab2d và CSP riêng cho Worker, loại bài và nộp bài 2D, nối vào màn học, đường dẫn màn Kết quả",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/thuc-hanh-3d",
+    "modules": [
+      "web/lab3d",
+      "rules",
+      "web/data",
+      "web/screens/lesson"
+    ],
+    "reason": "Giai đoạn 3, thực hành 3D: khai báo module và thư viện 3D, CSP cho Worker chạy code robot, loại bài 3D, nối vào màn học",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]

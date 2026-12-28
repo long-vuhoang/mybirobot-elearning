@@ -1,0 +1,214 @@
+/** Khung 3D bằng three.js. Không biết gì về vật lý hay bài học, chỉ vẽ những gì mô phỏng gửi sang. */
+import type { PoseFrame, Scene, Shape } from 'mybirobot-sdk';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { PoseBuffer } from 'viewer-adapter';
+import { RobotView } from 'viewer-adapter/three';
+import { PALETTE, POLE, TRAIL } from './palette.ts';
+
+const CAMERA = {
+  biped: { position: [1.05, -1.48, 0.88], target: [-0.15, 0.2, 0.2] },
+  arms: { position: [1.5, -0.95, 1.6], target: [0.1, 0, 1.06] },
+} as const;
+/** Sau khung hình cuối vẫn vẽ thêm một lúc cho nội suy và camera dừng hẳn, rồi nghỉ để đỡ tốn pin. */
+const SETTLE_MS = 1500;
+const TRAIL_POINTS = 4000, TRAIL_STEP = 0.01;
+/** Hình thứ hai trong mô hình robot chân là thân, hình đầu là sàn. */
+const TORSO = 7;
+
+/** Lưới sàn ô nửa mét. Mỗi cạnh ô là một đoạn riêng: sương mù tính theo hai đầu đoạn, nên kẻ một đường dài thì cả đường mờ mất. */
+function gridGeometry(): THREE.BufferGeometry {
+  const cell = 0.5, half = 32, points: number[] = [];
+  for (let i = -half; i <= half; i++) for (let j = -half; j < half; j++) points.push(i * cell, j * cell, 0.001, i * cell, (j + 1) * cell, 0.001, j * cell, i * cell, 0.001, (j + 1) * cell, i * cell, 0.001);
+  return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+}
+
+export class Scene3d {
+  readonly #container: HTMLElement;
+  readonly #renderer: THREE.WebGLRenderer;
+  readonly #scene = new THREE.Scene();
+  readonly #camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
+  readonly #controls: OrbitControls;
+  readonly #robot = new RobotView();
+  readonly #poses = new PoseBuffer();
+  readonly #grid = new THREE.LineSegments(gridGeometry(), new THREE.LineBasicMaterial());
+  readonly #floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial());
+  readonly #light = new THREE.HemisphereLight();
+  readonly #sun = new THREE.DirectionalLight(0xffffff, 2.4);
+  readonly #flag = new THREE.Group();
+  readonly #cloth = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide });
+  readonly #disc = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.14, depthWrite: false });
+  readonly #ring = new THREE.MeshBasicMaterial();
+  readonly #trail = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: TRAIL }));
+  readonly #resize: ResizeObserver;
+  /** Màu đọc từ biến CSS, nên phải chờ trang đổi nền xong rồi mới tô lại. */
+  readonly #themeWatch = new MutationObserver(() => this.#restyle());
+  readonly #followed = new THREE.Vector3();
+  readonly #onFps: ((fps: number) => void) | undefined;
+  #shapes: readonly Shape[] = [];
+  #follow = false;
+  #trailLength = 0;
+  #drawUntil = 0;
+  #frames = 0;
+  #countedFrom = 0;
+
+  constructor(container: HTMLElement, onFps?: (fps: number) => void) {
+    this.#container = container;
+    this.#onFps = onFps;
+    // Tự xin khung vẽ trước, để máy không có WebGL thì báo bằng lỗi chứ không ghi rác ra console.
+    const canvas = document.createElement('canvas'), context = canvas.getContext('webgl2', { antialias: true, powerPreference: 'low-power' });
+    if (!context) throw new Error('Máy không có WebGL 2');
+    this.#renderer = new THREE.WebGLRenderer({ canvas, context });
+    this.#renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    this.#renderer.shadowMap.enabled = true;
+    container.append(this.#renderer.domElement);
+
+    this.#sun.position.set(1.5, -2, 4);
+    this.#sun.castShadow = true;
+    this.#sun.shadow.mapSize.set(1024, 1024);
+    this.#sun.shadow.normalBias = 0.01;
+    Object.assign(this.#sun.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2 });
+    this.#floor.receiveShadow = true;
+    this.#trail.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TRAIL_POINTS * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    this.#trail.frustumCulled = false;
+    this.#buildFlag();
+    this.#scene.add(this.#light, this.#sun, this.#sun.target, this.#grid, this.#floor, this.#robot.group, this.#flag, this.#trail);
+
+    this.#camera.up.set(0, 0, 1);
+    this.#controls = new OrbitControls(this.#camera, this.#renderer.domElement);
+    Object.assign(this.#controls, { enablePan: false, minDistance: 0.8, maxDistance: 6, maxPolarAngle: Math.PI / 2 - 0.03 });
+    this.#controls.addEventListener('change', () => this.#wake());
+    this.#resize = new ResizeObserver(() => this.#fit());
+    this.#resize.observe(container);
+    this.#themeWatch.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    this.#restyle();
+    this.#renderer.setAnimationLoop(() => this.#tick());
+  }
+
+  show(scene: Scene, shapes: readonly Shape[]): void {
+    this.#poses.clear();
+    this.#robot.setShapes(shapes);
+    this.#shapes = shapes;
+    this.#flag.visible = scene.goal !== undefined;
+    if (scene.goal) {
+      this.#flag.position.set(scene.goal.x, scene.goal.y, 0.002);
+      for (const child of this.#flag.children) if (child.name === 'zone') child.scale.set(scene.goal.radius, scene.goal.radius, 1);
+    }
+    this.#follow = scene.robot === 'biped' && !scene.suspended;
+    this.#camera.position.fromArray(CAMERA[scene.robot].position);
+    this.#controls.target.fromArray(CAMERA[scene.robot].target);
+    this.#followed.set(0, 0, 0);
+    this.#controls.update();
+    this.clearTrail();
+    this.#restyle();
+  }
+
+  push(frame: PoseFrame): void {
+    this.#poses.push(frame, performance.now());
+    if (this.#follow) this.#leaveTrail(frame.poses[TORSO]!, frame.poses[TORSO + 1]!);
+    this.#wake();
+  }
+
+  clearTrail(): void { this.#trailLength = 0; this.#trail.geometry.setDrawRange(0, 0); this.#wake(); }
+
+  dispose(): void {
+    this.#renderer.setAnimationLoop(null);
+    this.#resize.disconnect();
+    this.#themeWatch.disconnect();
+    this.#controls.dispose();
+    this.#robot.dispose();
+    this.#scene.traverse((object) => {
+      if (!(object instanceof THREE.Mesh || object instanceof THREE.Line)) return;
+      object.geometry.dispose();
+      for (const material of [object.material].flat() as THREE.Material[]) material.dispose();
+    });
+    this.#sun.dispose();
+    this.#renderer.dispose();
+    // Trình duyệt chỉ cho mở ít khung WebGL cùng lúc, nên trả lại ngay, không chờ dọn rác.
+    this.#renderer.forceContextLoss();
+    this.#renderer.domElement.remove();
+  }
+
+  #wake(): void { this.#drawUntil = performance.now() + SETTLE_MS; }
+
+  #tick(): void {
+    const now = performance.now();
+    if (now > this.#drawUntil) { this.#countedFrom = 0; return; }
+    const poses = this.#poses.sample(now);
+    if (poses) {
+      this.#robot.applyPoses(poses);
+      if (this.#follow) this.#followRobot(poses[TORSO]!, poses[TORSO + 1]!);
+    }
+    this.#renderer.render(this.#scene, this.#camera);
+    this.#count(now);
+  }
+
+  #count(now: number): void {
+    if (!this.#countedFrom) { this.#countedFrom = now; this.#frames = 0; return; }
+    this.#frames++;
+    if (now - this.#countedFrom < 1000) return;
+    this.#onFps?.(Math.round((this.#frames * 1000) / (now - this.#countedFrom)));
+    this.#countedFrom = now;
+    this.#frames = 0;
+  }
+
+  #followRobot(x: number, y: number): void {
+    const moved = new THREE.Vector3(x, y, 0).sub(this.#followed).multiplyScalar(0.05);
+    this.#followed.add(moved);
+    this.#camera.position.add(moved);
+    this.#controls.target.add(moved);
+    // Bóng chỉ tính trong một ô quanh robot, nên đèn cũng phải đi theo.
+    this.#sun.position.add(moved);
+    this.#sun.target.position.add(moved);
+    this.#camera.lookAt(this.#controls.target);
+  }
+
+  #leaveTrail(x: number, y: number): void {
+    const points = this.#trail.geometry.getAttribute('position') as THREE.BufferAttribute, last = this.#trailLength - 1;
+    if (this.#trailLength >= TRAIL_POINTS || (last >= 0 && Math.hypot(x - points.getX(last), y - points.getY(last)) < TRAIL_STEP)) return;
+    points.setXYZ(this.#trailLength++, x, y, 0.004);
+    points.needsUpdate = true;
+    this.#trail.geometry.setDrawRange(0, this.#trailLength);
+  }
+
+  #buildFlag(): void {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.6, 12).rotateX(Math.PI / 2).translate(0, 0, 0.3), new THREE.MeshStandardMaterial({ color: POLE }));
+    const cloth = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.006, 0.14).translate(0.105, 0, 0.52), this.#cloth);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(1, 64), this.#disc), ring = new THREE.Mesh(new THREE.RingGeometry(0.965, 1, 64), this.#ring);
+    disc.name = ring.name = 'zone';
+    ring.position.z = 0.001;
+    pole.castShadow = cloth.castShadow = true;
+    this.#flag.add(disc, ring, pole, cloth);
+    this.#flag.visible = false;
+  }
+
+  #restyle(): void {
+    const css = getComputedStyle(this.#container), colors = PALETTE[document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'], stage = new THREE.Color(css.getPropertyValue('--stage').trim()), force = css.getPropertyValue('--force').trim();
+    this.#scene.background = stage;
+    this.#scene.fog = new THREE.Fog(stage, 3.5, 11);
+    this.#light.color.setHex(colors.sky);
+    this.#light.groundColor.setHex(colors.ground);
+    this.#light.intensity = 1.6;
+    this.#floor.material.opacity = colors.shadow;
+    this.#grid.material.color.setHex(colors.grid);
+    for (const material of [this.#cloth, this.#disc, this.#ring]) material.color.set(force);
+    // SDK tô robot bằng màu của mô hình: vỏ sáng, động cơ tối. Đổi sang màu theo nền, không sửa SDK.
+    this.#robot.group.children.forEach((child, i) => {
+      const { type, color } = this.#shapes[i]!, mesh = child as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+      if (type === 'plane') mesh.visible = false;
+      if (type === 'mesh') mesh.material.color.setHex(color[0] > 0.5 ? colors.shell : colors.motor);
+    });
+    this.#wake();
+  }
+
+  #fit(): void {
+    const { clientWidth: width, clientHeight: height } = this.#container;
+    if (!width || !height) return;
+    this.#renderer.setSize(width, height);
+    this.#camera.aspect = width / height;
+    this.#camera.updateProjectionMatrix();
+    this.#wake();
+    // Đổi cỡ làm khung vẽ trắng một nhịp, nên vẽ lại ngay trong nhịp này.
+    this.#tick();
+  }
+}

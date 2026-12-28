@@ -1,7 +1,8 @@
-/** So kết quả con lắc giữa các trình duyệt với bảng chuẩn ở docs/07.
+/** So kết quả con lắc và robot 3D giữa các trình duyệt với kết quả chuẩn.
  *  Cần `npm run build:review` và `npx playwright-core install firefox webkit` trước. Chạy: node apps/web/tests/browsers.ts */
 import type { BrowserType, Page } from 'playwright-core';
 import { chromium, firefox, webkit } from 'playwright-core';
+import { SOLUTIONS } from 'lessons/solutions';
 import { before, openStage, pageOf, type Student } from './helpers.ts';
 
 const CASES: { id: string; student: Student; name: string; set(page: Page): Promise<unknown>; expect: string }[] = [
@@ -46,6 +47,18 @@ for (const type of [chromium, firefox, webkit] as BrowserType[]) {
   const stopped = await page.getByText('chạy mãi không dừng').waitFor().then(() => true, () => false);
   if (!blocked || !stopped) wrong++;
   console.log(`  ${blocked ? 'đúng' : 'SAI '} gọi mạng bị chặn\n  ${stopped ? 'đúng' : 'SAI '} lặp vô tận bị tắt`);
+  // Robot 3D: code cho sẵn dừng ở 51 cm, lời giải được ba sao kể cả khi dời cờ và làm chậm tín hiệu.
+  const lab = await pageOf(stage, 'quanghuy.11b', 'dark', {}, before('thpt.c2.b3', 0)), start = lab.getByRole('button', { name: 'Chạy', exact: true });
+  lab.setDefaultTimeout(40_000);
+  await lab.goto(`${stage.origin}/hoc/thpt.c2.b3`);
+  await lab.getByRole('button', { name: '4×' }).click();
+  await start.click();
+  const starter = await lab.getByText(/^Robot dừng cách cờ/).textContent().catch(() => 'không chạy được'), drawnScene = await lab.getByText('Máy này không mở được khung 3D').count() ? 'không có WebGL' : 'có khung 3D';
+  await lab.getByRole('textbox').fill(SOLUTIONS['3.4']!);
+  await start.click();
+  const solved = await lab.getByRole('img', { name: /trên 3 sao/ }).getAttribute('aria-label').catch(() => 'không chạy được'), robot = starter === 'Robot dừng cách cờ 51 cm, cần dưới 25 cm.' && solved === '3 trên 3 sao';
+  if (!robot) wrong++;
+  console.log(`  ${robot ? 'đúng' : 'SAI '} robot 3D (${drawnScene}): ${starter} Lời giải: ${solved}`);
   await stage.close();
 }
 console.log(wrong ? `${wrong} chỗ sai` : 'Mọi trình duyệt ra cùng kết quả.');

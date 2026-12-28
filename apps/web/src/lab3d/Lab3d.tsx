@@ -1,0 +1,113 @@
+import type { Lab3dLesson, SubmissionPayload } from 'contracts';
+import { LESSONS } from 'lessons';
+import type { PoseFrame } from 'mybirobot-sdk';
+import { lazy, type ReactNode, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Button } from 'ui';
+import { pictureUrl } from '../pictures/index.ts';
+import type { Graded } from './grade.ts';
+import type { Theme } from './palette.ts';
+import { type LabResult, type Remark, remarkOn, resultOf } from './remark.ts';
+import { Scene3d } from './scene3d.ts';
+import { TEXT } from './text.ts';
+import { type Play, type Screen, useRobot } from './useRobot.ts';
+import { VelocityChart } from './VelocityChart.tsx';
+import './lab3d.css';
+
+const CodeEditor = lazy(() => import('./CodeEditor.tsx'));
+const SPEEDS = [1, 2, 4];
+
+export type Lab3dPayload = Extract<SubmissionPayload, { kind: 'lab3d' }>;
+export interface Lab3dProps {
+  lesson: Lab3dLesson;
+  kid: boolean;
+  theme: Theme;
+  /** Chương trình đang làm dở, lấy từ lần trước. */
+  draft: unknown;
+  exit: ReactNode;
+  tools: ReactNode;
+  /** Hàng ba sao, do màn học đưa vào để các phòng thực hành vẽ giống nhau. */
+  stars(earned: number): ReactNode;
+  submission: 'ready' | 'sending' | 'failed';
+  /** Hiện số hình mỗi giây, chỉ ở bản duyệt, để đo trên máy thật. */
+  showFps: boolean;
+  onDraft(payload: Lab3dPayload): void;
+  onGraded(stars: number): void;
+  onSubmit(payload: Lab3dPayload, result: LabResult): void;
+}
+
+/** Bài trong SDK ứng với bài này. Cảnh, code cho sẵn và điều kiện sao 1 đọc từ đó, không chép lại. */
+export const playOf = (lesson: Lab3dLesson): Play | undefined => LESSONS.find(({ id }) => id === lesson.sdkLesson)?.play;
+const codeIn = (draft: unknown): string | undefined => { const saved = draft as { mode?: unknown; code?: unknown } | null; return saved?.mode === 'code' && typeof saved.code === 'string' ? saved.code : undefined; };
+
+export function Lab3d({ lesson, kid, theme, draft, exit, tools, stars, submission, showFps, onDraft, onGraded, onSubmit }: Lab3dProps) {
+  const play = useMemo(() => playOf(lesson)!, [lesson]), { scene, checks } = play;
+  const [code, setCode] = useState(() => codeIn(draft) ?? play.starterCode ?? '');
+  const holder = useRef<HTMLDivElement>(null), clock = useRef<HTMLSpanElement>(null), rate = useRef<HTMLSpanElement>(null), screen = useRef<Screen | null>(null), scene3d = useRef<Scene3d | null>(null);
+  const [noWebgl, setNoWebgl] = useState(false);
+
+  // Phải là layout effect: nó được dọn khi khung vẽ còn nằm trong trang. Muộn hơn thì OrbitControls không gỡ được bộ nghe phím và giữ lại cả màn cũ.
+  useLayoutEffect(() => {
+    let view: Scene3d;
+    try { view = new Scene3d(holder.current!, showFps ? (fps) => { if (rate.current) rate.current.textContent = TEXT.fps(fps); } : undefined); } catch { setNoWebgl(true); return; }
+    scene3d.current = view;
+    return () => { scene3d.current = null; view.dispose(); };
+  }, [showFps]);
+  useEffect(() => {
+    // Đồng hồ và robot đổi 60 lần mỗi giây nên sửa thẳng vào trang, không vẽ lại cả màn.
+    screen.current = {
+      show: (where, shapes) => scene3d.current?.show(where, shapes),
+      push: (frame: PoseFrame) => { scene3d.current?.push(frame); if (clock.current) clock.current.textContent = TEXT.seconds(frame.time); },
+      clearTrail: () => scene3d.current?.clearTrail(),
+    };
+  }, []);
+
+  const { engine, work, messages, speed, setSpeed, run, reset, retry } = useRobot(lesson, play, screen, useCallback((graded: Graded) => onGraded(graded.stars), [onGraded]));
+  const busy = work.status === 'running' || work.status === 'checking', first = work.status === 'done' || work.status === 'checking' ? work.first : null;
+  // Sửa chương trình rồi thì kết quả cũ không còn là của chương trình đang thấy, nên không cho nộp nữa.
+  const changed = work.status === 'done' && work.first.code !== code, done = work.status === 'done' && !changed ? work : null;
+  const say = TEXT.remark;
+  const remark: Remark | { tone?: undefined; title: string; text: string } = work.status === 'running' ? { title: say.running, text: say.runningNote }
+    : work.status === 'checking' ? { title: say.checking, text: say.checkingNote(work.done, work.all) }
+    : done ? remarkOn(done.graded, done.first, checks)
+    : changed ? { title: say.changed, text: say.changedNote }
+    : { title: scene.goal ? say.goal(scene.goal.radius) : say.noGoal, text: say.startNote };
+  const edit = useCallback((next: string) => { setCode(next); onDraft({ kind: 'lab3d', mode: 'code', code: next }); }, [onDraft]);
+
+  return (
+    <div className="bot" data-kid={kid || undefined}>
+      <header className="bot-top">{exit}<h1>{lesson.title}</h1>{tools}</header>
+      <main className="bot-body">
+        <section className="bot-frame bot-editor" aria-label={TEXT.editor}>
+          <h2 className="scalable">{lesson.task}</h2>
+          <Suspense fallback={<p className="bot-wait muted" role="status">{TEXT.loadingEditor}</p>}><CodeEditor code={code} robot={scene.robot} badLine={done?.first.report.error?.line ?? null} onChange={edit} /></Suspense>
+          {messages.length > 0 && <ol className="bot-messages" aria-label={TEXT.messages}>{messages.map(({ kind, text, count }, i) => <li key={i} data-kind={kind}>{text}{count > 1 && <span>{TEXT.times(count)}</span>}</li>)}</ol>}
+        </section>
+        <section className="bot-frame bot-stage" aria-label={TEXT.stage}>
+          <div className="bot-view">
+            <div ref={holder} className="bot-canvas" role="img" aria-label={TEXT.robotStage} hidden={noWebgl} />
+            {(noWebgl || engine.status !== 'ready') && (
+              <div className="bot-cover">
+                {(['dark', 'light'] as const).map((name) => name === theme && <img key={name} src={pictureUrl(`${scene.robot}-${name}`)} alt="" />)}
+                {engine.status === 'failed' ? <><p role="alert">{TEXT.loadFailed}</p><Button kind="quiet" onClick={retry}>{TEXT.tryAgain}</Button></>
+                  : engine.status === 'ready' ? <p>{TEXT.noWebgl}</p>
+                  : <><p role="status">{engine.share < 1 ? TEXT.loading(Math.round(engine.share * 100)) : TEXT.starting}</p><div className="bot-progress" aria-hidden="true"><i style={{ width: `${engine.share * 100}%` }} /></div></>}
+              </div>
+            )}
+            <p className="bot-clock"><span ref={rate} /><span ref={clock} /></p>
+            <div className="bot-controls">
+              <Button disabled={busy || engine.status !== 'ready'} onClick={() => void run({ code, blocks: null })}>{work.status === 'running' ? TEXT.running : work.status === 'checking' ? TEXT.checking : TEXT.run}</Button>
+              <Button kind="quiet" disabled={engine.status !== 'ready'} onClick={reset}>{busy ? TEXT.stop : TEXT.reset}</Button>
+              <div role="group" aria-label={TEXT.speed} className="bot-speed">{SPEEDS.map((n) => <button key={n} type="button" aria-pressed={speed === n} disabled={work.status === 'checking'} onClick={() => setSpeed(n)}>{TEXT.speedOf(n)}</button>)}</div>
+            </div>
+          </div>
+          <VelocityChart recording={first?.recording ?? null} showZone={work.status === 'done' && work.graded.stars === 0} />
+        </section>
+      </main>
+      <footer className="bot-foot scalable" aria-live="polite" data-tone={remark.tone}>
+        {done && done.graded.stars > 0 && stars(done.graded.stars)}
+        <div className="bot-remark"><strong>{remark.title}</strong><p>{submission === 'failed' && done ? TEXT.submitFailed : remark.text}</p></div>
+        {done && done.graded.stars > 0 && <Button disabled={submission === 'sending'} onClick={() => onSubmit({ kind: 'lab3d', mode: 'code', code }, resultOf(done.graded, done.first, checks))}>{submission === 'sending' ? TEXT.submitting : TEXT.submit}</Button>}
+      </footer>
+    </div>
+  );
+}
