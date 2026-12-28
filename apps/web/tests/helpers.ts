@@ -39,6 +39,8 @@ export function before(id: string, step: number): object {
 }
 
 export const THEORY: [string, Student][] = [['lop5.c2.b2', 'minhan.5a'], ['thcs.c2.b2', 'hamy.8a'], ['thpt.c1.b1', 'quanghuy.11b']];
+/** Vào bài thì có màn tải chạy hơn một giây. Chờ nó mở ra, hoặc chờ màn báo tin nếu bài không vào được. */
+export const entered = (page: Page): Promise<void> => page.locator('.entry-room:not([inert]), .notice, .result').first().waitFor({ state: 'attached' });
 export const LESSONS_DIR = join(import.meta.dirname, '../../../content/lessons');
 export const stepsOf = (id: string): Step[] => (JSON.parse(readFileSync(join(LESSONS_DIR, `${id}.json`), 'utf8')) as TheoryLesson).steps;
 /** Câu mới trượt vào xong. Trước đó mọi thứ trong câu còn đang di chuyển, đo vị trí là sai. */
@@ -70,6 +72,7 @@ export function withStage(): { stage(): Stage; open(path: string, ...options: Pa
       page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
       page.on('request', (request) => { if (new URL(request.url()).origin !== stage.origin) outside.push(request.url()); });
       await page.goto(stage.origin + path);
+      if (/^\/hoc\/[^/]+$/.test(path)) await entered(page);
       await page.locator('h1').first().waitFor();
       return page;
     },

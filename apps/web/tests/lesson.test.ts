@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs';
 import type { Step } from 'contracts';
 import type { Page } from 'playwright-core';
 import { describe, test } from 'node:test';
-import { arrived, LESSONS_DIR, THEORY, before, button, pageOf, seriousIssues, stepsOf, withStage } from './helpers.ts';
+import { arrived, LESSONS_DIR, THEORY, before, button, pageOf, seriousIssues, stepsOf, withStage, entered } from './helpers.ts';
 
 const { stage, open, checkQuiet } = withStage();
 
@@ -134,6 +134,8 @@ test('trả lời đúng thì có tiếng và chuỗi ngày học dài thêm, xo
   await page.goto(stage().origin);
   await page.getByText('Chuỗi 2 ngày').waitFor();
   await page.getByRole('link', { name: 'Học tiếp' }).first().click();
+  await page.getByRole('slider').waitFor();
+  assert.deepEqual(await heard(), ['búng'], 'vào bài: tiếng búng tay');
   await page.getByRole('slider').fill('35');
   await button(page, 'Kiểm tra').click();
   assert.deepEqual(await heard(), ['bụp'], 'sai: chỉ có tiếng bụp, nút Kiểm tra không kêu');
@@ -205,6 +207,63 @@ test('chuyển câu: câu cũ còn đó tới khi tiếng búng tay dứt, rồi
   assert.equal(seen.at(-1)!.title, titles[at + 1]);
   assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H1', 'học bằng bàn phím vẫn về đầu câu');
   await page.context().close();
+});
+
+describe('vào bài', { concurrency: 3 }, () => {
+  /** Đếm tiếng búng tay, nhận ra qua mẫu ồn dài 170 ms của nó. */
+  const listen = (page: Page): Promise<unknown> => page.addInitScript(() => { const start = AudioBufferSourceNode.prototype.start; (globalThis as any).snaps = 0; AudioBufferSourceNode.prototype.start = function (...args) { if (Math.round(this.buffer!.duration * 1000) === 170) (globalThis as any).snaps++; return start.apply(this, args); }; });
+  const snaps = (page: Page): Promise<number> => page.evaluate(() => (globalThis as any).snaps as number);
+
+  test('thanh tải chạy đủ một nhịp, phủ kín màn kể cả bài ghép khối, rồi mới mở bài; bấm vào thì có tiếng búng tay', async () => {
+    const page = await pageOf(stage(), 'minhan.5a', 'dark', {}, before('lop5.c4.b2', 0));
+    await listen(page);
+    await page.goto(`${stage().origin}/lo-trinh`);
+    await page.getByRole('link', { name: 'Học tiếp' }).click();
+    const began = Date.now(), bar = page.getByRole('progressbar', { name: 'Đang mở bài Đi tới lá cờ' });
+    await bar.waitFor();
+    assert.equal(await snaps(page), 1);
+    const filled = (): Promise<number> => page.locator('.entry-fill').evaluate((fill) => fill.getBoundingClientRect().width / fill.parentElement!.getBoundingClientRect().width), early = await filled();
+    await page.locator('.blocklyFlyout').waitFor({ state: 'attached' });
+    const covered = await page.evaluate(() => { const spots: boolean[] = []; for (let x = 20; x < innerWidth; x += 60) for (let y = 20; y < innerHeight; y += 60) spots.push(!!document.elementFromPoint(x, y)?.closest('.entry')); return spots.every(Boolean); });
+    if (await bar.count()) { assert.ok(covered, 'không có gì của bài nổi lên trên màn tải'); assert.ok(await filled() > early, 'thanh dài dần'); }
+    await entered(page);
+    assert.ok(Date.now() - began >= 1000, 'chạy đủ một nhịp');
+    assert.equal(await page.locator('.entry').count(), 0);
+    await button(page, 'Làm lại').waitFor();
+    await page.context().close();
+  });
+  test('học lại, tải lại trang và gõ thẳng địa chỉ đều có thanh tải; gõ địa chỉ thì không có tiếng', async () => {
+    const page = await pageOf(stage(), 'hamy.8a', 'light', {}, before('thcs.c2.b3', 0)), bar = page.getByRole('progressbar', { name: /^Đang mở bài/ });
+    await listen(page);
+    await page.goto(`${stage().origin}/hoc/thcs.c2.b2`);
+    // Để yên trang. Lệnh chờ của Playwright chạy mã với tư cách người dùng, trình duyệt sẽ tưởng là đã có cú bấm.
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    assert.equal(await snaps(page), 0);
+    await entered(page);
+    await page.reload(); await bar.waitFor(); await entered(page);
+    await page.getByRole('link', { name: 'Thoát, tiến độ đã được lưu' }).click();
+    await page.getByRole('button', { name: /^Lực làm quay/ }).click();
+    const quiet = await snaps(page);
+    await page.getByRole('link', { name: 'Học lại' }).click();
+    await bar.waitFor();
+    assert.equal(await snaps(page), quiet + 1, 'bấm Học lại thì kêu đúng một tiếng');
+    await entered(page);
+    await page.context().close();
+  });
+  test('Bớt chuyển động: tải xong là vào ngay. Tắt âm thanh: không có tiếng', async () => {
+    const page = await pageOf(stage(), 'hamy.8a', 'dark', { reducedMotion: 'reduce' });
+    await listen(page);
+    await page.goto(`${stage().origin}/tai-khoan`);
+    await page.getByRole('tab', { name: 'Màn hình học' }).click();
+    await page.getByRole('group', { name: 'Âm thanh' }).getByRole('button', { name: 'Tắt' }).click();
+    await page.getByRole('link', { name: 'Lộ trình' }).click();
+    await page.getByRole('link', { name: 'Học tiếp' }).click();
+    const began = Date.now();
+    await entered(page);
+    assert.ok(Date.now() - began < 900, `mất ${Date.now() - began} ms`);
+    assert.equal(await snaps(page), 0);
+    await page.context().close();
+  });
 });
 
 test('để web mở qua nửa đêm thì chuỗi ngày học vẫn theo ngày mới', async () => {

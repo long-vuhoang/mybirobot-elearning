@@ -247,3 +247,12 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Màu chữ | Nền tối: vàng của ngôi sao. Nền sáng: vàng sẫm | Vàng tươi trên nền sáng không đủ tương phản để đọc |
 | Hào quang | Viền vàng, tỏa hai lớp nhạt dần. Ở Lộ trình thì tỏa theo hình ngôi sao | Chủ dự án yêu cầu |
 | Chọn bằng bàn phím | Cũng như rê chuột | Người không dùng chuột vẫn thấy mình đang ở bài nào |
+## F3: vào bài
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Chỗ đặt | Ở cửa vào màn học, không đặt ở từng nút | Mọi đường vào bài đều đi qua đó, thêm nút mới cũng tự có |
+| Thời gian | Chạy ít nhất 1,1 giây, lâu hơn nếu bài chưa tải xong | Bài thường tải gần như ngay, không giữ nhịp thì chỉ thấy màn hình chớp |
+| Trong lúc chạy | Bài đã nằm sẵn bên dưới nhưng chưa bấm được | Tải song song nên không mất thêm thời gian |
+| Tiếng búng tay | Kêu lúc vào bài. Gõ thẳng địa chỉ hoặc tải lại trang thì không | Trình duyệt chặn tiếng khi chưa có cú bấm, rồi phát muộn ở lần bấm sau |
+| Bớt chuyển động | Không giữ nhịp, tải xong là vào | Cùng luật với các hiệu ứng khác |

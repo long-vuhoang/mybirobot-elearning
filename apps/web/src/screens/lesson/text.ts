@@ -5,6 +5,8 @@ export const TEXT = {
   ...COMMON,
   backPath: 'Về Lộ trình',
   skipLab: 'Bỏ qua để học bài sau',
+  opening: (title: string) => `Đang mở bài ${title}`,
+  chapterLine: (no: number, title: string) => `Chương ${no}: ${title}`,
   notReady: 'Bài này đang soạn',
   notReadyNote: 'Nội dung sẽ do người soạn bài cung cấp.',
   notBuilt: 'Màn này chưa dựng',
