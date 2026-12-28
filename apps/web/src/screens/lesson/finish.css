@@ -1,0 +1,30 @@
+.finish { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow-y: auto; background: var(--bg); }
+.finish[data-kid] { font-size: 18px; }
+.finish-body { flex: 1 0 auto; width: 100%; max-width: 560px; margin: 0 auto; padding: 32px 24px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+/* Hình của bài lơ lửng trên một cái bệ. */
+.finish-art { margin-bottom: 26px; display: flex; flex-direction: column; align-items: center; animation: finish-pop .45s cubic-bezier(.2, 1.4, .4, 1); }
+.finish-art img { position: relative; z-index: 1; width: 170px; height: 150px; object-fit: contain; animation: finish-float 2.4s ease-in-out infinite alternate; }
+.finish-art i { width: 136px; height: 40px; margin-top: 2px; border-radius: 50%; background: radial-gradient(closest-side, var(--line-strong) 62%, var(--track) 64%); box-shadow: 0 9px 0 var(--track); }
+.finish-body h1 { font-size: 32px; line-height: 1.25; }
+.finish-xp { margin-top: 20px; display: flex; align-items: center; gap: 8px; color: var(--xp); font-size: 20px; font-weight: 700; }
+.finish-xp b { font-size: 44px; line-height: 1.1; font-variant-numeric: tabular-nums; animation: finish-hop .12s ease-out; }
+.finish-xp svg { transition: filter .25s; }
+.finish-xp[data-counting] svg { filter: drop-shadow(0 0 10px var(--xp)); }
+/* Chỗ của câu cổ vũ có sẵn từ đầu, để lúc hiện ra các phần trên không nhảy. */
+.finish-cheer { min-height: 1.5em; font-weight: 600; opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s; }
+.finish-cheer[data-shown] { opacity: 1; transform: none; }
+.finish-had { margin-top: 20px; color: var(--text-muted); }
+.finish-actions { flex: none; padding: 8px 20px 48px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.finish-actions .button { width: min(352px, 100%); }
+/* Ở màn cần làm lại, bộ đếm XP của trình phát vẫn còn đó để không đếm lại từ đầu, nhưng không cần thấy. */
+.finish ~ .xp-count { display: none; }
+@keyframes finish-pop { from { opacity: 0; transform: scale(.7); } }
+@keyframes finish-float { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-10px) rotate(2deg); } }
+@keyframes finish-hop { from { transform: translateY(-6px) scale(1.12); } }
+/* Laptop màn thấp: thu hình lại để nút luôn nằm trong màn. */
+@media (max-height: 760px) {
+  .finish-body { padding-block: 16px 8px; }
+  .finish-art { margin-bottom: 18px; }
+  .finish-art img { width: 130px; height: 112px; }
+  .finish-actions { padding-bottom: 24px; }
+}

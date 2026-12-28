@@ -320,3 +320,14 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Câu bỏ qua | Ghi một lượt trả lời có `answer` là null | Máy chủ và ôn chương biết câu nào học sinh chưa biết |
 | Số XP khi ôn lại | Máy chủ trả riêng `worth` để hiện và `gained` là phần cộng thật | Số trên màn vẫn vui mà XP thật không sai |
 | Màu XP | Thêm `--xp` vào `ui`: xanh lá tươi ở nền tối, đậm hơn ở nền sáng | Theo biểu tượng chủ dự án gửi. Nền sáng phải đậm thì số mới đủ tương phản |
+
+## T5: màn kết thúc bài
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Chỗ đặt | Đường dẫn riêng `/hoc/<mã bài>/xong`, trước khi về Lộ trình | Tải lại trang vẫn còn, và T6, T8 nối tiếp được vào đó |
+| Bài thực hành | Màn Kết quả trước, rồi tới màn kết thúc | Học sinh xem sao và chỗ chưa đạt trước, còn muốn làm lại thì làm ngay |
+| Làm lại từ màn Kết quả | XP của các lần nộp liền nhau được cộng dồn vào màn kết thúc | Được 2 sao rồi làm lại thành 3 sao thì thấy đủ 60 XP |
+| Số XP hiện ra | XP thật được cộng từ lúc mở bài | Khác với ô ở góc màn học, ô đó đếm cả khi ôn lại |
+| Hình | Hình của bài | Dự án chưa có nhân vật riêng như ảnh mẫu của Brilliant |
+| Số lớn | Đếm nhanh hơn, dài nhất khoảng 2 giây, tiếng domino thưa bớt | 60 XP mà đếm chậm thì phải chờ hơn 4 giây |

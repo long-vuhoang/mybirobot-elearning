@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import type { Page } from 'playwright-core';
-import { before, button, seriousIssues, withStage, type Student } from './helpers.ts';
+import { before, button, seriousIssues, withStage, type Student, onward } from './helpers.ts';
 
 const { stage, open, checkQuiet } = withStage();
 const LABS: [string, Student][] = [['lop5.c5.b3', 'minhan.5a'], ['thcs.c5.b2', 'hamy.8a'], ['thpt.c4.b3', 'quanghuy.11b'], ['thpt.c4.b4', 'quanghuy.11b']];
@@ -57,8 +57,10 @@ describe('luồng học', { concurrency: 4 }, () => {
     await page.getByText('Đứng vững 10 trên 10 lần, lại ít tốn lực').waitFor();
     await button(page, 'Nộp bài').click();
     await stars(page, 3).waitFor();
-    await page.getByRole('link', { name: 'Bài tiếp theo' }).click();
-    await page.waitForURL('**/lo-trinh');
+    await page.getByRole('link', { name: 'Tiếp tục' }).click();
+    // Hai sao rồi làm lại thành ba sao: màn kết thúc báo đủ XP của cả hai lần nộp.
+    await page.getByRole('status').getByText('Được cộng 60 XP.').waitFor({ state: 'attached' });
+    await onward(page);
     await page.getByRole('link', { name: 'Học tiếp' }).waitFor();
     await page.getByRole('button', { name: /^Dựng con lắc lên đỉnh/ }).click();
     await page.getByText('Đạt 3 trên 3 sao').waitFor();
@@ -69,7 +71,9 @@ describe('luồng học', { concurrency: 4 }, () => {
     await train(page);
     await button(page, 'Nộp bài').click();
     await stars(page, 2).waitFor();
-    await page.getByRole('link', { name: 'Bài tiếp theo' }).click();
+    await page.getByRole('link', { name: 'Tiếp tục' }).click();
+    await page.getByText('Em đã có XP cho bài này rồi.').waitFor();
+    await onward(page);
     await page.getByRole('button', { name: /^Dựng con lắc lên đỉnh/ }).click();
     await page.getByText('Đạt 3 trên 3 sao').waitFor();
     await page.context().close();
@@ -82,7 +86,8 @@ describe('luồng học', { concurrency: 4 }, () => {
     await page.getByText('Con lắc đứng lên rồi!').waitFor();
     assert.equal(await page.getByText('N·m').count(), 0, 'lớp 5 không thấy mô-men');
     await button(page, 'Nộp bài').click();
-    await page.getByRole('link', { name: 'Bài tiếp theo' }).click();
+    await page.getByRole('link', { name: 'Tiếp tục' }).click();
+    await onward(page);
     await page.locator('.confetti').waitFor({ state: 'attached' });
     await page.context().close();
   });
@@ -207,7 +212,7 @@ describe('bố cục và tiếp cận', { concurrency: true }, () => {
       for (const width of [390, 820, 1280]) { await page.setViewportSize({ width, height: 860 }); assert.ok(await wide() <= 0, `phòng 2D tràn ngang ở ${width} px, chữ ${size}`); }
     }
     await button(page, 'Nộp bài').click();
-    await page.getByRole('link', { name: 'Bài tiếp theo' }).waitFor();
+    await page.getByRole('link', { name: 'Tiếp tục' }).waitFor();
     assert.deepEqual(await seriousIssues(page), [], 'màn Kết quả');
     for (const width of [390, 820, 1280]) { await page.setViewportSize({ width, height: 860 }); assert.ok(await wide() <= 0, `Kết quả tràn ngang ở ${width} px`); }
     await page.context().close();

@@ -147,7 +147,14 @@ Khối lệnh: trái là khối, phải là khung 3D với nút Chạy, Làm l�
 Trái: bốn hàng điều kiện, mỗi hàng bảy ô ghi số lần không ngã trên 10. Bấm một ô để xem lại lần chạy đó ở khung bên phải. Đáy: câu hỏi "Policy này yếu nhất ở điểm nào?".
 
 ### Kết quả
-Hình, ba sao, tiêu đề, danh sách điều kiện đạt và chưa đạt kèm số đo, một câu nối với robot thật. Hai nút: làm lại, bài tiếp theo.
+Hình, ba sao, tiêu đề, danh sách điều kiện đạt và chưa đạt kèm số đo, một câu nối với robot thật. Hai nút: làm lại, và Tiếp tục để sang màn kết thúc.
+
+### Màn kết thúc
+Mọi loại bài đều qua màn này rồi mới về Lộ trình. Từ trên xuống: hình của bài lơ lửng trên một cái bệ, "Xong bài rồi!", tên bài, XP, câu cổ vũ, một nút Tiếp tục.
+- XP chạy từ 0 lên từng 1 kèm tiếng domino, dài nhất khoảng 2 giây. Chạy xong mới hiện một câu cổ vũ lấy ngẫu nhiên.
+- Không được cộng XP thì thay bằng dòng "Em đã có XP cho bài này rồi."
+- Ôn lại bài cũ thì tiêu đề là "Ôn lại xong rồi!".
+- Chưa đủ điểm qua bài thì dùng cùng khung: "Còn 2 câu cần làm lại", nút Làm lại và nút Về Lộ trình.
 
 ### Tài khoản
 Tab Tài khoản: họ tên, lớp, trường, tên đăng nhập (chỉ xem), đổi mật khẩu, đăng xuất. Tab Màn hình học: nền, cỡ chữ, chuyển động, âm thanh.
@@ -161,7 +168,7 @@ Template là bản mẫu để duyệt hình, nên có những chỗ giả. Bả
 | Khung 3D phát lại lần chạy ghi sẵn | Chạy SDK trực tiếp trong trình duyệt |
 | Bốn khối cố định, có nút "Bỏ khối" | Vùng ghép khối Blockly, kéo thả |
 | Tab "Bản đã sửa" ở màn viết code | Bỏ, vì đó là đáp án. Chỉ còn trình soạn code |
-| Bài lý thuyết xong thì sang màn Kết quả | Về Lộ trình, ngôi sao chuyển vàng, bài kế tiếp được chọn |
+| Bài lý thuyết xong thì sang màn Kết quả | Sang màn kết thúc rồi về Lộ trình, ngôi sao chuyển vàng, bài kế tiếp được chọn |
 | Bấm ngôi sao đã xong chỉ có nút Về bài đang học | Có thêm nút Ôn lại |
 | Con lắc huấn luyện ngay trong trang | Huấn luyện trong Worker |
 | Con lắc THCS và THPT hiện sẵn kết quả mẫu | Mở bài thì chưa huấn luyện, dải đáy ghi "Đặt phần thưởng rồi bấm Huấn luyện" |
@@ -197,6 +204,6 @@ Ghép từ thành phần ở trên, gửi ảnh để duyệt trước khi làm 
 - Kết quả ôn chương: điểm chương. Lớp 5 chỉ thấy nhận xét.
 - Phần nhập ngưỡng và phần viết kết luận của bài kiểm định, cho sao 2 và sao 3.
 - Con lắc điều khiển bằng tay, viết PD cho con lắc.
-- Màn kết thúc bài, màn chuỗi ngày, bảng xếp hạng và hiệu ứng lên hạng: ticket T5 tới T8 trong `STATUS.md`, theo mẫu Brilliant chủ dự án gửi.
+- Màn chuỗi ngày, bảng xếp hạng và hiệu ứng lên hạng: ticket T6 tới T8 trong `STATUS.md`, theo mẫu Brilliant chủ dự án gửi.
 - Đổi mật khẩu lần đầu, lỗi tải trang, trình duyệt không hỗ trợ.
 - Toàn bộ phần giáo viên và quản trị.

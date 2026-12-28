@@ -12,7 +12,8 @@ import type { ResultState } from './Result.tsx';
 export function useLabWiring(id: string, again: boolean) {
   const [, navigate] = useLocation(), { mutate, reset, isPending, isError } = useSubmitLab(id), me = useMe().data, sound = me?.settings.sound !== 'off', username = me?.username ?? '';
   // Nộp xong thì tiến độ đổi trước khi sang màn Kết quả, nên giữ lại trạng thái lúc mở bài.
-  const [opened] = useState(() => ({ again, draft: readDraft(username, id) }));
+  // Từ màn Kết quả bấm Làm lại thì mang theo XP đã được cộng, để màn kết thúc báo đủ.
+  const [opened] = useState(() => ({ draft: readDraft(username, id), gained: (history.state as Partial<ResultState> | null)?.gained ?? 0, first: (history.state as Partial<ResultState> | null)?.first ?? !again }));
   return {
     draft: opened.draft, theme: me?.settings.theme ?? 'dark',
     submission: isPending ? 'sending' as const : isError ? 'failed' as const : 'ready' as const,
@@ -20,6 +21,6 @@ export function useLabWiring(id: string, again: boolean) {
     onDraft: useCallback((payload: SubmissionPayload) => saveDraft(username, id, payload), [username, id]),
     // Có kết quả mới thì lỗi của lần nộp trước không còn đúng nữa.
     onStars: useCallback((stars: number) => { reset(); if (stars > 0 && sound) chime(); }, [reset, sound]),
-    onSubmit: (payload: SubmissionPayload, result: LabResult) => mutate({ payload, stars: result.stars }, { onSuccess: () => navigate(`/hoc/${id}/ket-qua`, { state: { result, first: !opened.again } satisfies ResultState }) }),
+    onSubmit: (payload: SubmissionPayload, result: LabResult) => mutate({ payload, stars: result.stars }, { onSuccess: ({ gained }) => navigate(`/hoc/${id}/ket-qua`, { state: { result, first: opened.first, gained: opened.gained + gained } satisfies ResultState }) }),
   };
 }

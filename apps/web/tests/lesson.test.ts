@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs';
 import type { Step } from 'contracts';
 import type { Page } from 'playwright-core';
 import { describe, test } from 'node:test';
-import { arrived, LESSONS_DIR, THEORY, before, button, pageOf, seriousIssues, stepsOf, withStage, entered, leave } from './helpers.ts';
+import { arrived, LESSONS_DIR, THEORY, before, button, pageOf, seriousIssues, stepsOf, withStage, entered, leave, onward } from './helpers.ts';
 
 const { stage, open, checkQuiet } = withStage();
 
@@ -19,6 +19,8 @@ async function learn(page: Page, steps: Step[], act: { press(name: string): Prom
     await page.getByText('Đúng rồi').waitFor();
     await act.press(i === steps.length - 1 ? 'Hoàn thành bài' : 'Tiếp tục');
   }
+  await page.waitForURL('**/xong');
+  await act.press('Tiếp tục');
   await page.waitForURL('**/lo-trinh');
 }
 
@@ -141,7 +143,7 @@ test('câu bỏ qua không sáng vạch, tải lại vẫn vậy; chưa đủ đ
   assert.deepEqual(await seriousIssues(page), []);
   await button(page, 'Làm lại').click();
   for (const i of [1, 2, 3]) { await solve(i); await button(page, i === 3 ? 'Hoàn thành bài' : 'Tiếp tục').click(); }
-  await page.waitForURL('**/lo-trinh');
+  await onward(page);
   assert.match((await page.locator('[data-just-done]').textContent())!, /đã xong/);
   await page.context().close();
 });
@@ -151,6 +153,56 @@ test('ôn lại bài đã xong thì số vẫn nhảy nhưng XP thật không đ
   await page.locator('.xp-count:not([data-counting])', { hasText: '5' }).waitFor();
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mybirobot.ban-duyet')!).learned['hamy.8a'].xp), {});
   await page.context().close();
+});
+
+describe('màn kết thúc', { concurrency: 3 }, () => {
+  /** Mở màn kết thúc như vừa học xong bài. */
+  const finish = async (state: object, ...options: [student?: 'hamy.8a' | 'quanghuy.11b', theme?: 'dark' | 'light', size?: { width: number; height: number }]): Promise<Page> => {
+    const [student = 'hamy.8a', theme = 'dark', viewport = { width: 1280, height: 860 }] = options, page = await open('/', student, theme, { viewport });
+    await page.evaluate((next) => { history.pushState(next, '', '/hoc/thcs.c2.b2/xong'.replace('thcs.c2.b2', next.id)); }, { ...state, id: student === 'hamy.8a' ? 'thcs.c2.b2' : 'thpt.c1.b1' });
+    await page.locator('.finish').waitFor();
+    return page;
+  };
+  test('XP chạy từ 0 lên từng 1, chạy xong mới hiện câu cổ vũ; Enter là đi tiếp; tải lại vẫn còn', async () => {
+    const page = await finish({ gained: 25, first: true });
+    const seen = await page.evaluate(async () => {
+      const rows: { xp: string; cheer: boolean }[] = [], frame = (): Promise<number> => new Promise(requestAnimationFrame), began = performance.now();
+      while (!document.querySelector('.finish-cheer[data-shown]') && performance.now() - began < 7000) { rows.push({ xp: document.querySelector('.finish-xp b')!.textContent!, cheer: false }); await frame(); }
+      return [...new Set(rows.map(({ xp }) => xp)), document.querySelector('.finish-xp b')!.textContent!];
+    });
+    assert.deepEqual([...new Set(seen)], Array.from({ length: 26 }, (_, i) => `+${i}`));
+    assert.match((await page.locator('.finish-cheer').textContent())!, /!$/);
+    await page.reload();
+    await page.getByRole('heading', { name: 'Xong bài rồi!' }).waitFor();
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/lo-trinh');
+    await page.context().close();
+  });
+  test('ôn lại thì báo đã có XP, xưng hô đúng cấp học; mở thẳng địa chỉ thì về Lộ trình', async () => {
+    const page = await finish({ gained: 0, first: false }, 'quanghuy.11b');
+    await page.getByRole('heading', { name: 'Ôn lại xong rồi!' }).waitFor();
+    await page.getByText('Bạn đã có XP cho bài này rồi.').waitFor();
+    assert.equal(await page.locator('.finish-xp').count(), 0);
+    await page.context().close();
+    const direct = await open('/hoc/thcs.c2.b2/xong', 'hamy.8a');
+    await direct.waitForURL('**/lo-trinh');
+    await direct.context().close();
+  });
+  test('nút luôn nằm trong màn, không tràn ngang, axe không báo lỗi', async () => {
+    for (const theme of ['dark', 'light'] as const) {
+      const page = await finish({ gained: 60, first: true }, 'hamy.8a', theme, { width: 1366, height: 650 });
+      await page.locator('.finish-cheer[data-shown]').waitFor();
+      await page.waitForTimeout(400);
+      assert.deepEqual(await seriousIssues(page), []);
+      for (const size of ['normal', 'large']) for (const [width, height] of [[1366, 650], [820, 1180], [390, 700]] as const) {
+        await page.evaluate((text) => { document.documentElement.dataset.text = text; }, size);
+        await page.setViewportSize({ width, height });
+        const box = (await button(page, 'Tiếp tục').boundingBox())!;
+        assert.ok(box.y + box.height <= height && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} × ${height}, cỡ ${size}`);
+      }
+      await page.context().close();
+    }
+  });
 });
 
 /** Những phần của bài nằm dưới số XP ở góc màn. */
@@ -181,7 +233,7 @@ describe('mọi bài lý thuyết: học hết được, laptop 1366 × 650 khô
         await page.getByText('Đúng rồi').waitFor();
         await button(page, i === steps.length - 1 ? 'Hoàn thành bài' : 'Tiếp tục').click();
       }
-      await page.waitForURL('**/lo-trinh');
+      await onward(page);
       await page.context().close();
     });
   }
@@ -220,7 +272,7 @@ test('trả lời đúng thì có tiếng và chuỗi ngày học dài thêm, xo
   await button(page, '4 N·m').click();
   assert.deepEqual(await heard(), [], 'đã đúng rồi thì bấm lại lựa chọn không kêu');
   await button(page, 'Tiếp tục').click();
-  await button(page, 'Hông, đá chân trước sau').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Hoàn thành bài').click();
+  await button(page, 'Hông, đá chân trước sau').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Hoàn thành bài').click(); await onward(page);
   await page.locator('.confetti').waitFor({ state: 'attached' });
   await page.getByRole('link', { name: 'Chuỗi 3 ngày' }).waitFor();
   await page.locator('.confetti').waitFor({ state: 'detached' });
@@ -455,7 +507,7 @@ describe('hỏi trước khi thoát', { concurrency: 3 }, () => {
   test('học xong rồi bấm Quay lại ở Lộ trình thì không bị hỏi ở đó', async () => {
     const page = await open('/hoc/thcs.c2.b2', 'hamy.8a', 'dark', { reducedMotion: 'reduce' }, before('thcs.c2.b2', 4));
     await button(page, stepsOf('thcs.c2.b2')[4]!.options![0]!).click(); await button(page, 'Kiểm tra').click(); await button(page, 'Hoàn thành bài').click();
-    await page.waitForURL('**/lo-trinh');
+    await onward(page);
     assert.equal(await dialog(page).count(), 0);
     await page.getByRole('link', { name: 'Trang chủ', exact: true }).click();
     await page.evaluate(() => { history.back(); });
@@ -513,8 +565,7 @@ test('tắt âm thanh thì không kêu, bật Bớt chuyển động thì không
   await page.getByRole('slider').fill('25');
   await button(page, 'Kiểm tra').click(); await button(page, 'Tiếp tục').click();
   await button(page, '4 N·m').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Tiếp tục').click();
-  await button(page, 'Hông, đá chân trước sau').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Hoàn thành bài').click();
-  await page.waitForURL('**/lo-trinh');
+  await button(page, 'Hông, đá chân trước sau').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Hoàn thành bài').click(); await onward(page);
   await page.waitForTimeout(300);
   assert.equal(await page.locator('.confetti').count(), 0);
   await page.context().close();

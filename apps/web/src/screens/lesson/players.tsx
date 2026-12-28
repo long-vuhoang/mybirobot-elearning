@@ -5,7 +5,7 @@ import { Lab } from './lab2d.tsx';
 import { PartFailed } from './NotBuilt.tsx';
 import { Theory } from './theory.tsx';
 
-export interface LessonPlayerProps { id: string; kid: boolean; /** Bài đã xong, đang ôn lại. */ again: boolean; startAt: number; /** Những câu đã bỏ qua lần trước. */ skipped: readonly string[]; /** Màn tải lúc vào bài đã đi hẳn. */ opened: boolean }
+export interface LessonPlayerProps { id: string; /** Hình của bài. */ picture: string; kid: boolean; /** Bài đã xong, đang ôn lại. */ again: boolean; startAt: number; /** Những câu đã bỏ qua lần trước. */ skipped: readonly string[]; /** Màn tải lúc vào bài đã đi hẳn. */ opened: boolean }
 /** Phòng 3D kéo theo three.js và SDK nên tải riêng. Tải hỏng thì mời tải lại trang, không để màn trắng. */
 const Robot = lazy(() => import('./lab3d.tsx').then(({ RobotLab }) => ({ default: RobotLab }), () => ({ default: PartFailed })));
 

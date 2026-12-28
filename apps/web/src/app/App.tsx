@@ -3,7 +3,7 @@ import { Link, Redirect, Route, Switch } from 'wouter';
 import { useMe } from '../data/index.ts';
 import { Account } from '../screens/account/index.ts';
 import { Home } from '../screens/home/index.ts';
-import { Lesson, Result } from '../screens/lesson/index.ts';
+import { Finish, Lesson, Result } from '../screens/lesson/index.ts';
 import { Login } from '../screens/login/index.ts';
 import { Path } from '../screens/path/index.ts';
 import { LoadFailed, Notice, TopBar } from '../shell/index.ts';
@@ -32,6 +32,7 @@ export function App() {
     <Switch>
       <Route path="/hoc/:id">{({ id }) => <Lesson key={id} id={id} level={level} />}</Route>
       <Route path="/hoc/:id/ket-qua">{({ id }) => <Result key={id} id={id} level={level} />}</Route>
+      <Route path="/hoc/:id/xong">{({ id }) => <Finish key={id} id={id} level={level} />}</Route>
       <Route path="/dang-nhap"><Redirect to="/" replace /></Route>
       <Route>
         <TopBar me={me} />

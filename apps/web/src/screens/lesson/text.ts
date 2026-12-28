@@ -14,6 +14,20 @@ export const TEXT = {
   redoTitle: (n: number) => `Còn ${n} câu cần làm lại`,
   redoNote: (v: Voice) => `${v.You} làm lại những câu này để mở bài tiếp theo.`,
   redo: 'Làm lại',
+  finished: 'Xong bài rồi!',
+  practised: 'Ôn lại xong rồi!',
+  xpGained: (n: number) => `Được cộng ${n} XP.`,
+  hadXp: (v: Voice) => `${v.You} đã có XP cho bài này rồi.`,
+  onward: 'Tiếp tục',
+  /** Hiện ngẫu nhiên một câu sau khi XP chạy xong. */
+  cheers: [
+    (v: Voice) => `${v.You} làm tốt lắm!`,
+    (v: Voice) => `${v.You} vừa hiểu thêm một điều mới về robot!`,
+    () => 'Chắc tay lắm, cứ thế mà tiến!',
+    () => 'Thêm một bài nữa đã nằm trong tay!',
+    () => 'Kiên trì như vậy thì bài nào cũng qua!',
+    (v: Voice) => `Robot đang chờ ${v.you} ở bài tiếp theo!`,
+  ],
   xpEarned: (n: number) => `Được ${n} XP từ lúc mở bài`,
   leave: {
     open: 'Thoát khỏi bài',
@@ -32,5 +46,4 @@ export const TEXT = {
   passed: 'Đạt',
   notPassed: 'Chưa đạt',
   again: { 1: 'Làm lại để lấy thêm sao', 2: 'Làm lại để lấy sao thứ ba', 3: 'Làm lại' } as Record<number, string>,
-  nextLesson: 'Bài tiếp theo',
 } as const;
