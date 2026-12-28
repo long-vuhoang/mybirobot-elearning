@@ -42,7 +42,7 @@ describe('dấu chờ mạng', { concurrency: 4 }, () => {
     const page = await openHome('light', 390, textSize, false, false);
     await fits(page);
     await page.setViewportSize({ width: 320, height: 700 });
-    for (const name of ['Trang chủ', 'Lộ trình', 'Xếp hạng', 'Robot', 'Tài khoản']) assert.ok(await page.locator('.topbar').getByRole('link', { name, exact: true }).isVisible(), name);
+    for (const name of ['Trang chủ', 'Lộ trình', 'Xếp hạng', 'Playground', 'Tài khoản']) assert.ok(await page.locator('.topbar').getByRole('link', { name, exact: true }).isVisible(), name);
     await page.context().close();
   });
 });

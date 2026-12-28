@@ -14,7 +14,7 @@ export function ThemeButton() {
 /** Bục ba bậc của mục Xếp hạng. */
 const Podium = () => <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 20V5h6v15M9 11H3v9h18v-6h-6" /></svg>;
 
-/** Đầu robot có hai mắt, của mục Robot. */
+/** Đầu robot có hai mắt, của mục Playground. */
 const RobotHead = () => <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="4" /><path d="M12 8V4M9 13.5v1M15 13.5v1" /></svg>;
 
 /** Đám mây gạch chéo: chưa có mạng. */
@@ -44,7 +44,7 @@ export function TopBar({ me }: { me: Me }) {
     <header className="topbar">
       <div className="topbar-inner">
         <Link href="/" className="logo" aria-label={TEXT.brandHome}><Logo /><strong className="wide-only">{TEXT.brand}</strong></Link>
-        <nav aria-label={TEXT.mainNav}><NavLink href="/" icon={<Icon name="home" size={17} />} label={TEXT.home} /><NavLink href="/lo-trinh" icon={<Icon name="path" size={17} />} label={TEXT.path} tour="path" /><NavLink href="/xep-hang" icon={<Podium />} label={TEXT.rank} tour="rank" /><NavLink href="/robot" icon={<RobotHead />} label={TEXT.robot} tour="robot" /></nav>
+        <nav aria-label={TEXT.mainNav}><NavLink href="/" icon={<Icon name="home" size={17} />} label={TEXT.home} /><NavLink href="/lo-trinh" icon={<Icon name="path" size={17} />} label={TEXT.path} tour="path" /><NavLink href="/xep-hang" icon={<Podium />} label={TEXT.rank} tour="rank" /><NavLink href="/playground" icon={<RobotHead />} label={TEXT.playground} tour="playground" /></nav>
         <div className="topbar-end">
           <WaitingChip />
           <StreakChip />

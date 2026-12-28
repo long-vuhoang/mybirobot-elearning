@@ -44,15 +44,16 @@ export function App() {
       <Route path="/hoc/:id">{({ id }) => <Lesson key={id} id={id} level={level} />}</Route>
       <Route path="/hoc/:id/ket-qua">{({ id }) => <Result key={id} id={id} level={level} />}</Route>
       <Route path="/hoc/:id/xong">{({ id }) => <Finish key={id} id={id} level={level} />}</Route>
-      <Route path="/robot"><Suspense fallback={null}><RobotRoom /></Suspense></Route>
+      {/* Playground mở đầu bằng trang trí robot. Phần chơi chưa có nên giờ lần nào vào cũng là màn này. */}
+      <Route path="/playground"><Suspense fallback={null}><RobotRoom /></Suspense></Route>
       <Route path="/chao"><Suspense fallback={null}><Welcome me={me} onDone={() => navigate('/huong-dan', { replace: true })} /></Suspense></Route>
       <Route path="/dang-nhap"><Redirect to="/" replace /></Route>
       <Route>
         <TopBar me={me} />
         <Switch>
-          <Route path="/"><Home me={me} level={level} />{!me.seen.includes('tour') && <Tour voice={voice} onDone={() => markSeen('tour')} onDecorate={() => { markSeen('tour'); navigate('/robot'); }} />}</Route>
+          <Route path="/"><Home me={me} level={level} />{!me.seen.includes('tour') && <Tour voice={voice} onDone={() => markSeen('tour')} />}</Route>
           {/* Xem lại, từ mục Lời chào trong Tài khoản. */}
-          <Route path="/huong-dan"><Home me={me} level={level} /><Tour voice={voice} onDone={() => navigate('/', { replace: true })} onDecorate={() => navigate('/robot', { replace: true })} /></Route>
+          <Route path="/huong-dan"><Home me={me} level={level} /><Tour voice={voice} onDone={() => navigate('/', { replace: true })} /></Route>
           <Route path="/lo-trinh"><Path level={level} /></Route>
           <Route path="/xep-hang"><Rank me={me} /></Route>
           <Route path="/tai-khoan"><Account me={me} /></Route>

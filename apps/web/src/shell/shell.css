@@ -18,19 +18,15 @@
 .streak-chip[data-lit] svg { animation: earn .5s cubic-bezier(.3, 1.6, .5, 1); }
 /* Các mốc dưới đây là số đo với chuỗi ngày ba chữ số và tên lớp dài. Thêm mục vào thanh thì đo lại, xem tests/waiting.test.ts. */
 /* Bốn mục bên trái và nhóm bên phải không vừa máy tính bảng: bỏ tên web, tên lớp, chữ Tài khoản trước. */
-@media (max-width: 1010px) { .topbar .wide-only { display: none; } }
+@media (max-width: 1040px) { .topbar .wide-only { display: none; } }
 /* Dấu chờ mạng ít khi hiện, nên nhường chữ của nó trước khi phải bỏ tên web và tên lớp. */
-@media (max-width: 1160px) { .waiting-chip .wide-only { display: none; } }
-@media (max-width: 1060px) { .topbar-inner:has(.waiting-chip) .wide-only { display: none; } }
-@media (max-width: 780px) {
-  .topbar-inner { padding: 0 16px; }
-  .topbar nav { gap: 18px; }
-  .streak-chip { padding: 0 4px; }
-}
+@media (max-width: 1190px) { .waiting-chip .wide-only { display: none; } }
+@media (max-width: 1095px) { .topbar-inner:has(.waiting-chip) .wide-only { display: none; } }
 /* Bốn mục kèm chữ không vừa màn hẹp, nên chỉ còn biểu tượng. Tên mục vẫn có trong aria-label. */
-@media (max-width: 720px) {
-  .topbar-inner { gap: 10px; }
+@media (max-width: 810px) {
+  .topbar-inner { padding: 0 16px; gap: 10px; }
   .topbar nav { gap: 8px; }
+  .streak-chip { padding: 0 4px; }
   .waiting-chip { padding: 0; }
   .topbar nav span { display: none; }
   .topbar nav svg { width: 22px; height: 22px; }

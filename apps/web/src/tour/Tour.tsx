@@ -11,8 +11,8 @@ const SETTLE_MS = 250;
 type Step = (typeof TEXT.steps)[number];
 const find = (at: string): HTMLElement | null => [...document.querySelectorAll<HTMLElement>(`[data-tour="${at}"]`)].find((one) => one.getClientRects().length > 0) ?? null;
 
-interface TourProps { voice: Voice; /** Xem hết hoặc bấm Bỏ qua. */ onDone(): void; /** Xem hết rồi chọn đi trang trí robot. */ onDecorate(): void }
-export function Tour({ voice, onDone, onDecorate }: TourProps) {
+interface TourProps { voice: Voice; /** Xem hết hoặc bấm Bỏ qua. */ onDone(): void; }
+export function Tour({ voice, onDone }: TourProps) {
   const [steps, setSteps] = useState<Step[] | null>(null);
   // Trang chủ còn đang tải thì chờ. Trang báo lỗi thì không có gì để chỉ, nên cũng không hiện.
   useEffect(() => {
@@ -24,10 +24,10 @@ export function Tour({ voice, onDone, onDecorate }: TourProps) {
     look();
     return () => { clearTimeout(timer); watch.disconnect(); };
   }, [steps]);
-  return steps && <Guide steps={steps} voice={voice} onDone={onDone} onDecorate={onDecorate} />;
+  return steps && <Guide steps={steps} voice={voice} onDone={onDone} />;
 }
 
-function Guide({ steps, voice, onDone, onDecorate }: { steps: Step[] } & TourProps) {
+function Guide({ steps, voice, onDone }: { steps: Step[] } & TourProps) {
   const [at, setAt] = useState(0), [placing, setPlacing] = useState<Placing | null>(null), dialog = useRef<HTMLDialogElement>(null), note = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null), id = useId();
   const step = steps[at];
   // Hộp thoại của trình duyệt giữ con trỏ bàn phím ở trong và khóa phần phía sau.
@@ -67,7 +67,7 @@ function Guide({ steps, voice, onDone, onDecorate }: { steps: Step[] } & TourPro
           <Arrow />
           <strong id={`${id}-title`}>{TEXT.doneTitle(voice)}</strong>
           <p id={`${id}-text`} className="muted">{TEXT.doneText(voice)}</p>
-          <div className="tour-row"><Button kind="quiet" onClick={onDone}>{TEXT.start}</Button><Button ref={go} onClick={onDecorate}>{TEXT.decorate}</Button></div>
+          <div className="tour-row"><Button ref={go} onClick={onDone}>{TEXT.start}</Button></div>
         </div></div>
       )}
     </dialog>

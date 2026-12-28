@@ -9,7 +9,7 @@ const { open, checkQuiet } = withStage();
 const tool = (page: Page, name: string): Promise<void> => page.getByRole('tab', { name }).click(), robot = (page: Page, name: string): Promise<void> => button(page, name).click();
 const ready = (page: Page): Promise<void> => page.locator('.deco-hint').waitFor();
 async function workshop({ theme = 'dark' as 'dark' | 'light', ...options }: { theme?: 'dark' | 'light' } & BrowserContextOptions = {}): Promise<Page> {
-  const page = await open('/robot', 'hamy.8a', theme, options);
+  const page = await open('/playground', 'hamy.8a', theme, options);
   page.setDefaultTimeout(20_000);
   await ready(page);
   return page;
@@ -102,7 +102,7 @@ describe('robot của em', { concurrency: 3 }, () => {
     await button(page, 'Tóc xoăn').click();
     await button(page, 'Thoát').click();
     await page.getByRole('link', { name: 'Học tiếp' }).first().waitFor();
-    await page.getByRole('link', { name: 'Robot', exact: true }).click();
+    await page.getByRole('link', { name: 'Playground', exact: true }).click();
     await ready(page);
     await tool(page, 'Phụ kiện');
     assert.equal(await button(page, 'Tóc xoăn').getAttribute('aria-pressed'), 'true');
@@ -122,7 +122,7 @@ describe('robot của em', { concurrency: 3 }, () => {
   test('máy không có WebGL, và lúc tải robot bị hỏng: nói rõ, thử lại được', async () => {
     const page = await open('/tai-khoan', 'hamy.8a');
     await page.context().route('**/*.bin', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '' }));
-    await page.getByRole('link', { name: 'Robot', exact: true }).click();
+    await page.getByRole('link', { name: 'Playground', exact: true }).click();
     await page.getByText('Chưa tải được robot. Kiểm tra mạng rồi thử lại.').waitFor();
     await page.context().unroute('**/*.bin');
     await button(page, 'Thử lại').click();

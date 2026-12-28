@@ -8,7 +8,7 @@ export const TEXT = {
     { at: 'chapters', title: (_: Voice) => 'Các chương ở dưới này', text: () => 'Bấm một chương để xem bài bên trong.' },
     { at: 'path', title: (_: Voice) => 'Lộ trình', text: () => 'Xem cả con đường, mỗi ngôi sao là một bài.' },
     { at: 'rank', title: (_: Voice) => 'Xếp hạng', text: () => 'Học để có XP và đua cùng lớp.' },
-    { at: 'robot', title: (v: Voice) => `Robot của ${v.you}`, text: () => 'Tô màu, đội mũ, vẽ lên robot.' },
+    { at: 'playground', title: (_: Voice) => 'Playground', text: (v: Voice) => `Học xong thì vào đây chơi với robot của ${v.you}.` },
     { at: 'streak', title: (_: Voice) => 'Chuỗi ngày', text: () => 'Học mỗi ngày thì ngọn lửa sáng.' },
     { at: 'account', title: (_: Voice) => 'Tài khoản', text: () => 'Đổi cỡ chữ, âm thanh, mật khẩu.' },
   ],
@@ -17,7 +17,6 @@ export const TEXT = {
   understood: 'Đã hiểu',
   skip: 'Bỏ qua',
   doneTitle: (v: Voice) => `${v.You} rành đường rồi!`,
-  doneText: (v: Voice) => `Giờ mình trang trí robot của ${v.you} nhé?`,
-  decorate: 'Trang trí robot',
-  start: 'Để sau',
+  doneText: (v: Voice) => `Bài đầu tiên đang chờ ${v.you}.`,
+  start: 'Vào học',
 } as const;

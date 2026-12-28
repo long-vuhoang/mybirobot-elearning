@@ -532,5 +532,7 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Mô hình robot cho phần trang trí | Đóng gói sẵn từ SDK thành hai tệp nhị phân, 0,5 MB và 1 MB | Không phải tải bộ mô phỏng chỉ để ngắm robot. Có kiểm thử báo khi SDK đổi mô hình |
 | `web/lab3d` có dùng chung phần vẽ mới không | Không, giữ nguyên | Phòng thực hành vẽ theo bộ mô phỏng, phần trang trí vẽ theo động tác mẫu. Tách ra thì phòng thực hành không bị ảnh hưởng |
 | Biểu tượng trong màn Robot của em | Hình vẽ riêng thay cho emoji ở bản mẫu | Emoji mỗi máy một kiểu |
-| Thanh trên ở điện thoại | Bỏ logo từ 480 px trở xuống. Dưới 375 px bỏ thêm nút đổi nền | Thêm mục Robot thì không đủ chỗ. Trang chủ dẫn về cùng chỗ với logo, đổi nền vẫn có trong Tài khoản |
+| Đường vào phần trang trí robot | Chỉ ở Playground, hiện khi vào lần đầu. Phần học và cuối phần hướng dẫn không mời trang trí | Chủ dự án chọn ngày 2026-12-29: vừa trang trí robot xong mà vào bài lý thuyết thì học sinh dễ hụt hẫng |
+| Mục Playground khi chưa có phần chơi | Mở thẳng màn trang trí robot, lần nào cũng vậy | Đã có thứ để chơi ngay. P3 làm màn chọn robot thì chỉ lần đầu mới qua màn này |
+| Thanh trên ở điện thoại | Bỏ logo từ 480 px trở xuống. Dưới 375 px bỏ thêm nút đổi nền | Thêm mục Playground thì không đủ chỗ. Trang chủ dẫn về cùng chỗ với logo, đổi nền vẫn có trong Tài khoản |
 | Thoát khi chưa lưu | Tự lưu rồi thoát. Mất mạng thì ở lại và báo, bấm lần nữa mới bỏ | Không để học sinh mất công trang trí |
