@@ -487,3 +487,10 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Sau màn điểm chương | Về thẳng Lộ trình, không qua màn XP | Ôn chương chưa có XP. Màn đó sẽ nói "đã có XP cho bài này", là sai |
 | Ôn lại kém hơn lần trước | Ghi cả hai số: lần này và lần tốt nhất | Chỉ hiện lần tốt nhất thì học sinh tưởng bài vừa làm bị mất |
 | Nút "Ôn lần nữa để nâng điểm" | Đổi thành "Ôn chương lần nữa" khi đã đúng cả 8 câu, và với lớp 5 | Phần ôn đã trọn điểm thì ôn nữa không nâng được. Lớp 5 không thấy chữ điểm |
+
+## Kiểm định policy
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Đáp án câu "Policy này yếu nhất ở điểm nào?" | Chỉ nằm ở máy chủ | Chủ dự án chốt ngày 2026-12-29. Câu này tính sao |
+| Gói `walk-default` | Đo lại bằng `tools/verify-policy.ts`, `verify.json` giữ nguyên từng số | Hình cũ chép lưới robot bị thủng ở đùi, gối và cổ chân |

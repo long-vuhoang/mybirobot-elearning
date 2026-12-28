@@ -2,9 +2,7 @@
 
 Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Đang chờ gộp:** nhánh `viec/o2-on-chuong-web`, hai màn ôn chương trên web. Phạm vi đã duyệt, mã đã xong, chờ chủ dự án thử rồi mới gộp vào `dev`.
-
-**Việc tiếp theo sau khi gộp O2: màn Kiểm định** của giai đoạn 5. Việc này phải xin duyệt ảnh trước, và trả lời câu về đáp án ở mục "Đang chờ chủ dự án".
+**Việc tiếp theo: chủ dự án duyệt ảnh màn Kiểm định** ở `test-results/kiem-dinh` (dựng lại bằng `node test-results/kiem-dinh/chup.ts`, thư mục này không vào Git), cách tính ngưỡng ngã, và phạm vi ticket K1. Nhánh `viec/kiem-dinh-thiet-ke` chỉ có gói policy vẽ lại bằng lưới robot đã vá, chờ gộp.
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -25,7 +23,7 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 | 3. Thực hành 3D, phần 2 | Xong, đã duyệt ảnh. Ghép khối cho robot hai chân (1.2, 1.3, 1.4, 1.5, 2.1, 2.4, 2.5) |
 | 3. Thực hành 3D, phần 3 | Xong, đã duyệt ảnh. Robot tay (T1 tới T5), thanh trượt làm khó robot (1.6, 2.7), tải trước robot. Còn thiếu đo trên máy thật |
 | 4. Máy chủ và chấm lại | Xong mã, đã duyệt. Đủ sáu tiêu chí trên máy này. Chưa triển khai lên máy chủ thật |
-| 5. Ôn chương, kiểm định, giáo viên | Ôn chương: máy chủ (O1) đã gộp, web (O2) xong mã và chờ duyệt. Kiểm định và phần giáo viên chưa làm |
+| 5. Ôn chương, kiểm định, giáo viên | Ôn chương: máy chủ (O1) đã gộp, web (O2) đã gộp. Kiểm định: ảnh chờ duyệt. Phần giáo viên chưa làm |
 | 6 | Chưa làm |
 | Nội dung | 69 trên 74 bài. Chưa có người chuyên môn duyệt |
 
@@ -110,7 +108,9 @@ Lỗi tìm thấy khi review mã, phải xử lý trong lúc dựng máy chủ:
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
 | O1 | Máy chủ chọn 8 câu, xáo lựa chọn, chấm từng câu, tính điểm chương | `contracts`, `api`, `rules` | Xong, đã duyệt |
-| O2 | Hai màn trên web: làm 8 câu, và điểm chương. Bản dùng thử có dữ liệu giả | `web/player`, `web/data`, `web/screens/lesson`, `api`, `rules` | Xong mã, chờ duyệt |
+| O2 | Hai màn trên web: làm 8 câu, và điểm chương. Bản dùng thử có dữ liệu giả | `web/player`, `web/data`, `web/screens/lesson`, `api`, `rules` | Xong, đã duyệt |
+| K1 | Máy chủ chấm bài kiểm định: giấu đáp án khỏi tệp gửi xuống trình duyệt, tính sao 1 và 2, giữ phần kết luận chờ giáo viên | `contracts`, `api`, `rules` | Chờ duyệt phạm vi |
+| K2 | Màn Kiểm định trên web: bảng, xem lại, ba câu hỏi, kết quả | `web/lab3d`, `web/data`, `web/screens/lesson`, `api`, `rules` | Sau K1 |
 
 - Câu ôn ở bản dùng thử mượn từ bài lý thuyết, không phải câu thật. Muốn thử câu thật thì chạy `npm run review:server`, xem [README.md](README.md).
 - **Bản phát hành không còn trống nữa.** Đã có màn ôn chương nên những chương đủ nội dung sẽ hiện ra: 4 chương lớp 5, 3 chương THCS, 3 chương THPT. Nội dung các chương đó chưa có người chuyên môn duyệt, nên chưa triển khai cho học sinh thật.
@@ -128,7 +128,6 @@ Phần còn lại của giai đoạn 5 và giai đoạn 6 theo `docs/09`.
 - [ ] Bài chuyển sang `failed` chỉ có một dòng log có `gaveUp`. Cần cách báo người vận hành, và lệnh cho chấm lại những bài đó.
 - [ ] Vài luật nằm ở cả web và máy chủ: chuỗi ngày, xếp hạng, xét đúng sai một câu, loại bài đã có màn. Đã so 2.916 lần bằng thao tác ngẫu nhiên và trùng khớp, nhưng nên đưa vào một gói chung để sau này không lệch. Cần duyệt gói đó, `web/data` và `web/player`.
 - [ ] Nộp bài thực hành khi đã đăng xuất ở tab khác: web nhắc "Kiểm tra mạng", nên nói rõ là đã đăng xuất. Bài làm không mất. Sửa ở `web/lab2d` và `web/lab3d`.
-- [ ] `policies/walk-default/shapes.json` còn chép lưới robot chân cũ, bị thủng. Chạy lại `verify-policy.ts` trước khi dựng màn Kiểm định ở giai đoạn 5.
 - [ ] Quay hình động cho 71 bài còn lại: `apps/web/tests/demos.ts`. Nên chờ giao diện bài học ổn định.
 - [ ] `check:scope` bỏ qua chính `approvals.json`, nên một nhánh tự thêm phê duyệt mà không bị báo. Sửa ở `tools/modules.ts`, cần duyệt `rules`.
 - [ ] Khung phòng 2D và 3D có phần CSS giống nhau, và màu robot nằm ở `web/lab3d/palette.ts`. Nên đưa vào `ui`, cần duyệt `ui`.
@@ -176,7 +175,6 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 - **Cài thư viện cho WebKit** để kiểm trên Safari: `sudo npx playwright-core install-deps webkit`.
 - Người có chuyên môn đọc lại bài học: `npm run content:print`, và mô tả của 74 bài trong `content/course.<cấp>.json`.
 - Ba việc còn lại trong [SDK-CHANGES.md](SDK-CHANGES.md).
-- Đáp án câu "Policy này yếu nhất ở điểm nào?" đang nằm trong tệp gửi xuống trình duyệt. Muốn giấu thì phải đổi `contracts`, quyết trước giai đoạn 5.
 - Các màn chưa có thiết kế ở cuối `docs/05`.
 - Đưa kho lên GitHub, để CI chạy và `/code-review` tự đọc [REVIEW.md](REVIEW.md).
 
