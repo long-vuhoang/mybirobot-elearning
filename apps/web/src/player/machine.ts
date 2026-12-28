@@ -15,7 +15,7 @@ export interface PlayerState {
 export type PlayerAction =
   | { type: 'pick'; choice: number }
   | { type: 'drag'; value: number }
-  | { type: 'check' | 'hint' | 'retry' | 'next' };
+  | { type: 'check' | 'hint' | 'retry' | 'next' | 'skip' };
 
 export interface Feedback { tone: 'ok' | 'retry' | 'hint'; title: 'correct' | 'guessWrong' | 'wrong' | 'hint'; text: string; button: 'next' | 'finish' | 'retry' }
 
@@ -63,6 +63,9 @@ export function reduce(steps: Step[], state: PlayerState, action: PlayerAction):
       return { ...state, status: 'idle', choice: null, moved: false };
     case 'next':
       return canAdvance(step, state) && state.index < steps.length - 1 ? openStep(steps, state.index + 1) : state;
+    // Bỏ qua câu chưa biết. Không có lượt trả lời nào được ghi nên không có XP.
+    case 'skip':
+      return state.status === 'idle' && state.index < steps.length - 1 ? openStep(steps, state.index + 1) : state;
   }
 }
 

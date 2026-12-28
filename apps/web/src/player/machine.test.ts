@@ -64,6 +64,11 @@ test('sang bước mới thì xóa lựa chọn, gợi ý và đặt lại hình
   const state = play(thcs, 0, hint, retry, pick(1), check, next);
   assert.deepEqual(state, { index: 1, status: 'idle', choice: null, value: 10, moved: false, usedHint: false });
 });
+test('bỏ qua câu chưa biết: sang câu sau dù chưa trả lời, chỉ khi không có dải phản hồi, câu cuối thì đứng yên', () => {
+  const skip: PlayerAction = { type: 'skip' };
+  assert.deepEqual(play(thcs, 1, pick(0), hint, retry, skip), openStep(thcs, 2));
+  for (const state of [play(thcs, 1, pick(0), check), play(thcs, 1, hint), play(thcs, 4)]) assert.equal(reduce(thcs, state, skip), state);
+});
 test('bước lưu dở nằm ngoài bài thì đưa về trong khoảng', () => assert.deepEqual([openStep(thcs, 99).index, openStep(thcs, -1).index], [4, 0]));
 
 test('mỗi bài mẫu giải được từ đầu tới cuối bằng đáp án của nó', () => {

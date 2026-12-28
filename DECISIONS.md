@@ -292,8 +292,18 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 |---|---|---|
 | Số nào | XP kiếm được từ lúc mở bài, bắt đầu từ 0 | Học sinh thấy ngay câu vừa rồi được bao nhiêu |
 | Lúc chưa có XP | Không hiện gì | Màn học không có gì thừa. Học lại mà không hơn lần trước thì cũng không hiện số 0 |
-| Chỗ đặt | Góc phải khung bài, ngang nút giấy nháp | Ở mọi cỡ màn đã thử đều không đè lên câu hỏi |
+| Chỗ đặt | Góc phải khung bài, bên trái bóng đèn gợi ý | Ở mọi cỡ màn đã thử đều không đè lên câu hỏi |
 | Nhịp | Chờ hai nốt chuông xong rồi tăng 1 mỗi 0,07 giây, câu 15 XP mất khoảng 1 giây | Đếm ngay thì tiếng domino lẫn vào chuông |
 | Tiếng domino | Bốn độ cao xoay vòng, nhỏ hơn tiếng chuông | Mọi quân kêu y hệt thì nghe như máy đếm |
 | Bớt chuyển động | Hiện ngay số cuối, một tiếng domino | Cùng luật với các hiệu ứng khác |
 | Phòng thực hành | Chưa có số nhảy | XP ở đó chỉ có khi nộp bài, lúc đã sang màn Kết quả. Để T5 |
+
+## F7: bóng đèn gợi ý, Em chưa biết là bỏ qua
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Xem gợi ý | Vẫn còn một nửa XP như trước | Chủ dự án chỉ đổi chỗ bấm |
+| Lúc nào bấm được | Khi chưa trả lời. Đã đúng hoặc đang sai thì đèn mờ đi | Lúc đó dải phản hồi đã nói cùng nội dung |
+| Em chưa biết | Sang câu sau ngay, không hiện đáp án. Câu cuối thì xong bài | Chủ dự án bảo bỏ qua |
+| Tiếng | Bỏ qua thì có tiếng búng tay, gợi ý thì không | Búng tay là tiếng của việc sang câu |
+| Bỏ qua cả bài | Bài vẫn tính là xong và mở bài sau, 0 XP | Làm theo đúng yêu cầu, đang hỏi lại chủ dự án |

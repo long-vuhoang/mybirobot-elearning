@@ -4,6 +4,7 @@ import { Button, Choice, FeedbackBar, Icon, IconButton, StepDots, type Verdict }
 import type { Voice } from '../lang/index.ts';
 import { drawsOptions, noteFor, StepWidget } from '../widgets/index.ts';
 import { answerOf, canAdvance, canCheck, feedbackOf, isCorrect, openStep, reduce, type PlayerAction, type PlayerState } from './machine.ts';
+import { HintButton } from './HintButton.tsx';
 import { ScratchPad } from './ScratchPad.tsx';
 import { TEXT } from './text.ts';
 import './player.css';
@@ -22,7 +23,7 @@ export interface PlayerProps {
   /** Vừa chọn một đáp án, chưa kiểm tra. */
   onPick?(): void;
   onAttempt(attempt: StepAttempt): void;
-  /** Vừa bấm Tiếp tục để sang bước index. Gọi ngay lúc bấm, trước khi câu mới hiện ra. */
+  /** Vừa bấm Tiếp tục hoặc bỏ qua để sang bước index. Gọi ngay lúc bấm, trước khi câu mới hiện ra. */
   onStep(index: number): void;
   onFinish(): void;
 }
@@ -46,13 +47,16 @@ export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onAtt
   useEffect(() => () => clearTimeout(turning.current), []);
   useEffect(() => { if (state.status !== 'idle') action.current?.focus({ preventScroll: true }); }, [state.status]);
 
-  const next = (): void => {
-    if (leaving) return;
+  const go = (type: 'next' | 'skip'): void => {
+    // Hai cú bấm dồn một nhịp thì leaving chưa kịp đổi, nên khóa bằng chính bộ hẹn giờ.
+    if (turning.current) return;
     setLeaving(true);
     onStep(state.index + 1);
-    turning.current = setTimeout(() => { dispatch({ type: 'next' }); setLeaving(false); }, LEAVE_MS);
+    turning.current = setTimeout(() => { turning.current = undefined; dispatch({ type }); setLeaving(false); }, LEAVE_MS);
   };
+  const skip = (): void => { if (state.index === steps.length - 1) onFinish(); else go('skip'); };
   const pick = (choice: number): void => {
+    if (leaving) return;
     const action = { type: 'pick', choice } as const;
     // Đã đúng, hoặc câu trả lời bằng cách kéo, thì bấm vào lựa chọn không có tác dụng gì.
     if (reduce(steps, state, action) !== state) onPick?.();
@@ -60,7 +64,8 @@ export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onAtt
   };
   const check = (): void => {
     const answer = answerOf(step, state);
-    if (answer === null) return;
+    // Vừa bỏ qua thì câu cũ còn trên màn một thoáng, không nhận trả lời nữa.
+    if (answer === null || leaving) return;
     const correct = isCorrect(step, answer);
     onAttempt({ stepId: step.id, answer, correct, usedHint: state.usedHint, at: new Date().toISOString() });
     dispatch({ type: 'check' });
@@ -76,6 +81,7 @@ export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onAtt
       <div className="player-frame">
         {pad && <ScratchPad key={state.index} />}
         <IconButton className="pad-button" label={pad ? TEXT.closePad : TEXT.openPad} aria-pressed={pad} onClick={() => setPad(!pad)}><Icon name="pen" /></IconButton>
+        <HintButton lit={state.status === 'hint'} disabled={state.status !== 'idle' || leaving} onClick={() => dispatch({ type: 'hint' })} />
         <main ref={scroller} className="player-scroll">
           <div key={state.index} className="player-step scalable" data-options={step.options ? '' : undefined} data-slides={state.index !== first || undefined} data-leaving={leaving || undefined}>
             <div><h1 ref={title} tabIndex={-1}>{step.title}</h1><p className="muted">{step.guess ? TEXT.guessNote : noteFor(step)}</p></div>
@@ -92,12 +98,12 @@ export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onAtt
           {feedback ? (
             <FeedbackBar tone={feedback.tone} title={TEXT.feedback[feedback.title]} text={feedback.text}>
               {feedback.button === 'retry' && <Button ref={action} kind="quiet" onClick={() => dispatch({ type: 'retry' })}>{TEXT.retry}</Button>}
-              {feedback.button === 'next' && <Button ref={action} onClick={next}>{TEXT.next}</Button>}
+              {feedback.button === 'next' && <Button ref={action} onClick={() => go('next')}>{TEXT.next}</Button>}
               {feedback.button === 'finish' && <Button ref={action} onClick={onFinish}>{TEXT.finish}</Button>}
             </FeedbackBar>
           ) : (
             <div className="player-actions">
-              <Button kind="quiet" onClick={() => dispatch({ type: 'hint' })}>{TEXT.dontKnow(voice)}</Button>
+              <Button kind="quiet" onClick={skip}>{TEXT.dontKnow(voice)}</Button>
               <Button className="check" disabled={!canCheck(step, state)} onClick={check}>{TEXT.check}</Button>
             </div>
           )}

@@ -3,6 +3,7 @@ import { COMMON, type Voice } from '../lang/index.ts';
 export const TEXT = {
   ...COMMON,
   dontKnow: (v: Voice) => `${v.Me} chưa biết`,
+  showHint: 'Xem gợi ý',
   check: 'Kiểm tra',
   next: 'Tiếp tục',
   finish: 'Hoàn thành bài',

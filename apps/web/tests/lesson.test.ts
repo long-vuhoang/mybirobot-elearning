@@ -97,6 +97,29 @@ test('sai thì được thử lại, thoát ra vào lại đúng bước đang d
   await page.context().close();
 });
 
+test('bóng đèn mở gợi ý; Em chưa biết thì sang câu sau, không có XP, câu cuối thì xong bài', async () => {
+  const page = await open('/hoc/thcs.c2.b2', 'hamy.8a'), steps = stepsOf('thcs.c2.b2'), bulb = button(page, 'Xem gợi ý'), skip = button(page, 'Em chưa biết');
+  await bulb.click();
+  await page.getByText('Gợi ý', { exact: true }).waitFor();
+  assert.equal(await skip.count(), 0, 'đang xem gợi ý thì đáy khung là dải gợi ý');
+  await button(page, 'Thử lại').click();
+  // Bấm liền tay ngay trong trang: vẫn chỉ bỏ qua một câu.
+  await skip.evaluate((el: HTMLButtonElement) => { el.click(); el.click(); });
+  await page.getByRole('heading', { name: steps[3]!.title }).waitFor();
+  await arrived(page);
+  await button(page, '4 N·m').click(); await button(page, 'Kiểm tra').click();
+  assert.equal(await bulb.isDisabled(), true, 'đã đúng thì không còn gợi ý');
+  await page.locator('.xp-count:not([data-counting])', { hasText: '10' }).waitFor();
+  await button(page, 'Tiếp tục').click();
+  await page.getByRole('heading', { name: steps[4]!.title }).waitFor();
+  await arrived(page);
+  await skip.click();
+  await page.waitForURL('**/lo-trinh');
+  const { xp, attempts } = await page.evaluate(() => JSON.parse(localStorage.getItem('mybirobot.ban-duyet')!).learned['hamy.8a']);
+  assert.deepEqual([Object.values(xp), attempts['thcs.c2.b2'].map(({ stepId }: { stepId: string }) => stepId)], [[10], [steps[3]!.id]], 'chỉ câu trả lời đúng có XP, câu bỏ qua không ghi lượt nào');
+  await page.context().close();
+});
+
 /** Những phần của bài nằm dưới số XP ở góc màn. */
 const underXp = (page: Page): Promise<string[]> => page.evaluate(() => {
   const xp = document.querySelector('.xp-count')?.getBoundingClientRect();
@@ -155,8 +178,8 @@ test('trả lời đúng thì có tiếng và chuỗi ngày học dài thêm, xo
   assert.deepEqual(await heard(), ['chuông'], 'đúng: chỉ có chuông');
   await button(page, 'Tiếp tục').click();
   assert.deepEqual(await heard(), ['búng'], 'Tiếp tục: tiếng búng tay');
-  await button(page, 'Em chưa biết').click();
-  assert.deepEqual(await heard(), [], 'Em chưa biết: không có tiếng');
+  await button(page, 'Xem gợi ý').click();
+  assert.deepEqual(await heard(), [], 'gợi ý: không có tiếng');
   await button(page, 'Thử lại').click();
   await button(page, '4 N·m').click();
   assert.deepEqual(await heard(), ['tạch'], 'chọn đáp án: một tiếng tạch');
@@ -246,7 +269,7 @@ test('đúng thì viền xanh bao quanh bài, sai và xin gợi ý thì không; 
   assert.notEqual((await look(check)).back, before.back);
   await check.click(); await settled();
   assert.equal((await look(frame)).border, plain.border, 'sai thì khung giữ nguyên');
-  await button(page, 'Thử lại').click(); await hint.click(); await settled();
+  await button(page, 'Thử lại').click(); await button(page, 'Xem gợi ý').click(); await settled();
   assert.equal((await look(frame)).border, plain.border);
   await button(page, 'Thử lại').click();
   await page.getByRole('slider').fill('25'); await check.click(); await settled();
