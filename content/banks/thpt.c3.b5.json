@@ -206,21 +206,21 @@
   },
   {
    "id": "q11",
-   "title": "Con lắc trong bài dùng 48 mức góc, 41 mức tốc độ, 5 mức mô-men. Bảng Q có bao nhiêu ô?",
+   "title": "Con lắc trong bài dùng mạng nơ-ron thay cho bảng Q. Mạng nhận vào góc và tốc độ, rồi cho ra gì?",
    "widget": {
     "type": "none"
    },
    "options": [
-    "94",
-    "1.968",
-    "9.840"
+    "Tổng số ván đã tập",
+    "Giá trị Q của từng mức mô-men",
+    "Góc của con lắc ở bước sau"
    ],
    "answer": {
-    "choice": 2
+    "choice": 1
    },
    "feedback": {
-    "correct": "48 × 41 × 5 = 9.840 ô, máy tính cập nhật rất nhanh.",
-    "wrong": "48 × 41 × 5 = 9.840 ô, máy tính cập nhật rất nhanh."
+    "correct": "Có giá trị của cả năm mức mô-men thì chọn mức lớn nhất, giống như đọc một hàng của bảng Q.",
+    "wrong": "Mạng thay cho bảng Q, nên cho ra đúng thứ mà một hàng của bảng chứa: giá trị của từng hành động."
    },
    "lessonId": "thpt.c3.b3"
   },

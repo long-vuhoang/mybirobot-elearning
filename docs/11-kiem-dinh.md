@@ -172,7 +172,7 @@ Mỗi lỗi phải có: cách làm lại, điều thấy được, điều đún
 
 Tính tới 2026-12-28, những phần này đã vào `dev` nhưng chưa có ai ngoài người làm kiểm:
 
-1. **Phòng 3D:** toàn bộ. Nhất là năm bài khối chưa ai làm trọn trên trình duyệt: `lop5.c1.b3`, `lop5.c4.b3`, `lop5.c4.b4`, `thcs.c1.b3`, `thcs.c3.b3`.
+1. **Phòng 3D:** toàn bộ. Mọi bài khối đã có kiểm thử làm trọn tới ba sao ở `apps/web/tests/lab3d-lessons.test.ts`.
 2. **Máy chấm** sau khi đổi kênh nói chuyện với code học sinh: `apps/grader/src/channel.ts`.
-3. **Phòng 2D** bản bảng Q: chỉ cần kiểm nhanh, vì sắp được làm lại bằng mạng nơ-ron.
+3. **Phòng 2D** bằng mạng nơ-ron: thuật toán ở `packages/lab2d`, màn ở `apps/web/src/lab2d`, bài mới `thpt.c4.b4`.
 4. **Mất mạng và mạng chậm** ở mọi màn: mới thử trường hợp không tải được robot.

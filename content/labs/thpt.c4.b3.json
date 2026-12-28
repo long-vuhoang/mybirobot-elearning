@@ -17,7 +17,12 @@
   3
  ],
  "start": {
-  "code": "function reward({ angle, speed, torque }) {\n  // mỗi số hạng nằm trong khoảng 0 đến 1\n  const height = ((1 + Math.cos(angle)) / 2) ** 2;\n  const spin = (speed / 8) ** 2;\n  const effort = (torque / 2) ** 2;\n\n  return 1.0 * height\n       + 0.4 * spin\n       - 0.1 * effort;\n}"
+  "code": "function reward({ angle, speed, torque }) {\n  // mỗi số hạng nằm trong khoảng 0 đến 1\n  const height = ((1 + Math.cos(angle)) / 2) ** 2;\n  const spin = (speed / 8) ** 2;\n  const effort = (torque / 2) ** 2;\n\n  return 1.0 * height\n       + 0.4 * spin\n       - 0.1 * effort;\n}",
+  "network": {
+   "hidden": 48,
+   "learningRate": 0.005,
+   "games": 150
+  }
  },
  "stars": [
   [

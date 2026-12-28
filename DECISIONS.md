@@ -59,13 +59,12 @@ Còn lại của giai đoạn 1: chưa thử trên máy tính bảng thật, Fir
 | Bản phát hành | Ẩn thêm chương có loại bài chưa dựng màn | Nếu không, học sinh sẽ gặp màn trống. Danh sách ở `BUILT_KINDS` trong `apps/web/src/data/course.ts` |
 | Nút "Bỏ qua để học bài sau" | Chỉ ở bản duyệt | Để người duyệt đi hết lộ trình khi phòng thực hành chưa dựng |
 
-Sáu bài chưa có nội dung vì cần công cụ chưa có:
+Năm bài chưa có nội dung vì cần công cụ chưa có:
 
 | Bài | Cần |
 |---|---|
 | Giữ thăng bằng cây gậy, Tự tay giữ con lắc | Chế độ điều khiển bằng tay, và một luật sao mới, ví dụ giữ được bao nhiêu giây |
 | Viết PD cho con lắc | Chế độ `pd` với con lắc thả gần đỉnh |
-| Con lắc trên xe | Môi trường `cartpole` |
 | Bác sĩ robot, Đồ án: thế giới lạ | Bài 2.8 và 3.8 của SDK mới ở mức ý tưởng, ghi ở `SDK-CHANGES.md` |
 
 ## Tách module và bàn giao
@@ -173,3 +172,18 @@ Chỗ khác ảnh mẫu:
 | Tải trước | Nạp cả robot, không chỉ tải tệp, khi bài sau là bài 3D và máy rảnh. Rời bài 5 phút mà không vào phòng 3D thì giải phóng | Nạp MuJoCo cũng mất thời gian, không riêng việc tải |
 
 Sửa một lỗi có từ phần 1: bấm Dừng ngay sau Chạy, lúc cảnh còn đang dựng, thì lệnh dừng bị bỏ qua và robot chạy hết chương trình.
+
+## Phòng 2D bằng mạng nơ-ron
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Tốc độ học của DQN | Giảm dần về 0, khác `dqn.py` và khác bản thiết kế | Không giảm thì mô-men trung bình lúc cuối là chuyện may rủi, kéo theo sao thứ ba |
+| Phần thưởng của xe đẩy | Nhân 0,02 sau khi chuẩn hóa | Thử 8 seed: từ 392 tới 500 bước thành gần 500 ở mọi seed |
+| Sao 1, sao 2 của xe đẩy | Trung bình của cả ba seed | Thiết kế chỉ ghi "trung bình". Sao 3 mới xét seed kém nhất |
+| Hàm của xe đẩy | Gọi sau mỗi bước, với trạng thái mới | Giống Gymnasium: phần thưởng tính sau khi xe đã di chuyển |
+| Ván đủ 500 bước | Vẫn cộng giá trị ước lượng của phần sau | Hết giờ không phải là đổ. Coi như đổ thì mạng học sai |
+| Vùng "Đích" | Một dòng chữ xanh trên hình, không vẽ vào hình | Hình phải giống hệt Gymnasium |
+| Ba núm chỉnh | Thanh trượt đi qua các mức cho sẵn, dùng thanh trượt của `ui` | Không phải thêm thành phần mới |
+| Đường sai số | Không ghi số trên trục | Độ lớn tùy hàm phần thưởng, so hai hàm bằng con số này là sai |
+| Trạng thái mở bài xe đẩy | 4 nơ-ron, 50 ván | Gậy đổ sau khoảng 10 bước ở cả ba seed, có chỗ để cải thiện |
+| Câu ôn `q11` chương 3 THPT | Đổi từ đếm số ô bảng Q sang hỏi đầu ra của mạng | Con lắc trong bài không còn dùng bảng |

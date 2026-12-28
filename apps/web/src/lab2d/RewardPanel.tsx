@@ -2,6 +2,7 @@ import { CARDS } from 'lab2d';
 import { Slider } from 'ui';
 import type { Lab2dPayload } from './reward.ts';
 import { TEXT } from './text.ts';
+import type { Env } from './training.ts';
 
 const CARD_LOOK: Record<string, { hue: number; icon: string }> = {
   spin: { hue: 3, icon: 'M38 16a16 16 0 1 0 2 12M40 8v9h-9' },
@@ -11,7 +12,7 @@ const CARD_LOOK: Record<string, { hue: number; icon: string }> = {
 const WEIGHTS = [{ key: 'up', min: 0, hue: 2 }, { key: 'spin', min: -1, hue: 3 }, { key: 'force', min: 0, hue: 5 }] as const;
 
 /** Ba cách đặt phần thưởng: thẻ cho lớp 5, thanh trượt cho THCS, code cho THPT. */
-export function RewardPanel({ payload, onChange }: { payload: Lab2dPayload; onChange(payload: Lab2dPayload): void }) {
+export function RewardPanel({ env, payload, onChange }: { env: Env; payload: Lab2dPayload; onChange(payload: Lab2dPayload): void }) {
   if (payload.mode === 'cards') return (
     <div className="lab-cards">
       {CARDS.map(({ id, label }) => (
@@ -38,7 +39,7 @@ export function RewardPanel({ payload, onChange }: { payload: Lab2dPayload; onCh
   return (
     <div className="lab-code">
       <textarea value={payload.code} onChange={(event) => onChange({ ...payload, code: event.target.value })} aria-label={TEXT.code} rows={11} wrap="off" spellCheck={false} autoCapitalize="off" autoComplete="off" />
-      <span className="muted small">{TEXT.codeUnits}</span>
+      <span className="muted small">{TEXT.codeUnits[env]}</span>
     </div>
   );
 }

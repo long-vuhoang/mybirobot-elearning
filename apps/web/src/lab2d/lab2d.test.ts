@@ -2,46 +2,25 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { Lab2dLesson } from 'contracts';
-import { CARDS, starsOf, train, weightedReward, type Weights } from 'lab2d';
 import { VOICES } from '../lang/index.ts';
 import { remarkOn, resultOf } from './remark.ts';
-import { type Problem, problemOf, rewardOf, RewardProblem, startPayload } from './reward.ts';
+import { cartRewardOf, pendulumRewardOf, type Problem, problemOf, RewardProblem, startPayload } from './reward.ts';
 import { grade } from './stars.ts';
-import { type Outcome, training } from './training.ts';
+import { training } from './training.ts';
 
 const lessonOf = (id: string): Lab2dLesson => JSON.parse(readFileSync(new URL(`../../../../content/labs/${id}.json`, import.meta.url), 'utf8')) as Lab2dLesson;
-const KID = lessonOf('lop5.c5.b3'), THCS = lessonOf('thcs.c5.b2'), THPT = lessonOf('thpt.c4.b3');
-function runAll(reward: ReturnType<typeof rewardOf>, seeds: number[]): { steps: number; outcome: Outcome } {
-  const run = training(reward, seeds);
-  for (let steps = 0; ; steps++) { const step = run.next(); if (step.done) return { steps, outcome: step.value }; }
-}
-const weights = ([up, spin, force]: readonly [number, number, number]) => rewardOf({ kind: 'lab2d', mode: 'sliders', weights: { up, spin, force } });
-const code = (body: string) => rewardOf({ kind: 'lab2d', mode: 'code', code: body });
+const KID = lessonOf('lop5.c5.b3'), THCS = lessonOf('thcs.c5.b2'), THPT = lessonOf('thpt.c4.b3'), CART = lessonOf('thpt.c4.b4');
+const code = (body: string) => pendulumRewardOf({ kind: 'lab2d', mode: 'code', code: body });
 const problemIn = (run: () => unknown): Problem => { try { run(); } catch (error) { assert.ok(error instanceof RewardProblem); return error.problem; } return assert.fail('phải báo lỗi'); };
 
-test('huấn luyện theo khối ra đúng kết quả của lab2d, từng số một', () => {
-  for (const w of [{ up: 1, spin: 0, force: 0 }, { up: 1, spin: 0.2, force: 0.1 }, { up: 0.2, spin: 0.6, force: 0 }] satisfies Weights[]) {
-    const { steps, outcome } = runAll(weightedReward(w), [1]), expected = train(weightedReward(w), 1);
-    assert.equal(steps, 30);
-    assert.deepEqual(outcome.results, [{ wins: expected.wins, meanTorque: expected.meanTorque }]);
-    assert.deepEqual(outcome.trials, expected.trials);
-  }
-});
+const cart = (steps: number[]) => steps.map((n) => ({ env: 'cartpole' as const, steps: n })), pendulum = (wins: number, meanTorque: number) => ({ env: 'pendulum' as const, wins, meanTorque });
 
-test('ba bài mẫu ra đúng bảng kết quả chuẩn ở docs/07', () => {
-  const kid = CARDS.map(({ id }) => grade(KID, runAll(rewardOf({ kind: 'lab2d', mode: 'cards', card: id }), KID.seeds).outcome));
-  assert.deepEqual(kid.map(({ stars, measured }) => [stars, measured.wins]), [[0, 0], [0, 0], [3, 10]]);
-  const thcs = ([[0.2, 0.6, 0], [1, 0, 0], [1, 0.2, 0.1]] as const).map((w) => grade(THCS, runAll(weights(w), THCS.seeds).outcome));
-  assert.deepEqual(thcs.map(({ stars, measured }) => [stars, measured.wins]), [[0, 0], [2, 10], [3, 8]]);
-  assert.deepEqual(thcs.slice(1).map(({ measured }) => measured.meanTorque.toFixed(2)), ['1.10', '0.63']);
-  const { outcome } = runAll(code(THPT.start.code!), THPT.seeds);
-  assert.deepEqual(outcome.results.map(({ wins }) => wins), [8, 10, 9]);
-  assert.equal(grade(THPT, outcome).stars, 3);
+test('điều kiện sao của con lắc: ba nhóm cộng dồn, tính theo seed kém nhất', () => {
+  assert.deepEqual([[4, 0.5], [5, 0.5], [8, 0.91], [8, 0.9], [10, 0.5]].map(([wins, torque]) => grade(THCS, [pendulum(wins!, torque!)]).stars), [0, 1, 2, 3, 3]);
+  assert.equal(grade(THPT, [pendulum(10, 0.5), pendulum(4, 0.5)]).stars, 0);
 });
-
-test('điều kiện sao trong nội dung khớp cách tính của lab2d', () => {
-  for (const wins of [0, 4, 5, 7, 8, 10]) for (const meanTorque of [0.5, 0.9, 0.91]) assert.equal(grade(THCS, { results: [{ wins, meanTorque }] }).stars, starsOf([{ wins, meanTorque }]), `${wins} lần, ${meanTorque} N·m`);
-  assert.equal(grade(THPT, { results: [{ wins: 10, meanTorque: 0.5 }, { wins: 4, meanTorque: 0.5 }] }).stars, 0, 'tính theo seed kém nhất');
+test('điều kiện sao của xe đẩy: trung bình cho hai sao, seed kém nhất cho sao thứ ba', () => {
+  assert.deepEqual([[199, 199, 199], [100, 100, 400], [500, 500, 425], [475, 500, 500]].map((steps) => grade(CART, cart(steps)).stars), [0, 1, 2, 3]);
 });
 
 test('lỗi trong hàm phần thưởng thành lý do nói được', () => {
@@ -54,8 +33,12 @@ test('lỗi trong hàm phần thưởng thành lý do nói được', () => {
   assert.deepEqual(problemOf(new ReferenceError("Can't find variable: goc")), { reason: 'name', detail: 'goc' }, 'cách viết của Safari');
 });
 test('chỉ hỏng ở vài trạng thái cũng bị phát hiện khi đang học', () => {
-  const reward = code('function reward({ angle }) { return angle > 3.1 ? NaN : 1; }');
-  assert.equal(problemIn(() => runAll(reward, [1])).reason, 'not-number');
+  const run = training('pendulum', { kind: 'lab2d', mode: 'code', code: 'function reward({ angle }) { return angle > 3.13 ? NaN : 1; }' }, 1);
+  assert.equal(problemIn(() => { while (!run.next().done); }).reason, 'not-number');
+});
+test('hàm của xe đẩy nhận đủ năm số, sau mỗi bước', () => {
+  const reward = cartRewardOf({ kind: 'lab2d', mode: 'code', code: 'function reward({ position, speed, angle, spin, force }) { return position + 10 * speed + 100 * angle + 1000 * spin + 10000 * force; }' });
+  assert.equal(reward(1, 2, 3, 4, 5), 54321);
 });
 
 test('bản nháp hỏng hoặc khác chế độ thì lấy trạng thái đầu của bài', () => {
@@ -65,11 +48,14 @@ test('bản nháp hỏng hoặc khác chế độ thì lấy trạng thái đầ
   const saved = { kind: 'lab2d', mode: 'sliders', weights: { up: 1, spin: -0.5, force: 0.1 } };
   assert.deepEqual(startPayload(THCS, saved), saved);
   assert.deepEqual(startPayload(KID, { mode: 'cards', card: 'khong-co' }), { kind: 'lab2d', mode: 'cards', card: 'spin' });
-  assert.deepEqual(startPayload(THPT, { mode: 'code', code: '' }), { kind: 'lab2d', mode: 'code', code: '' });
+  const network = THPT.start.network!;
+  assert.deepEqual(startPayload(THPT, { mode: 'code', code: '' }), { kind: 'lab2d', mode: 'code', code: '', network });
+  assert.deepEqual(startPayload(THPT, { mode: 'code', code: '', network: { ...network, hidden: 16 } }), { kind: 'lab2d', mode: 'code', code: '', network: { ...network, hidden: 16 } });
+  assert.deepEqual(startPayload(CART, { mode: 'code', code: '', network }), { kind: 'lab2d', mode: 'code', code: '', network: CART.start.network }, 'mức của con lắc không dùng được cho xe đẩy');
 });
 
 test('nhận xét theo hành vi của con lắc', () => {
-  const said = (lesson: Lab2dLesson, wins: number, meanTorque: number, meanSpeed = 0, highest = 1, kid = false) => remarkOn(lesson, { meanSpeed, highest }, grade(lesson, { results: lesson.seeds.map(() => ({ wins, meanTorque })) }), kid, kid ? VOICES.lop5 : lesson === THPT ? VOICES.thpt : VOICES.thcs);
+  const said = (lesson: Lab2dLesson, wins: number, meanTorque: number, meanSpeed = 0, highest = 1, kid = false) => remarkOn(lesson, { env: 'pendulum', meanSpeed, highest }, grade(lesson, lesson.seeds.map(() => pendulum(wins, meanTorque))), kid, kid ? VOICES.lop5 : lesson === THPT ? VOICES.thpt : VOICES.thcs);
   assert.match(said(THCS, 0, 1, 3.6)[0], /quay tít/);
   assert.match(said(THCS, 0, 1, 0, -0.1)[0], /nằm im/);
   assert.match(said(THCS, 3, 1)[0], /Mới đứng vững 3 trên 10/);
@@ -84,8 +70,18 @@ test('nhận xét theo hành vi của con lắc', () => {
 });
 
 test('màn Kết quả liệt kê từng điều kiện kèm số đo', () => {
-  const result = resultOf(grade(THCS, { results: [{ wins: 10, meanTorque: 1.1 }] }), false);
+  const result = resultOf(grade(THCS, [pendulum(10, 1.1)]), false);
   assert.equal(result.stars, 2);
   assert.deepEqual(result.lines.map(({ value, passed }) => [value, passed]), [['10 lần', true], ['10 lần', true], ['1,10 N·m', false]]);
-  assert.equal(resultOf(grade(KID, { results: [{ wins: 10, meanTorque: 1 }] }), true).lines.length, 1);
+  assert.equal(resultOf(grade(KID, [pendulum(10, 1)]), true).lines.length, 1);
+  const onCart = resultOf(grade(CART, cart([500, 500, 430])), false);
+  assert.equal(onCart.title, 'Xe đã giữ được gậy');
+  assert.deepEqual(onCart.lines.map(({ label, value, passed }) => [label, value, passed]), [['Giữ gậy trung bình từ 200 bước', '477 bước', true], ['Giữ gậy trung bình từ 475 bước', '477 bước', true], ['Seed nào cũng giữ từ 475 bước', '430 bước', false]]);
+});
+test('nhận xét của xe đẩy', () => {
+  const said = (steps: number[]) => remarkOn(CART, { env: 'cartpole' }, grade(CART, cart(steps)), false, VOICES.thpt).join(' | ');
+  assert.match(said([10, 10, 10]), /Gậy đổ sau trung bình 10 bước \| .*từ 200/);
+  assert.match(said([300, 300, 300]), /trung bình 300 trên 500 bước \| .*từ 475 bước/);
+  assert.match(said([500, 500, 430]), /Seed kém nhất mới được 430 bước/);
+  assert.match(said([500, 496.4, 500]), /Cả ba seed đều giữ được gậy từ 496 bước/);
 });

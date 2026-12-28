@@ -71,10 +71,14 @@ export type StarRules<R> = [R[], R[], R[]];
 export interface Lab2dLesson extends LessonBase {
   kind: 'lab2d'; env: 'pendulum' | 'cartpole'; mode: 'cards' | 'sliders' | 'code' | 'manual' | 'pd';
   task: string; seeds: number[];
-  start: { card?: string; weights?: { up: number; spin: number; force: number }; code?: string };
+  start: { card?: string; weights?: { up: number; spin: number; force: number }; code?: string; /** Có thì học sinh thấy ba núm chỉnh. Không có thì dùng mặc định và không hiện núm. */ network?: NetworkSettings };
   stars: StarRules<Lab2dRule>;
 }
-export type Lab2dRule = { rule: 'winsAtLeast'; wins: number } | { rule: 'meanTorqueAtMost'; nm: number };
+/** Ba núm của mạng nơ-ron. Mỗi môi trường chỉ dùng một phần các mức này, xem network.ts. */
+export interface NetworkSettings { hidden: 4 | 8 | 16 | 32 | 48 | 64; learningRate: 0.0001 | 0.001 | 0.0025 | 0.005 | 0.05; games: 30 | 50 | 60 | 100 | 150 | 200 | 300 | 400 }
+export type Lab2dRule = { rule: 'winsAtLeast'; wins: number } | { rule: 'meanTorqueAtMost'; nm: number }
+  /** Xe đẩy: số bước giữ được, trung bình mọi seed. everySeed: seed kém nhất cũng phải đạt. */
+  | { rule: 'meanStepsAtLeast'; steps: number; everySeed?: boolean };
 
 export interface Lab3dLesson extends LessonBase {
   kind: 'lab3d';
@@ -140,7 +144,7 @@ export interface StepAttempt { stepId: string; answer: number; correct: boolean;
 export type SubmissionPayload =
   | { kind: 'lab2d'; mode: 'cards'; card: string }
   | { kind: 'lab2d'; mode: 'sliders'; weights: { up: number; spin: number; force: number } }
-  | { kind: 'lab2d'; mode: 'code'; code: string }
+  | { kind: 'lab2d'; mode: 'code'; code: string; network?: NetworkSettings }
   | { kind: 'lab3d'; mode: 'blocks'; workspace: unknown }
   | { kind: 'lab3d'; mode: 'code'; code: string }
   | { kind: 'verify'; weakest: number; thresholds: Record<string, number>; note: string };

@@ -56,6 +56,7 @@ Sao đo kết quả của robot, không đo số lần thử hay thời gian. Sa
 |---|---|---|---|
 | Dựng con lắc lên đỉnh | Đứng vững 5 trên 10 lần | 8 trên 10 lần | Thêm: mô-men trung bình không quá 0,9 N·m |
 | Viết hàm phần thưởng | Như trên, tính theo seed kém nhất trong ba seed | | |
+| Con lắc trên xe | Giữ gậy trung bình từ 200 bước | Từ 475 bước | Thêm: seed nào trong ba seed cũng từ 475 bước |
 | Dạy con lắc đứng lên (lớp 5) | Đứng vững 8 trên 10 lần thì được cả ba sao | | |
 | Đi tới lá cờ | Dừng cách cờ dưới 30 cm | Dưới 15 cm | Thêm: dùng tối đa 4 khối |
 | Bộ điều khiển đi tới đích | Dừng cách cờ dưới 25 cm | Đạt với ba vị trí cờ | Thêm: vẫn đạt khi tín hiệu chậm 20 ms |

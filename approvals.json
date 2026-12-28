@@ -68,5 +68,21 @@
     "reason": "Tạo tệp hướng dẫn cho AI kiểm định: docs/11-kiem-dinh.md",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/mang-no-ron",
+    "modules": [
+      "lab2d",
+      "contracts",
+      "ui",
+      "rules",
+      "web/lab2d",
+      "web/data",
+      "web/screens/lesson",
+      "content/thpt"
+    ],
+    "reason": "Phòng 2D chuyển sang mạng nơ-ron và hình Gymnasium theo docs/07: DQN, PPO, ba núm chỉnh, sao theo số bước, bài Con lắc trên xe",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]

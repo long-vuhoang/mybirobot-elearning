@@ -30,7 +30,7 @@ Khung web: đăng nhập, trang chủ, lộ trình, trình phát bài lý thuy�
 | [docs/04-khuon-noi-dung.md](docs/04-khuon-noi-dung.md) | Một bài học trông như thế nào dưới dạng dữ liệu |
 | [docs/05-ui-ux.md](docs/05-ui-ux.md) | Từng màn, từng thành phần, màu, khoảng cách, câu chữ |
 | [docs/06-luong-hoc-va-cham-diem.md](docs/06-luong-hoc-va-cham-diem.md) | Trạng thái khi học, mở bài, sao, điểm chương |
-| [docs/07-thuc-hanh-2d.md](docs/07-thuc-hanh-2d.md) | Con lắc học bằng phần thưởng trên CPU |
+| [docs/07-thuc-hanh-2d.md](docs/07-thuc-hanh-2d.md) | Con lắc và xe đẩy học bằng mạng nơ-ron trên CPU |
 | [docs/08-sdk-va-policy.md](docs/08-sdk-va-policy.md) | Nối `mybirobot_sdk`, chấm lại, gói policy |
 | [docs/09-ke-hoach-dung.md](docs/09-ke-hoach-dung.md) | Dựng theo thứ tự nào, xong là khi nào |
 
@@ -41,7 +41,7 @@ Khung web: đăng nhập, trang chủ, lộ trình, trình phát bài lý thuy�
 | `reference/contracts.ts` | Mọi kiểu dữ liệu của web, API, nội dung và policy |
 | `reference/content/` | Lộ trình 74 bài, 9 bài mẫu, nguồn lý thuyết theo chương, `validate.mjs` kiểm tra nội dung |
 | `reference/scoring/` | Công thức điểm, có kiểm thử |
-| `reference/lab2d/` | Con lắc và Q-learning, có kết quả chuẩn để so |
+| `reference/lab2d/` | Bản đầu dùng bảng Q, đã được thay |
 | `reference/sdk/` | Chấm lại bài ở máy chủ, quét độ bền policy |
 | `reference/policies/` | Gói policy mẫu cho policy đi bộ có sẵn |
 | `reference/db/schema.sql` | Lược đồ PostgreSQL |

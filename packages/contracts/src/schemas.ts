@@ -60,14 +60,16 @@ export const theoryLessonSchema = z.strictObject({ ...lessonBase, kind: z.litera
 
 // ───────────── Bài thực hành ─────────────
 const weightsSchema = z.strictObject({ up: z.number().min(0).max(1), spin: z.number().min(-1).max(1), force: z.number().min(0).max(1) });
+export const networkSettingsSchema = z.strictObject({ hidden: z.literal([4, 8, 16, 32, 48, 64]), learningRate: z.literal([0.0001, 0.001, 0.0025, 0.005, 0.05]), games: z.literal([30, 50, 60, 100, 150, 200, 300, 400]) });
 export const lab2dRuleSchema = z.discriminatedUnion('rule', [
   z.strictObject({ rule: z.literal('winsAtLeast'), wins: count }),
   z.strictObject({ rule: z.literal('meanTorqueAtMost'), nm: z.number() }),
+  z.strictObject({ rule: z.literal('meanStepsAtLeast'), steps: count, everySeed: z.boolean().optional() }),
 ]);
 export const lab2dLessonSchema = z.strictObject({
   ...lessonBase, kind: z.literal('lab2d'), env: z.enum(['pendulum', 'cartpole']), mode: z.enum(['cards', 'sliders', 'code', 'manual', 'pd']),
   task: text, seeds: z.array(z.number().int()),
-  start: z.strictObject({ card: text.optional(), weights: weightsSchema.optional(), code: text.optional() }),
+  start: z.strictObject({ card: text.optional(), weights: weightsSchema.optional(), code: text.optional(), network: networkSettingsSchema.optional() }),
   stars: starRules(lab2dRuleSchema),
 });
 export const lab3dRuleSchema = z.discriminatedUnion('rule', [
@@ -130,7 +132,7 @@ export const stepAttemptSchema = z.strictObject({ stepId: id, answer: z.number()
 export const submissionPayloadSchema = z.union([
   z.strictObject({ kind: z.literal('lab2d'), mode: z.literal('cards'), card: text }),
   z.strictObject({ kind: z.literal('lab2d'), mode: z.literal('sliders'), weights: weightsSchema }),
-  z.strictObject({ kind: z.literal('lab2d'), mode: z.literal('code'), code: text }),
+  z.strictObject({ kind: z.literal('lab2d'), mode: z.literal('code'), code: text, network: networkSettingsSchema.optional() }),
   z.strictObject({ kind: z.literal('lab3d'), mode: z.literal('blocks'), workspace: z.unknown() }),
   z.strictObject({ kind: z.literal('lab3d'), mode: z.literal('code'), code: text }),
   z.strictObject({ kind: z.literal('verify'), weakest: count, thresholds: z.record(z.string(), z.number()), note: text }),

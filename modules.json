@@ -1,9 +1,9 @@
 {
   "trunk": "dev",
   "modules": [
-    { "id": "contracts", "what": "Hợp đồng dữ liệu: kiểu và schema của nội dung, API, policy", "shared": true, "paths": ["packages/contracts/**"], "entry": ["packages/contracts/src/{index,slider}.ts"], "uses": [], "npm": ["zod"], "pure": true },
+    { "id": "contracts", "what": "Hợp đồng dữ liệu: kiểu và schema của nội dung, API, policy", "shared": true, "paths": ["packages/contracts/**"], "entry": ["packages/contracts/src/{index,network,slider}.ts"], "uses": [], "npm": ["zod"], "pure": true },
     { "id": "scoring", "what": "Công thức điểm và sao", "shared": true, "paths": ["packages/scoring/**"], "entry": ["packages/scoring/src/scoring.mjs"], "uses": [], "npm": [], "pure": true },
-    { "id": "lab2d", "what": "Con lắc và Q-learning, kết quả giống nhau trên mọi máy", "shared": true, "paths": ["packages/lab2d/**"], "entry": ["packages/lab2d/src/pendulum.mjs"], "uses": [], "npm": [], "pure": true },
+    { "id": "lab2d", "what": "Con lắc và xe đẩy học bằng mạng nơ-ron, kết quả giống nhau trên mọi máy", "shared": true, "paths": ["packages/lab2d/**"], "entry": ["packages/lab2d/src/index.ts"], "uses": [], "npm": [], "pure": true },
     { "id": "ui", "what": "Màu, phông, nút, thanh trượt, dải phản hồi", "shared": true, "paths": ["packages/ui/**"], "entry": ["packages/ui/src/{index.ts,styles.css}"], "uses": [], "npm": ["react", "@fontsource/**"] },
     { "id": "sdk", "what": "Năm gói mybirobot_sdk và bộ kiểm thử của nó. Không sửa, chỉ ghi vào SDK-CHANGES.md", "shared": true, "vendor": true, "paths": ["packages/{mybirobot-sdk,sim-core,viewer-adapter,blockly-bridge,lessons}/**", "sdk/**"], "entry": ["packages/{mybirobot-sdk,sim-core,viewer-adapter,blockly-bridge,lessons}/**"], "uses": [], "npm": [] },
 
@@ -14,7 +14,7 @@
     { "id": "web/shell", "what": "Thanh trên, nút đổi nền, màn báo tin", "paths": ["apps/web/src/shell/**"], "entry": ["apps/web/src/shell/index.ts"], "uses": ["contracts", "ui", "web/data", "web/lang"], "npm": ["react", "wouter"] },
     { "id": "web/widgets", "what": "Hình tương tác trong bài lý thuyết, mỗi loại một tệp", "paths": ["apps/web/src/widgets/**"], "entry": ["apps/web/src/widgets/index.ts"], "uses": ["contracts", "ui", "web/lang", "web/pictures"], "npm": ["react"] },
     { "id": "web/player", "what": "Trình phát bài lý thuyết: máy trạng thái, dải phản hồi, giấy nháp", "paths": ["apps/web/src/player/**"], "entry": ["apps/web/src/player/index.ts"], "uses": ["contracts", "ui", "web/lang", "web/widgets"], "npm": ["react"] },
-    { "id": "web/lab2d", "what": "Phòng thực hành 2D: con lắc học bằng phần thưởng, huấn luyện trong Worker", "paths": ["apps/web/src/lab2d/**"], "entry": ["apps/web/src/lab2d/index.ts"], "uses": ["contracts", "lab2d", "scoring", "ui", "web/lang"], "npm": ["react"] },
+    { "id": "web/lab2d", "what": "Phòng thực hành 2D: con lắc và xe đẩy học bằng phần thưởng, huấn luyện trong Worker", "paths": ["apps/web/src/lab2d/**"], "entry": ["apps/web/src/lab2d/index.ts"], "uses": ["contracts", "lab2d", "scoring", "ui", "web/lang"], "npm": ["react"] },
     { "id": "web/lab3d", "what": "Phòng thực hành 3D: robot trong mô phỏng, trình soạn code, đồ thị vận tốc, chấm sao", "paths": ["apps/web/src/lab3d/**"], "entry": ["apps/web/src/lab3d/index.ts"], "uses": ["contracts", "scoring", "sdk", "ui", "web/lang", "web/pictures"], "npm": ["react", "three", "@codemirror/*", "@lezer/highlight", "@mujoco/mujoco", "onnxruntime-web"] },
     { "id": "web/screens/home", "what": "Màn Trang chủ", "paths": ["apps/web/src/screens/home/**"], "entry": ["apps/web/src/screens/home/index.ts"], "uses": ["contracts", "ui", "web/data", "web/lang", "web/pictures", "web/shell"], "npm": ["react", "wouter"] },
     { "id": "web/screens/path", "what": "Màn Lộ trình", "paths": ["apps/web/src/screens/path/**"], "entry": ["apps/web/src/screens/path/index.ts"], "uses": ["contracts", "ui", "web/celebrate", "web/data", "web/lang", "web/pictures", "web/shell"], "npm": ["react", "wouter"] },

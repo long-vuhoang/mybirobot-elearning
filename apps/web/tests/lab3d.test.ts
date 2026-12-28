@@ -92,6 +92,8 @@ describe('luồng học', { concurrency: 7 }, () => {
     await editor(page).pressSequentially('await robot.move');
     await page.getByRole('option', { name: /^moveBy/ }).waitFor();
     assert.equal(await page.getByRole('option', { name: /^moveGripper/ }).count(), 0, 'robot chân không có tay kẹp');
+    // CodeMirror bỏ qua Enter trong 75 ms đầu sau khi gợi ý hiện ra, để người gõ nhanh không chọn nhầm.
+    await page.waitForTimeout(200);
     await page.keyboard.press('Enter');
     assert.match(await editor(page).innerText(), /await robot\.moveBy\(distance\)/);
     await page.context().close();

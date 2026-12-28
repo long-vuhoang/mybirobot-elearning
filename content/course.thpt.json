@@ -108,7 +108,7 @@
      "title": "Q-learning",
      "kind": "theory",
      "picture": "sensors",
-     "ask": "Một bảng số có dạy được con lắc đứng lên không?",
+     "ask": "Một bảng số có giúp máy chọn được hành động không?",
      "status": "ready"
     },
     {
@@ -175,7 +175,7 @@
      "kind": "lab2d",
      "picture": "cart",
      "ask": "Xe chạy tới lui thế nào để gậy không đổ?",
-     "status": "needs-content"
+     "status": "ready"
     },
     {
      "id": "thpt.c4.b5",

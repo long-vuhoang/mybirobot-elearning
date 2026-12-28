@@ -54,6 +54,12 @@
   --series-1: var(--brand-text);              /* đường chính */
   --series-2: var(--force);                   /* đường thứ hai */
   --series-3: var(--text-faint);              /* đường thứ ba */
+  /* Hình của Gymnasium trong phòng 2D. Số lấy từ pendulum.py và cartpole.py, giống nhau ở hai nền. */
+  --gym-canvas: #FFFFFF;                      /* nền hình */
+  --gym-ink: #000000;                         /* trục, xe, ray, mũi tên mô-men */
+  --gym-rod: #CC4D4D;                         /* thanh con lắc */
+  --gym-pole: #CA9865;                        /* gậy trên xe */
+  --gym-axle: #8184CB;                        /* khớp của gậy */
   /* Bảng kiểm định */
   --heat-good: var(--brand-deep);             /* 9 hoặc 10 lần không ngã */
   --heat-good-text: #FFFFFF;

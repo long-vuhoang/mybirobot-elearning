@@ -10,18 +10,27 @@
   {
    "title": "Hugging Face Deep RL, bài 2: Q-learning",
    "url": "https://huggingface.co/learn/deep-rl-course/unit2/q-learning"
+  },
+  {
+   "title": "Hugging Face Deep RL, bài 3: Deep Q-learning",
+   "url": "https://huggingface.co/learn/deep-rl-course/unit3/deep-q-algorithm"
   }
  ],
  "env": "pendulum",
  "mode": "code",
- "task": "Hàm cho sẵn là phần thưởng gốc của Gymnasium. Huấn luyện và xem đường cong học, rồi viết một hàm khác để con lắc đứng vững hơn.",
+ "task": "Thay cho bảng Q, con lắc này dùng mạng nơ-ron để đoán giá trị của từng mô-men. Hàm cho sẵn là phần thưởng gốc của Gymnasium. Huấn luyện, xem hai đường cong, rồi viết một hàm khác để con lắc đứng vững mà ít tốn lực hơn.",
  "seeds": [
   1,
   2,
   3
  ],
  "start": {
-  "code": "function reward({ angle, speed, torque }) {\n  // angle = 0 là đứng thẳng ở đỉnh\n  return -(angle ** 2 + 0.1 * speed ** 2 + 0.001 * torque ** 2);\n}"
+  "code": "function reward({ angle, speed, torque }) {\n  // angle = 0 là đứng thẳng ở đỉnh\n  return -(angle ** 2 + 0.1 * speed ** 2 + 0.001 * torque ** 2);\n}",
+  "network": {
+   "hidden": 48,
+   "learningRate": 0.005,
+   "games": 150
+  }
  },
  "stars": [
   [

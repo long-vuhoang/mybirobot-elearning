@@ -12,6 +12,7 @@ const solve = async (page: Page): Promise<void> => {
 };
 /** Huấn luyện xong rồi mới chụp. Lớp 5 chọn thẻ như ảnh mẫu. */
 const trainLab = async (page: Page): Promise<void> => {
+  page.setDefaultTimeout(40_000);
   const card = page.getByRole('button', { name: 'Hướng lên trên' });
   if (await card.count()) await card.click();
   await page.getByRole('button', { name: /^(Huấn luyện|Dạy con lắc)$/ }).click();
@@ -23,6 +24,12 @@ const submitTwoStars = async (page: Page): Promise<void> => {
   await page.getByRole('button', { name: 'Nộp bài' }).click();
   await page.waitForURL('**/ket-qua');
 };
+const trainCart = async (page: Page): Promise<void> => {
+  for (const name of ['Số nơ-ron', 'Số ván tập']) await page.getByRole('slider', { name }).fill('2');
+  await trainLab(page);
+};
+/** Giữa lúc huấn luyện: đang phát một lần chơi thử, đường cong mới được một nửa. */
+const midTraining = async (page: Page): Promise<void> => { await page.getByRole('button', { name: 'Huấn luyện' }).click(); await page.waitForTimeout(5400); };
 /** Bài viết code 3D: chạy code cho sẵn như ảnh mẫu. */
 const runRobot = async (page: Page): Promise<void> => {
   page.setDefaultTimeout(80_000);
@@ -74,6 +81,11 @@ const SHOTS: { name: string; path: string; student: Student | null; fullPage?: b
   ]),
   { name: 'lam-kho-laptop-thap-toi', path: '/hoc/thcs.c5.b3', student: 'hamy.8a', size: { width: 1366, height: 650 }, learned: before('thcs.c5.b3', 0), act: runNew('hamy.8a', 'thcs.c5.b3', BREAK, 'Ma sát sàn') },
   { name: 'lam-kho-dien-thoai-sang', path: '/hoc/thcs.c5.b3', student: 'hamy.8a', size: { width: 390, height: 844 }, fullPage: true, learned: before('thcs.c5.b3', 0), act: runNew('hamy.8a', 'thcs.c5.b3', BREAK, 'Ma sát sàn') },
+  ...['sang', 'toi'].flatMap((theme) => [
+    { name: `con-lac-tren-xe-${theme}`, path: '/hoc/thpt.c4.b4', student: 'quanghuy.11b' as const, learned: before('thpt.c4.b4', 0), act: trainCart },
+    { name: `con-lac-dang-hoc-${theme}`, path: '/hoc/thpt.c4.b3', student: 'quanghuy.11b' as const, learned: before('thpt.c4.b3', 0), act: midTraining },
+  ]),
+  { name: 'con-lac-tren-xe-laptop-thap-sang', path: '/hoc/thpt.c4.b4', student: 'quanghuy.11b', size: { width: 1366, height: 650 }, learned: before('thpt.c4.b4', 0), act: trainCart },
   ...['ket-qua-sang', 'ket-qua-toi'].map((name) => ({ name, path: `/hoc/${LAB.thcs}`, student: 'hamy.8a' as const, learned: before(LAB.thcs!, 0), act: submitTwoStars })),
   ...['tai-khoan-sang', 'tai-khoan-toi'].map((name) => ({ name, path: '/tai-khoan', student: 'hamy.8a' as const, fullPage: true })),
   ...['dang-nhap-sang', 'dang-nhap-toi'].map((name) => ({ name, path: '/dang-nhap', student: null })),

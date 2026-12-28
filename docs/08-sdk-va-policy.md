@@ -82,7 +82,7 @@ Trước khi dùng thật, còn phải làm:
 
 1. Đặt tiến trình cách ly vào container không có mạng, hệ thống tệp chỉ đọc, giới hạn CPU và bộ nhớ. Tách tiến trình của Node một mình thì chưa đủ an toàn.
 2. Bài khối lệnh: máy chấm nhận `workspace`, tự sinh code và tự đếm khối. Không dùng code trình duyệt gửi lên.
-3. Bài 2D: `cards` và `sliders` chạy thẳng `lab2d` với tham số. `code` chạy trong tiến trình cách ly, và số lần đứng vững được đo lại từ bảng Q trả về, không lấy số do tiến trình đó báo.
+3. Bài 2D: `cards` và `sliders` chạy thẳng `lab2d` với tham số. `code` chạy trong tiến trình cách ly, và số lần đứng vững hoặc số bước được đo lại từ mạng nơ-ron trả về, không lấy số do tiến trình đó báo.
 
 `blockly-bridge` chưa chạy thẳng bằng Node: `registerBlocks()` báo `Blockly.setLocale is not a function`. Đã thử và chạy được khi đóng gói bằng esbuild: `--platform=node --format=cjs --external:jsdom`.
 

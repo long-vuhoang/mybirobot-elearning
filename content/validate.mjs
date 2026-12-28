@@ -2,16 +2,19 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isNetworkFor } from '../packages/contracts/src/network.ts';
 import { sliderOf, WIDGET_TYPES } from '../packages/contracts/src/slider.ts';
 
 const root = process.argv[2] ?? dirname(fileURLToPath(import.meta.url));
 const errors = [], waiting = [];
 const read = (file) => JSON.parse(readFileSync(join(root, file), 'utf8'));
 const RULES = {
-  lab2d: ['winsAtLeast', 'meanTorqueAtMost'],
+  lab2d: ['winsAtLeast', 'meanTorqueAtMost', 'meanStepsAtLeast'],
   lab3d: ['sdkChecks', 'goalWithin', 'maxBlocks', 'passesWithGoals', 'passesWithFaults'],
   verify: ['weakestFound', 'allThresholdsFound', 'teacherAccepted'],
 };
+/** Con lắc chấm bằng số lần đứng vững và mô-men, xe đẩy chấm bằng số bước. */
+const ENV_RULES = { pendulum: ['winsAtLeast', 'meanTorqueAtMost'], cartpole: ['meanStepsAtLeast'] };
 const MIN_BANK = 16;
 
 /** Xưng hô: tiểu học và THCS gọi học sinh là em, THPT gọi là bạn. Không ghi gạch chéo kiểu "em/bạn". */
@@ -58,6 +61,10 @@ function checkLesson(ref, siblings) {
     if (lesson.stars?.length !== 3) fail('stars phải có đúng ba nhóm.');
     if (!lesson.stars?.[0]?.length) fail('sao 1 phải có ít nhất một điều kiện.');
     for (const r of lesson.stars?.flat() ?? []) if (!RULES[ref.kind].includes(r.rule)) fail(`không có điều kiện "${r.rule}" cho ${ref.kind}.`);
+    if (ref.kind === 'lab2d') {
+      for (const r of lesson.stars?.flat() ?? []) if (RULES.lab2d.includes(r.rule) && !ENV_RULES[lesson.env]?.includes(r.rule)) fail(`điều kiện "${r.rule}" không dùng cho ${lesson.env}.`);
+      if (lesson.start.network && !isNetworkFor(lesson.env, lesson.start.network)) fail(`start.network có số nằm ngoài các mức của ${lesson.env}, xem packages/contracts/src/network.ts.`);
+    }
     if (ref.kind === 'lab3d' && lesson.sdkLesson !== ref.sdkLesson) fail('sdkLesson không khớp course.json.');
   }
 }

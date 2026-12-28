@@ -109,13 +109,11 @@ Sao của bài con lắc 2D:
 node --input-type=module -e "
 import { readFileSync } from 'node:fs';
 import { grade } from './apps/web/src/lab2d/stars.ts';
-import { rewardOf } from './apps/web/src/lab2d/reward.ts';
 import { training } from './apps/web/src/lab2d/training.ts';
 const lesson = JSON.parse(readFileSync('content/labs/thcs.c5.b2.json', 'utf8'));
 const payload = { kind: 'lab2d', mode: 'sliders', weights: { up: 1, spin: 0.2, force: 0.1 } };
-const run = training(rewardOf(payload), lesson.seeds); let step;
-do step = run.next(); while (!step.done);
-console.log(grade(lesson, step.value).stars, 'sao');"
+const learn = (seed) => { const run = training(lesson.env, payload, seed); for (;;) { const step = run.next(); if (step.done) return step.value; } };
+console.log(grade(lesson, lesson.seeds.map(learn)).stars, 'sao');"
 ```
 
 Bài 3D: mở web bằng `npm run review`, làm bài tới ba sao. Bài đang hiện "Màn này chưa dựng" thì ghi là chưa kiểm chứng được, chờ AI viết mã.

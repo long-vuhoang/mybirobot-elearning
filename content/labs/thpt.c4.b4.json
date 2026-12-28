@@ -1,0 +1,52 @@
+{
+ "id": "thpt.c4.b4",
+ "title": "Con lắc trên xe",
+ "kind": "lab2d",
+ "sources": [
+  {
+   "title": "Gymnasium: Cart Pole",
+   "url": "https://gymnasium.farama.org/environments/classic_control/cart_pole/"
+  },
+  {
+   "title": "CleanRL: PPO",
+   "url": "https://docs.cleanrl.dev/rl-algorithms/ppo/"
+  }
+ ],
+ "env": "cartpole",
+ "mode": "code",
+ "task": "Mỗi bước, xe chỉ biết đẩy sang trái hoặc sang phải. Cấu hình cho sẵn làm gậy đổ gần như ngay. Chỉnh mạng, số ván tập và hàm phần thưởng để cả ba seed đều giữ được gậy.",
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "start": {
+  "code": "function reward({ position, speed, angle, spin, force }) {\n  // position = 0 là giữa ray, angle = 0 là gậy thẳng đứng\n  // gậy đổ hoặc xe ra khỏi ray thì ván dừng\n  return 1;\n}",
+  "network": {
+   "hidden": 4,
+   "learningRate": 0.0025,
+   "games": 50
+  }
+ },
+ "stars": [
+  [
+   {
+    "rule": "meanStepsAtLeast",
+    "steps": 200
+   }
+  ],
+  [
+   {
+    "rule": "meanStepsAtLeast",
+    "steps": 475
+   }
+  ],
+  [
+   {
+    "rule": "meanStepsAtLeast",
+    "steps": 475,
+    "everySeed": true
+   }
+  ]
+ ]
+}

@@ -13,9 +13,13 @@
 .lab-inner h2 { max-width: 34em; font-size: 1.12em; line-height: 1.4; }
 .lab-stage h2 { text-wrap: pretty; }
 
-/* Con lắc */
-.lab-pendulum { width: 100%; flex: 1; min-height: 190px; display: block; }
-.lab-pendulum text { font-size: 16px; font-weight: 600; }
+/* Hình của Gymnasium: nền trắng ở cả hai nền */
+.lab-gym { flex: 1; min-height: 190px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.lab-gym > p { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
+.lab-gym > p span { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.lab-goal { color: var(--ok-text); font-weight: 600; }
+.lab-canvas { flex: 1; width: 100%; min-height: 0; position: relative; }
+.lab-canvas svg { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; height: 100%; border: 1px solid var(--line-strong); border-radius: var(--radius-option); background: var(--gym-canvas); }
 .lab-trials { display: flex; flex-direction: column; gap: 10px; }
 .lab-trials > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
 .lab-trials strong { font-weight: 600; }
@@ -28,6 +32,7 @@
 [data-stood="true"] .lab-dial { fill: var(--ok-bg); stroke: var(--ok-text); }
 .lab-dials path { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
 .lab-tip { fill: var(--ink); }
+.lab-dials .lab-held { fill: none; stroke: var(--ink); stroke-width: 6; }
 
 /* Phần thưởng */
 .lab-cards { display: flex; flex-direction: column; gap: 12px; }
@@ -42,8 +47,17 @@
 .lab-weights [data-effect="penalty"] { color: var(--force-text); }
 .lab-code { display: flex; flex-direction: column; gap: 10px; }
 .lab-code textarea { width: 100%; padding: 14px 16px; border: 2px solid var(--line-strong); border-radius: var(--radius-option); background: var(--surface-raised); font: 400 14px/1.6 var(--font-code); white-space: pre; overflow-x: auto; resize: vertical; }
+.lab[data-knobs] .lab-code textarea { height: 230px; }
+.lab-knobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 18px; font-size: 14px; }
+.lab-knobs strong { grid-column: 1 / -1; font-weight: 600; }
+.lab-knobs > div > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; }
+.lab-knobs span { color: var(--text-muted); }
+.lab-knobs b { color: var(--brand-text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.lab-actions { display: flex; gap: 12px; }
+.lab-actions .button:first-child { flex: 1; }
 .lab-panel .button { flex: none; }
-.lab-curve { margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--text-muted); }
+.lab-curves { margin-top: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 20px; }
+.lab-curve { min-width: 0; padding-top: 6px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--text-muted); }
 .lab-curve > div { display: flex; justify-content: space-between; gap: 12px; }
 .lab-curve span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lab-curve svg { width: 100%; display: block; }
@@ -64,12 +78,14 @@
 /* Laptop màn thấp: thu gọn để thấy đường cong học mà không phải cuộn. */
 @media (max-height: 760px) and (min-width: 1001px) {
   .lab-stage .lab-inner { padding-block: 16px 14px; }
-  .lab-pendulum text { font-size: 22px; }
   .lab-panel .lab-inner { padding: 14px 24px; gap: 10px; }
   .lab-weights { gap: 2px; }
   .lab-weights .slider { height: 36px; }
   .lab-code { gap: 6px; }
   .lab-code textarea { height: 200px; padding-block: 8px; }
+  .lab-knobs .slider { height: 32px; }
+  .lab-knobs ~ .lab-actions .button { min-height: 44px; padding-block: 8px; }
+  .lab[data-knobs] .lab-code textarea { height: 118px; }
   .lab-card { min-height: 72px; }
   .lab-curve { padding-top: 0; gap: 2px; }
   .lab-curve svg { max-height: 84px; }
@@ -79,13 +95,14 @@
   .lab { height: auto; min-height: 100dvh; }
   .lab-body { flex-direction: column; }
   .lab-frame, .lab[data-mode="code"] .lab-panel { flex: none; overflow: visible; }
-  .lab-pendulum { flex: none; height: auto; }
-  .lab-curve { width: 100%; max-width: 480px; margin-inline: auto; }
+  .lab[data-knobs] .lab-code textarea { height: 270px; }
+  .lab-canvas { flex: none; height: min(100vw - 60px, 420px); }
+  .lab-curves { width: 100%; }
 }
 @media (max-width: 720px) {
   .lab-stage .lab-inner, .lab-panel .lab-inner { padding: 18px 14px; }
   .lab-dials { gap: 4px; }
-  .lab-pendulum text { font-size: 26px; }
+  .lab-knobs { grid-template-columns: 1fr; }
   .lab-foot { padding: 14px; }
   .lab-remark { flex-basis: 100%; }
   .lab-foot .button { width: 100%; }

@@ -55,7 +55,7 @@ Tối đa năm Nit mỗi lần review. Còn nữa thì ghi một dòng tổng s�
 
 - Điểm chỉ tính bằng `packages/scoring`, không chép công thức sang nơi khác. Chỉ làm tròn ở bước cuối.
 - Không dùng tổng phần thưởng do học sinh viết làm thước đo.
-- `packages/lab2d/src/pendulum.mjs` không dùng `Math.sin`, `Math.cos`, `Math.exp`, `Math.pow` hay `Math.random`. Đổi số chuẩn trong `pendulum.test.mjs` là Important, vì kết quả phải giống nhau trên mọi máy.
+- `packages/lab2d/src` không dùng `Math.sin`, `Math.cos`, `Math.exp`, `Math.log`, `Math.tanh`, `Math.pow`, `**` hay `Math.random`, trừ trong tệp kiểm thử. Đổi số chuẩn trong `pendulum.test.ts`, `cartpole.test.ts` là Important, vì kết quả phải giống nhau trên mọi máy.
 - `apps/grader/src/regrade.ts`: kết quả đo từ mô phỏng của tiến trình cha. Tin nhắn từ tiến trình con chỉ được là lệnh robot hoặc báo đã dừng. Mọi tin phải qua `readMessage`, không quay lại `fork` hay `process.send`. Giữ `env: {}`, các giới hạn thời gian và kích thước, và bước tắt tiến trình con.
 - Nâng `@mujoco/mujoco`, `onnxruntime-web` hoặc `three`: phải có kết quả `npm run test:sdk`. Với hai gói đầu, phải quét lại cả policy.
 

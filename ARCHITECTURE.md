@@ -40,7 +40,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 |---|---|---|---|
 | `contracts` | Chung | Hợp đồng dữ liệu: kiểu và schema của nội dung, API, policy | Không |
 | `scoring` | Chung | Công thức điểm và sao | Không |
-| `lab2d` | Chung | Con lắc và Q-learning, kết quả giống nhau trên mọi máy | Không |
+| `lab2d` | Chung | Con lắc và xe đẩy học bằng mạng nơ-ron, kết quả giống nhau trên mọi máy | Không |
 | `ui` | Chung | Màu, phông, nút, thanh trượt, dải phản hồi | Không |
 | `sdk` | Chung | Năm gói mybirobot_sdk và bộ kiểm thử của nó. Không sửa, chỉ ghi vào SDK-CHANGES.md | Không |
 | `web/lang` | Chung | Xưng hô theo cấp, cách viết số, câu dùng ở nhiều phần | `contracts` |
@@ -50,7 +50,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/shell` | Riêng | Thanh trên, nút đổi nền, màn báo tin | `contracts`, `ui`, `web/data`, `web/lang` |
 | `web/widgets` | Riêng | Hình tương tác trong bài lý thuyết, mỗi loại một tệp | `contracts`, `ui`, `web/lang`, `web/pictures` |
 | `web/player` | Riêng | Trình phát bài lý thuyết: máy trạng thái, dải phản hồi, giấy nháp | `contracts`, `ui`, `web/lang`, `web/widgets` |
-| `web/lab2d` | Riêng | Phòng thực hành 2D: con lắc học bằng phần thưởng, huấn luyện trong Worker | `contracts`, `lab2d`, `scoring`, `ui`, `web/lang` |
+| `web/lab2d` | Riêng | Phòng thực hành 2D: con lắc và xe đẩy học bằng phần thưởng, huấn luyện trong Worker | `contracts`, `lab2d`, `scoring`, `ui`, `web/lang` |
 | `web/lab3d` | Riêng | Phòng thực hành 3D: robot trong mô phỏng, trình soạn code, đồ thị vận tốc, chấm sao | `contracts`, `scoring`, `sdk`, `ui`, `web/lang`, `web/pictures` |
 | `web/screens/home` | Riêng | Màn Trang chủ | `contracts`, `ui`, `web/data`, `web/lang`, `web/pictures`, `web/shell` |
 | `web/screens/path` | Riêng | Màn Lộ trình | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/pictures`, `web/shell` |
@@ -107,7 +107,7 @@ Quên một mắt xích thì máy báo: thiếu hình trong bảng đăng ký ho
 ## Những chỗ dễ sai
 
 - **Hai nơi giữ kích thước hình khi màn thấp.** `player.css` đặt biến `--widget-around`, `--widget-min`, `--image-around`. `widgets.css` đọc các biến đó. Thêm biến mới thì có giá trị mặc định ở nơi đọc.
-- **`sin`, `cos` trong `lab2d` tự viết có chủ đích.** Thay bằng `Math.sin` thì kết quả học khác nhau giữa các trình duyệt.
+- **`sin`, `cos`, `exp` trong `lab2d` tự viết có chủ đích.** Thay bằng `Math.sin` thì kết quả học khác nhau giữa các trình duyệt.
 - **Worker chạy code học sinh phải có tên bắt đầu bằng `student-`.** `vite.config.ts` xếp nó vào `/student/`, nơi máy chủ gắn CSP chặn mạng. Đặt tên khác thì code học sinh gọi được mạng.
 - **Worker mô phỏng phải có tên bắt đầu bằng `simulation`.** Nó nằm ở `/simulation/`, nơi CSP cho MuJoCo sinh mã. Nếu không, robot không nạp được.
 - **`web/lab3d` chỉ được `import()` từ `players.tsx`.** Import thường thì mọi trang phải tải three.js và SDK.

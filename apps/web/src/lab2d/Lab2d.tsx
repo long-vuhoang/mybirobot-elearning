@@ -1,8 +1,9 @@
 import type { Lab2dLesson } from 'contracts';
-import { type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import { Button } from 'ui';
 import type { Voice } from '../lang/index.ts';
-import { Curve } from './Curve.tsx';
+import { Curve, LossCurve } from './Curve.tsx';
+import { Knobs } from './Knobs.tsx';
 import { type LabResult, remarkOn, resultOf } from './remark.ts';
 import { type Lab2dPayload, startPayload } from './reward.ts';
 import { RewardPanel } from './RewardPanel.tsx';
@@ -10,13 +11,16 @@ import { Stage } from './Stage.tsx';
 import { Stars } from './Stars.tsx';
 import { grade } from './stars.ts';
 import { TEXT } from './text.ts';
-import type { Outcome } from './training.ts';
+import type { Outcome, Play } from './training.ts';
 import { Trials } from './Trials.tsx';
-import { useTraining } from './useTraining.ts';
+import { type Progress, useTraining } from './useTraining.ts';
 import './lab2d.css';
 
 /** Lần thử được phát lại: lần thứ ba. */
 const REPLAYED = 2;
+
+/** Số ván đã tập khi mạng chơi lần đang phát. */
+const playedGames = ({ curves, play }: Progress): number => curves[0]!.find((round) => round.play === play)?.games ?? 0;
 
 export interface Lab2dProps {
   lesson: Lab2dLesson;
@@ -33,32 +37,39 @@ export interface Lab2dProps {
 }
 
 export function Lab2d({ lesson, kid, voice, draft, exit, tools, submission, onDraft, onTrained, onSubmit }: Lab2dProps) {
-  const { mode, seeds } = lesson, [payload, setPayload] = useState(() => startPayload(lesson, draft));
-  const [training, train] = useTraining(seeds, useCallback((outcome: Outcome) => onTrained(grade(lesson, outcome).stars), [lesson, onTrained]));
-  const { status } = training, done = status === 'done' ? training : null, progress = status === 'busy' || status === 'done' ? training.progress : null;
-  // Đổi phần thưởng rồi thì sao cũ không còn là của phần thưởng đang thấy, nên không cho nộp nữa.
-  const changed = (status === 'done' || status === 'failed') && JSON.stringify(training.payload) !== JSON.stringify(payload);
+  const { env, mode, seeds } = lesson, [payload, setPayload] = useState(() => startPayload(lesson, draft));
+  const { training, train, stop } = useTraining(env, seeds, useCallback((outcome: Outcome) => onTrained(grade(lesson, outcome).stars), [lesson, onTrained]));
+  const { status } = training, busy = status === 'busy', done = status === 'done' ? training : null, progress = busy || done ? (training as { progress: Progress }).progress : null, first = done?.outcome[0] ?? null;
+  const network = payload.mode === 'code' ? payload.network : undefined, replayed = first?.trials[REPLAYED];
+  // Đổi phần thưởng hoặc mạng rồi thì sao cũ không còn là của phần thưởng đang thấy, nên không cho nộp nữa.
+  const changed = (status === 'done' || status === 'failed') && JSON.stringify(training.payload) !== JSON.stringify(payload), rewardSame = changed && JSON.stringify({ ...training.payload, network }) === JSON.stringify({ ...payload, network });
   const graded = done && !changed ? grade(lesson, done.outcome) : null, problem = status === 'failed' && !changed ? training.problem : null;
-  const [title, text] = status === 'busy' ? TEXT.remark.busy() : problem ? TEXT.remark.failed(problem) : graded && done ? remarkOn(lesson, done.outcome, graded, kid, voice) : changed ? TEXT.remark.changed(kid) : TEXT.remark.start(kid, voice);
+  const [title, text] = busy ? TEXT.remark.busy(env === 'cartpole') : problem ? TEXT.remark.failed(problem) : graded && first ? remarkOn(lesson, first, graded, kid, voice) : changed ? TEXT.remark.changed(kid, rewardSame ? 'network' : 'reward') : TEXT.remark.start(kid, voice);
+  const curves = progress?.curves ?? seeds.map(() => []);
+  const replay = useMemo((): Play | null => (replayed ? (Array.isArray(replayed) ? { env: 'cartpole', path: replayed } : { env: 'pendulum', path: replayed.path }) : progress?.play ?? null), [replayed, progress?.play]);
   const edit = (next: Lab2dPayload): void => { setPayload(next); onDraft(next); };
 
   return (
-    <div className="lab" data-kid={kid || undefined} data-mode={mode}>
+    <div className="lab" data-kid={kid || undefined} data-mode={mode} data-knobs={network && true}>
       <header className="lab-top">{exit}<h1>{lesson.title}</h1>{tools}</header>
       <main className="lab-body">
-        <section className="lab-frame lab-stage" aria-label={TEXT.stage}>
+        <section className="lab-frame lab-stage" aria-label={TEXT.stage[env]}>
           <div className="lab-inner scalable">
             <h2>{lesson.task}</h2>
-            <Stage angle={progress?.angle ?? Math.PI} replay={done?.outcome.trials[REPLAYED]?.path ?? null} />
-            <Trials trials={done?.outcome.trials ?? null} torque={done && !kid ? done.outcome.results[0]!.meanTorque : null} />
+            <Stage env={env} play={replay} preview={busy} caption={busy && progress?.play ? TEXT.playing(playedGames(progress)) : null} />
+            <Trials env={env} result={first} torque={!kid} />
           </div>
         </section>
         <section className="lab-frame lab-panel" aria-label={TEXT.panel}>
           <div className="lab-inner scalable">
             <h2>{TEXT.panelTitle[mode as keyof typeof TEXT.panelTitle]}</h2>
-            <RewardPanel payload={payload} onChange={edit} />
-            <Button disabled={status === 'busy'} onClick={() => train(payload)}>{status === 'busy' ? TEXT.training : done ? TEXT.trainAgain : TEXT.train[mode as keyof typeof TEXT.train]}</Button>
-            {!kid && <Curve curves={progress?.curves ?? seeds.map(() => [])} episodes={progress?.episodes ?? 0} />}
+            <RewardPanel env={env} payload={payload} onChange={edit} />
+            {network && payload.mode === 'code' && <Knobs env={env} network={network} disabled={busy} onChange={(next) => edit({ ...payload, network: next })} />}
+            <div className="lab-actions">
+              <Button disabled={busy} onClick={() => train(payload)}>{busy ? TEXT.training : done ? TEXT.trainAgain : TEXT.train[mode as keyof typeof TEXT.train]}</Button>
+              {busy && <Button kind="quiet" onClick={stop}>{TEXT.stop}</Button>}
+            </div>
+            {!kid && <div className="lab-curves"><Curve env={env} curves={curves} />{network && <LossCurve curves={curves} />}</div>}
           </div>
         </section>
       </main>

@@ -1,11 +1,14 @@
-/** Worker huấn luyện. Code học sinh chạy ở đây, không bao giờ chạy trong trang chính.
+/** Worker huấn luyện một seed. Code học sinh chạy ở đây, không bao giờ chạy trong trang chính.
  *  Tên tệp bắt đầu bằng student- để vite.config.ts xếp vào thư mục có CSP chặn mạng. */
 import { cos, sin, wrap } from 'lab2d';
-import { type Lab2dPayload, type Problem, problemOf, rewardOf } from './reward.ts';
-import { type Outcome, type Progress, training } from './training.ts';
+import { type Lab2dPayload, type Problem, problemOf } from './reward.ts';
+import { type Env, type SeedResult, type Shown, training } from './training.ts';
 
-export interface Order { payload: Lab2dPayload; seeds: number[]; /** Nghỉ giữa hai khối cho học sinh kịp nhìn đường cong lớn dần. */ paceMs: number }
-export type Report = { kind: 'ready' } | { kind: 'progress'; progress: Progress } | { kind: 'done'; outcome: Outcome } | { kind: 'failed'; problem: Problem };
+export interface Order { env: Env; payload: Lab2dPayload; seed: number }
+/** alive: vẫn đang học. Trang tắt Worker nào im lặng quá lâu. */
+export type Report = { kind: 'ready' } | { kind: 'alive' } | { kind: 'round'; round: Shown } | { kind: 'done'; result: SeedResult } | { kind: 'failed'; problem: Problem };
+
+const ALIVE_MS = 250;
 
 // Hàm lượng giác của các trình duyệt lệch nhau ở chữ số cuối, đủ làm kết quả học khác đi. Máy chấm phải thay y như vậy.
 Math.sin = (x) => sin(wrap(x));
@@ -15,12 +18,15 @@ const send = (report: Report): void => postMessage(report);
 
 addEventListener('message', async ({ data }: MessageEvent<Order>) => {
   try {
-    const run = training(rewardOf(data.payload), data.seeds);
-    for (;;) {
+    const run = training(data.env, data.payload, data.seed);
+    for (let last = performance.now(); ;) {
       const step = run.next();
-      if (step.done) { send({ kind: 'done', outcome: step.value }); return; }
-      send({ kind: 'progress', progress: step.value });
-      if (data.paceMs) await new Promise((resolve) => setTimeout(resolve, data.paceMs));
+      if (step.done) { send({ kind: 'done', result: step.value }); return; }
+      if (step.value) send({ kind: 'round', round: step.value });
+      if (performance.now() - last < ALIVE_MS) continue;
+      send({ kind: 'alive' });
+      await new Promise((resolve) => setTimeout(resolve));
+      last = performance.now();
     }
   } catch (error) { send({ kind: 'failed', problem: problemOf(error) }); }
 });
