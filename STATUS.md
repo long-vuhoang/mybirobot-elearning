@@ -4,7 +4,9 @@ Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xo
 
 Không còn nhánh nào chờ gộp, mọi thứ nằm ở `dev`.
 
-**Việc tiếp theo: phần giáo viên** của giai đoạn 5: tiến độ lớp, đặt lại mật khẩu, chấm phần kết luận, nhập danh sách lớp. Chưa có thiết kế, phải gửi ảnh duyệt trước.
+**Đang tập trung: học sinh mới vào lần đầu**, xem mục "Ticket: học sinh mới, Robot của em, Playground". Việc tiếp theo là N1.
+
+**Phần giáo viên tạm dừng** theo ý chủ dự án ngày 2026-12-29, để sau. Khi làm lại thì bắt đầu bằng ảnh thiết kế: tiến độ lớp, đặt lại mật khẩu, chấm phần kết luận của bài kiểm định, nhập danh sách lớp. Chưa có phần này thì học sinh chưa lấy được sao thứ ba của bài kiểm định.
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -25,7 +27,7 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 | 3. Thực hành 3D, phần 2 | Xong, đã duyệt ảnh. Ghép khối cho robot hai chân (1.2, 1.3, 1.4, 1.5, 2.1, 2.4, 2.5) |
 | 3. Thực hành 3D, phần 3 | Xong, đã duyệt ảnh. Robot tay (T1 tới T5), thanh trượt làm khó robot (1.6, 2.7), tải trước robot. Còn thiếu đo trên máy thật |
 | 4. Máy chủ và chấm lại | Xong mã, đã duyệt. Đủ sáu tiêu chí trên máy này. Chưa triển khai lên máy chủ thật |
-| 5. Ôn chương, kiểm định, giáo viên | Ôn chương: máy chủ (O1) đã gộp, web (O2) đã gộp. Kiểm định: ảnh đã duyệt, máy chủ (K1) đã gộp, web (K2) đã gộp. Phần giáo viên chưa làm |
+| 5. Ôn chương, kiểm định, giáo viên | Ôn chương: máy chủ (O1) đã gộp, web (O2) đã gộp. Kiểm định: ảnh đã duyệt, máy chủ (K1) đã gộp, web (K2) đã gộp. Phần giáo viên tạm dừng |
 | 6 | Chưa làm |
 | Nội dung | 69 trên 74 bài. Chưa có người chuyên môn duyệt |
 
@@ -62,6 +64,51 @@ Chủ dự án yêu cầu ngày 2026-12-28, theo mẫu Brilliant. Làm lần lư
 | T9. Tài khoản admin | Tài khoản riêng, mở khóa mọi bài | `contracts`, `web/data`, `web/screens/login`, `api` | Chủ dự án bảo để sau |
 
 Công thức XP ở `docs/06`, cách xếp hạng ở `docs/01`. Ticket nào có giao diện thì gửi ảnh hoặc cho chủ dự án thử ở http://localhost:4173 trước khi gộp.
+
+## Ticket: học sinh mới, Robot của em, Playground
+
+Chủ dự án yêu cầu và trả lời phỏng vấn ngày 2026-12-29, câu trả lời ghi ở cuối [DECISIONS.md](DECISIONS.md). Làm từ trên xuống, mỗi ticket một nhánh. Cột Module là phạm vi dự kiến, chưa phải phê duyệt.
+
+**N. Chào học sinh mới và hướng dẫn**
+
+| Ticket | Làm gì | Module | Trạng thái |
+|---|---|---|---|
+| N1 | Ảnh thiết kế khoảng 12 slide chào và lớp hướng dẫn có mũi tên hoạt hình | Không sửa mã | Tiếp theo |
+| N2 | Phim cho slide. MyBipedal thật: `~/LongVH34/Mybipedal-deploy/doc/gifs`. MyBimanual mới có phim mô phỏng: `mybimanual_isaac_lab/doc/gifs`. Kỹ năng mới: `mybipedal_rl_lab3/videos`. Chuyển sang MP4 nhỏ. Clip báo chí: mỗi clip ghi nguồn, đường dẫn và tình trạng xin phép vào một tệp | `web/welcome` mới, `rules` | Chờ N1 |
+| N3 | Máy chủ nhớ học sinh đã xem phần nào, vì máy trường dùng chung | `contracts`, `api`, `web/data`, `rules` | Chờ N1 |
+| N4 | Các slide, hiện sau lần đăng nhập đầu. Bỏ qua được, xem lại từ Tài khoản | `web/welcome`, `web/app`, `web/screens/account`, `rules` | Chờ N2, N3 |
+| N5 | Hướng dẫn: mũi tên chạy tới từng thứ trên Trang chủ và Lộ trình, ít chữ, hai nút Đã hiểu và Bỏ qua. Xong thì mời sang Robot của em | `web/tour` mới, `web/app`, `web/shell`, `web/screens/home`, `web/screens/path`, `rules` | Chờ N4 |
+
+**R. Robot của em**
+
+| Ticket | Làm gì | Module | Trạng thái |
+|---|---|---|---|
+| R1 | Ảnh thiết kế: hai tab robot chân và robot tay, bảng màu, sticker, phụ kiện, cọ vẽ | Không sửa mã | Sau N |
+| R2 | Tách khung 3D khỏi phòng thực hành để nhiều màn dùng chung | `web/scene3d` mới, `web/lab3d`, `rules` | |
+| R3 | Lưu bộ trang trí theo tài khoản | `contracts`, `api`, `web/data`, `rules` | |
+| R4 | Tô màu từng khớp, động cơ, pin | `web/screens/robot` mới, `web/app`, `web/shell`, `rules` | |
+| R5 | Sticker và phụ kiện, mỗi loại 3 tới 5 mẫu: sừng, kính, râu, mũ, tóc | `web/screens/robot`, `web/scene3d` | |
+| R6 | Cọ vẽ. Lưới robot chưa có tọa độ ảnh nên phải thử cách vẽ trước | `web/screens/robot`, `web/scene3d` | |
+
+Trang trí chỉ là phần vẽ, không đưa vào mô phỏng, nên khối lượng và quán tính bằng 0.
+
+**P. MyBiRobot Playground**
+
+| Ticket | Làm gì | Module | Trạng thái |
+|---|---|---|---|
+| P1 | Thử kỹ thuật: chạy `hop`, `gap_jump`, `skate` của `mybipedal_rl_lab3` trên trình duyệt, so với số đo của `eval_policy.py`. SDK chỉ có một robot, một policy và sàn phẳng, nên dựng gói mô phỏng riêng, không sửa SDK | `playground` mới, `policies`, `rules` | |
+| P2 | Ảnh thiết kế: chọn robot, chọn cảnh, màn chơi, bảng xếp hạng | Không sửa mã | |
+| P3 | Màn chọn robot (MyBimanual ghi Sắp mở) và cảnh thi chạy | `web/screens/playground` mới, `web/app`, `web/shell`, `rules` | |
+| P4 | Nhảy cao, nhảy qua khe, trượt patin | `playground`, `web/screens/playground` | |
+| P5 | Leo dốc, địa hình, sân bóng. Chưa có policy riêng: thử bằng policy đi bộ, cảnh nào ngã suốt thì ghi Sắp mở | `playground`, `web/screens/playground` | |
+| P6 | Bảng xếp hạng trong lớp bằng dữ liệu mẫu, ghi rõ là mẫu, chỉ có ở bản dùng thử. Nút So sánh bị khóa | `web/data`, `web/screens/playground` | |
+
+**Để sau, chờ điều kiện:**
+
+- Mở khóa so sánh: chủ dự án train hai policy, một tốt một kém hơn. Khi đó làm cảnh có hai robot, trọng tài ảo, bảng kết quả, và máy chủ chấm lại để xếp hạng thật.
+- Trước khi bạn cùng lớp thấy robot của nhau: phải có cách báo cáo và gỡ nét vẽ bậy.
+- Học sinh tự train policy trên máy chủ do ban tổ chức cấp. Thi đấu online, 10 bạn đá bóng, xếp hạng theo trường và tỉnh, MyBimanual.
+- Trước khi phát hành cho trường: xin phép hoặc thay mọi clip báo chí.
 
 ## Việc tiếp theo cho AI viết mã
 

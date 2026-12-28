@@ -502,3 +502,20 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Chọn mức ngã ở đâu | Ngay ở từng hàng của bảng, chỉ hiện từ câu 2 | Chủ dự án duyệt ảnh ngày 2026-12-29. Không phải nhìn qua lại giữa bảng và dải đáy |
 | Có thêm lựa chọn "Không ngã" | Có, ở mọi hàng | Gói policy sau này có thể có điều kiện không bao giờ ngã |
 | Bản dùng thử chấm thế nào | Suy ra điều kiện ngã sớm nhất từ bảng số liệu | Bản nào của web cũng không được mang đáp án. Lời giải thích vì vậy khác bản thật |
+
+## Học sinh mới, Robot của em, Playground
+
+Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Thứ tự | Chào mới và hướng dẫn, rồi Robot của em, rồi Playground | Slide Playground ghi "Sắp mở", có thật thì thay hình |
+| Độ dài phần chào | Khoảng 12 slide, mỗi chương một slide | 18 tới 20 slide thì nhiều em bỏ giữa chừng |
+| Clip robot thật | Trích ngắn từ báo, ghi nguồn | Chủ dự án chọn, đã biết ghi nguồn không thay cho xin phép. Kèm danh sách nguồn để xin phép hoặc thay trước khi phát hành |
+| Mũi tên hướng dẫn | Mũi tên to hoạt hình đơn giản | Chủ dự án chọn |
+| Policy trong Playground | Trước mắt nạp policy có sẵn. Mục tiêu là học sinh tự train trên máy chủ | Đổi hướng so với "học sinh không nộp policy" ở `docs/01`. Vẫn chưa có chỗ tải tệp policy lên |
+| So sánh hai policy | Khóa, chờ hai policy khác nhau | Cùng một policy thì kết quả giống hệt nhau |
+| Xếp hạng | Trong một lớp. Đợt đầu là dữ liệu mẫu | Bảng mẫu phải ghi rõ là mẫu, để học sinh không tưởng là bạn thật |
+| Lớp 5 | Thấy số đo của robot và hạng | Là số đo của robot, không phải điểm học tập |
+| Trang trí robot | Bạn cùng lớp thấy hết, kể cả nét vẽ | Vì vậy phải có cách báo cáo và gỡ trước khi mở |
+| Xưng hô trong phần chào | Lớp 5 và THCS là "em", THPT là "bạn" | Theo quy tắc xưng hô đã chốt, không dùng "bé" |
