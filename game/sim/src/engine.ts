@@ -1,6 +1,6 @@
 /** Nối MuJoCo với policy: mở một kỹ năng trong một cảnh rồi cho chạy từng 20 ms. */
 import type { MainModule } from '@mujoco/mujoco';
-import { Brain, openPolicy, type Ort, type Policy } from './brain.ts';
+import { type Brain, makeBrain, openPolicy, type Ort, type Policy } from './brain.ts';
 import { ROBOTS, type RobotSpec } from './robots.ts';
 import { SKILLS, type Skill, type SkillId } from './skills.ts';
 import { type Box, type Start, World } from './world.ts';
@@ -44,7 +44,7 @@ export class Engine {
   /** boxes: các bục thay cho mặt sàn. */
   async play(id: SkillId, boxes?: readonly Box[]): Promise<Player> {
     const skill: Skill = SKILLS[id], robot: RobotSpec = ROBOTS[skill.robot], outfit = robot.outfits[skill.outfit]!;
-    const [xml, policy] = await Promise.all([this.#read(`robots/${outfit.model}`), this.policy(skill.policy)]);
-    return new Player(new World(this.#mujoco, robot, outfit, new TextDecoder().decode(xml), boxes), new Brain(policy, skill, robot.stand));
+    const [xml, ...policies] = await Promise.all([this.#read(`robots/${outfit.model}`), ...skill.policies.map((file) => this.policy(file))]);
+    return new Player(new World(this.#mujoco, robot, outfit, new TextDecoder().decode(xml), boxes), makeBrain(skill, robot.stand, policies));
   }
 }

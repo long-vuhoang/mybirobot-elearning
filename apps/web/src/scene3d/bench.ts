@@ -22,6 +22,8 @@ interface Extra { key: unknown; remove(): void }
 
 /** Nhường trình duyệt một nhịp giữa hai việc nặng, để trang không khựng. */
 const breathe = (): Promise<void> => new Promise((resolve) => { setTimeout(resolve); });
+/** Dùng tạm trong follow, để không tạo đối tượng mới mỗi khung hình cho từng lưới. */
+const aside = new THREE.Vector3();
 const ids = new WeakMap<object, number>();
 let lastId = 0;
 const idOf = (one: object): number => { let id = ids.get(one); if (id === undefined) { id = ++lastId; ids.set(one, id); } return id; };
@@ -85,6 +87,21 @@ export class Bench {
       // Robot chân đi tại chỗ: trừ quãng đường của thân, là khối đầu tiên.
       if (this.name === 'biped') { mesh.position.x -= here[0]! - rest[0]!; mesh.position.y -= here[1]! - rest[1]!; }
       toward(rest, home);
+    });
+  }
+
+  /** Đặt robot theo mô phỏng: bodies là tên các thân, to là chỗ đứng của chúng, mỗi thân bảy số x y z qw qx qy qz. from và share: đang ở giữa hai khung hình.
+   *  Sau lần gọi đầu, robot đứng theo tọa độ của cảnh chứ không còn ở giữa bệ, nên mặc đồ trước rồi hãy gọi. */
+  follow(bodies: readonly string[], to: Float32Array, from = to, share = 1): void {
+    this.root.position.set(0, 0, 0);
+    const at = new THREE.Vector3(), turn = new THREE.Quaternion(), next = new THREE.Quaternion();
+    this.#pieces.forEach(({ mesh }, i) => {
+      const { body, offset: [x, y, z, w, a, b, c] } = this.model.meshes[i]!, k = bodies.indexOf(body) * 7;
+      if (k < 0) throw new Error(`Mô phỏng thiếu thân "${body}"`);
+      const place = (poses: Float32Array, spin: THREE.Quaternion): THREE.Quaternion => spin.set(poses[k + 4]!, poses[k + 5]!, poses[k + 6]!, poses[k + 3]!);
+      place(from, turn).slerp(place(to, next), share);
+      mesh.position.set(x!, y!, z!).applyQuaternion(turn).add(at.fromArray(from, k).lerp(aside.fromArray(to, k), share));
+      mesh.quaternion.copy(turn).multiply(next.set(a!, b!, c!, w!));
     });
   }
 

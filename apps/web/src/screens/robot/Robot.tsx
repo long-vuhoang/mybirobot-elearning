@@ -2,7 +2,6 @@
 import type { RobotLook, RobotLooks, RobotName } from 'contracts';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Icon, IconButton } from 'ui';
-import { useLocation } from 'wouter';
 import { useRobots, useSaveRobots, useVoice } from '../../data/index.ts';
 import { BARE, PAINTS, type Hands, STICKERS, Studio, withSticker, withStrokes } from '../../scene3d/index.ts';
 import { LoadFailed, ThemeButton } from '../../shell/index.ts';
@@ -17,14 +16,15 @@ const other = (name: RobotName): RobotName => (name === 'biped' ? 'arms' : 'bipe
 /** Đơn vị mét trên robot. */
 const STICKER_SIZES = [0.045, 0.075, 0.12] as const, BRUSH_SIZES = [0.006, 0.013, 0.026] as const, ERASER = 1.6;
 
-export function Robot() {
+/** onExit: học sinh bấm Thoát và mọi thứ đã lưu xong. */
+export function Robot({ onExit }: { onExit(): void }) {
   const { data, isError, refetch } = useRobots();
-  if (data) return <Workshop saved={data} />;
+  if (data) return <Workshop saved={data} onExit={onExit} />;
   return isError ? <LoadFailed retry={() => void refetch()} /> : null;
 }
 
-function Workshop({ saved }: { saved: RobotLooks }) {
-  const [, navigate] = useLocation(), voice = useVoice(), save = useSaveRobots(), [name, setName] = useState<RobotName>('biped'), { look, looks, canUndo, change, undo } = useHistory(name, saved);
+function Workshop({ saved, onExit }: { saved: RobotLooks; onExit(): void }) {
+  const voice = useVoice(), save = useSaveRobots(), [name, setName] = useState<RobotName>('biped'), { look, looks, canUndo, change, undo } = useHistory(name, saved);
   const [choice, setChoice] = useState<Choice>({ tool: 'color', color: PAINTS[4]!.color, sticker: STICKERS[0]!, stickerSize: 1, brushSize: 1, erasing: false }), { tool } = choice;
   const [parts, setParts] = useState<string[]>([]), [over, setOver] = useState<string | null>(null), [showing, setShowing] = useState(false), [full, setFull] = useState(false), [trouble, setTrouble] = useState<'noWebgl' | 'loading' | 'failed' | null>('loading'), [tries, setTries] = useState(0), [warned, setWarned] = useState(false);
   const box = useRef<HTMLDivElement>(null), studio = useRef<Studio | null>(null);
@@ -86,8 +86,8 @@ function Workshop({ saved }: { saved: RobotLooks }) {
 
   const leave = (): void => {
     // Thoát thì tự lưu. Lưu hỏng thì ở lại và nói rõ, bấm Thoát lần nữa mới bỏ.
-    if (!dirty || warned) { navigate('/'); return; }
-    save.mutate(unsaved, { onSuccess: () => navigate('/'), onError: () => setWarned(true) });
+    if (!dirty || warned) { onExit(); return; }
+    save.mutate(unsaved, { onSuccess: onExit, onError: () => setWarned(true) });
   };
   const onSave = (): void => save.mutate(unsaved, { onSuccess: () => { setWarned(false); if (studio.current?.perform()) setShowing(true); } });
   const idle = trouble === null, { hints } = TEXT, hint = full ? TEXT.full : showing ? hints.showing : tool === 'color' ? (over ? TEXT.partNames[name][over] : hints.color) : tool === 'wear' ? hints.wear(voice) : hints[tool];

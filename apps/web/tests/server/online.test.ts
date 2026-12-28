@@ -310,7 +310,7 @@ test('kiểm định policy: máy chủ chấm bằng đáp án thật, đáp á
 });
 
 test('robot của em: lưu trên máy này, sang máy khác vẫn còn; mất mạng lúc lưu thì báo và bấm lại là được; bạn khác vào sau không thấy', async () => {
-  const wear = (page: Page, name: string) => page.getByRole('button', { name, exact: true }), shop = async (page: Page): Promise<void> => { await page.goto(`${origin}/playground`); await page.locator('.deco-hint').waitFor({ timeout: 20_000 }); await page.getByRole('tab', { name: 'Phụ kiện' }).click(); };
+  const wear = (page: Page, name: string) => page.getByRole('button', { name, exact: true }), shop = async (page: Page): Promise<void> => { await page.goto(`${origin}/playground/trang-tri`); await page.locator('.deco-hint').waitFor({ timeout: 20_000 }); await page.getByRole('tab', { name: 'Phụ kiện' }).click(); };
   const page = await signedIn(MY);
   await shop(page);
   await wear(page, 'Mũ Noel').click();

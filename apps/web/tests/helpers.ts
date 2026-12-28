@@ -85,7 +85,8 @@ export function withStage(): { stage(): Stage; open(path: string, ...options: Pa
       page.on('request', (request) => { if (new URL(request.url()).origin !== stage.origin) outside.push(request.url()); });
       await page.goto(stage.origin + path);
       if (/^\/hoc\/[^/]+$/.test(path)) await entered(page);
-      await page.locator('h1').first().waitFor();
+      // Màn có khung 3D thì trang chính bận dựng hình trước, máy kiểm thử vẽ bằng CPU nên lâu hơn hẳn.
+      await page.locator('h1').first().waitFor({ timeout: path.startsWith('/playground') ? 30_000 : 8000 });
       return page;
     },
     checkQuiet: () => { test('không có lỗi trong console và không gọi ra ngoài', () => { assert.deepEqual(errors, []); assert.deepEqual(outside, []); }); },

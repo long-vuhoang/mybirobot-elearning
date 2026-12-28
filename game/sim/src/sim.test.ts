@@ -18,7 +18,7 @@ let engine: Engine;
 before(async () => { engine = await openEngine(); });
 
 describe('ba policy của mybipedal_rl_lab3', () => {
-  for (const id of Object.keys(SKILLS) as SkillId[]) test(`${id}: chạy liền ba giây, từng bước trùng với bản gốc`, async () => {
+  for (const id of Object.keys(skills) as SkillId[]) test(`${id}: chạy liền ba giây, từng bước trùng với bản gốc`, async () => {
     const { case: at, nq, steps, ...packed } = skills[id], trial = TRIALS.filter(({ skill }) => skill === id)[at]!, { stand } = ROBOTS.biped;
     const states = rows(packed.states, steps + 1), commands = rows(packed.commands, steps), actions = rows(packed.actions, steps), feet = rows(packed.feet, steps);
     const player = await engine.play(id, trial.boxes), { world, brain } = player;
@@ -58,6 +58,27 @@ describe('ba policy của mybipedal_rl_lab3', () => {
     await runTrial(player, trial, seeded(6));
     assert.deepEqual(await runTrial(player, trial, seeded(5)), first);
     player.dispose();
+  });
+  test('đi bộ: giữ được tốc độ đặt ra, tới 1,6 m/s vẫn đứng vững, đặt quá nhanh thì ngã', async () => {
+    const player = await engine.play('walk'), { world } = player, { stand, outfits } = ROBOTS.biped;
+    const go = async (speed: number): Promise<{ far: number; fell: boolean }> => {
+      player.reset({ height: outfits.feet.standHeight, quat: [1, 0, 0, 0], joints: stand });
+      let from = 0;
+      for (let i = 0; i < 400; i++) { const time = i * 0.02; if (i === 200) from = world.position[0]; await player.step([Math.min(speed, 0.6 * time), 0, Math.max(-0.5, Math.min(0.5, -2 * world.yaw))]); if (world.upright < 0.6 || world.bodyDown()) return { far: 0, fell: true }; }
+      return { far: world.position[0] - from, fell: false };
+    };
+    for (const speed of [0.5, 1, 1.5]) { const { far, fell } = await go(speed); assert.equal(fell, false, `${speed} m/s`); assert.ok(Math.abs(far / 4 - speed) < 0.25, `đặt ${speed} m/s, đi ${far / 4}`); }
+    assert.equal((await go(2.6)).fell, true);
+    player.dispose();
+  });
+  test('báo chỗ đứng của từng thân, bánh xe chỉ có khi mang patin', async () => {
+    const feet = await engine.play('hop'), skates = await engine.play('skate');
+    assert.equal(feet.world.bodies[0], 'base_link');
+    assert.deepEqual(skates.world.bodies.filter((name) => !feet.world.bodies.includes(name)), ['left_front_wheel', 'left_rear_wheel', 'right_front_wheel', 'right_rear_wheel']);
+    const poses = feet.world.poses();
+    assert.equal(poses.length, feet.world.bodies.length * 7);
+    assert.ok(apart([...poses.slice(0, 7)], [...feet.world.position, 1, 0, 0, 0]) < 1e-6);
+    feet.dispose(); skates.dispose();
   });
   test('không có bục phía trước thì rơi, và máy đo biết là ngã', async () => {
     const trial = TRIALS.find(({ skill }) => skill === 'gapJump')!, player = await engine.play('gapJump', trial.boxes!.slice(0, 1));

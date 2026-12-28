@@ -24,6 +24,23 @@ for (const name of ['biped', 'arms'] as const) test(`tệp robot ${name}: đọc
   for (const frame of frames) for (let k = 0; k < frame.length; k += 7) assert.ok(Math.abs(Math.hypot(...frame.subarray(k + 3, k + 7)) - 1) < 1e-3);
 });
 
+for (const name of ['biped', 'arms'] as const) test(`robot ${name}: các lưới gắn cùng một thân thì lúc nào cũng cho ra cùng một chỗ của thân đó`, () => {
+  type Pose = [number, number, number, number, number, number, number];
+  const spin = ([, , , w, x, y, z]: Pose, [a, b, c]: number[]): number[] => { const [p, q, r] = [2 * (y * c! - z * b!), 2 * (z * a! - x * c!), 2 * (x * b! - y * a!)]; return [a! + w * p + y * r - z * q, b! + w * q + z * p - x * r, c! + w * r + x * q - y * p]; };
+  const { meshes, frames } = model(name), seen = new Map<string, number>();
+  for (const frame of [frames[0]!, frames[40]!, frames.at(-1)!]) {
+    const bodies = new Map<string, number[]>();
+    meshes.forEach(({ body, offset }, i) => {
+      const [x, y, z, w, a, b, c] = [...frame.subarray(i * 7, i * 7 + 7)] as Pose, [p, q, r, ow, oa, ob, oc] = offset as Pose;
+      // Hướng của thân = hướng của lưới × nghịch đảo hướng của lưới trên thân.
+      const turn = [w * ow + a * oa + b * ob + c * oc, -w * oa + a * ow - b * oc + c * ob, -w * ob + a * oc + b * ow - c * oa, -w * oc - a * ob + b * oa + c * ow] as const, moved = spin([0, 0, 0, ...turn], [p, q, r]), place = [x - moved[0]!, y - moved[1]!, z - moved[2]!], old = bodies.get(body);
+      if (old) { seen.set(body, (seen.get(body) ?? 1) + 1); assert.ok(place.every((v, k) => Math.abs(v - old[k]!) < 1e-4), `${body}: ${place} khác ${old}`); }
+      bodies.set(body, place);
+    });
+  }
+  assert.ok(seen.size >= 3, 'phải có vài thân mang từ hai lưới, nếu không thì chẳng so được gì');
+});
+
 const at = (x: number) => ({ at: [x, 0.12345, -0.5] as [number, number, number], normal: [0, 0.6, -0.8] as [number, number, number] });
 test('điểm cọ cất gọn rồi đọc lại lệch không quá nửa phần mười mm', () => {
   const [back] = touchesOf({ part: 'base', color: null, size: 0.01, path: toNumbers(at(0.01237)) });

@@ -9,7 +9,7 @@ const { open, checkQuiet } = withStage();
 const tool = (page: Page, name: string): Promise<void> => page.getByRole('tab', { name }).click(), robot = (page: Page, name: string): Promise<void> => button(page, name).click();
 const ready = (page: Page): Promise<void> => page.locator('.deco-hint').waitFor();
 async function workshop({ theme = 'dark' as 'dark' | 'light', ...options }: { theme?: 'dark' | 'light' } & BrowserContextOptions = {}): Promise<Page> {
-  const page = await open('/playground', 'hamy.8a', theme, options);
+  const page = await open('/playground/trang-tri', 'hamy.8a', theme, options);
   page.setDefaultTimeout(20_000);
   await ready(page);
   return page;
@@ -96,13 +96,13 @@ describe('robot của em', { concurrency: 3 }, () => {
     assert.ok(await still(page) !== before);
     await page.context().close();
   });
-  test('thoát khi chưa lưu thì tự lưu rồi về Trang chủ; mở lại vẫn còn', async () => {
+  test('thoát khi chưa lưu thì tự lưu rồi về Playground; mở lại vẫn còn', async () => {
     const page = await workshop();
     await tool(page, 'Phụ kiện');
     await button(page, 'Tóc xoăn').click();
     await button(page, 'Thoát').click();
-    await page.getByRole('link', { name: 'Học tiếp' }).first().waitFor();
-    await page.getByRole('link', { name: 'Playground', exact: true }).click();
+    await page.getByRole('heading', { name: 'Chọn robot để chơi' }).waitFor();
+    await page.getByRole('link', { name: 'Trang trí' }).click();
     await ready(page);
     await tool(page, 'Phụ kiện');
     assert.equal(await button(page, 'Tóc xoăn').getAttribute('aria-pressed'), 'true');

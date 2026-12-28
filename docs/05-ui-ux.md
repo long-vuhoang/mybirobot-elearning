@@ -93,7 +93,7 @@ Hiện một lần trên Trang chủ, ngay sau phần chào. Xem lại lời ch�
 - Cuối cùng chỉ có nút Vào học. Không mời trang trí robot ở đây: vừa chơi xong mà vào bài lý thuyết thì học sinh dễ hụt hẫng.
 
 ### Robot của em
-Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện ra khi học sinh vào Playground lần đầu, trước khi chơi. Không có đường vào từ phần học. Phần chơi chưa có thì mục Playground ở thanh trên mở thẳng màn này. Chỉ là phần vẽ: không đưa vào mô phỏng, không ảnh hưởng tới policy hay điểm.
+Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện ra khi học sinh vào Playground lần đầu, trước khi chơi. Không có đường vào từ phần học. Các lần sau mở lại bằng nút Trang trí trong Playground. Chỉ là phần vẽ: không đưa vào mô phỏng, không ảnh hưởng tới policy hay điểm.
 
 - **Trái:** robot trên bục, kéo để xoay. Trên đầu có một dòng gợi ý theo mục đang chọn, dưới đáy có Hoàn tác, Làm lại từ đầu và hai nút xoay.
 - **Phải:** bốn mục. Màu: 16 màu, ô chọn màu bất kỳ, danh sách bộ phận, bốn bộ phối sẵn. Phụ kiện: mắt kính, sừng, mũ, tóc, râu, mỗi loại 3 tới 5 món, mỗi loại đeo một món. Sticker: 5 hình, 3 cỡ. Cọ vẽ: 3 cỡ nét, cục tẩy.
@@ -101,6 +101,24 @@ Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện ra khi học sinh v�
 - **Lưu:** robot diễn một động tác mẫu và luôn diễn hết. Trong lúc đó vẫn xoay, tô, dán, thay đồ được, riêng cọ vẽ phải chờ.
 - **Thoát** khi chưa lưu thì tự lưu. Mất mạng thì ở lại và báo.
 - Máy tính bảng và điện thoại: robot ở trên, bảng đồ ở dưới.
+
+### Playground
+Chủ dự án duyệt bản mẫu ngày 2026-12-29. Là trò chơi, tách hẳn phần học: không sao, không XP, không ảnh hưởng tiến độ. Mã ở `game/play`, luật ở `game/play/src/rules`.
+
+- **Chọn robot:** MyBipedal mang đồ của học sinh, xoay chậm. MyBimanual ghi Sắp mở.
+- **Chọn trò:** bốn trò chơi được, mỗi thẻ có hình, một câu, kỷ lục và hạng. Leo dốc, Vượt địa hình, Sân bóng ghi Sắp mở.
+- **Màn chơi:** sân 3D chiếm hết màn, không có thanh trên. Bảng cách chơi, đếm ngược 3 2 1, chơi, rồi bảng kết quả. Chữ và nút luôn có nền riêng vì sân có nhiều màu. Bảng nổi hiện ra thì sân dời sang bên để robot không bị che.
+- **Phím:** mũi tên để lái, phím cách để chạy, nhảy, bắt đầu và chơi lại. Trên màn có đủ nút cho người dùng cảm ứng.
+
+| Trò | Người chơi làm gì | Kết quả |
+|---|---|---|
+| Thi chạy 8 m | Giữ nút thì tăng tốc, thả ra thì chậm lại, bẻ lái. Vùng đỏ của thang tốc độ là chỗ robot hay ngã. Ra khỏi đường chạy cũng là thua | Giây |
+| Nhảy cao | Bấm đúng lúc kim lực, ba lượt | cm, lượt cao nhất |
+| Nhảy qua khe | Chọn khe 10 tới 50 cm, ba lượt | cm, khe rộng nhất qua được |
+| Trượt patin | Chọn một trong ba mức tốc độ, bẻ lái qua 5 cổng | Giây, trượt mỗi cổng cộng 2 |
+
+- **Xếp hạng:** một lớp, từng trò một. Bạn cùng lớp là dữ liệu mẫu, có ghi rõ, và chỉ có ở bản dùng thử. Bấm một bạn thì thấy robot của bạn đó. Thi đấu còn khóa.
+- **Kỷ lục** chỉ nằm trong máy, theo từng tài khoản. Lên máy chủ khi máy chủ chấm lại được kết quả.
 
 ### Trang chủ
 Một cột rộng 696 px ở giữa.

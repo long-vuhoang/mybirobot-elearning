@@ -28,6 +28,8 @@ export class World {
   /** Thân này thuộc bàn chân nào: 0, 1, hoặc -1 là không phải bàn chân. */
   readonly #footOf: number[];
   readonly #substeps: number;
+  /** Tên các thân, theo thứ tự trong poses(). Không có mặt đất. */
+  readonly bodies: string[];
 
   constructor(mujoco: MainModule, robot: RobotSpec, outfit: Outfit, robotXml: string, boxes?: readonly Box[]) {
     this.#mj = mujoco;
@@ -44,7 +46,9 @@ export class World {
     this.#motor = robot.joints.map((name) => id(mjOBJ_ACTUATOR, name));
     this.#base = id(mjOBJ_BODY, robot.base);
     this.#feet = robot.feet.map((name) => id(mjOBJ_BODY, name));
-    this.#footOf = Array.from({ length: model.nbody }, (_, body) => robot.footParts.findIndex((part) => part.test(mujoco.mj_id2name(model, mjOBJ_BODY.value, body))));
+    const names = Array.from({ length: model.nbody }, (_, body) => mujoco.mj_id2name(model, mjOBJ_BODY.value, body));
+    this.bodies = names.slice(1);
+    this.#footOf = names.map((name) => robot.footParts.findIndex((part) => part.test(name)));
     this.#force = new Float64Array(model.nbody);
     this.#substeps = Math.round(STEP_SECONDS / model.opt.timestep);
     this.reset({ height: outfit.standHeight, quat: [1, 0, 0, 0], joints: robot.stand });
@@ -93,6 +97,8 @@ export class World {
   bodyDown(): boolean {
     return this.#contacts().some(([, first, second, dist]) => Math.min(first, second) === 0 && this.#footOf[Math.max(first, second)]! < 0 && dist < 0);
   }
+  /** Chỗ đứng của từng thân để vẽ, mỗi thân bảy số: x y z qw qx qy qz. */
+  poses(): Float32Array { const { xpos, xquat } = this.data; return Float32Array.from(this.bodies.flatMap((_, i) => [...xpos.subarray(3 * i + 3, 3 * i + 6), ...xquat.subarray(4 * i + 4, 4 * i + 8)])); }
   /** Các điểm thấp nhất của hai bàn chân, tính theo hệ của cảnh. */
   soles(): Triple[] {
     const { xpos, xmat } = this.data, { soles, drop } = this.outfit;

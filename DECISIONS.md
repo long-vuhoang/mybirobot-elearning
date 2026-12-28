@@ -539,3 +539,8 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Chạy policy của Playground bằng gì | onnxruntime-web, như phòng 3D | Policy nào xuất ra ONNX cũng chạy được, kể cả policy học sinh tự train sau này. Học sinh đã mở phòng 3D thì không phải tải lại |
 | Mô hình robot của Playground | Chép từ kho train, bỏ lưới và cảm biến, còn 8 tới 10 KB | Hình va chạm chỉ là khối đơn giản. Lưới chỉ để vẽ, và đã có ở `web/scene3d` |
 | Lấy gì làm chuẩn cho bộ mô phỏng mới | Một lượt ghi từ mã Python gốc, so từng 20 ms | So trung bình thì lỗi nhỏ như sai thứ tự đầu vào hay lệch một nhịp vẫn lọt |
+| Thi chạy dài 8 m, không phải 4 m như bản mẫu | Policy đi bộ chạy trong `game/sim` đạt tới 1,6 m/s, phòng 3D thì chặn ở 0,5 | Một ván vẫn 7 tới 10 giây như bản mẫu, mà robot chạy nhanh thật |
+| Tốc độ thi chạy | Giữ nút thì tăng dần tới 2,6 m/s, vượt xa mức an toàn | Đo mười lượt mỗi mức: 1,6 hiếm khi ngã, 1,9 ngã một nửa, 2,6 luôn ngã. Có chỗ để liều thì mới là trò chơi |
+| Ra ngoài đường chạy | Thua ván đó | Robot tự lệch đường. Không tính thì không cần bẻ lái |
+| Bản phát hành cho trường | Playground có đủ bốn trò, không có bảng xếp hạng và hạng | Bảng mới có dữ liệu mẫu, học sinh thật dễ tưởng là bạn mình |
+| Chuyển sang tab khác giữa ván | Trò dừng, quay lại thì chạy tiếp | Trình duyệt ngừng vẽ tab ẩn, mà đồng hồ vẫn chạy thì học sinh bị thua oan |

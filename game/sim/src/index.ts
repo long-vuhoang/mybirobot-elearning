@@ -4,4 +4,5 @@ export { Engine, type Player, type ReadAsset } from './engine.ts';
 export { ROBOTS, type RobotId, type RobotSpec, type Triple } from './robots.ts';
 export { SKILLS, type Skill, type SkillId } from './skills.ts';
 export { gapBoxes, gapCommand, hopCommand, runTrial, type Score, seeded, skateCommand, type Trial, TRIALS } from './trials.ts';
+export { gapJump, hop, skate } from './trials.ts';
 export { type Box, type Start, STEP_SECONDS, World } from './world.ts';
