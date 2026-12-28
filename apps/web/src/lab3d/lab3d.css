@@ -59,6 +59,11 @@
 .bot-speed { margin-left: auto; padding: 2px; display: flex; border: 2px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); }
 .bot-speed button { min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-muted); font-size: 14px; font-weight: 600; }
 .bot-speed [aria-pressed="true"] { background: var(--brand-tint); color: var(--brand-text); }
+.bot-faults { flex: none; padding: 14px 22px 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 28px; border-top: 2px solid var(--line-strong); font-size: 14px; }
+.bot-faults > div > div { display: flex; justify-content: space-between; gap: 10px; }
+.bot-faults strong { font-weight: 600; }
+.bot-faults span { color: var(--brand-text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.bot-faults .slider:disabled { opacity: .5; cursor: default; }
 .bot-chart { flex: none; padding: 16px 22px 14px; display: flex; flex-direction: column; gap: 8px; border-top: 2px solid var(--line-strong); font-size: 14px; }
 .bot-chart > div { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .bot-chart strong { font-weight: 600; }
@@ -85,6 +90,7 @@
   .bot-editor h2 { padding: 14px 24px 10px; }
   .bot-chart { padding: 10px 20px 8px; gap: 4px; }
   .bot-chart > svg { max-height: 96px; }
+  .bot-faults { padding: 8px 20px 0; gap: 0 24px; }
   .bot-controls { bottom: 14px; }
   .bot-foot { min-height: 80px; padding-block: 10px; }
 }

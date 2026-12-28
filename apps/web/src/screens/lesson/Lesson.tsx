@@ -1,13 +1,26 @@
 import type { Level } from 'contracts';
-import { Suspense } from 'react';
-import { findLesson, isBuilt, useCourse } from '../../data/index.ts';
+import { Suspense, useEffect } from 'react';
+import { findLesson, isBuilt, lessonsOf, useCourse } from '../../data/index.ts';
 import { LoadFailed, Notice } from '../../shell/index.ts';
 import { BackToPath, NotBuilt, SkipLab } from './NotBuilt.tsx';
-import { PLAYERS } from './players.tsx';
+import { PLAYERS, warmRobot } from './players.tsx';
 import { TEXT } from './text.ts';
+
+/** Bài sau là bài 3D thì tải trước robot khi máy rảnh, theo docs/02. Safari chưa có requestIdleCallback nên chờ vài giây. */
+function useWarmRobot(soon: boolean): void {
+  useEffect(() => {
+    if (!soon) return;
+    let left = false, release = (): void => undefined;
+    const warm = (): void => { void warmRobot().then((done) => { if (left) done(); else release = done; }); };
+    const idle = 'requestIdleCallback' in globalThis, timer = idle ? requestIdleCallback(warm) : window.setTimeout(warm, 3000);
+    return () => { left = true; if (idle) cancelIdleCallback(timer); else clearTimeout(timer); release(); };
+  }, [soon]);
+}
 
 export function Lesson({ id, level }: { id: string; level: Level }) {
   const { data, failed, retry } = useCourse(level), found = data && findLesson(data.course, id);
+  const lessons = data ? lessonsOf(data.course) : [], at = lessons.findIndex((lesson) => lesson.id === id), next = lessons[at + 1];
+  useWarmRobot(lessons[at]?.kind !== 'lab3d' && next?.kind === 'lab3d' && next.status === 'ready');
   if (failed) return <LoadFailed retry={retry} />;
   if (!data) return null;
   if (!found) return <Notice title={TEXT.notFound}><BackToPath /></Notice>;

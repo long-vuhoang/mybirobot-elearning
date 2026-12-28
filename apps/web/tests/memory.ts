@@ -1,4 +1,4 @@
-/** Đổi bài 3D qua lại nhiều lần xem bộ nhớ và số Worker có tăng mãi không, với bài viết code và bài ghép khối. Chạy: node apps/web/tests/memory.ts [số lần]. */
+/** Đổi bài 3D qua lại nhiều lần xem bộ nhớ và số Worker có tăng mãi không, với bài viết code, bài ghép khối, và khi đổi giữa hai loại robot. Chạy: node apps/web/tests/memory.ts [số lần]. */
 import { before, openStage, pageOf, type Student } from './helpers.ts';
 
 const ROUNDS = Number(process.argv[2] ?? 20);
@@ -41,6 +41,7 @@ async function trial(name: string, student: Student, after: string, lessons: [Re
 await Promise.all([
   trial('Viết code', 'quanghuy.11b', 'thpt.c5.b1', [/^Bộ điều khiển đi tới đích/, /^Từ khối lệnh sang code/]),
   trial('Ghép khối', 'hamy.8a', 'thcs.c5.b1', [/^Tự sửa đường đi/, /^Khớp xoay bao nhiêu/]),
+  trial('Robot tay và robot chân', 'minhan.5a', 'lop5.c5.b1', [/^Nhặt khối vuông/, /^Đi hình vuông/]),
 ]);
 await stage.close();
 process.exit(leaking ? 1 : 0);

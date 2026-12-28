@@ -5,9 +5,10 @@ import { lazy, type ReactNode, Suspense, useCallback, useEffect, useLayoutEffect
 import { Button } from 'ui';
 import { pictureUrl } from '../pictures/index.ts';
 import type { BlockProgram } from './BlockEditor.tsx';
-import type { Graded } from './grade.ts';
+import { FaultPanel } from './FaultPanel.tsx';
+import { type FaultValues, type Graded, sceneWithFaults } from './grade.ts';
 import type { Theme } from './palette.ts';
-import { type LabResult, type Remark, remarkOn, resultOf } from './remark.ts';
+import { type LabResult, type Remark, remarkOn, remarkOnFaults, resultOf } from './remark.ts';
 import { Scene3d } from './scene3d.ts';
 import { TEXT } from './text.ts';
 import { type Play, type Screen, useRobot } from './useRobot.ts';
@@ -48,10 +49,10 @@ function startProgram({ mode, starterCode = '' }: Play, draft: unknown): Program
 }
 
 export function Lab3d({ lesson, kid, theme, draft, exit, tools, stars, submission, showFps, onDraft, onGraded, onSubmit }: Lab3dProps) {
-  const play = useMemo(() => playOf(lesson)!, [lesson]), { scene, checks } = play;
+  const play = useMemo(() => playOf(lesson)!, [lesson]), { scene, checks, faultControls } = play;
   const [program, setProgram] = useState(() => startProgram(play, draft)), { payload, code, count } = program, usesBlocks = play.mode === 'blocks', [opened] = useState(payload);
   const holder = useRef<HTMLDivElement>(null), clock = useRef<HTMLSpanElement>(null), rate = useRef<HTMLSpanElement>(null), screen = useRef<Screen | null>(null), scene3d = useRef<Scene3d | null>(null);
-  const [noWebgl, setNoWebgl] = useState(false);
+  const [noWebgl, setNoWebgl] = useState(false), [faults, setFaults] = useState<FaultValues>({});
 
   // Phải là layout effect: nó được dọn khi khung vẽ còn nằm trong trang. Muộn hơn thì OrbitControls không gỡ được bộ nghe phím và giữ lại cả màn cũ.
   useLayoutEffect(() => {
@@ -75,8 +76,8 @@ export function Lab3d({ lesson, kid, theme, draft, exit, tools, stars, submissio
   const changed = work.status === 'done' && work.first.code !== code, done = work.status === 'done' && !changed ? work : null;
   const say = TEXT.remark;
   const remark: Remark | { tone?: undefined; title: string; text: string } = work.status === 'running' ? { title: say.running, text: say.runningNote }
-    : work.status === 'checking' ? { title: say.checking, text: say.checkingNote(work.done, work.all) }
-    : done ? remarkOn(done.graded, done.first, checks)
+    : work.status === 'checking' ? work.done === 0 ? { title: say.checkingPlain, text: say.checkingPlainNote } : { title: say.checking, text: say.checkingNote(work.done, work.all) }
+    : done ? (faultControls ? remarkOnFaults(done.graded, done.first, checks, faultControls) : remarkOn(done.graded, done.first, checks))
     : changed ? { title: say.changed, text: say.changedNote }
     : usesBlocks ? (scene.goal ? { title: say.goal(scene.goal.radius), text: say.startNoteBlocks } : { title: say.noGoalBlocks, text: say.noGoalNoteBlocks })
     : { title: scene.goal ? say.goal(scene.goal.radius) : say.noGoal, text: say.startNote };
@@ -109,11 +110,12 @@ export function Lab3d({ lesson, kid, theme, draft, exit, tools, stars, submissio
             )}
             <p className="bot-clock"><span ref={rate} /><span ref={clock} /></p>
             <div className="bot-controls">
-              <Button disabled={busy || engine.status !== 'ready' || !code} onClick={() => void run({ code, blocks: count })}>{work.status === 'running' ? TEXT.running : work.status === 'checking' ? TEXT.checking : TEXT.run}</Button>
+              <Button disabled={busy || engine.status !== 'ready' || !code} onClick={() => void run({ code, blocks: count, scene: faultControls ? sceneWithFaults(scene, faultControls, faults) : scene })}>{work.status === 'running' ? TEXT.running : work.status === 'checking' ? TEXT.checking : TEXT.run}</Button>
               <Button kind="quiet" disabled={engine.status !== 'ready'} onClick={reset}>{busy ? TEXT.stop : TEXT.reset}</Button>
               <div role="group" aria-label={TEXT.speed} className="bot-speed">{SPEEDS.map((n) => <button key={n} type="button" aria-pressed={speed === n} disabled={work.status === 'checking'} onClick={() => setSpeed(n)}>{TEXT.speedOf(n)}</button>)}</div>
             </div>
           </div>
+          {faultControls && <FaultPanel controls={faultControls} values={faults} disabled={busy} onChange={setFaults} />}
           {!usesBlocks && <VelocityChart recording={first?.recording ?? null} showZone={work.status === 'done' && work.graded.stars === 0} />}
         </section>
       </main>

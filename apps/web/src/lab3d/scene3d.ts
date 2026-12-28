@@ -8,8 +8,10 @@ import { PALETTE, POLE, TRAIL } from './palette.ts';
 
 const CAMERA = {
   biped: { target: [0, 0.1, 0.2], away: [1.2, -1.68, 0.68] },
-  arms: { target: [0.1, 0, 1.06], away: [1.4, -0.95, 0.54] },
+  arms: { target: [0.14, 0, 1.08], away: [1.2, -0.86, 0.72] },
 } as const;
+/** Vùng robot tay dùng tới, đo khi chạy lời giải của năm bài: hai tay giơ cao lúc vẫy, và phần bàn đặt vật. */
+const ARMS_REACH = [[0, -0.45, 1.5], [0, 0.45, 1.5], [0.45, -0.4, 0.75], [0.45, 0.4, 0.75]] as const;
 /** Điểm nhìn nằm ở phần này của đoạn từ robot tới cờ. */
 const GOAL_SHARE = 0.45;
 /** Sau khung hình cuối vẫn vẽ thêm một lúc cho nội suy và camera dừng hẳn, rồi nghỉ để đỡ tốn pin. */
@@ -155,11 +157,11 @@ export class Scene3d {
     this.#frames = 0;
   }
 
-  /** Nhìn vào khoảng giữa robot và cờ, rồi lùi dần tới khi thấy trọn cả hai, dù khung rộng hay hẹp. */
+  /** Nhìn vào khoảng giữa robot và cờ, hoặc giữa hai tay và bàn, rồi lùi dần tới khi thấy trọn, dù khung rộng hay hẹp. */
   #frame({ robot, goal }: Scene): void {
     const away = new THREE.Vector3().fromArray(CAMERA[robot].away), target = this.#controls.target.fromArray(CAMERA[robot].target);
     if (goal) target.set(goal.x * GOAL_SHARE, goal.y * GOAL_SHARE, target.z);
-    const seen: readonly (readonly [number, number, number])[] = goal ? [[-0.25, -0.25, 0], [0.25, 0.25, 0.6], [goal.x - goal.radius, goal.y, 0], [goal.x + goal.radius, goal.y, 0], [goal.x, goal.y - goal.radius, 0], [goal.x, goal.y + goal.radius, 0], [goal.x + 0.2, goal.y, 0.6]] : [];
+    const seen: readonly (readonly [number, number, number])[] = robot === 'arms' ? ARMS_REACH : goal ? [[-0.25, -0.25, 0], [0.25, 0.25, 0.6], [goal.x - goal.radius, goal.y, 0], [goal.x + goal.radius, goal.y, 0], [goal.x, goal.y - goal.radius, 0], [goal.x, goal.y + goal.radius, 0], [goal.x + 0.2, goal.y, 0.6]] : [];
     for (let step = 0; step < 40; step++) {
       this.#camera.position.copy(target).add(away);
       this.#camera.lookAt(target);
@@ -211,10 +213,13 @@ export class Scene3d {
     this.#grid.material.color.setHex(colors.grid);
     for (const material of [this.#cloth, this.#disc, this.#ring]) material.color.set(force);
     // SDK tô robot bằng màu của mô hình: vỏ sáng, động cơ tối. Đổi sang màu theo nền, không sửa SDK.
+    // Mặt bàn của robot tay là hình hộp đầu tiên, vật trên bàn đứng sau và giữ màu riêng.
+    const table = this.#shapes.findIndex(({ type }) => type === 'box');
     this.#robot.group.children.forEach((child, i) => {
       const { type, color } = this.#shapes[i]!, mesh = child as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
       if (type === 'plane') mesh.visible = false;
       if (type === 'mesh') mesh.material.color.setHex(color[0] > 0.5 ? colors.shell : colors.motor);
+      if (i === table) mesh.material.color.setHex(colors.table);
     });
     this.#wake();
   }

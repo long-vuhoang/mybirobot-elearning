@@ -21,7 +21,7 @@ describe('luồng học', { concurrency: 7 }, () => {
     assert.match(await foot(page), /Chương trình đã đổi/);
     await run(page);
     await page.getByRole('img', { name: '3 trên 3 sao' }).waitFor();
-    assert.match(await foot(page), /Đạt! Robot dừng cách cờ \d+ cm/);
+    assert.match(await foot(page), /Đạt! Robot dừng cách cờ [\d,]+ cm/);
     await button(page, 'Nộp bài').click();
     await page.getByRole('heading', { name: 'Robot đã tới đích' }).waitFor();
     await page.getByText('3 trên 3 chỗ').waitFor();

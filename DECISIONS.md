@@ -156,3 +156,19 @@ Chỗ khác ảnh mẫu:
 |---|---|---|
 | Thực hành 3D, khối lệnh | Vùng ghép kéo thả thay cho bốn khối cố định | `docs/05` đã nêu |
 | | Khung bên trái rộng hơn, và rộng theo bài | Phải chứa cả cột khối để kéo lẫn chỗ ghép |
+
+## Giai đoạn 3, phần 3: robot tay và thanh trượt làm khó robot
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Chấm bài có thanh trượt | Lần chạy học sinh xem dùng cảnh đã làm khó. Sao thì chạy lại ngầm trong cảnh gốc | Bài nộp không ghi giá trị thanh trượt, nên máy chấm chỉ biết cảnh gốc. Hai nơi phải ra cùng số sao |
+| Robot ngã ở hai bài này | Dải đáy vẫn xanh, ghi "Robot bị ngã ở giây…" và mức vừa thử | Tìm ra chỗ robot ngã là mục đích của bài, không phải làm sai |
+| Đổi nhiều thanh cùng lúc | Vẫn cho, nhưng nhắc thử từng thứ một | Đúng ý bài 2.7, và học sinh tự thấy vì sao |
+| Giá trị thanh trượt | Không lưu vào bản nháp | Bản nháp cùng khuôn với bài nộp, khuôn đó chưa có chỗ |
+| Camera robot tay | Lùi tới khi thấy trọn hai tay giơ cao và phần bàn đặt vật | Số lấy từ đo lúc chạy lời giải năm bài. Lúc vẫy, tay cao tới 1,54 m |
+| Mặt bàn | Hai màu theo nền, ở `palette.ts` | Màu gỗ của SDK là mảng sáng nhất màn ở nền tối, lấn át vật cần nhìn |
+| Thiếu khối bắt buộc | Nhắc bằng chữ trên khối, ví dụ "vẫy tay" | SDK nhắc bằng tên lệnh như `wave`, học sinh ghép khối không thấy tên đó |
+| Khoảng cách đo được | Một chữ số lẻ | Làm tròn hẳn thì có lúc báo "cách cờ 10 cm" mà chưa đạt "dưới 10 cm" |
+| Tải trước | Nạp cả robot, không chỉ tải tệp, khi bài sau là bài 3D và máy rảnh. Rời bài 5 phút mà không vào phòng 3D thì giải phóng | Nạp MuJoCo cũng mất thời gian, không riêng việc tải |
+
+Sửa một lỗi có từ phần 1: bấm Dừng ngay sau Chạy, lúc cảnh còn đang dựng, thì lệnh dừng bị bỏ qua và robot chạy hết chương trình.

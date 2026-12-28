@@ -37,6 +37,15 @@ function create(): NonNullable<typeof shared> {
   return { client, programs, ready };
 }
 
+const closeLater = (): void => { clearTimeout(closing); closing = setTimeout(close, KEEP_MS); };
+
+/** Nạp sẵn robot khi học sinh còn ở bài ngay trước, để vào phòng 3D không phải chờ. Trả về hàm gọi khi rời bài đó. */
+export function warmUp(): () => void {
+  clearTimeout(closing);
+  shared ??= create();
+  return () => { if (!listener) closeLater(); };
+}
+
 export function openRobot(events: RobotEvents): RobotLink {
   clearTimeout(closing);
   shared ??= create();
@@ -48,7 +57,7 @@ export function openRobot(events: RobotEvents): RobotLink {
       programs.stop();
       if (listener !== events) return;
       listener = null;
-      closing = setTimeout(close, KEEP_MS);
+      closeLater();
     },
   };
 }

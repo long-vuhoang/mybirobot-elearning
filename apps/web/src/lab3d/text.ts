@@ -2,7 +2,14 @@ import type { Lab3dRule } from 'contracts';
 import type { Check } from 'lessons';
 import { formatNumber as num } from '../lang/index.ts';
 
+/** Chữ trên khối ứng với lệnh mà các bài khối bắt buộc dùng. */
+export const BLOCK_LABEL: Record<string, string> = {
+  start: 'khởi động robot', moveBy: 'đi', getGoal: 'khoảng cách tới cờ', setVelocity: 'đặt vận tốc',
+  wave: 'vẫy tay', moveGripper: 'đưa tay tới x, y, z', closeGripper: 'kẹp tay', openGripper: 'mở tay', setJoint: 'xoay khớp',
+};
 const cm = (meters: number): string => `${num(meters * 100, 0)} cm`;
+/** Số đo có một chữ số lẻ. Làm tròn hẳn thì có lúc thành "cách cờ 10 cm" mà vẫn chưa đạt "dưới 10 cm". */
+const measuredCm = (meters: number): string => `${num(meters * 100, 1)} cm`;
 
 export const TEXT = {
   editor: 'Chương trình',
@@ -36,6 +43,12 @@ export const TEXT = {
   chartLabel: (seconds: number | null) => (seconds === null ? 'Đồ thị vận tốc, chưa có dữ liệu' : `Đồ thị vận tốc lệnh và vận tốc thật trong ${num(seconds, 0)} giây`),
   wholeSeconds: (seconds: number) => `${num(seconds, 0)} giây`,
 
+  faults: 'Làm khó robot',
+  fault: (label: string, value: number) => `${label.charAt(0).toLowerCase()}${label.slice(1)}: ${num(value, 2)}`,
+  faultValue: (value: number) => num(value, 2),
+  /** SDK nhắc bằng tên lệnh. Bài ghép khối thì học sinh chỉ thấy chữ trên khối. */
+  inBlocks: (message: string): string => (message.startsWith('Bài này cần dùng:') ? message.replace(/\w+(?=[,.])/g, (name) => (BLOCK_LABEL[name] ? `"${BLOCK_LABEL[name]}"` : name)) : message),
+
   submit: 'Nộp bài',
   submitting: 'Đang nộp…',
   submitFailed: 'Chưa nộp được. Kiểm tra mạng rồi bấm Nộp bài lần nữa.',
@@ -51,6 +64,14 @@ export const TEXT = {
     runningNote: 'Xem robot có làm đúng chương trình không.',
     checking: 'Đạt rồi, đang thử thêm',
     checkingNote: (done: number, all: number) => `Chạy lại cùng chương trình trong điều kiện khác, lần ${done} trên ${all}.`,
+    checkingPlain: 'Đang chấm chương trình',
+    checkingPlainNote: 'Chạy lại cùng chương trình khi mọi thứ bình thường.',
+    stayedUp: 'Robot không ngã',
+    nothingChanged: 'Mọi thứ đang bình thường. Kéo một thanh trượt rồi chạy lại.',
+    trying: (faults: string[]) => `Vừa thử ${faults.join('; ')}.`,
+    oneAtATime: 'Đổi nhiều thứ cùng lúc thì không biết thứ nào gây ra kết quả. Thử từng thứ một.',
+    findEdge: 'Kéo nhẹ lại để tìm chỗ robot bắt đầu ngã.',
+    pushMore: 'Kéo mạnh hơn, hoặc đổi sang thứ khác.',
     changed: 'Chương trình đã đổi',
     changedNote: 'Bấm Chạy để xem robot làm gì.',
     atLine: (line: number, message: string) => `Dòng ${line}: ${message}`,
@@ -60,7 +81,7 @@ export const TEXT = {
     notYet: 'Chưa đạt. Sửa chương trình rồi chạy lại.',
     deadZone: (command: number) => `Ở cuối đồ thị, lệnh còn khoảng ${num(command, 2)} m/s nhưng robot gần như đứng yên. Đó là vùng chết.`,
     passed: 'Đạt!',
-    passedGoal: (meters: number) => `Đạt! Robot dừng cách cờ ${cm(meters)}`,
+    passedGoal: (meters: number) => `Đạt! Robot dừng cách cờ ${measuredCm(meters)}`,
     allStars: 'Chương trình chạy đúng ở mọi điều kiện của bài.',
     nextStar: (label: string, message: string | null) => `Muốn thêm sao: ${label.charAt(0).toLowerCase()}${label.slice(1)}.${message ? ` Lần thử hỏng: ${message}` : ''}`,
   },
@@ -81,7 +102,7 @@ export const TEXT = {
   measured: (rule: Lab3dRule, value: number | null, passed: boolean): string => {
     if (value === null) return passed ? 'đạt' : 'chưa thử';
     switch (rule.rule) {
-      case 'sdkChecks': case 'goalWithin': return cm(value);
+      case 'sdkChecks': case 'goalWithin': return measuredCm(value);
       case 'maxBlocks': return `${value} khối`;
       case 'passesWithGoals': return `${value} trên ${rule.goals.length} chỗ`;
       case 'passesWithFaults': return passed ? 'đạt' : 'chưa đạt';

@@ -1,5 +1,5 @@
 /** Chụp các màn đã dựng, ghép cạnh ảnh mẫu. Chạy: node apps/web/tests/shots.ts [thư mục ra]. */
-import { mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright-core';
 import { before, openStage, pageOf, type Student } from './helpers.ts';
@@ -39,8 +39,24 @@ const runBlocks = async (page: Page): Promise<void> => {
   await page.reload();
   await runRobot(page);
 };
+/** Các bài chưa có ảnh mẫu, chụp một mình để gửi duyệt: robot tay và thanh trượt làm khó robot. */
+const stackOf = (...blocks: object[]): object => blocks.reduceRight<object | null>((next, block) => ({ ...block, ...(next && { next: { block: next } }) }), null)!;
+const PICK = stackOf({ type: 'robot_start', x: 20, y: 20 }, { type: 'arm_move_to_object', fields: { ARM: 'left', OBJECT: 'cube' } }, { type: 'arm_close', fields: { ARM: 'left' } }, { type: 'arm_move_by', fields: { ARM: 'left', DIRECTION: 'up' }, inputs: { DISTANCE: number(12) } });
+const TRAY = stackOf({ type: 'robot_start', x: 20, y: 20 }, { type: 'arm_move_to_object', fields: { ARM: 'both', OBJECT: 'tray' } }, { type: 'arm_close', fields: { ARM: 'both' } }, { type: 'arm_move_by', fields: { ARM: 'both', DIRECTION: 'up' }, inputs: { DISTANCE: number(10) } });
+const WALK = stackOf({ type: 'robot_start', x: 20, y: 20 }, { type: 'robot_move', inputs: { DISTANCE: number(150) } });
+const BREAK = stackOf({ type: 'robot_start', x: 20, y: 20 }, { type: 'robot_velocity', inputs: { FORWARD: number(50), TURN: number(0) } }, { type: 'robot_wait', inputs: { SECONDS: number(8) } }, { type: 'robot_stop' });
+const runNew = (student: Student, id: string, blocks: object, slider?: string) => async (page: Page): Promise<void> => {
+  page.setDefaultTimeout(80_000);
+  await page.evaluate(([key, draft]) => sessionStorage.setItem(key!, draft!), [`mybirobot.nhap.${student}.${id}`, JSON.stringify({ kind: 'lab3d', mode: 'blocks', workspace: { blocks: { languageVersion: 0, blocks: [blocks] } } })]);
+  await page.reload();
+  if (slider) await page.getByRole('slider', { name: slider }).fill('0.1');
+  await page.getByRole('button', { name: '4×' }).click();
+  await page.getByRole('button', { name: 'Chạy', exact: true }).click();
+  await page.locator('.bot-foot').getByRole('button', { name: 'Nộp bài' }).waitFor();
+  await page.waitForTimeout(2500);
+};
 const LAB = { lop5: 'lop5.c5.b3', thcs: 'thcs.c5.b2', thpt: 'thpt.c4.b3' } as Record<string, string>;
-const SHOTS: { name: string; path: string; student: Student | null; fullPage?: boolean; learned?: object; act?(page: Page): Promise<void> }[] = [
+const SHOTS: { name: string; path: string; student: Student | null; fullPage?: boolean; size?: { width: number; height: number }; learned?: object; act?(page: Page): Promise<void> }[] = [
   ...['trang-chu-thcs-sang', 'trang-chu-thcs-toi', 'trang-chu-lop5-toi', 'trang-chu-thpt-toi'].map((name) => ({ name, path: '/', student: STUDENT[name.split('-')[2]!]!, fullPage: true })),
   ...['lo-trinh-thcs-sang', 'lo-trinh-thcs-toi', 'lo-trinh-lop5-sang', 'lo-trinh-thpt-toi'].map((name) => ({ name, path: '/lo-trinh', student: STUDENT[name.split('-')[2]!]! })),
   { name: 'bai-hoc-thcs-sang', path: '/hoc/thcs.c2.b2', student: 'hamy.8a', act: solve },
@@ -50,6 +66,14 @@ const SHOTS: { name: string; path: string; student: Student | null; fullPage?: b
   ...['thuc-hanh-2d-lop5-sang', 'thuc-hanh-2d-thcs-sang', 'thuc-hanh-2d-thcs-toi', 'thuc-hanh-2d-thpt-sang', 'thuc-hanh-2d-thpt-toi'].map((name) => { const level = name.split('-')[3]!; return { name, path: `/hoc/${LAB[level]}`, student: STUDENT[level]!, learned: before(LAB[level]!, 0), act: trainLab }; }),
   ...['thuc-hanh-3d-code-sang', 'thuc-hanh-3d-code-toi'].map((name) => ({ name, path: '/hoc/thpt.c2.b3', student: 'quanghuy.11b' as const, learned: before('thpt.c2.b3', 0), act: runRobot })),
   ...['thuc-hanh-3d-khoi-lenh-sang', 'thuc-hanh-3d-khoi-lenh-toi'].map((name) => ({ name, path: '/hoc/lop5.c4.b2', student: 'minhan.5a' as const, learned: before('lop5.c4.b2', 0), act: runBlocks })),
+  ...['sang', 'toi'].flatMap((theme) => [
+    { name: `robot-tay-nhat-khoi-${theme}`, path: '/hoc/lop5.c3.b4', student: 'minhan.5a' as const, learned: before('lop5.c3.b4', 0), act: runNew('minhan.5a', 'lop5.c3.b4', PICK) },
+    { name: `robot-tay-nang-khay-${theme}`, path: '/hoc/thcs.c2.b5', student: 'hamy.8a' as const, learned: before('thcs.c2.b5', 0), act: runNew('hamy.8a', 'thcs.c2.b5', TRAY) },
+    { name: `lam-kho-lop5-${theme}`, path: '/hoc/lop5.c5.b4', student: 'minhan.5a' as const, learned: before('lop5.c5.b4', 0), act: runNew('minhan.5a', 'lop5.c5.b4', WALK, 'Độ bám của sàn') },
+    { name: `lam-kho-thcs-${theme}`, path: '/hoc/thcs.c5.b3', student: 'hamy.8a' as const, learned: before('thcs.c5.b3', 0), act: runNew('hamy.8a', 'thcs.c5.b3', BREAK, 'Ma sát sàn') },
+  ]),
+  { name: 'lam-kho-laptop-thap-toi', path: '/hoc/thcs.c5.b3', student: 'hamy.8a', size: { width: 1366, height: 650 }, learned: before('thcs.c5.b3', 0), act: runNew('hamy.8a', 'thcs.c5.b3', BREAK, 'Ma sát sàn') },
+  { name: 'lam-kho-dien-thoai-sang', path: '/hoc/thcs.c5.b3', student: 'hamy.8a', size: { width: 390, height: 844 }, fullPage: true, learned: before('thcs.c5.b3', 0), act: runNew('hamy.8a', 'thcs.c5.b3', BREAK, 'Ma sát sàn') },
   ...['ket-qua-sang', 'ket-qua-toi'].map((name) => ({ name, path: `/hoc/${LAB.thcs}`, student: 'hamy.8a' as const, learned: before(LAB.thcs!, 0), act: submitTwoStars })),
   ...['tai-khoan-sang', 'tai-khoan-toi'].map((name) => ({ name, path: '/tai-khoan', student: 'hamy.8a' as const, fullPage: true })),
   ...['dang-nhap-sang', 'dang-nhap-toi'].map((name) => ({ name, path: '/dang-nhap', student: null })),
@@ -57,14 +81,15 @@ const SHOTS: { name: string; path: string; student: Student | null; fullPage?: b
 
 mkdirSync(OUT, { recursive: true });
 const stage = await openStage('dist-duyet');
-await Promise.all(SHOTS.map(async ({ name, path, student, fullPage = false, learned, act }) => {
-  const page = await pageOf(stage, student, name.endsWith('sang') ? 'light' : 'dark', {}, learned);
+await Promise.all(SHOTS.map(async ({ name, path, student, fullPage = false, size, learned, act }) => {
+  const page = await pageOf(stage, student, name.endsWith('sang') ? 'light' : 'dark', size ? { viewport: size } : {}, learned);
   await page.goto(stage.origin + path);
   await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);
   await act?.(page);
   await page.waitForTimeout(400);
   const ours = await page.screenshot({ fullPage, path: join(OUT, `${name}.png`) });
+  if (!existsSync(join(REFERENCE, `${name}.webp`))) return page.context().close();
   const pair = await stage.browser.newPage({ viewport: { width: 2580, height: 900 } });
   const images = [readFileSync(join(REFERENCE, `${name}.webp`)), ours].map((data, i) => `<img src="data:image/${i ? 'png' : 'webp'};base64,${data.toString('base64')}" style="width:1280px;vertical-align:top;margin-right:${i ? 0 : 20}px">`);
   await pair.setContent(`<body style="margin:0;background:#c0c;white-space:nowrap">${images.join('')}</body>`);

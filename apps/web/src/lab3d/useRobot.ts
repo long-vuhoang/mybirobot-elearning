@@ -7,11 +7,12 @@ import { addMessage, type Message } from './messages.ts';
 import { openRobot, type RobotLink } from './robot.ts';
 
 export type Play = NonNullable<Lesson['play']>;
-export interface Program { /** Code gửi cho robot. */ code: string; /** Số khối, null với bài viết code. */ blocks: number | null }
+export interface Program { /** Code gửi cho robot. */ code: string; /** Số khối, null với bài viết code. */ blocks: number | null; /** Cảnh để chạy: cảnh của bài, hoặc cảnh học sinh làm khó bằng thanh trượt. */ scene: Scene }
 export type Engine = { status: 'loading'; share: number } | { status: 'ready' } | { status: 'failed' };
 export type Work =
   | { status: 'idle' }
   | { status: 'running' }
+  /** done bằng 0 là đang chạy lại trong cảnh gốc, vì lần vừa xem đã bị làm khó. */
   | { status: 'checking'; done: number; all: number; first: Evidence }
   | { status: 'done'; first: Evidence; graded: Graded };
 
@@ -57,29 +58,34 @@ export function useRobot(lesson: Lab3dLesson, { scene, checks }: Play, screen: {
 
   useEffect(() => { if (engine.status === 'ready') void link.current?.client.setSpeed(speed).catch(() => undefined); }, [engine.status, speed]);
 
-  const home = useCallback(async () => { await link.current!.client.load(scene); screen.current?.clearTrail(); }, [scene, screen]);
+  const home = useCallback(async (where = scene) => { await link.current!.client.load(where); screen.current?.clearTrail(); }, [scene, screen]);
 
-  const run = useCallback(async ({ code, blocks }: Program) => {
+  const run = useCallback(async ({ code, blocks, scene: tried }: Program) => {
     const { client, programs } = link.current!, mine = { stopped: false, hidden: false };
     const once = async (where: Scene): Promise<Evidence> => {
       const report = await programs.run(code, SEED);
       if (mine.stopped) throw new Stopped();
       return { scene: where, code, blocks, report, recording: await client.getRecording() };
     };
+    const rerun = async (where: Scene): Promise<Evidence> => {
+      mine.hidden = true;
+      await client.setSpeed(CHECK_SPEED);
+      await client.load(where);
+      if (mine.stopped) throw new Stopped();
+      return once(where);
+    };
     current.current = mine;
     setMessages([]);
     setWork({ status: 'running' });
     try {
-      // Lần chấm trước có thể để lại cảnh khác, nên luôn dựng lại cảnh của bài.
-      await home();
-      const first = await once(scene);
-      const graded = await gradeRun(lesson.stars, checks, first, async (where) => {
-        mine.hidden = true;
-        await client.setSpeed(CHECK_SPEED);
-        await client.load(where);
-        if (mine.stopped) throw new Stopped();
-        return once(where);
-      }, (done, all) => setWork({ status: 'checking', done, all, first }));
+      // Lần chấm trước có thể để lại cảnh khác, nên luôn dựng lại cảnh.
+      await home(tried);
+      // Bấm Dừng lúc đang dựng cảnh thì SDK chưa có chương trình nào để dừng, nên phải tự thôi ở đây.
+      if (mine.stopped) throw new Stopped();
+      const first = await once(tried);
+      // Bài nộp không ghi giá trị thanh trượt, nên máy chấm chỉ biết cảnh gốc. Chấm ở đây cũng phải bằng cảnh gốc.
+      if (tried !== scene) setWork({ status: 'checking', done: 0, all: 0, first });
+      const graded = await gradeRun(lesson.stars, checks, tried === scene ? first : await rerun(scene), rerun, (done, all) => setWork({ status: 'checking', done, all, first }));
       setWork({ status: 'done', first, graded });
       onDone(graded);
     } catch (error) {

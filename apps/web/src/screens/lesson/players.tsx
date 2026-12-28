@@ -9,4 +9,7 @@ export interface LessonPlayerProps { id: string; kid: boolean; /** Bài đã xon
 /** Phòng 3D kéo theo three.js và SDK nên tải riêng. Tải hỏng thì mời tải lại trang, không để màn trắng. */
 const Robot = lazy(() => import('./lab3d.tsx').then(({ RobotLab }) => ({ default: RobotLab }), () => ({ default: PartFailed })));
 
+/** Tải trước phòng 3D và robot. Tải hỏng thì thôi, vào phòng sẽ tải lại và báo lỗi ở đó. */
+export const warmRobot = (): Promise<() => void> => import('./lab3d.tsx').then(({ warmUp }) => warmUp(), () => () => undefined);
+
 export const PLAYERS: Record<BuiltKind, ComponentType<LessonPlayerProps>> = { theory: Theory, lab2d: Lab, lab3d: Robot };

@@ -8,10 +8,11 @@ import { LESSONS } from 'lessons';
 import { SOLUTIONS } from 'lessons/solutions';
 import { RobotError, runStudentProgram, type Scene } from 'mybirobot-sdk';
 import { loadNodeEngine } from 'sim-core/node';
-import { type Evidence, extraScenes, type Graded, gradeRun } from './grade.ts';
+import { changedFaults, type Evidence, extraScenes, type Graded, gradeRun, sceneWithFaults } from './grade.ts';
 import { addMessage, type Message } from './messages.ts';
-import { remarkOn, resultOf } from './remark.ts';
+import { remarkOn, remarkOnFaults, resultOf } from './remark.ts';
 import { DOWNLOAD_BYTES } from './robot.ts';
+import { BLOCK_LABEL, TEXT } from './text.ts';
 import { deadZoneOf, velocityCurve } from './velocity.ts';
 
 const lessonOf = (id: string): Lab3dLesson => JSON.parse(readFileSync(new URL(`../../../../content/labs/${id}.json`, import.meta.url), 'utf8')) as Lab3dLesson;
@@ -38,7 +39,7 @@ test('bài 3.4: lời giải của SDK được ba sao, có thử ba vị trí c
   assert.equal(graded.stars, 3);
   assert.deepEqual(trials, [1, 2, 3, 4]);
   assert.equal(deadZoneOf(first.recording), null);
-  assert.match(remarkOn(graded, first, checks).title, /^Đạt! Robot dừng cách cờ \d+ cm$/);
+  assert.match(remarkOn(graded, first, checks).title, /^Đạt! Robot dừng cách cờ [\d,]+ cm$/);
   assert.deepEqual(resultOf(graded, first, checks).lines.map(({ value }) => value).slice(1), ['3 trên 3 chỗ', 'đạt']);
 });
 test('bài 3.4: code cho sẵn không đạt, chỉ ra vùng chết, không chạy thử thêm', async () => {
@@ -75,6 +76,29 @@ test('số khối và khoảng cách tới cờ', async () => {
 test('lỗi cố ý cộng thêm vào lỗi có sẵn của cảnh', () => {
   const scene: Scene = { robot: 'biped', faults: { jointOffset: { left_knee: 0.1 } } };
   assert.deepEqual(extraScenes({ rule: 'passesWithFaults', faults: { delayMs: 20 } }, scene)[0]!.faults, { jointOffset: { left_knee: 0.1 }, delayMs: 20 });
+});
+test('robot ngã khi bị làm khó: nhận xét theo lần vừa xem, sao theo cảnh gốc', async () => {
+  const lesson = lessonOf('lop5.c5.b4'), { scene, checks, faultControls } = playOf(lesson), code = SOLUTIONS['1.6']!, controls = faultControls!;
+  const slippery = sceneWithFaults(scene, controls, { friction: 0.1 }), fallen = await simulate(slippery, code, 2), plain = await simulate(scene, code, 2);
+  assert.equal(fallen.report.error?.code, 'FELL');
+  const graded = await gradeRun(lesson.stars, checks, plain, (other) => simulate(other, code, 2));
+  assert.equal(graded.stars, 3);
+  const remark = remarkOnFaults(graded, fallen, checks, controls);
+  assert.equal(remark.tone, 'ok');
+  assert.match(remark.title, /^Robot bị ngã ở giây [\d,]+$/);
+  assert.match(remarkOnFaults(graded, plain, checks, controls).text, /Mọi thứ đang bình thường/);
+});
+test('thanh trượt ở mức bình thường thì dùng đúng cảnh gốc', () => {
+  const { scene, faultControls } = playOf(lessonOf('thcs.c5.b3')), controls = faultControls!;
+  assert.equal(sceneWithFaults(scene, controls, {}), scene);
+  assert.equal(sceneWithFaults(scene, controls, { friction: 1, delayMs: 0 }), scene);
+  assert.deepEqual(changedFaults(controls, sceneWithFaults(scene, controls, { friction: 1, delayMs: 20 })).map(({ control, value }) => [control.fault, value]), [['delayMs', 20]]);
+});
+test('mọi lệnh bài khối bắt buộc dùng đều có chữ trên khối', () => {
+  const needed = LESSONS.flatMap(({ play }) => (play?.mode === 'blocks' ? play.checks.flatMap((check) => (check.kind === 'useCommands' ? check.commands : [])) : []));
+  assert.deepEqual(needed.filter((command) => !BLOCK_LABEL[command]), []);
+  assert.equal(TEXT.inBlocks('Bài này cần dùng: start, moveBy.'), 'Bài này cần dùng: "khởi động robot", "đi".');
+  assert.equal(TEXT.inBlocks('Robot dừng cách cờ 67 cm, cần dưới 30 cm.'), 'Robot dừng cách cờ 67 cm, cần dưới 30 cm.');
 });
 test('đồ thị gọn lại mà vẫn giữ trung bình', () => {
   const recording = Array.from({ length: 1000 }, (_, i) => ({ time: (i + 1) / 50, x: 0, y: 0, heading: 0, tilt: 0, vx: i % 2 ? 0.4 : 0.2, vy: 0, wz: 0, commandVx: 0.5, commandWz: 0 })), curve = velocityCurve(recording);
