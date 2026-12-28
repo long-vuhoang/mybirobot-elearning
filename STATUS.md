@@ -183,4 +183,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 166, `npm run test:build` đạt 240, `npm run test:server` đạt 16, `npm run test:api` đạt 58, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 166, `npm run test:build` đạt 241, `npm run test:server` đạt 17, `npm run test:api` đạt 58, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

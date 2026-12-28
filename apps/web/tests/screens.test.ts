@@ -195,8 +195,7 @@ test('đăng nhập sai có báo lỗi, đúng thì vào, đăng xuất thì ra'
   await page.getByLabel('Mật khẩu').fill('x');
   await button(page, 'Đăng nhập').click();
   await page.getByRole('alert').waitFor();
-  await page.getByLabel('Tên đăng nhập').fill('minhan.5a');
-  await button(page, 'Đăng nhập').click();
+  await button(page, 'Lớp 5A').click();
   await page.getByRole('heading', { name: 'Chào Minh An' }).waitFor();
   await page.getByRole('link', { name: 'Tài khoản' }).click();
   await button(page, 'Đăng xuất').click();
@@ -223,7 +222,7 @@ test('Xếp hạng: chưa học thì chưa có hạng, có XP tuần này thì l
   assert.equal(await page.locator('.rank-hint').count(), 0);
   await page.getByRole('link', { name: 'Tài khoản' }).click();
   await page.getByRole('button', { name: 'Đăng xuất' }).click();
-  await page.getByLabel('Mã trường').fill('THU'); await page.getByLabel('Tên đăng nhập').fill('quanghuy.11b'); await page.getByLabel('Mật khẩu').fill('x'); await page.keyboard.press('Enter');
+  await button(page, 'Lớp 11B').click();
   await page.getByRole('heading', { name: 'Chào Quang Huy' }).waitFor();
   await page.getByRole('link', { name: 'Xếp hạng' }).click();
   await page.getByRole('heading', { name: 'Xếp hạng lớp 11B' }).waitFor();

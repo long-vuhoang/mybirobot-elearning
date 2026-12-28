@@ -19,4 +19,5 @@ export const TEXT = {
   savePassword: 'Lưu và vào học',
   notMe: (name: string) => `Không phải ${name}? Đăng xuất`,
   demoTitle: 'Bản duyệt: vào bằng học sinh mẫu',
+  demoNote: (school: string, usernames: string[], password: string) => `Muốn thử như học sinh thật thì gõ tay: mã trường ${school}, tên ${usernames.join(', ')}, mật khẩu ban đầu ${password}.`,
 } as const;

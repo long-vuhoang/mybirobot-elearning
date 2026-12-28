@@ -244,10 +244,7 @@ describe('không hoàn thành được bài thì báo rõ, giữ câu trả lờ
     const page = await finishAfter(switchTo(null));
     await page.getByRole('heading', { name: 'Em đã đăng xuất' }).waitFor();
     const [login] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: 'Đăng nhập lại' }).click()]);
-    await login.getByLabel('Mã trường').fill('THU');
-    await login.getByLabel('Tên đăng nhập').fill('hamy.8a');
-    await login.getByLabel('Mật khẩu').fill('x');
-    await button(login, 'Đăng nhập').click();
+    await button(login, 'Lớp 8A').click();
     await login.getByRole('heading', { name: 'Chào Hà My' }).waitFor();
     await page.bringToFront();
     await recovers(page);

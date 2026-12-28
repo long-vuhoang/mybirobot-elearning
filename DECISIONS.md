@@ -469,3 +469,4 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Nhập hai lần | Có | Gõ nhầm là phải nhờ thầy cô đặt lại |
 | Nút đăng xuất | "Không phải Hà My? Đăng xuất" | Lấy nhầm tờ giấy của bạn thì phải biết trước khi đặt mật khẩu |
 | Chỗ đặt mã | `web/screens/login`, `web/app` đưa nó ra trước mọi màn | Đổi xong thì địa chỉ đang mở hiện ra luôn |
+| Mật khẩu ở bản dùng thử | Quản lý như máy chủ thật, chỉ cất mã băm. Ba nút lớp mẫu vào thẳng, không cần mật khẩu | Trước đây nhận mọi mật khẩu, nên chủ dự án thử đổi mật khẩu mà thấy như không đổi được |

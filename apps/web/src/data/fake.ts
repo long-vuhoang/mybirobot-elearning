@@ -26,9 +26,13 @@ interface Learned {
   /** XP kiếm được theo ngày, vì bảng xếp hạng tính theo tuần. */
   xp: Record<string, number>;
 }
-interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null }
-/** Đăng nhập bằng mật khẩu này thì như lần đăng nhập đầu, để xem màn đặt mật khẩu ở bản dùng thử. */
-const FIRST_LOGIN = 'lan-dau';
+interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null; /** Mã băm mật khẩu từng học sinh đã tự đặt. Chưa có thì vẫn là mật khẩu nhà trường phát. */ passwords?: Record<string, string> }
+/** Mật khẩu "nhà trường phát" của ba học sinh mẫu. Đổi rồi thì hết dùng được, như máy chủ thật. */
+export const HANDED_OUT = 'lan-dau';
+/** Ba nút lớp mẫu gửi mật khẩu này: vào thẳng, không phụ thuộc học sinh mẫu đang có mật khẩu gì. */
+export const DEMO_ENTRY = '(nút lớp mẫu)';
+/** Người thử có thể gõ mật khẩu mình hay dùng, nên không cất nguyên chữ. */
+const hashOf = async (username: string, password: string): Promise<string> => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${username}/${password}`)))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 interface Content { version: string; course(level: Level): Promise<Course>; lesson(id: string): Promise<TheoryLesson> }
 
 const isWritten = ({ kind, status }: LessonRef): boolean => kind === 'theory' && status === 'ready';
@@ -99,6 +103,7 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
     const steps = next && isWritten(next) ? (await content.lesson(next.id)).steps : [];
     return progressOf(course, learned, () => steps, content.version, dayOf(new Date()));
   };
+  const isPassword = async (username: string, password: string): Promise<boolean> => { const own = read().passwords?.[username]; return own ? own === await hashOf(username, password) : password === HANDED_OUT; };
   /** Những bài nộp từ lúc mở trang. */
   const submissions = new Map<string, Submission>();
 
@@ -106,8 +111,9 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
     async login({ schoolCode, username, password }) {
       const user = DEMO_USERS.find((u) => u.username === username.trim().toLowerCase());
       await reply(null);
-      if (!user || !password || schoolCode.trim().toUpperCase() !== DEMO_SCHOOL) throw new ApiFailure('INVALID', 'Mã trường, tên đăng nhập hoặc mật khẩu chưa đúng.');
-      write((saved) => { saved.user = user.username; saved.mustChange = password === FIRST_LOGIN ? user.username : null; });
+      const byButton = password === DEMO_ENTRY;
+      if (!user || schoolCode.trim().toUpperCase() !== DEMO_SCHOOL || !(byButton || await isPassword(user.username, password))) throw new ApiFailure('INVALID', 'Mã trường, tên đăng nhập hoặc mật khẩu chưa đúng.');
+      write((saved) => { saved.user = user.username; saved.mustChange = !byButton && !saved.passwords?.[user.username] ? user.username : null; });
       return meOf(user);
     },
     async logout() { write((saved) => { saved.user = null; }); return reply(undefined); },
@@ -118,11 +124,13 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
       return reply(merged);
     },
     async changePassword({ current, next }) {
-      student();
+      const { username } = student();
       await reply(null);
       if (next.length < 8) throw new ApiFailure('INVALID', 'Mật khẩu mới cần ít nhất 8 ký tự.');
+      if (!(await isPassword(username, current))) throw new ApiFailure('INVALID', 'Mật khẩu hiện tại chưa đúng.');
       if (next === current) throw new ApiFailure('INVALID', 'Mật khẩu mới phải khác mật khẩu hiện tại.');
-      write((saved) => { saved.mustChange = null; });
+      const hash = await hashOf(username, next);
+      write((saved) => { saved.mustChange = null; saved.passwords = { ...saved.passwords, [username]: hash }; });
     },
     progress,
     async rank() {

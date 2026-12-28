@@ -4,7 +4,7 @@ import { QueryCache, QueryClient, useMutation, useQuery, useQueryClient } from '
 import { VOICES, type Voice } from '../lang/index.ts';
 import { type Api, ApiFailure, Unreachable } from './api.ts';
 import { visibleCourse } from './course.ts';
-import { createFakeApi, DEMO_USERS } from './fake.ts';
+import { createFakeApi, DEMO_ENTRY, HANDED_OUT } from './fake.ts';
 import { createWatch } from './grading.ts';
 import { browserLock, browserShelf } from './outbox.ts';
 import { createRemoteApi } from './remote.ts';
@@ -130,17 +130,17 @@ export function useCourse(level: Level) {
 }
 
 type LoginInput = Parameters<Api['login']>[0];
-/** Ba nút lớp mẫu ở màn Đăng nhập gửi mật khẩu "thu". Máy chủ thật có mật khẩu mẫu riêng, chép từ apps/api/src/demo.ts. Bản phát hành không có đoạn này. */
-const login = USES_SERVER && SHOW_DRAFTS
-  ? (input: LoginInput) => api.login(input.password === 'thu' && DEMO_USERS.some(({ username }) => username === input.username) ? { ...input, password: 'robot-thu-nghiem' } : input)
-  : (input: LoginInput) => api.login(input);
+/** Mật khẩu ban đầu của học sinh mẫu, ghi ở màn Đăng nhập. Máy chủ thật có mật khẩu mẫu riêng, chép từ apps/api/src/demo.ts. Bản phát hành không có đoạn này. */
+export const DEMO_PASSWORD = USES_SERVER ? 'robot-thu-nghiem' : HANDED_OUT;
+/** Máy chủ thật không có lối vào riêng cho ba nút lớp mẫu, nên nút đó gửi mật khẩu ban đầu. */
+const passwordOf = ({ password }: LoginInput): string => (USES_SERVER && SHOW_DRAFTS && password === DEMO_ENTRY ? DEMO_PASSWORD : password);
 export function useLogin() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: login,
-    onSuccess: (me, { password }) => {
+    mutationFn: (input: LoginInput) => api.login({ ...input, password: passwordOf(input) }),
+    onSuccess: (me, input) => {
       forget(client);
-      if (me.mustChangePassword) handedOut = password;
+      if (me.mustChangePassword) handedOut = passwordOf(input);
       client.setQueryData<Me | null>(['me'], me);
       catchUp(me);
     },

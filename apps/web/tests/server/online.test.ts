@@ -259,12 +259,35 @@ test('lần đăng nhập đầu: đặt mật khẩu mới rồi vào học, m�
   await other.getByRole('alert').getByText('chưa đúng').waitFor();
   await signIn(other, origin, HUY, 'robot-cua-huy');
   await other.getByRole('heading', { name: 'Chào Quang Huy' }).waitFor();
+  // Đổi tiếp trong mục Tài khoản: sai mật khẩu cũ thì báo, đúng thì đổi, và máy kia bị đăng xuất.
+  await page.goto(`${origin}/tai-khoan`);
+  const change = async (current: string): Promise<void> => { await page.getByLabel('Mật khẩu hiện tại').fill(current); await page.getByLabel(/^Mật khẩu mới/).fill('robot-hai-hai'); await button(page, 'Đổi mật khẩu').click(); };
+  await change('go-sai-roi');
+  await page.getByRole('alert').getByText('Mật khẩu hiện tại chưa đúng.').waitFor();
+  await change('robot-cua-huy');
+  await button(page, 'Đã đổi mật khẩu').waitFor();
+  await other.reload();
+  await other.getByRole('heading', { name: 'Vào học' }).waitFor();
+  await signIn(other, origin, HUY, 'robot-cua-huy');
+  await other.getByRole('alert').getByText('chưa đúng').waitFor();
+  await signIn(other, origin, HUY, 'robot-hai-hai');
+  await other.getByRole('heading', { name: 'Chào Quang Huy' }).waitFor();
   await page.context().close(); await other.context().close();
+});
+test('vào bằng nút lớp mẫu lúc phải đổi mật khẩu: vẫn đặt được mật khẩu mới', async () => {
+  all.firstLogin(HUY);
+  const page = await (await all.computer()).newPage();
+  await page.goto(`${origin}/dang-nhap`);
+  await button(page, 'Lớp 11B').click();
+  for (const label of [/^Mật khẩu mới/, 'Nhập lại mật khẩu mới']) await page.getByLabel(label).fill('robot-ba-ba-ba');
+  await button(page, 'Lưu và vào học').click();
+  await page.getByRole('heading', { name: 'Chào Quang Huy' }).waitFor();
+  await page.context().close();
 });
 
 test('bản phát hành không mang theo dữ liệu giả hay mật khẩu mẫu; bản nào cũng không lộ đáp án', () => {
   const web = join(import.meta.dirname, '../..'), code = readdirSync(join(web, 'dist/assets')).filter((name) => name.endsWith('.js')).map((name) => readFileSync(join(web, 'dist/assets', name), 'utf8')).join('\n');
-  for (const secret of ['mybirobot.ban-duyet', 'robot-thu-nghiem', 'lan-dau']) assert.equal(code.includes(secret), false, secret);
+  for (const secret of ['mybirobot.ban-duyet', 'robot-thu-nghiem', 'lan-dau', 'nút lớp mẫu']) assert.equal(code.includes(secret), false, secret);
   assert.ok(code.includes('/api/v1'));
   assert.deepEqual(findLeaks(join(web, 'dist-may-chu'), join(web, '../../content')), []);
 });

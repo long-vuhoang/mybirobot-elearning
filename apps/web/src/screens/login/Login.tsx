@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Button, Field, Logo } from 'ui';
-import { DEMO_SCHOOL, DEMO_USERS, SHOW_DRAFTS, useLogin } from '../../data/index.ts';
+import { DEMO_ENTRY, DEMO_PASSWORD, DEMO_SCHOOL, DEMO_USERS, SHOW_DRAFTS, useLogin } from '../../data/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
 import { TEXT } from './text.ts';
 import './login.css';
@@ -25,7 +25,8 @@ export function Login() {
           {SHOW_DRAFTS && (
             <fieldset className="demo">
               <legend>{TEXT.demoTitle}</legend>
-              {DEMO_USERS.map((user) => <Button key={user.username} kind="quiet" onClick={() => login.mutate({ schoolCode: DEMO_SCHOOL, username: user.username, password: 'thu' })}>{TEXT.className(user.className)}</Button>)}
+              {DEMO_USERS.map((user) => <Button key={user.username} kind="quiet" onClick={() => login.mutate({ schoolCode: DEMO_SCHOOL, username: user.username, password: DEMO_ENTRY })}>{TEXT.className(user.className)}</Button>)}
+              <p className="muted small">{TEXT.demoNote(DEMO_SCHOOL, DEMO_USERS.map(({ username }) => username), DEMO_PASSWORD)}</p>
             </fieldset>
           )}
         </form>
