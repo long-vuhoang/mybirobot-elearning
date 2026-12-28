@@ -132,5 +132,6 @@ export function createRemoteApi({ viewer, lesson, known, shelf, lock, onWaiting,
       pendingSubmissions.delete(same);
       return submission;
     },
+    submission: (id) => request('GET', `/me/submissions/${encodeURIComponent(id)}`),
   };
 }

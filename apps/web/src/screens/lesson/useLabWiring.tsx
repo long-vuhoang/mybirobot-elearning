@@ -26,7 +26,7 @@ export function useLabWiring(id: string, again: boolean) {
     onSubmit: (payload: SubmissionPayload, result: LabResult) => {
       if (submitting.current) return;
       submitting.current = true;
-      mutate({ payload, stars: result.stars }, { onSettled: () => { submitting.current = false; }, onSuccess: ({ gained }) => navigate(`/hoc/${id}/ket-qua`, { state: { result, first: opened.first, gained: opened.gained + gained } satisfies ResultState }) });
+      mutate({ payload, stars: result.stars }, { onSettled: () => { submitting.current = false; }, onSuccess: (submission) => navigate(`/hoc/${id}/ket-qua`, { state: { result, first: opened.first, gained: opened.gained + submission.gained, submission } satisfies ResultState }) });
     },
   };
 }

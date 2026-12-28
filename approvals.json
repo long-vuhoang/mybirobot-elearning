@@ -318,5 +318,16 @@
     "reason": "M4: máy chấm lấy bài từ hàng đợi, tính sao chính thức và ghi XP của sao, code học sinh chạy trong container không có mạng",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/m5-sao-chinh-thuc",
+    "modules": [
+      "web/data",
+      "web/screens/lesson",
+      "rules"
+    ],
+    "reason": "M5: nộp bài thực hành xong thì hiện Đang chấm lại, rồi tự cập nhật sao chính thức và XP, sao đổi thì nói vì sao",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]

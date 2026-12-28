@@ -1,10 +1,11 @@
 /** Dữ liệu cho các màn: nội dung tĩnh và API, đều qua bộ nhớ đệm của React Query. */
-import type { Course, Lab2dLesson, Lab3dLesson, Level, Me, Progress, Settings, StepAttempt, SubmissionPayload, TheoryLesson, XpGain } from 'contracts';
+import type { Course, Lab2dLesson, Lab3dLesson, Level, Me, Progress, Settings, StepAttempt, Submission, SubmissionPayload, TheoryLesson, XpGain } from 'contracts';
 import { QueryCache, QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { VOICES, type Voice } from '../lang/index.ts';
 import { type Api, ApiFailure, Unreachable } from './api.ts';
 import { visibleCourse } from './course.ts';
 import { createFakeApi, DEMO_USERS } from './fake.ts';
+import { createWatch } from './grading.ts';
 import { browserLock, browserShelf } from './outbox.ts';
 import { createRemoteApi } from './remote.ts';
 import { dayOf } from './streak.ts';
@@ -50,8 +51,32 @@ const api: Api = USES_SERVER ? remote! : createFakeApi({ version: __CONTENT_VERS
 /** Có câu trả lời đang nằm trong máy vì chưa có mạng. */
 export const useWaiting = (): boolean => useQuery({ queryKey: WAITING, queryFn: () => false, initialData: false }).data;
 
+/** waiting: đang chấm lại. settled: đã có kết quả cuối. lost: không hỏi được nữa, ví dụ đã đăng xuất. */
+export interface Grading { state: 'waiting' | 'settled' | 'lost'; submission: Submission }
+const gradingKey = (id: string) => ['submission', id];
+const setGrading = (id: string, change: (now: Grading) => Grading): void => { queryClient.setQueryData<Grading>(gradingKey(id), (now) => now && change(now)); };
+const watch = createWatch({
+  ask: (id) => api.submission(id),
+  async onSettled(submission) {
+    // Sao, bài đã xong và XP đổi cùng lúc với kết quả. Tải xong mới báo, để màn không hiện sao mới cạnh tiến độ cũ.
+    await Promise.all(['progress', 'rank'].map((key) => queryClient.invalidateQueries({ queryKey: [key] }))).catch(() => undefined);
+    setGrading(submission.id, () => ({ state: 'settled', submission }));
+  },
+  onLost: (id) => setGrading(id, (now) => ({ ...now, state: 'lost' })),
+});
+const firstGrading = (submission: Submission): Grading => ({ state: submission.status === 'provisional' ? 'waiting' : 'settled', submission });
+/** Bài vừa nộp đã chấm tới đâu. Tải lại trang thì hỏi tiếp. null khi chưa có bài nộp nào. */
+export const useGrading = (submission: Submission | undefined): Grading | null => useQuery({
+  queryKey: gradingKey(submission?.id ?? ''), enabled: submission !== undefined,
+  queryFn: (): Grading => { watch.start(submission!); return firstGrading(submission!); },
+}).data ?? null;
+
 /** Đổi học sinh thì bỏ hết dữ liệu riêng của học sinh trước. Máy trường dùng chung. */
-const forget = (client: QueryClient): void => { for (const key of ['progress', 'rank']) client.removeQueries({ queryKey: [key] }); client.setQueryData(WAITING, false); };
+const forget = (client: QueryClient): void => {
+  watch.stopAll();
+  for (const key of ['progress', 'rank', 'submission']) client.removeQueries({ queryKey: [key] });
+  client.setQueryData(WAITING, false);
+};
 /** Lần trước đóng tab lúc chưa có mạng thì trong máy có thể còn câu trả lời của học sinh này. */
 const catchUp = (me: Me | null): void => { if (me) setTimeout(() => remote?.wake(me.id)); };
 if (remote) {
@@ -163,6 +188,10 @@ export function useSubmitLab(lessonId: string) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ payload, stars }: { payload: SubmissionPayload; stars: number }) => api.submitLab(lessonId, payload, stars),
-    onSuccess: () => client.invalidateQueries(progressQuery),
+    onSuccess: (submission) => {
+      client.setQueryData<Grading>(gradingKey(submission.id), firstGrading(submission));
+      watch.start(submission);
+      return client.invalidateQueries(progressQuery);
+    },
   });
 }

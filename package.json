@@ -31,7 +31,7 @@
     "test:api": "node --test \"apps/api/src/*.test.ts\"",
     "build:server": "npm run build:server -w web",
     "review:server": "npm run build:server && npm run review:server -w web",
-    "test:server": "node --test \"apps/web/tests/server/*.test.ts\"",
+    "test:server": "npm run build:grader && node --test \"apps/web/tests/server/*.test.ts\"",
     "test:sdk": "npm test --prefix sdk",
     "api": "node apps/api/src/server.ts",
     "api:setup": "node apps/api/src/setup.ts",

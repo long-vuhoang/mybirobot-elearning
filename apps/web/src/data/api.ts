@@ -17,6 +17,8 @@ export interface Api {
   completeLesson(lessonId: string): Promise<LessonFinish>;
   /** Sao gửi kèm chỉ là sao tạm. Máy chủ chấm lại rồi mới thành sao chính thức. */
   submitLab(lessonId: string, payload: SubmissionPayload, clientStars: number): Promise<Submission>;
+  /** Hỏi lại một bài đã nộp, để biết đã chấm xong chưa. */
+  submission(id: string): Promise<Submission>;
 }
 
 export class ApiFailure extends Error {

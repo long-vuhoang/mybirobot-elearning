@@ -4,7 +4,7 @@ Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xo
 
 **Phiên làm việc đang tạm dừng.** Không còn nhánh nào chờ gộp, mọi thứ nằm ở `dev`.
 
-**Việc tiếp theo: chủ dự án duyệt ticket M4** trên nhánh `viec/m4-may-cham`, rồi xin duyệt phạm vi M5: web hiện sao chính thức. Cả kế hoạch M1 tới M5 ở mục 3 bên dưới.
+**Việc tiếp theo: chủ dự án duyệt ticket M5** trên nhánh `viec/m5-sao-chinh-thuc`. Xong M5 là xong phần mã của giai đoạn 4. Sau đó chọn giữa M3b (đổi mật khẩu lần đầu) và giai đoạn 5 (ôn chương, kiểm định, giáo viên). Kế hoạch ở mục 3 bên dưới.
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -24,7 +24,8 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 | 3. Thực hành 3D, phần 1 | Xong, đã duyệt ảnh. Khung 3D và bài viết code (3.1, 3.4) |
 | 3. Thực hành 3D, phần 2 | Xong, đã duyệt ảnh. Ghép khối cho robot hai chân (1.2, 1.3, 1.4, 1.5, 2.1, 2.4, 2.5) |
 | 3. Thực hành 3D, phần 3 | Xong, đã duyệt ảnh. Robot tay (T1 tới T5), thanh trượt làm khó robot (1.6, 2.7), tải trước robot. Còn thiếu đo trên máy thật |
-| 4, 5, 6 | Chưa làm |
+| 4. Máy chủ và chấm lại | Xong mã, chờ duyệt M5. Đủ sáu tiêu chí trên máy này. Chưa triển khai lên máy chủ thật |
+| 5, 6 | Chưa làm |
 | Nội dung | 69 trên 74 bài. Chưa có người chuyên môn duyệt |
 
 ## Phiên 2026-12-28 đã làm gì
@@ -80,7 +81,7 @@ Mã đã xong và đã gộp vào `dev`. Còn lại:
 
 ### 3. Giai đoạn 4: máy chủ và chấm lại
 
-Mỗi ticket một nhánh, duyệt xong mới sang ticket sau. M1 tới M4 đã làm xong, các ticket sau chờ duyệt phạm vi. Tiêu chí xong ở [docs/09](docs/09-ke-hoach-dung.md).
+Mỗi ticket một nhánh, duyệt xong mới sang ticket sau. M1 tới M5 đã làm xong, M3b chờ duyệt phạm vi. Tiêu chí xong ở [docs/09](docs/09-ke-hoach-dung.md).
 
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
@@ -88,8 +89,8 @@ Mỗi ticket một nhánh, duyệt xong mới sang ticket sau. M1 tới M4 đã 
 | M2 | Tiến độ, lượt trả lời, qua bài, XP, chuỗi ngày, xếp hạng. Nhận bài thực hành với sao tạm. Bỏ qua lượt gửi trùng, bài đang khóa trả `403` | `api`, `rules` | Xong, đã duyệt |
 | M3 | Web gọi máy chủ thật thay `fake.ts`. Mỗi yêu cầu phải kèm `X-User-Id`, máy chủ đã biết từ chối khi khác người đang đăng nhập. Mất mạng vẫn học tiếp, có mạng thì tự gửi lại | `web/data`, `web/shell`, `rules` | Xong, đã duyệt. Thử với máy chủ thật: xem [README.md](README.md) |
 | M3b | Bắt đổi mật khẩu ở lần đăng nhập đầu | `contracts`, `api`, `web/data`, `web/app`, `web/screens/login`, `rules` | Chưa có thiết kế màn, chờ duyệt phạm vi |
-| M4 | Máy chấm tính sao chính thức, ghi XP của sao vào `xp_awards`, chạy code học sinh trong container không có mạng | `grader`, `api`, `rules` | Xong, chờ duyệt. Cách chạy ở [README.md](README.md) |
-| M5 | Web hiện "Đang chấm lại" rồi cập nhật sao chính thức. Thử 40 bài nộp cùng lúc | `web/data`, `web/screens/lesson`, `rules` | Sau M3 và M4, chờ duyệt phạm vi |
+| M4 | Máy chấm tính sao chính thức, ghi XP của sao vào `xp_awards`, chạy code học sinh trong container không có mạng | `grader`, `api`, `rules` | Xong, đã duyệt. Cách chạy ở [README.md](README.md) |
+| M5 | Web hiện "Đang chấm lại" rồi cập nhật sao chính thức. Thử 40 bài nộp cùng lúc | `web/data`, `web/screens/lesson`, `rules` | Xong, chờ duyệt. 40 bài cùng lúc đã đo ở M4: 32 và 53 giây |
 
 Đã nói với chủ dự án:
 
@@ -112,6 +113,8 @@ Sau đó làm giai đoạn 5, 6 theo `docs/09`.
 
 ### 5. Việc nhỏ, làm khi tiện
 
+- [ ] Học sinh đã về Lộ trình rồi máy chủ mới chấm ít sao hơn: sao tự đổi nhưng không có lời giải thích ở đó. Cần thiết kế và duyệt `web/screens/path`.
+- [ ] Câu của máy chấm cho bài khối dùng tên lệnh, ví dụ "cần dùng: wave". Web có sẵn bảng đổi sang chữ trên khối, ở `web/lab3d`.
 - [ ] Bài chuyển sang `failed` chỉ có một dòng log có `gaveUp`. Cần cách báo người vận hành, và lệnh cho chấm lại những bài đó.
 - [ ] Vài luật nằm ở cả web và máy chủ: chuỗi ngày, xếp hạng, xét đúng sai một câu, loại bài đã có màn. Đã so 2.916 lần bằng thao tác ngẫu nhiên và trùng khớp, nhưng nên đưa vào một gói chung để sau này không lệch. Cần duyệt gói đó, `web/data` và `web/player`.
 - [ ] Nộp bài thực hành khi đã đăng xuất ở tab khác: web nhắc "Kiểm tra mạng", nên nói rõ là đã đăng xuất. Bài làm không mất. Sửa ở `web/lab2d` và `web/lab3d`.
@@ -181,4 +184,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 160, `npm run test:build` đạt 223, `npm run test:server` đạt 12, `npm run test:api` đạt 57, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 166, `npm run test:build` đạt 233, `npm run test:server` đạt 15, `npm run test:api` đạt 57, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

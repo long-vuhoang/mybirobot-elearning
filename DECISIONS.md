@@ -446,3 +446,16 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | XP của sao | Tính vào lúc nộp, không phải lúc chấm | Nộp tối Chủ nhật thì thuộc về tuần cũ, dù máy chấm chậm |
 | Bộ đọc khối hỏng | Thử bằng chương trình mẫu trước khi kết luận bài sai | Nếu không, một lần nâng Blockly hỏng sẽ cho cả trường 0 sao mà không ai biết |
 | Ảnh container | Không bao giờ tự tải | Ảnh phải do người vận hành chọn và tải sẵn |
+
+## M5: hiện sao chính thức
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Lúc đang chấm | Hiện sao tạm, không bắt chờ | `docs/02`: máy chấm hỏng thì học sinh vẫn học và nộp bài |
+| Nơi hỏi kết quả | `web/data`, không gắn với màn | Rời màn Kết quả rồi thì sao và XP ở Lộ trình vẫn phải cập nhật |
+| Nhịp hỏi | Sau 2, 5, 10 giây, rồi thưa dần tới mỗi phút | `docs/02`. Máy chấm tắt cả buổi thì cũng không gọi dồn |
+| Sao đổi | Bỏ danh sách số đo, thay bằng câu nói vì sao | Các số đó là của máy học sinh, để cạnh số sao mới thì mâu thuẫn |
+| Còn 0 sao khi đang ở màn kết thúc | Quay về màn Kết quả | "Xong bài rồi!" không còn đúng |
+| Màn lên hạng | Chỉ xét khi đã chấm xong | XP chưa chấm thì chưa có trong bảng, trừ đi sẽ ra một hạng cũ không có thật |
+| Máy chấm chịu thua (`failed`) | Giữ sao tạm, không báo gì | Không phải lỗi của học sinh |
+| Bản dùng thử | Lần hỏi đầu báo đã chấm xong với đúng số sao | Để xem được dòng Đang chấm lại mà không cần máy chủ |

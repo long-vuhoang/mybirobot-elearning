@@ -1,10 +1,10 @@
-/** Mở trọn bộ như khi triển khai: PostgreSQL, máy chủ API và web, rồi nối chúng lại. */
+/** Mở trọn bộ như khi triển khai: PostgreSQL, máy chủ API, web, và máy chấm khi cần, rồi nối chúng lại. */
 import assert from 'node:assert/strict';
 import { type ChildProcess, execFile, execFileSync, spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import type { Course, Progress, TheoryLesson } from 'contracts';
+import type { Course, Progress, SubmissionPayload, TheoryLesson } from 'contracts';
 import type { BrowserContext, Page } from 'playwright-core';
 import { entered, openStage, type Stage, type Student } from '../helpers.ts';
 
@@ -21,6 +21,10 @@ export interface ServerStage {
   stand(username: Student, id: string, step?: number): Promise<void>;
   /** Tiến độ trên máy chủ, không qua web. */
   progress(username: Student): Promise<Progress>;
+  /** Nộp bài bằng chính API, với số sao tùy ý như người gian lận. */
+  hand(username: Student, id: string, payload: SubmissionPayload, stars: number): Promise<void>;
+  /** Bật máy chấm. Trước đó bài nộp nằm chờ trong hàng. */
+  startGrader(): void;
   close(): Promise<void>;
 }
 
@@ -34,8 +38,8 @@ async function openDatabase(): Promise<{ url: string; close(): Promise<void> }> 
 /** Phải mở cơ sở dữ liệu trước trình duyệt: Docker thêm card mạng thì Chrome ngắt các tải đang dở. */
 export async function openServerStage(): Promise<ServerStage> {
   const database = await openDatabase(), env = { ...process.env, DATABASE_URL: database.url, SHOW_DRAFTS: '1', PORT: '0' };
-  let api: ChildProcess | undefined, stage: Stage | undefined;
-  const close = async (): Promise<void> => { await stage?.close(); api?.kill('SIGTERM'); await database.close(); };
+  let api: ChildProcess | undefined, grader: ChildProcess | undefined, stage: Stage | undefined;
+  const close = async (): Promise<void> => { await stage?.close(); api?.kill('SIGTERM'); if (grader) { const gone = new Promise((resolve) => grader!.once('exit', resolve)); grader.kill('SIGTERM'); await gone; } await database.close(); };
   try {
     for (const began = Date.now(); ;) {
       try { execFileSync(process.execPath, [join(ROOT, 'apps/api/src/setup.ts'), '--demo'], { env, stdio: 'pipe' }); break; } catch (error) {
@@ -75,6 +79,8 @@ export async function openServerStage(): Promise<ServerStage> {
       if (step) { await call(username, 'POST', `/me/lessons/${id}/attempts`, attemptsOf(id, step)); await call(username, 'PUT', `/me/lessons/${id}/step`, { stepIndex: step }); }
     },
     progress: (username) => call(username, 'GET', '/me/progress') as Promise<Progress>,
+    hand: async (username, id, payload, stars) => { await call(username, 'POST', `/me/lessons/${id}/submissions`, { payload, stars }); },
+    startGrader() { grader ??= spawn(process.execPath, [join(ROOT, 'apps/grader/src/main.ts')], { env: { ...env, GRADERS: '2' }, stdio: ['ignore', 'ignore', 'inherit'] }); },
   };
 }
 

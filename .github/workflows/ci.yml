@@ -42,11 +42,12 @@ jobs:
       - run: npm ci
       - run: npm run test:api
         env: { TEST_DATABASE_URL: 'postgres://postgres@127.0.0.1:5432/postgres' }
-      # Web với máy chủ thật. Chạy sau, vì nó tạo bảng ngay trong cơ sở dữ liệu postgres.
+      # Web với máy chủ và máy chấm thật. Chạy sau, vì nó tạo bảng ngay trong cơ sở dữ liệu postgres.
       - run: npm run build
       - run: npm run build:server
+      - run: docker pull --quiet node:22.18.0-bookworm-slim
       - run: npm run test:server
-        env: { TEST_DATABASE_URL: 'postgres://postgres@127.0.0.1:5432/postgres' }
+        env: { TEST_DATABASE_URL: 'postgres://postgres@127.0.0.1:5432/postgres', SANDBOX_IMAGE: 'node:22.18.0-bookworm-slim' }
 
   grader:
     runs-on: ubuntu-latest

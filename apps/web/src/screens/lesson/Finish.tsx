@@ -10,8 +10,10 @@ import { LoadFailed } from '../../shell/index.ts';
 import { ClimbRoom } from './ClimbRoom.tsx';
 import { FinishFrame } from './FinishFrame.tsx';
 import { StreakRoom } from './StreakRoom.tsx';
+import type { ResultState } from './Result.tsx';
 import { TEXT } from './text.ts';
 import { useCountUp } from './useCountUp.ts';
+import { useOfficial } from './useOfficial.ts';
 
 /** Đi theo lịch sử trình duyệt nên tải lại trang vẫn còn. gained: XP thật vừa được cộng. first: lần đầu xong bài, Lộ trình sẽ cho sao rơi. */
 export interface FinishState { gained: number; first: boolean; /** Đang ở màn nào sau màn XP. */ after?: 'streak' | 'climb' }
@@ -19,17 +21,20 @@ export interface FinishState { gained: number; first: boolean; /** Đang ở mà
 const LONGEST_MS = 1800, stepFor = (gained: number): number => Math.max(30, Math.min(70, LONGEST_MS / gained));
 
 export function Finish({ id, level }: { id: string; level: Level }) {
-  const [, navigate] = useLocation(), username = useMe().data?.username ?? '', state = useHistoryState() as Partial<FinishState> | null, { data, failed, retry } = useCourse(level), rank = useRank();
+  const [, navigate] = useLocation(), username = useMe().data?.username ?? '', state = useHistoryState() as Partial<ResultState> | null, official = useOfficial(state), { data, failed, retry } = useCourse(level), rank = useRank();
   if (failed) return <LoadFailed retry={retry} />;
   if (!data) return null;
   const lesson = findLesson(data.course, id)?.lesson;
   // Mở thẳng đường dẫn này, chưa học gì, thì về Lộ trình.
   if (!lesson || state?.gained === undefined) return <Redirect to="/lo-trinh" replace />;
-  const { gained, first = false } = state, { streak } = data.progress, kid = level === 'lop5';
+  // Đang ở đây thì máy chủ chấm xong và không còn sao nào: quay lại màn Kết quả để thấy vì sao và làm lại.
+  if (official.settled && official.stars === 0 && data.progress.lessons[id]?.status !== 'done') return <Redirect to={`/hoc/${id}/ket-qua`} replace state={state} />;
+  const { first = false } = state, { gained } = official, { streak } = data.progress, kid = level === 'lop5';
   const toPath = (): void => navigate('/lo-trinh', { replace: true, state: { finished: id, first } });
-  const show = (after: FinishState['after']): void => navigate(`/hoc/${id}/xong`, { replace: true, state: { gained, first, after } satisfies FinishState });
+  const show = (after: FinishState['after']): void => navigate(`/hoc/${id}/xong`, { replace: true, state: { ...state, after } });
   // Bảng còn nhớ từ trước bài học thì chưa có XP vừa cộng, nên chỉ dùng bảng tải sau khi vào màn này. Chưa tải kịp thì bỏ qua, không bắt chờ.
-  const climb = rank.isFetchedAfterMount && rank.data ? climbOf(rank.data.rows, gained) : null, toClimb = (): void => { if (climb) show('climb'); else toPath(); };
+  // XP của sao chưa chấm xong thì cũng chưa có trong bảng: trừ nó đi là ra một hạng cũ không có thật.
+  const climb = !official.waiting && rank.isFetchedAfterMount && rank.data ? climbOf(rank.data.rows, gained) : null, toClimb = (): void => { if (climb) show('climb'); else toPath(); };
   if (state.after === 'streak') return <StreakRoom streak={streak} kid={kid} onward={toClimb} />;
   if (state.after === 'climb') {
     if (climb) return <ClimbRoom climb={climb} kid={kid} onward={toPath} />;
@@ -43,7 +48,8 @@ export function Finish({ id, level }: { id: string; level: Level }) {
 
 function FinishRoom({ picture, title, kid, gained, first, onward }: { picture: string; title: string; kid: boolean; gained: number; first: boolean; onward(): void }) {
   const voice = useVoice(), sound = useMe().data?.settings.sound !== 'off';
-  const shown = useCountUp(gained, sound, stepFor(gained)), [cheer] = useState(() => TEXT.cheers[Math.floor(Math.random() * TEXT.cheers.length)]!);
+  // Máy chủ có thể chấm xong giữa lúc số đang chạy và cho ít hơn.
+  const shown = Math.min(gained, useCountUp(gained, sound, stepFor(gained))), [cheer] = useState(() => TEXT.cheers[Math.floor(Math.random() * TEXT.cheers.length)]!);
   return (
     <FinishFrame picture={picture} title={first ? TEXT.finished : TEXT.practised} kid={kid}
       // Chọn sẵn nút để học bằng bàn phím thì bấm Enter là đi tiếp.

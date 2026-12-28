@@ -1,5 +1,5 @@
 /** API giả của giai đoạn 1: ba học sinh mẫu, tiến độ lưu trong trình duyệt để tải lại trang không mất. */
-import type { Course, LessonRef, Level, Me, Progress, Settings, Step, StepAttempt, SubmissionPayload, TheoryLesson } from 'contracts';
+import type { Course, LessonRef, Level, Me, Progress, Settings, Step, StepAttempt, Submission, SubmissionPayload, TheoryLesson } from 'contracts';
 import { attemptXps, starXp, stepsToRedo, stepXps } from 'scoring';
 import { ApiFailure, type Api } from './api.ts';
 import { isLab, lessonsOf, shortName } from './course.ts';
@@ -97,6 +97,8 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
     const steps = next && isWritten(next) ? (await content.lesson(next.id)).steps : [];
     return progressOf(course, learned, () => steps, content.version, dayOf(new Date()));
   };
+  /** Những bài nộp từ lúc mở trang. */
+  const submissions = new Map<string, Submission>();
 
   return {
     async login({ schoolCode, username, password }) {
@@ -146,7 +148,7 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
       });
       return reply({ redo, progress: await progress() });
     },
-    // API giả không chấm lại, nên sao mãi là sao tạm. Bài xong khi có ít nhất một sao, giữ lần cao nhất.
+    // Bài xong khi có ít nhất một sao, giữ lần cao nhất.
     async submitLab(lessonId: string, _payload: SubmissionPayload, clientStars: number) {
       let gained = 0;
       await update((learned) => {
@@ -156,7 +158,16 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
         earn(learned, gained);
         if (clientStars > 0) learned.done[lessonId] = Math.max(best, clientStars);
       });
-      return reply({ id: crypto.randomUUID(), lessonId, status: 'provisional' as const, stars: clientStars, gained, message: '', createdAt: new Date().toISOString() });
+      const submission: Submission = { id: crypto.randomUUID(), lessonId, status: 'provisional', stars: clientStars, gained, message: '', createdAt: new Date().toISOString() };
+      submissions.set(submission.id, submission);
+      return reply(submission);
+    },
+    // API giả không chấm thật: lần hỏi đầu tiên là báo đã chấm xong với đúng số sao đó, để xem được màn Đang chấm lại.
+    async submission(id) {
+      student();
+      const submission = submissions.get(id);
+      if (!submission) throw new ApiFailure('NOT_FOUND', 'Không tìm thấy bài nộp này.');
+      return reply({ ...submission, status: 'verified' });
     },
   };
 }

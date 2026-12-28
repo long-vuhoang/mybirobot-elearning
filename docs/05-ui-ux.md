@@ -148,6 +148,9 @@ Trái: bốn hàng điều kiện, mỗi hàng bảy ô ghi số lần không ng
 
 ### Kết quả
 Hình, ba sao, tiêu đề, danh sách điều kiện đạt và chưa đạt kèm số đo, một câu nối với robot thật. Hai nút: làm lại, và Tiếp tục để sang màn kết thúc.
+- Dưới hàng sao có một dòng: "Đang chấm lại", rồi "Đã chấm xong". Học sinh không phải chờ, bấm Tiếp tục lúc nào cũng được, sao và XP ở Lộ trình tự cập nhật.
+- Máy chủ chấm khác với trên máy học sinh thì sao đổi theo, tiêu đề thành "Máy chủ chấm được 1 sao", danh sách số đo thay bằng câu nói vì sao.
+- Máy chủ chấm 0 sao và bài chưa từng xong thì nút chính là Làm lại, nút phụ là Về Lộ trình. Đang ở màn kết thúc thì quay về màn này.
 
 ### Màn kết thúc
 Mọi loại bài đều qua màn này rồi mới về Lộ trình. Từ trên xuống: hình của bài lơ lửng trên một cái bệ, "Xong bài rồi!", tên bài, XP, câu cổ vũ, một nút Tiếp tục.

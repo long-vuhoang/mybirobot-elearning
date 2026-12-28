@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { SOLUTIONS } from 'lessons/solutions';
 import type { Page } from 'playwright-core';
 import { findLeaks } from '../../../../tools/find-leaks.ts';
 import { arrived, button, leave, type Student } from '../helpers.ts';
 import { lessonOf, openLesson, openServerStage, type ServerStage, signIn } from './stage.ts';
 
-const LESSON = 'thcs.c2.b2', { steps } = lessonOf(LESSON), LAST = steps.length - 1, MY = 'hamy.8a', AN = 'minhan.5a';
+const LESSON = 'thcs.c2.b2', { steps } = lessonOf(LESSON), LAST = steps.length - 1, MY = 'hamy.8a', AN = 'minhan.5a', HUY = 'quanghuy.11b';
 let all: ServerStage, origin: string;
 before(async () => { all = await openServerStage(); origin = all.stage.origin; await all.stand(MY, LESSON); });
 after(() => all?.close());
@@ -195,6 +196,52 @@ test('bấm nút lớp mẫu là vào; mọi màn mở được với máy chủ
   for (const [path, title] of [['/', /^Chào Quang Huy/], ['/xep-hang', /Xếp hạng|hạng/], ['/tai-khoan', /./], ['/lo-trinh', /./]] as const) { await page.goto(origin + path); await page.getByRole('heading', { name: title }).first().waitFor(); }
   assert.deepEqual(errors, []);
   await page.context().close();
+});
+
+/** Làm bài con lắc của lớp 5 rồi nộp. */
+async function handPendulum(): Promise<Page> {
+  const page = await signedIn(AN);
+  await openLesson(page, origin, PENDULUM);
+  await button(page, 'Hướng lên trên').click();
+  await button(page, 'Dạy con lắc').click();
+  return page;
+}
+const PENDULUM = 'lop5.c5.b3';
+test('máy chấm đang tắt: vẫn nộp và học tiếp được; bật lên thì sao chính thức và XP tự tới trang đang mở', async () => {
+  const page = await handPendulum(), { xp } = await all.progress(AN);
+  await button(page, 'Nộp bài').click({ timeout: 30_000 });
+  await page.getByRole('status').getByText('Đang chấm lại').waitFor();
+  assert.equal((await all.progress(AN)).xp, xp, 'XP của sao chờ máy chấm');
+  all.startGrader();
+  await page.getByRole('status').getByText('Đã chấm xong').waitFor({ timeout: 30_000 });
+  await xpBecomes(AN, xp + 60);
+  assert.deepEqual((await all.progress(AN)).lessons[PENDULUM], { status: 'done', stars: 3 });
+  await page.context().close();
+});
+test('gian lận: sửa gói tin thành bài kém mà vẫn khai ba sao; máy chủ sửa lại, học sinh thấy vì sao, không có XP', async () => {
+  // Bài khác với bài trên, để chưa có sao thật nào từ trước.
+  const id = 'thcs.c5.b2';
+  await all.stand(MY, id);
+  const page = await signedIn(MY), { xp } = await all.progress(MY);
+  await openLesson(page, origin, id);
+  await page.route('**/submissions', (route) => route.continue({ postData: JSON.stringify({ payload: { kind: 'lab2d', mode: 'sliders', weights: { up: 0, spin: 1, force: 0 } }, stars: 3 }) }));
+  for (const [name, value] of [['Hướng lên trên', '1'], ['Quay nhanh', '0.2'], ['Dùng nhiều lực', '0.1']] as const) await page.getByRole('slider', { name }).fill(value);
+  await button(page, 'Huấn luyện').click();
+  await button(page, 'Nộp bài').click({ timeout: 30_000 });
+  await page.getByRole('heading', { name: 'Máy chủ chấm chưa đạt' }).waitFor({ timeout: 30_000 });
+  await page.getByRole('link', { name: 'Làm lại', exact: true }).waitFor();
+  const now = await all.progress(MY);
+  assert.deepEqual([now.xp, now.lessons[id]?.status, now.next?.lessonId], [xp, 'current', id]);
+  await page.context().close();
+});
+test('bài viết code robot đi qua container thật: lời giải được ba sao, khai gian thì về 0', async () => {
+  const id = 'thpt.c1.b3';
+  await all.stand(HUY, id);
+  const { xp } = await all.progress(HUY);
+  await all.hand(HUY, id, { kind: 'lab3d', mode: 'code', code: 'while (true) {}' }, 3);
+  await all.hand(HUY, id, { kind: 'lab3d', mode: 'code', code: SOLUTIONS['3.1']! }, 1);
+  for (const began = Date.now(); (await all.progress(HUY)).xp !== xp + 60;) { assert.ok(Date.now() - began < 40_000, 'chờ chấm quá lâu'); await new Promise((resolve) => setTimeout(resolve, 300)); }
+  assert.deepEqual((await all.progress(HUY)).lessons[id], { status: 'done', stars: 3 });
 });
 
 test('bản phát hành không mang theo dữ liệu giả hay mật khẩu mẫu; bản nào cũng không lộ đáp án', () => {
