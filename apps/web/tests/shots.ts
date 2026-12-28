@@ -67,7 +67,7 @@ const review = (upTo?: number) => async (page: Page): Promise<void> => {
   for (let no = 1; no <= 8; no++) {
     await page.getByText(`câu ${no} trên 8`).waitFor();
     await arrived(page);
-    if (await page.locator('.choice').count()) await page.locator('.choice').first().click(); else { await page.getByRole('slider').focus(); await page.keyboard.press('ArrowRight'); }
+    if (await page.locator('.choice').count()) await page.locator('.choice').first().click(); else { await page.getByRole('slider').focus(); for (const key of ['ArrowLeft', 'ArrowRight']) await page.keyboard.press(key); }
     await button(page, 'Kiểm tra').click();
     await page.locator('.feedback').waitFor();
     if (no === upTo) return;
