@@ -1,5 +1,5 @@
 /** Hợp đồng giữa các màn và máy chủ, theo docs/03. remote.ts gọi máy chủ thật, fake.ts là dữ liệu giả của bản dùng thử. */
-import type { ApiError, ClassRank, LessonFinish, Me, Progress, Review, ReviewAnswer, ReviewFinish, Settings, StepAttempt, Submission, SubmissionPayload, XpGain } from 'contracts';
+import type { ApiError, ClassRank, Intro, LessonFinish, Me, Progress, Review, ReviewAnswer, ReviewFinish, Settings, StepAttempt, Submission, SubmissionPayload, XpGain } from 'contracts';
 
 export interface Api {
   login(input: { schoolCode: string; username: string; password: string }): Promise<Me>;
@@ -8,6 +8,8 @@ export interface Api {
   me(): Promise<Me | null>;
   saveSettings(settings: Partial<Settings>): Promise<Settings>;
   changePassword(input: { current: string; next: string }): Promise<void>;
+  /** Đã xem xong hoặc bỏ qua một phần làm quen, lần sau không hiện nữa. */
+  markSeen(intro: Intro): Promise<void>;
   progress(): Promise<Progress>;
   rank(): Promise<ClassRank>;
   saveStep(lessonId: string, stepIndex: number): Promise<void>;

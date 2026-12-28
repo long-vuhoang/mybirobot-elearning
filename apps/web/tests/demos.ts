@@ -1,11 +1,10 @@
 /** Quay hình động minh họa cho khung mô tả ở Trang chủ, từ chính bài học trong web. Cần ffmpeg và `npm run build:review` trước.
  *  Chạy: node apps/web/tests/demos.ts [mã bài...]. Ra tệp ở content/demos, rồi thêm "demo": "<tên tệp>" vào bài trong course.<cấp>.json.
  *  Thêm bài: thêm một mục vào DEMOS. Tự làm hình bằng công cụ khác cũng được, miễn tên tệp là mã bài. */
-import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright-core';
+import { film } from './film.ts';
 import { arrived, before, button, openStage, pageOf, type Student } from './helpers.ts';
 
 const OUT = join(import.meta.dirname, '../../../content/demos'), WIDTH = 480, FPS = 12;
@@ -52,35 +51,12 @@ mkdirSync(OUT, { recursive: true });
 await Promise.all(ids.map(async (id) => {
   const demo = DEMOS[id];
   if (!demo) throw new Error(`Chưa có cách quay bài ${id}. Thêm vào DEMOS.`);
-  const page = await pageOf(stage, demo.student, 'light', { viewport: { width: 1180, height: 760 } }, before(id, STEP[id] ?? 0)), folder = mkdtempSync(join(tmpdir(), 'demo-'));
+  const page = await pageOf(stage, demo.student, 'light', { viewport: { width: 1180, height: 760 } }, before(id, STEP[id] ?? 0));
   page.setDefaultTimeout(60_000);
   await page.goto(`${stage.origin}/hoc/${id}`);
   await demo.prepare(page);
-  await page.addStyleTag({ content: '* { outline: none !important; }' });
-  const box = (await page.locator(demo.area).first().boundingBox())!, cdp = await page.context().newCDPSession(page), shots: { at: number; file: string }[] = [];
-  let filming = true;
-  cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
-    if (!filming) return;
-    const file = join(folder, `${shots.length}.jpg`);
-    writeFileSync(file, Buffer.from(data, 'base64'));
-    shots.push({ at: metadata.timestamp!, file });
-    void cdp.send('Page.screencastFrameAck', { sessionId });
-  });
-  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95 });
-  await demo.act(page);
-  filming = false;
-  await cdp.send('Page.stopScreencast');
-  // Các khung cách nhau không đều, nên ghi kèm thời lượng của từng khung.
-  const list = join(folder, 'khung.txt'), file = join(OUT, `${id}.${demo.format}`), even = (n: number): number => Math.floor(n / 2) * 2;
-  writeFileSync(list, `${shots.map((shot, i) => `file '${shot.file}'\nduration ${Math.max(0.02, (shots[i + 1]?.at ?? shot.at + 0.3) - shot.at).toFixed(3)}`).join('\n')}\nfile '${shots.at(-1)!.file}'\n`);
-  // Khuôn 16:10 của khung mô tả, cùng tâm với phần được quay.
-  const high = (demo.whole ? Math.max : Math.min)(box.height, box.width / 1.6), wide = high * 1.6, crop = `crop=${even(wide)}:${even(high)}:${Math.round(box.x + (box.width - wide) / 2)}:${Math.round(box.y + (box.height - high) / 2)}`;
-  const { status, stderr } = spawnSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', list, ...(demo.format === 'gif'
-    ? ['-vf', `${crop},fps=${FPS},scale=${WIDTH}:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`]
-    : ['-vf', `${crop},fps=24,scale=${WIDTH}:-2:flags=lanczos`, '-c:v', 'libx264', '-crf', '27', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart']), file], { encoding: 'utf8' });
-  rmSync(folder, { recursive: true });
-  if (status !== 0) throw new Error(`ffmpeg: ${stderr}`);
-  console.log(`${id}: ${shots.length} khung, ${Math.round(statSync(file).size / 1024)} KB`);
+  const file = join(OUT, `${id}.${demo.format}`), shots = await film(page, { area: demo.area, whole: demo.whole, act: demo.act, file, width: WIDTH, fps: demo.format === 'gif' ? FPS : 24 });
+  console.log(`${id}: ${shots} khung, ${Math.round(statSync(file).size / 1024)} KB`);
   await page.context().close();
 }));
 await stage.close();

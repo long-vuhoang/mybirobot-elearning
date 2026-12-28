@@ -27,6 +27,7 @@ create table users (
   password_hash text not null,                         -- Argon2id
   must_change_password boolean not null default true,
   settings jsonb not null default '{"theme":"dark","textSize":"normal","motion":"full","sound":"on"}',
+  seen text[] not null default '{}',                   -- phần làm quen đã xem: welcome, tour. Học sinh mới thì trống
   disabled_at timestamptz,
   unique (school_id, username),
   check (role <> 'student' or class_id is not null)

@@ -1,5 +1,5 @@
 /** Dữ liệu cho các màn: nội dung tĩnh và API, đều qua bộ nhớ đệm của React Query. */
-import type { Course, Lab2dLesson, Lab3dLesson, Level, Me, PolicyPack, Progress, Review, ReviewAnswer, Settings, StepAttempt, Submission, SubmissionPayload, TheoryLesson, VerifyTask, XpGain } from 'contracts';
+import type { Course, Intro, Lab2dLesson, Lab3dLesson, Level, Me, PolicyPack, Progress, Review, ReviewAnswer, Settings, StepAttempt, Submission, SubmissionPayload, TheoryLesson, VerifyTask, XpGain } from 'contracts';
 import { QueryCache, QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { VOICES, type Voice } from '../lang/index.ts';
 import { type Api, ApiFailure, Unreachable } from './api.ts';
@@ -179,6 +179,14 @@ export function useFirstPassword() {
       // Hết phiên thì về màn Đăng nhập.
       onError: (error) => { if (error instanceof ApiFailure && error.code === 'UNAUTHENTICATED') void client.invalidateQueries({ queryKey: ['me'] }); },
     }),
+  };
+}
+/** Đóng phần làm quen ngay trên màn rồi mới gửi. Gửi hỏng thì thôi, cùng lắm lần đăng nhập sau thấy lại. */
+export function useMarkSeen(): (intro: Intro) => void {
+  const client = useQueryClient();
+  return (intro) => {
+    client.setQueryData<Me | null>(['me'], (me) => (me && !me.seen.includes(intro) ? { ...me, seen: [...me.seen, intro] } : me));
+    api.markSeen(intro).catch(() => undefined);
   };
 }
 export function useLogout() {

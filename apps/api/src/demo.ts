@@ -9,7 +9,7 @@ export const DEMO_STUDENTS = [
   { name: 'Lê Quang Huy', username: 'quanghuy.11b', className: '11B', grade: 11 },
 ] as const;
 
-/** Mật khẩu mẫu ai cũng biết, nên chỉ thêm vào cơ sở dữ liệu chưa có trường nào. */
+/** Học sinh mẫu coi như đã xem phần chào, để vào là thấy ngay web. Muốn xem thì dùng --first-login ở setup.ts. Mật khẩu mẫu ai cũng biết, nên chỉ thêm vào cơ sở dữ liệu chưa có trường nào. */
 export async function addDemo(sql: Sql): Promise<void> {
   const hash = await hashPassword(DEMO_PASSWORD);
   await sql.begin(async (tx) => {
@@ -17,7 +17,7 @@ export async function addDemo(sql: Sql): Promise<void> {
     const [school] = await tx<{ id: string }[]>`insert into schools (code, name) values (${DEMO_SCHOOL}, 'Trường dùng thử') returning id`;
     for (const { name, username, className, grade } of DEMO_STUDENTS) {
       const [room] = await tx<{ id: string }[]>`insert into classes (school_id, name, grade, school_year) values (${school!.id}, ${className}, ${grade}, '2026-2027') returning id`;
-      await tx`insert into users (school_id, class_id, role, username, display_name, password_hash, must_change_password) values (${school!.id}, ${room!.id}, 'student', ${username}, ${name}, ${hash}, false)`;
+      await tx`insert into users (school_id, class_id, role, username, display_name, password_hash, must_change_password, seen) values (${school!.id}, ${room!.id}, 'student', ${username}, ${name}, ${hash}, false, '{welcome,tour}')`;
     }
   });
 }

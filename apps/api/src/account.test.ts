@@ -5,6 +5,7 @@ import { after, before, beforeEach, test } from 'node:test';
 import { apiErrorSchema, type Me, meSchema, settingsSchema } from 'contracts';
 import { createApp, type LogLine } from './app.ts';
 import { openContent } from './content.ts';
+import { upgrade } from './db.ts';
 import { addDemo, DEMO_PASSWORD, DEMO_STUDENTS } from './demo.ts';
 import { openTestDb, type TestDb } from './testDb.ts';
 import { MAX_TRIES } from './tries.ts';
@@ -216,4 +217,21 @@ test('chạy như thật: mở cổng, đăng nhập qua mạng, nhận tín hi�
     child.kill('SIGTERM');
     assert.deepEqual(await new Promise((resolve) => child.once('exit', (code, signal) => resolve([code, signal]))), [0, null]);
   } finally { child.kill('SIGKILL'); }
+});
+
+test('phần làm quen: học sinh mới chưa xem gì; xem xong thì nhớ ở tài khoản, sang máy khác cũng vậy; ghi trùng hay cùng lúc vẫn một lần', async () => {
+  await db.sql`update users set seen = '{}'`;
+  const cookie = await session(), seenBy = async (as: string) => meSchema.parse(await (await call('GET', '/me', undefined, { cookie: as })).json()).seen;
+  assert.deepEqual(await seenBy(cookie), []);
+  assert.deepEqual((await Promise.all([1, 2, 3].map(() => call('POST', '/me/seen', { intro: 'welcome' }, { cookie })))).map(({ status }) => status), [204, 204, 204]);
+  await call('POST', '/me/seen', { intro: 'tour' }, { cookie });
+  assert.deepEqual([await seenBy(await session()), await seenBy(await session('minhan.5a'))], [['welcome', 'tour'], []]);
+  for (const body of [{}, { intro: 'khac' }, { intro: null }, { intro: ['tour'] }]) await failed(await call('POST', '/me/seen', body, { cookie }), 400, 'INVALID');
+  await failed(await call('POST', '/me/seen', { intro: 'tour' }), 401, 'UNAUTHENTICATED');
+});
+test('cơ sở dữ liệu tạo từ bản trước: chạy lại api:setup thì có thêm cột, dữ liệu cũ còn nguyên', async () => {
+  await db.sql`alter table users drop column seen`;
+  await upgrade(db.sql); await upgrade(db.sql);
+  const me = meSchema.parse(await (await signIn()).json());
+  assert.deepEqual([me.displayName, me.seen], ['Nguyễn Hà My', []]);
 });

@@ -1,5 +1,5 @@
 /** API giả của giai đoạn 1: ba học sinh mẫu, tiến độ lưu trong trình duyệt để tải lại trang không mất. */
-import type { Course, LessonRef, Level, Me, Progress, Review, Settings, Step, StepAttempt, Submission, SubmissionPayload, TheoryLesson } from 'contracts';
+import type { Course, Intro, LessonRef, Level, Me, Progress, Review, Settings, Step, StepAttempt, Submission, SubmissionPayload, TheoryLesson } from 'contracts';
 import { attemptXps, chapterScore, REVIEW_QUESTIONS, scoreLabel, starXp, stepsToRedo, stepXps } from 'scoring';
 import { ApiFailure, type Api } from './api.ts';
 import { isLab, lessonsOf, shortName } from './course.ts';
@@ -30,7 +30,7 @@ interface Learned {
   /** Các lần ôn theo từng chương, cũ trước mới sau. */
   reviews?: Record<string, FakeReview[]>;
 }
-interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null; /** Mã băm mật khẩu từng học sinh đã tự đặt. Chưa có thì vẫn là mật khẩu nhà trường phát. */ passwords?: Record<string, string> }
+interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null; /** Mã băm mật khẩu từng học sinh đã tự đặt. Chưa có thì vẫn là mật khẩu nhà trường phát. */ passwords?: Record<string, string>; /** Phần làm quen đã xem. Chưa có thì coi như xem hết: học sinh mẫu vào bằng nút lớp mẫu là thấy ngay web. */ seen?: Record<string, Intro[]> }
 /** Mật khẩu "nhà trường phát" của ba học sinh mẫu. Đổi rồi thì hết dùng được, như máy chủ thật. */
 export const HANDED_OUT = 'lan-dau';
 /** Ba nút lớp mẫu gửi mật khẩu này: vào thẳng, không phụ thuộc học sinh mẫu đang có mật khẩu gì. */
@@ -79,7 +79,7 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
   const settingsOf = (username: string): Settings => ({ theme: 'dark', textSize: 'normal', motion: 'full', sound: 'on', ...read().settings[username] });
   const meOf = (user: (typeof DEMO_USERS)[number]): Me => ({
     id: user.username, displayName: user.name, username: user.username, role: 'student', school: { code: DEMO_SCHOOL, name: 'Trường dùng thử' },
-    class: { id: user.className, name: user.className, grade: user.grade, level: user.level }, settings: settingsOf(user.username), mustChangePassword: read().mustChange === user.username,
+    class: { id: user.className, name: user.className, grade: user.grade, level: user.level }, settings: settingsOf(user.username), mustChangePassword: read().mustChange === user.username, seen: read().seen?.[user.username] ?? ['welcome', 'tour'],
   });
   const learnedOf = async (user: (typeof DEMO_USERS)[number]): Promise<{ course: Course; learned: Learned }> => {
     const course = await content.course(user.level), saved = read().learned[user.username];
@@ -127,7 +127,7 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
       await reply(null);
       const byButton = password === DEMO_ENTRY;
       if (!user || schoolCode.trim().toUpperCase() !== DEMO_SCHOOL || !(byButton || await isPassword(user.username, password))) throw new ApiFailure('INVALID', 'Mã trường, tên đăng nhập hoặc mật khẩu chưa đúng.');
-      write((saved) => { saved.user = user.username; saved.mustChange = !byButton && !saved.passwords?.[user.username] ? user.username : null; });
+      write((saved) => { saved.user = user.username; const first = !byButton && !saved.passwords?.[user.username]; saved.mustChange = first ? user.username : null; if (first) saved.seen = { ...saved.seen, [user.username]: [] }; });
       return meOf(user);
     },
     async logout() { write((saved) => { saved.user = null; }); return reply(undefined); },
@@ -146,6 +146,7 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
       const hash = await hashOf(username, next);
       write((saved) => { saved.mustChange = null; saved.passwords = { ...saved.passwords, [username]: hash }; });
     },
+    async markSeen(intro) { const { username } = student(); write((saved) => { const seen = saved.seen?.[username] ?? ['welcome', 'tour']; if (!seen.includes(intro)) saved.seen = { ...saved.seen, [username]: [...seen, intro] }; }); return reply(undefined); },
     progress,
     async rank() {
       const user = student(), { learned } = await learnedOf(user), week = mondayOf(dayOf(new Date()));

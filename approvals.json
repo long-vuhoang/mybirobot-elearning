@@ -391,5 +391,20 @@
     "reason": "K2: màn Kiểm định theo ảnh đã duyệt: bảng số liệu, xem lại robot, ba câu hỏi, kết quả; phát gói policy xuống trình duyệt, bật loại bài kiểm định",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/chao-hoc-sinh-moi",
+    "modules": [
+      "web/welcome",
+      "contracts",
+      "api",
+      "web/data",
+      "web/app",
+      "web/screens/account",
+      "rules"
+    ],
+    "reason": "N2, N3, N4: phần chào học sinh mới gồm phim và slide, máy chủ nhớ em nào đã xem, hiện sau lần đăng nhập đầu và xem lại từ Tài khoản",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]

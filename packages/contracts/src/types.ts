@@ -143,7 +143,9 @@ export interface PolicyVerify {
 
 // ───────────── API ─────────────
 export type Role = 'student' | 'teacher' | 'school_admin';
-export interface Me { id: string; displayName: string; username: string; role: Role; school: { code: string; name: string }; class: { id: string; name: string; grade: number; level: Level } | null; settings: Settings; /** Đang dùng mật khẩu nhà trường phát. Phải đổi rồi mới vào học được. */ mustChangePassword: boolean }
+export interface Me { id: string; displayName: string; username: string; role: Role; school: { code: string; name: string }; class: { id: string; name: string; grade: number; level: Level } | null; settings: Settings; /** Đang dùng mật khẩu nhà trường phát. Phải đổi rồi mới vào học được. */ mustChangePassword: boolean; /** Những phần làm quen đã xem. Nhớ ở tài khoản vì máy trường dùng chung. */ seen: Intro[] }
+/** welcome: các slide chào học sinh mới. tour: mũi tên chỉ từng chỗ trên web. */
+export type Intro = 'welcome' | 'tour';
 export interface Settings { theme: 'dark' | 'light'; textSize: 'normal' | 'large'; motion: 'full' | 'reduced'; sound: 'on' | 'off' }
 
 export type LessonStatus = 'locked' | 'current' | 'done';

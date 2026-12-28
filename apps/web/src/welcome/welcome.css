@@ -1,0 +1,19 @@
+.welcome { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: radial-gradient(90% 70% at 50% 0, var(--brand-tint), var(--bg) 70%); }
+.welcome[data-hue] { background: radial-gradient(90% 70% at 50% 0, var(--hue-tint, var(--brand-tint)), var(--bg) 70%); }
+.welcome-top { flex: none; height: 64px; padding: 0 20px; display: grid; grid-template-columns: 90px 1fr 90px; align-items: center; } .welcome-top .step-dots { grid-column: 2; }
+.welcome-skip { justify-self: end; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--text-muted); font-weight: 600; cursor: pointer; }
+.welcome-body { flex: 1; min-height: 0; padding: 0 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+.welcome-clips { width: 100%; max-width: 1080px; min-height: 0; flex: 0 1 auto; display: flex; justify-content: center; gap: 18px; }
+.welcome figure { position: relative; margin: 0; flex: 1 1 0; min-width: 0; aspect-ratio: 16/10; border: 2px solid var(--line-strong); border-radius: 28px; overflow: hidden; background: var(--stage); animation: welcome-in .5s cubic-bezier(.2, 1.2, .3, 1) both; }
+.welcome-clips[data-count="1"] figure { flex: 0 1 760px; }
+.welcome figure video { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; display: block; }
+.welcome-clips[data-chapter] figure { flex-basis: 560px; }
+.welcome figcaption { position: absolute; left: 14px; bottom: 14px; padding: 6px 16px; border-radius: 40px; background: color-mix(in srgb, var(--surface-raised) 88%, transparent); color: var(--text); font-weight: 700; }
+.welcome-text { text-align: center; animation: welcome-up .45s .1s ease-out both; }
+.welcome-text h1 { font-size: 44px; line-height: 1.2; font-weight: 800; text-wrap: balance; } .welcome-text p { margin-top: 8px; font-size: 21px; color: var(--text-muted); text-wrap: balance; }
+.welcome-chapter, .welcome-soon { display: inline-block; margin-bottom: 10px; padding: 4px 16px; border-radius: 40px; font-weight: 700; background: var(--hue-tint, var(--brand-tint)); color: var(--hue-text, var(--brand-text)); } .welcome-soon { background: color-mix(in srgb, var(--star) 28%, var(--bg)); color: var(--text); }
+.welcome-source { margin-top: -12px; color: var(--text-faint); font-size: 13px; text-align: center; }
+.welcome-foot { flex: none; padding: 20px 20px 34px; display: flex; justify-content: center; gap: 12px; } .welcome-foot .primary { min-width: 260px; }
+@keyframes welcome-in { from { transform: translateY(40px) scale(.94); opacity: 0; } } @keyframes welcome-up { from { transform: translateY(18px); opacity: 0; } }
+@media (max-height: 760px) and (min-width: 721px) { .welcome-body { gap: 16px; } .welcome-clips { max-width: 860px; } .welcome-clips[data-count="1"] figure { flex-basis: 560px; } .welcome-text h1 { font-size: 34px; } .welcome-text p { font-size: 18px; } .welcome-foot { padding: 12px 20px 20px; } }
+@media (max-width: 720px) { .welcome-top { grid-template-columns: minmax(0, 1fr) auto; padding: 0 6px 0 14px; } .welcome-top .step-dots { grid-column: 1; justify-content: flex-start; gap: 5px; } .welcome-top .step-dots span { width: 12px; } .welcome-body { padding: 0 14px; gap: 20px; } .welcome-clips { flex-direction: column; align-items: center; gap: 12px; } .welcome figure, .welcome-clips[data-count="1"] figure { flex: 0 1 auto; width: 100%; aspect-ratio: 16/10; } .welcome-clips[data-count="3"] figure { width: 72%; } .welcome-text h1 { font-size: 30px; } .welcome-text p { font-size: 18px; } .welcome-foot { flex-wrap: wrap-reverse; padding: 12px 14px 20px; } .welcome-foot .button { flex: 1 1 100%; } }

@@ -6,6 +6,8 @@ import { button, seriousIssues, type Student, withStage } from './helpers.ts';
 
 const { stage, open, checkQuiet } = withStage();
 const next = (page: Page) => page.getByLabel('Mật khẩu mới', { exact: false }).first(), again = (page: Page) => page.getByLabel('Nhập lại mật khẩu mới'), given = (page: Page) => page.getByLabel('Mật khẩu nhà trường phát'), save = (page: Page) => button(page, 'Lưu và vào học');
+/** Đặt mật khẩu xong thì gặp phần chào học sinh mới, thử riêng ở welcome.test.ts. */
+const intoWeb = (page: Page): Promise<void> => button(page, 'Bỏ qua').click();
 async function firstTime(username: Student = 'hamy.8a', theme: 'dark' | 'light' = 'dark', options = {}): Promise<Page> {
   const page = await open('/dang-nhap', null, theme, options);
   // Đăng nhập xong thì nền lấy từ tài khoản, không phải từ nền vừa dùng trên máy.
@@ -31,6 +33,7 @@ const change = async (page: Page, current: string, to: string): Promise<void> =>
 test('bản dùng thử quản lý mật khẩu như thật: đổi ở lần đầu, đổi tiếp trong Tài khoản, mật khẩu cũ hết dùng được', async () => {
   const page = await firstTime(), greeting = page.getByRole('heading', { name: 'Chào Hà My' }), refused = page.getByRole('alert').getByText('mật khẩu chưa đúng');
   await next(page).fill('robot-mot-mot'); await again(page).fill('robot-mot-mot'); await save(page).click();
+  await intoWeb(page);
   await greeting.waitFor();
   await signOut(page);
   await signIn(page, 'lan-dau'); await refused.waitFor();
@@ -65,6 +68,7 @@ describe('đặt mật khẩu lần đầu', { concurrency: 4 }, () => {
     await again(page).fill('robot-cua-em');
     assert.equal(await page.getByRole('alert').count(), 0, 'sửa rồi thì câu báo lỗi mất ngay');
     await page.keyboard.press('Enter');
+    await intoWeb(page);
     await page.getByRole('heading', { name: 'Chào Hà My' }).waitFor();
     await page.reload();
     await page.getByRole('heading', { name: 'Chào Hà My' }).waitFor();
@@ -81,6 +85,7 @@ describe('đặt mật khẩu lần đầu', { concurrency: 4 }, () => {
     await page.getByRole('alert').getByText('Mật khẩu hiện tại chưa đúng.').waitFor();
     await given(page).fill('lan-dau');
     await save(page).click();
+    await intoWeb(page);
     await page.getByRole('heading', { name: 'Chào Hà My' }).waitFor();
     await page.context().close();
   });

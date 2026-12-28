@@ -1,5 +1,5 @@
 /** Đăng nhập, đăng xuất, tài khoản, cài đặt và mật khẩu. */
-import { type Me, type Settings, settingsSchema } from 'contracts';
+import { introSchema, type Me, type Settings, settingsSchema } from 'contracts';
 import { type Context, Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { levelOfGrade } from 'scoring';
@@ -29,7 +29,7 @@ export function meOf(user: User): Me {
     id: user.id, displayName: user.displayName, username: user.username, role: user.role, school: { code: user.schoolCode, name: user.schoolName },
     class: user.classId === null ? null : { id: user.classId, name: user.className!, grade: user.grade!, level: levelOfGrade(user.grade!) },
     // Tài khoản tạo từ trước khi có thêm một cài đặt thì lấy giá trị mặc định.
-    settings: { ...DEFAULT_SETTINGS, ...user.settings }, mustChangePassword: user.mustChangePassword,
+    settings: { ...DEFAULT_SETTINGS, ...user.settings }, mustChangePassword: user.mustChangePassword, seen: user.seen,
   };
 }
 
@@ -90,6 +90,14 @@ export function accountRoutes(sql: Sql): Hono {
     // Gộp ngay trong câu lệnh: hai tab đổi hai cài đặt cùng lúc thì không cái nào mất.
     const [saved] = await sql<{ settings: Partial<Settings> }[]>`update users set settings = settings || ${sql.json(change.data)} where id = ${user.id} returning settings`;
     return c.json({ ...DEFAULT_SETTINGS, ...saved!.settings });
+  });
+
+  routes.post('/me/seen', async (c) => {
+    const { user } = await sessionOf(c, sql), intro = introSchema.safeParse((await readBody(c)).intro);
+    if (!intro.success) throw new Failure('INVALID', SAY.shape);
+    // Bấm hai lần hay mở hai tab thì vẫn chỉ ghi một lần.
+    await sql`update users set seen = array_append(seen, ${intro.data}) where id = ${user.id} and not ${intro.data} = any(seen)`;
+    return c.body(null, 204);
   });
 
   routes.post('/me/password', async (c) => {

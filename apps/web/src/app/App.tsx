@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
-import { Link, Redirect, Route, Switch } from 'wouter';
-import { useMe } from '../data/index.ts';
+import { lazy, Suspense, useEffect } from 'react';
+import { Link, Redirect, Route, Switch, useLocation } from 'wouter';
+import { useMarkSeen, useMe } from '../data/index.ts';
 import { Account } from '../screens/account/index.ts';
 import { Home } from '../screens/home/index.ts';
 import { Finish, Lesson, Result } from '../screens/lesson/index.ts';
@@ -10,6 +10,10 @@ import { Rank } from '../screens/rank/index.ts';
 import { LoadFailed, Notice, TopBar } from '../shell/index.ts';
 import { TEXT } from './text.ts';
 
+/** Tải hỏng thì bỏ qua phần chào, không để học sinh mới đứng trước màn trống. */
+function NoWelcome({ onDone }: { onDone(): void }) { useEffect(onDone, [onDone]); return null; }
+const Welcome = lazy(() => import('../welcome/index.ts').then(({ Welcome: Slides }) => ({ default: Slides }), () => ({ default: NoWelcome })));
+
 /** Nhớ nền vừa dùng để tải lại trang không chớp tối rồi mới sáng. Lựa chọn thật nằm trong tài khoản.
  *  Máy trường có thể chặn bộ nhớ trang. Khi đó chỉ mất phần nhớ nền, web vẫn phải mở. */
 const LAST_THEME = 'mybirobot.nen';
@@ -18,7 +22,7 @@ function rememberTheme(theme: string): void { try { localStorage.setItem(LAST_TH
 export function applyLastTheme(): void { document.documentElement.dataset.theme = lastTheme() === 'light' ? 'light' : 'dark'; }
 
 export function App() {
-  const { data: me, isError, refetch } = useMe(), settings = me?.settings;
+  const { data: me, isError, refetch } = useMe(), settings = me?.settings, markSeen = useMarkSeen(), [, navigate] = useLocation();
   useEffect(() => {
     if (!settings) return;
     Object.assign(document.documentElement.dataset, { theme: settings.theme, text: settings.textSize, motion: settings.motion });
@@ -29,12 +33,14 @@ export function App() {
   if (me === undefined) return null;
   if (me === null || !me.class) return <Switch><Route path="/dang-nhap"><Login /></Route><Route><Redirect to="/dang-nhap" replace /></Route></Switch>;
   if (me.mustChangePassword) return <FirstPassword fullName={me.displayName} />;
+  if (!me.seen.includes('welcome')) return <Suspense fallback={null}><Welcome me={me} onDone={() => markSeen('welcome')} /></Suspense>;
   const { level } = me.class;
   return (
     <Switch>
       <Route path="/hoc/:id">{({ id }) => <Lesson key={id} id={id} level={level} />}</Route>
       <Route path="/hoc/:id/ket-qua">{({ id }) => <Result key={id} id={id} level={level} />}</Route>
       <Route path="/hoc/:id/xong">{({ id }) => <Finish key={id} id={id} level={level} />}</Route>
+      <Route path="/chao"><Suspense fallback={null}><Welcome me={me} onDone={() => navigate('/tai-khoan', { replace: true })} /></Suspense></Route>
       <Route path="/dang-nhap"><Redirect to="/" replace /></Route>
       <Route>
         <TopBar me={me} />

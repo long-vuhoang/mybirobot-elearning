@@ -1,0 +1,22 @@
+{
+  "note": "Nguồn của mọi phim không quay từ web này. permission: own là phim của dự án. pending là chưa xin phép: chủ dự án cho dùng trong bản demo ngày 2026-12-29, phải xin phép hoặc thay trước khi phát hành cho trường.",
+  "films": {
+    "nhay-mua": { "from": "China Daily", "url": "https://www.chinadaily.com.cn/a/202508/18/WS68a29582a310b236346f227a.html", "permission": "pending" },
+    "da-bong": { "from": "China Daily", "url": "https://www.chinadaily.com.cn/a/202508/18/WS68a29582a310b236346f227a.html", "permission": "pending" },
+    "chay": { "from": "China Daily", "url": "https://www.chinadaily.com.cn/a/202508/18/WS68a29582a310b236346f227a.html", "permission": "pending" },
+    "dam-boc": { "from": "China Daily", "url": "https://www.chinadaily.com.cn/a/202508/18/WS68a29582a310b236346f227a.html", "permission": "pending" },
+    "bi-di-1": { "from": "Mybipedal-deploy/doc/gifs/01_walk1.gif", "permission": "own" },
+    "bi-di-2": { "from": "Mybipedal-deploy/doc/gifs/04_walk2.gif", "permission": "own" },
+    "bi-xoay": { "from": "Mybipedal-deploy/doc/gifs/02_turn1.gif", "permission": "own" },
+    "bi-ngang": { "from": "Mybipedal-deploy/doc/gifs/03_walkside.gif", "permission": "own" },
+    "tay-dat-hop": { "from": "mybimanual_isaac_lab/doc/gifs/sim_place_box.gif", "permission": "own" },
+    "tay-ngan-keo": { "from": "mybimanual_isaac_lab/doc/gifs/sim_open_drawer.gif", "permission": "own" },
+    "nhay-cao": { "from": "mybipedal_rl_lab3/videos/hop.mp4", "permission": "own" },
+    "nhay-khe": { "from": "mybipedal_rl_lab3/videos/gap_jump.mp4", "permission": "own" },
+    "patin": { "from": "mybipedal_rl_lab3/videos/skate.mp4", "permission": "own" }
+  },
+  "facts": {
+    "robot chạy 100 m hết 8,64 giây, đại hội 2026": "https://english.beijing.gov.cn/beijinginfo/sci/latesttrends/202608/t20260828_4840947.html",
+    "Usain Bolt chạy 100 m hết 9,58 giây": "https://english.beijing.gov.cn/beijinginfo/sci/latesttrends/202608/t20260825_4836357.html"
+  }
+}

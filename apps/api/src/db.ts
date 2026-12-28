@@ -12,6 +12,10 @@ export async function createTables(sql: Sql): Promise<void> {
   const schema = readFileSync(new URL('../db/schema.sql', import.meta.url), 'utf8');
   await sql.begin((tx) => tx.unsafe(schema));
 }
+/** Thêm cột mới vào cơ sở dữ liệu tạo từ bản trước. Chạy lại nhiều lần không sao. */
+export async function upgrade(sql: Sql): Promise<void> {
+  await sql`alter table users add column if not exists seen text[] not null default '{}'`;
+}
 export async function hasTables(sql: Sql): Promise<boolean> {
   const [row] = await sql<{ found: boolean }[]>`select to_regclass('public.users') is not null as found`;
   return row!.found;

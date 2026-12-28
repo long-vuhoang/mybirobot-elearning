@@ -119,9 +119,10 @@ export const policyVerifySchema = z.strictObject({
 // ───────────── API ─────────────
 export const roleSchema = z.enum(['student', 'teacher', 'school_admin']);
 export const settingsSchema = z.strictObject({ theme: z.enum(['dark', 'light']), textSize: z.enum(['normal', 'large']), motion: z.enum(['full', 'reduced']), sound: z.enum(['on', 'off']) });
+export const introSchema = z.enum(['welcome', 'tour']);
 export const meSchema = z.strictObject({
   id, displayName: text, username: text, role: roleSchema, school: z.strictObject({ code: text, name: text }),
-  class: z.strictObject({ id, name: text, grade: count, level: levelSchema }).nullable(), settings: settingsSchema, mustChangePassword: z.boolean(),
+  class: z.strictObject({ id, name: text, grade: count, level: levelSchema }).nullable(), settings: settingsSchema, mustChangePassword: z.boolean(), seen: z.array(introSchema),
 });
 export const lessonStatusSchema = z.enum(['locked', 'current', 'done']);
 const starCount = z.number().int().min(0).max(3);
@@ -170,6 +171,7 @@ same<typeof reviewFinishSchema, T.ReviewFinish>(true);
 same<typeof policyPackSchema, T.PolicyPack>(true);
 same<typeof policyVerifySchema, T.PolicyVerify>(true);
 same<typeof roleSchema, T.Role>(true);
+same<typeof introSchema, T.Intro>(true);
 same<typeof meSchema, T.Me>(true);
 same<typeof progressSchema, T.Progress>(true);
 same<typeof stepAttemptSchema, T.StepAttempt>(true);

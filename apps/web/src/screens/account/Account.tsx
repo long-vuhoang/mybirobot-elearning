@@ -1,6 +1,7 @@
 import type { Me, Settings } from 'contracts';
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Button, Field } from 'ui';
+import { Link } from 'wouter';
 import { chime } from '../../celebrate/index.ts';
 import { useChangePassword, useLogout, useSaveSettings, useVoice } from '../../data/index.ts';
 import { TEXT } from './text.ts';
@@ -39,6 +40,12 @@ function Profile({ me }: { me: Me }) {
       </section>
       <hr />
       <PasswordForm />
+      <hr />
+      <section>
+        <h2>{TEXT.welcome}</h2>
+        <p className="muted small">{TEXT.welcomeNote}</p>
+        <Link href="/chao" className="button quiet">{TEXT.replayWelcome}</Link>
+      </section>
       <hr />
       <Button kind="quiet" onClick={() => logout.mutate()}>{TEXT.logout}</Button>
     </>

@@ -75,6 +75,15 @@ Hình robot bên trái, biểu mẫu bên phải: Mã trường, Tên đăng nh�
 ### Đặt mật khẩu lần đầu
 Cùng khung với màn Đăng nhập: "Đặt mật khẩu của riêng em", Mật khẩu mới, Nhập lại mật khẩu mới, nút Lưu và vào học, nút phụ "Không phải Hà My? Đăng xuất". Chưa đặt xong thì mọi địa chỉ đều ra màn này. Vừa đăng nhập thì không hỏi lại mật khẩu nhà trường phát, tải lại trang mới hỏi.
 
+### Chào học sinh mới
+Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện một lần, ngay sau khi đặt mật khẩu lần đầu. Xem lại từ Tài khoản, ở địa chỉ `/chao`.
+
+- Mười hai slide: chào bằng tên, robot nhảy múa và đá bóng, robot chạy và đấm bốc, MyBipedal, MyBimanual, câu hỏi "Em có thích không?", mỗi chương một slide, Playground.
+- Mỗi slide một tới ba phim ngắn tự lặp, một tiêu đề, nhiều nhất một câu. Slide chương mang màu của chương, phim quay từ chính bài học bằng `apps/web/tests/welcome-films.ts`.
+- Phim của người khác thì ghi nguồn ngay dưới slide. Danh sách nguồn và tình trạng xin phép ở `apps/web/src/welcome/films/sources.json`.
+- Nút Bỏ qua luôn ở góc phải trên. Bớt chuyển động thì phim đứng yên, bấm mới chạy.
+- Slide Playground ghi "Sắp mở" cho tới khi có thật.
+
 ### Trang chủ
 Một cột rộng 696 px ở giữa.
 1. "Chào Hà My". Bên dưới là khung chuỗi ngày học: số ngày và bảy ngọn lửa cho bảy ngày gần nhất.

@@ -298,7 +298,7 @@ test('bản phát hành ẩn chương chưa đủ nội dung và phần dành ch
     const whole = chapters.filter(({ lessons }) => lessons.every(({ status }) => status === 'ready')), hidden = chapters.filter((chapter) => !whole.includes(chapter));
     assert.ok(whole.length && hidden.length, 'cần có cả chương hiện lẫn chương ẩn thì mới thử được');
     // Bản phát hành gọi máy chủ thật. Ở đây chỉ cần đủ để đăng nhập, còn máy chủ thật có kiểm thử riêng ở tests/server.
-    const me = { id: '1', displayName: 'Nguyễn Hà My', username: 'hamy.8a', role: 'student', school: { code: 'THU', name: 'Trường' }, class: { id: '1', name: '8A', grade: 8, level: 'thcs' }, settings: { theme: 'dark', textSize: 'normal', motion: 'full', sound: 'on' }, mustChangePassword: false };
+    const me = { id: '1', displayName: 'Nguyễn Hà My', username: 'hamy.8a', role: 'student', school: { code: 'THU', name: 'Trường' }, class: { id: '1', name: '8A', grade: 8, level: 'thcs' }, settings: { theme: 'dark', textSize: 'normal', motion: 'full', sound: 'on' }, mustChangePassword: false, seen: ['welcome', 'tour'] };
     const first = whole[0]!.lessons[0]!.id, progress = { level: 'thcs', contentVersion: '1', next: { lessonId: first, stepIndex: 0, steps: 5, skipped: [] }, lessons: { [first]: { status: 'current', stars: null } }, streak: { days: 0, today: false, week: Array(7).fill(false) }, xp: 0, chapters: {} };
     await page.route('**/api/v1/**', (route) => { const path = new URL(route.request().url()).pathname; return path.endsWith('/login') ? route.fulfill({ json: me }) : path.endsWith('/progress') ? route.fulfill({ json: progress }) : route.fulfill({ status: 401, json: { error: { code: 'UNAUTHENTICATED', message: '' } } }); });
     await page.goto(release.origin);

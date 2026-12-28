@@ -26,7 +26,7 @@ npm run dev
 npm run review
 ```
 
-Mở http://localhost:4173 rồi bấm một trong ba lớp mẫu ở màn đăng nhập. Đây là bản đã đóng gói, chạy nhanh như bản thật. Khác bản phát hành ở chỗ hiện cả chương chưa đủ nội dung và có nút vào bằng học sinh mẫu. Tiến độ lưu trong trình duyệt. Muốn học lại từ đầu thì xóa dữ liệu của trang này. Ba nút lớp mẫu vào thẳng. Đăng nhập bằng tay thì như học sinh thật: mã trường `THU`, tên `hamy.8a`, mật khẩu ban đầu `lan-dau`, phải đặt mật khẩu mới, và từ đó chỉ mật khẩu mới dùng được.
+Mở http://localhost:4173 rồi bấm một trong ba lớp mẫu ở màn đăng nhập. Đây là bản đã đóng gói, chạy nhanh như bản thật. Khác bản phát hành ở chỗ hiện cả chương chưa đủ nội dung và có nút vào bằng học sinh mẫu. Tiến độ lưu trong trình duyệt. Muốn học lại từ đầu thì xóa dữ liệu của trang này. Ba nút lớp mẫu vào thẳng. Đăng nhập bằng tay thì như học sinh thật: mã trường `THU`, tên `hamy.8a`, mật khẩu ban đầu `lan-dau`, phải đặt mật khẩu mới, xem phần chào học sinh mới, và từ đó chỉ mật khẩu mới dùng được.
 
 | Lệnh | Việc |
 |---|---|
@@ -46,7 +46,7 @@ Xem web chạy với máy chủ thật. Cần Docker. Chỉ xem giao diện thì
 docker run --detach --rm --name mybirobot-db --publish 127.0.0.1:5432:5432 --env POSTGRES_HOST_AUTH_METHOD=trust postgres:18-alpine
 export DATABASE_URL=postgres://postgres@127.0.0.1:5432/postgres
 npm run api:setup -- --demo    # tạo bảng và ba học sinh mẫu, in ra mật khẩu
-npm run api:setup -- --first-login hamy.8a    # tùy chọn: xem màn đặt mật khẩu lần đầu
+npm run api:setup -- --first-login hamy.8a    # tùy chọn: xem màn đặt mật khẩu lần đầu và phần chào
 SHOW_DRAFTS=1 npm run api      # http://127.0.0.1:3001/api/v1, hiện cả chương chưa đủ nội dung như bản duyệt
 npm run grader                 # ở cửa sổ khác: máy chấm. Cần ảnh node:22.18.0-bookworm, hoặc đặt SANDBOX_IMAGE
 npm run review:server          # ở cửa sổ khác: http://localhost:4174, bấm một lớp mẫu là vào

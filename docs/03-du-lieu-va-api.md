@@ -35,6 +35,7 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `POST /auth/logout` | Đã đăng nhập | Xóa phiên |
 | `GET /me` | Đã đăng nhập | `Me` |
 | `PATCH /me/settings` | Đã đăng nhập | Nền, cỡ chữ, chuyển động, âm thanh |
+| `POST /me/seen` | Đã đăng nhập | Nhận `{ intro }`: `welcome` là phần chào, `tour` là phần hướng dẫn. Nhớ ở tài khoản, trả lại trong `Me.seen` |
 | `POST /me/password` | Đã đăng nhập | Mật khẩu cũ và mới, tối thiểu 8 ký tự. Hủy các phiên khác |
 | `GET /me/progress` | Học sinh | `Progress`, đủ để vẽ Trang chủ và Lộ trình |
 | `GET /me/rank` | Học sinh | `ClassRank`: XP tuần này của cả lớp. Về bạn khác chỉ có tên gọi và số XP |
