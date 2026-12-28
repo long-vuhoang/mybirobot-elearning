@@ -16,7 +16,7 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 |---|---|
 | 0. Nền móng | Xong. CI đã viết cho GitHub Actions nhưng chưa chạy lần nào |
 | 1. Khung web và bài lý thuyết | Xong, chủ dự án đã duyệt một lượt |
-| 2. Thực hành 2D | Đã làm lại bằng mạng nơ-ron và hình Gymnasium trên nhánh `viec/mang-no-ron`, **chờ chủ dự án duyệt ảnh** rồi mới gộp vào `dev`. Còn thiếu đo trên máy thật |
+| 2. Thực hành 2D | Xong, đã duyệt ảnh. Học bằng mạng nơ-ron, hình Gymnasium. Còn thiếu đo trên máy thật và so trên WebKit |
 | 3. Thực hành 3D, phần 1 | Xong, đã duyệt ảnh. Khung 3D và bài viết code (3.1, 3.4) |
 | 3. Thực hành 3D, phần 2 | Xong, đã duyệt ảnh. Ghép khối cho robot hai chân (1.2, 1.3, 1.4, 1.5, 2.1, 2.4, 2.5) |
 | 3. Thực hành 3D, phần 3 | Xong, đã duyệt ảnh. Robot tay (T1 tới T5), thanh trượt làm khó robot (1.6, 2.7), tải trước robot. Còn thiếu đo trên máy thật |
@@ -29,9 +29,8 @@ Làm theo thứ tự. Mỗi phần có giao diện thì chụp ảnh gửi chủ
 
 ### 1. Phòng 2D: chuyển sang mạng nơ-ron
 
-Mã đã xong ở nhánh `viec/mang-no-ron`: DQN cho con lắc, PPO cho xe đẩy, hình Gymnasium, ba núm chỉnh, bài mới `thpt.c4.b4`. Còn lại:
+Mã đã xong và đã gộp vào `dev`: DQN cho con lắc, PPO cho xe đẩy, hình Gymnasium, ba núm chỉnh, bài mới `thpt.c4.b4`. Còn lại:
 
-- [ ] **Duyệt ảnh, rồi gộp vào `dev`.** Chạy `npm run build:review && node apps/web/tests/shots.ts`, xem `thuc-hanh-2d-*` và `con-lac-*` trong `test-results/man-hinh`.
 - [ ] **Đo trên máy thật:** cần chủ dự án, xem mục cuối.
 
 ### 2. Giai đoạn 3, phần 3
