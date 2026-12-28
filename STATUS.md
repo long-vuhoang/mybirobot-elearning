@@ -23,6 +23,24 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 | 4, 5, 6 | Chưa làm |
 | Nội dung | 69 trên 74 bài. Chưa có người chuyên môn duyệt |
 
+## Ticket: trải nghiệm bài học
+
+Chủ dự án yêu cầu ngày 2026-12-28, theo mẫu Brilliant. Làm lần lượt, mỗi ticket một nhánh, duyệt xong mới sang ticket sau. Cột Module là phạm vi dự kiến, chưa phải phê duyệt.
+
+| Ticket | Làm gì | Module | Trạng thái |
+|---|---|---|---|
+| T1. Viền xanh và rê chuột | Đúng thì viền xanh lá bao quanh bài. Nút ở đáy đổi khi rê chuột | `web/player` | Xong trên nhánh `viec/t1-vien-xanh-re-chuot`, chờ duyệt |
+| T2. Âm thanh trong bài | Chọn đáp án: "tạch" nhẹ. Bấm Kiểm tra: tiếng gạt công tắc, đanh hơn. Sai: tiếng xì trầm, êm. Đúng: giữ ting ting | `web/celebrate`, `web/player`, `web/screens/lesson`, `rules` | Chờ duyệt phạm vi |
+| T3. Tính XP | Công thức XP, chỗ lưu, API giả. Chưa có giao diện | `contracts`, `scoring`, `web/data`, `api`, `rules` | Chờ chốt công thức |
+| T4. XP nhảy số trong bài | Góc phải, tăng từng 1 kèm tiếng domino. Lớp riêng, sang câu mới vẫn chạy tiếp | `web/celebrate`, `web/screens/lesson` | Sau T3 |
+| T5. Màn kết thúc bài | XP chạy lên, rồi một câu cổ vũ ngẫu nhiên. Dùng cho cả bài lý thuyết và thực hành | `web/screens/lesson`, `web/app` | Sau T4 |
+| T6. Màn chuỗi ngày | Bài đầu tiên trong ngày: hiện chuỗi tăng 1 và các ngày trong tuần | `web/screens/lesson`, `web/data` | Sau T5 |
+| T7. Bảng xếp hạng | Màn xem hạng theo XP | `contracts`, `web/data`, `api`, `rules`, `web/app`, `web/shell`, module mới `web/screens/rank` | Sau T3, chờ chốt phạm vi so hạng |
+| T8. Hiệu ứng lên hạng | Sau màn kết thúc bài, nếu lên hạng: khung nhìn lia theo tên học sinh đi lên | `web/screens/rank`, `web/screens/lesson` | Sau T7 |
+| T9. Tài khoản admin | Tài khoản riêng, mở khóa mọi bài | `contracts`, `web/data`, `web/screens/login`, `api` | Chủ dự án bảo để sau |
+
+Các luật phải sửa cùng ticket tương ứng: `docs/01` và `AGENTS.md` ghi không XP, không bảng xếp hạng; `docs/01` và `docs/05` ghi trả lời sai không có tiếng; luật 9 của `AGENTS.md` về màn học.
+
 ## Việc tiếp theo cho AI viết mã
 
 Làm theo thứ tự. Mỗi phần có giao diện thì chụp ảnh gửi chủ dự án duyệt trước khi gộp vào `dev`.
@@ -111,4 +129,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 102, `npm run test:build` đạt 144, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 102, `npm run test:build` đạt 145, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

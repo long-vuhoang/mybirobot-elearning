@@ -47,7 +47,7 @@ export function Player({ lesson, startAt, kid, voice, exit, tools, onAttempt, on
   };
 
   return (
-    <div className="player" data-kid={kid || undefined}>
+    <div className="player" data-kid={kid || undefined} data-correct={verdict === 'ok' || undefined}>
       <header className="player-top">
         {exit}
         <StepDots label={TEXT.lessonProgress} count={steps.length} index={state.index} done={canAdvance(step, state)} />

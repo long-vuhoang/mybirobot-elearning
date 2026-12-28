@@ -1,6 +1,11 @@
 .player { height: 100vh; height: 100dvh; padding: 0 10px 10px; display: flex; flex-direction: column; }
 .player-top { flex: none; height: 56px; padding: 0 6px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; }
 .player-frame { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; border: 2px solid var(--line-strong); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+/* Trả lời đúng: viền xanh lá bao quanh bài, tỏa nhẹ ra mép màn. Trả lời sai thì khung giữ nguyên. */
+.player { transition: background .25s; }
+.player-frame { transition: border-color .25s, box-shadow .25s; }
+.player[data-correct] { background: color-mix(in srgb, var(--ok-text) 12%, var(--bg)); }
+.player[data-correct] .player-frame { border-color: var(--ok-text); box-shadow: 0 0 22px color-mix(in srgb, var(--ok-text) 45%, transparent); }
 .player-scroll { flex: 1; min-height: 0; overflow-y: auto; }
 .player-step { min-height: 100%; max-width: 728px; margin: 0 auto; padding: 28px 24px; display: flex; flex-direction: column; justify-content: center; gap: 24px; animation: settle .2s ease-out; }
 /* Đi từ trên xuống: đi từ dưới lên sẽ làm thanh cuộn chớp lên một thoáng. */
@@ -15,6 +20,13 @@
 .player-foot { flex: none; position: relative; z-index: 4; background: var(--surface); }
 .player-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 8px 20px 26px; }
 .player-actions .check { min-width: 270px; }
+/* Rê chuột: nút nhấc lên, nền tối thì sáng hơn, nền sáng thì đậm hơn để chữ luôn dễ đọc. Đang bấm thì để nút lún xuống như cũ. */
+.player-foot .button { transition: transform .12s, box-shadow .12s, background .12s, border-color .12s; }
+@media (hover: hover) {
+  .player-foot .button:not(:disabled):hover:not(:active) { transform: translateY(-2px); }
+  .player-foot .primary:not(:disabled):hover { background: color-mix(in srgb, var(--brand) 84%, var(--text)); }
+  .player-foot .quiet:not(:disabled):hover { border-color: var(--brand); background: var(--brand-tint); }
+}
 .options { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
 .options[data-count="3"] { grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); }
 .options[data-count="4"] { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }

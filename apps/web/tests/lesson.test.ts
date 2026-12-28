@@ -146,6 +146,32 @@ test('trả lời đúng thì có tiếng và chuỗi ngày học dài thêm, xo
   await page.context().close();
 });
 
+test('đúng thì viền xanh bao quanh bài, sai và xin gợi ý thì không; rê chuột vào nút thì nút đổi', async () => {
+  const page = await open('/hoc/thcs.c2.b2', 'hamy.8a'), frame = page.locator('.player-frame'), check = button(page, 'Kiểm tra'), hint = button(page, 'Em chưa biết');
+  const look = (of: typeof frame): Promise<{ border: string; back: string; lift: string }> => of.evaluate((el) => { const { borderTopColor, backgroundColor, transform } = getComputedStyle(el); return { border: borderTopColor, back: backgroundColor, lift: transform }; });
+  const settled = (): Promise<void> => page.waitForTimeout(350), plain = await look(frame), idle = await look(hint);
+  assert.equal(await check.isDisabled(), true);
+  await check.hover({ force: true }); await settled();
+  assert.equal((await look(check)).lift, 'none', 'nút đang khóa thì không nhấc lên');
+  await hint.hover(); await settled();
+  const over = await look(hint);
+  assert.notEqual(over.border, idle.border); assert.notEqual(over.back, idle.back); assert.notEqual(over.lift, 'none');
+  await page.getByRole('slider').fill('35');
+  const before = await look(check);
+  await check.hover(); await settled();
+  assert.notEqual((await look(check)).back, before.back);
+  await check.click(); await settled();
+  assert.equal((await look(frame)).border, plain.border, 'sai thì khung giữ nguyên');
+  await button(page, 'Thử lại').click(); await hint.click(); await settled();
+  assert.equal((await look(frame)).border, plain.border);
+  await button(page, 'Thử lại').click();
+  await page.getByRole('slider').fill('25'); await check.click(); await settled();
+  assert.notEqual((await look(frame)).border, plain.border);
+  await button(page, 'Tiếp tục').click(); await settled();
+  assert.equal((await look(frame)).border, plain.border, 'sang câu mới thì viền trở lại như cũ');
+  await page.context().close();
+});
+
 test('để web mở qua nửa đêm thì chuỗi ngày học vẫn theo ngày mới', async () => {
   const page = await pageOf(stage(), 'hamy.8a'), at = (time: string) => page.clock.setFixedTime(new Date(`${time}+07:00`));
   await at('2027-03-01T23:50:00');

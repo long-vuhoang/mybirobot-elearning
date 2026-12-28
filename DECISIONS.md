@@ -199,3 +199,12 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Khi nào diễn | Chỉ lần đầu xong bài. Học lại thì chỉ có pháo giấy như cũ | Học lại không có ngôi sao mới |
 | Cuộn trang lúc đang diễn | Khóa, mở lại khi bài sau đã sáng | Chủ dự án yêu cầu. Cuộn giữa chừng thì ngôi sao trôi khỏi màn |
 | Bớt chuyển động | Hiện ngay trạng thái cuối | Cùng luật với các hiệu ứng khác |
+
+## Trải nghiệm bài học, T1
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Viền xanh | Viền khung bài và ánh tỏa ra mép màn, đổi trong 0,25 giây | Theo mẫu chủ dự án gửi |
+| Trả lời sai | Khung giữ nguyên | Chủ dự án chỉ muốn tiếng trầm nhẹ, không gây khó chịu |
+| Rê chuột vào nút chính | Trộn với màu chữ của nền: nền tối sáng lên, nền sáng đậm lên | Làm nhạt ở nền sáng thì chữ trắng khó đọc |
+| Phạm vi | Chỉ các nút ở đáy trình phát bài | Áp dụng cho mọi nút phải sửa `ui` |
