@@ -220,3 +220,11 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Câu đoán trả lời sai | Cũng có tiếng bụp | Cùng một thao tác thì cùng một phản hồi |
 | Kéo thanh trượt | Không có tiếng | Kéo liên tục mà kêu thì ồn |
 | Phòng 2D, 3D | Giữ như cũ, chỉ có chuông khi được sao | Yêu cầu nói về màn học có đáp án |
+
+## Trải nghiệm bài học, F1: chuyển câu
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Nhịp chuyển | Câu cũ mờ đi 0,28 giây, câu mới trượt từ mép phải vào trong 0,55 giây | Tiếng búng tay dài 0,18 giây, chủ dự án muốn nghe hết tiếng rồi mới thấy câu mới |
+| Mở bài lần đầu | Không trượt | Chưa bấm gì mà hình đã chạy thì rối |
+| Bớt chuyển động | Vẫn chờ cùng một nhịp, chỉ không trượt | Tiếng vẫn kêu nên câu mới vẫn phải chờ |

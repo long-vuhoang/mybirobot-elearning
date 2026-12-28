@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs';
 import type { Step } from 'contracts';
 import type { Page } from 'playwright-core';
 import { describe, test } from 'node:test';
-import { LESSONS_DIR, THEORY, before, button, pageOf, seriousIssues, stepsOf, withStage } from './helpers.ts';
+import { arrived, LESSONS_DIR, THEORY, before, button, pageOf, seriousIssues, stepsOf, withStage } from './helpers.ts';
 
 const { stage, open, checkQuiet } = withStage();
 
@@ -12,6 +12,7 @@ const { stage, open, checkQuiet } = withStage();
 async function learn(page: Page, steps: Step[], act: { press(name: string): Promise<void>; drag(value: number, step: Step): Promise<void> }): Promise<void> {
   for (const [i, step] of steps.entries()) {
     await page.getByRole('heading', { level: 1, name: step.title }).waitFor();
+    await arrived(page);
     assert.equal(await button(page, 'Kiểm tra').isDisabled(), true, `${step.id}: Kiểm tra phải khóa khi chưa trả lời`);
     if ('min' in step.answer) await act.drag(step.answer.min, step); else await act.press(step.options![step.answer.choice]!);
     await act.press('Kiểm tra');
@@ -182,8 +183,27 @@ test('đúng thì viền xanh bao quanh bài, sai và xin gợi ý thì không; 
   await button(page, 'Thử lại').click();
   await page.getByRole('slider').fill('25'); await check.click(); await settled();
   assert.notEqual((await look(frame)).border, plain.border);
-  await button(page, 'Tiếp tục').click(); await settled();
+  await button(page, 'Tiếp tục').click(); await page.locator('.player:not([data-correct])').waitFor(); await settled();
   assert.equal((await look(frame)).border, plain.border, 'sang câu mới thì viền trở lại như cũ');
+  await page.context().close();
+});
+
+test('chuyển câu: câu cũ còn đó tới khi tiếng búng tay dứt, rồi câu mới trượt từ bên phải vào, bấm liền tay không nhảy hai câu', async () => {
+  const page = await open('/hoc/thcs.c2.b2', 'hamy.8a'), titles = stepsOf('thcs.c2.b2').map(({ title }) => title), at = 2;
+  await page.getByRole('slider').fill('25'); await button(page, 'Kiểm tra').click(); await page.waitForTimeout(400);
+  const seen = await page.evaluate(async () => {
+    const next = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Tiếp tục')!, rows: { ms: number; title: string; x: number; wide: number }[] = [], began = performance.now(), rest = document.querySelector('h1')!.getBoundingClientRect().x;
+    next.click(); next.click();
+    while (performance.now() - began < 1300) { const h1 = document.querySelector('h1')!, box = document.querySelector('.player-scroll')!; rows.push({ ms: performance.now() - began, title: h1.textContent!, x: h1.getBoundingClientRect().x - rest, wide: box.scrollLeft }); await new Promise(requestAnimationFrame); }
+    return rows;
+  });
+  const fresh = seen.filter(({ title }) => title === titles[at + 1]);
+  assert.ok(fresh[0]!.ms > 180, `câu mới hiện sau ${fresh[0]!.ms} ms, tiếng búng tay dài 180 ms`);
+  assert.ok(fresh[0]!.x > 200, 'vào từ bên phải');
+  assert.ok(Math.abs(fresh.at(-1)!.x) < 1, 'dừng đúng chỗ');
+  assert.ok(seen.every(({ wide }) => wide === 0), 'khung không bị cuộn ngang');
+  assert.equal(seen.at(-1)!.title, titles[at + 1]);
+  assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'H1', 'học bằng bàn phím vẫn về đầu câu');
   await page.context().close();
 });
 

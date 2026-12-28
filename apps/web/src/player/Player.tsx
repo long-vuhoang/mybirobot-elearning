@@ -8,6 +8,9 @@ import { ScratchPad } from './ScratchPad.tsx';
 import { TEXT } from './text.ts';
 import './player.css';
 
+/** Bấm Tiếp tục thì câu cũ mờ đi trong chừng này rồi câu mới mới trượt vào. Dài hơn tiếng búng tay (0,18 giây), để tiếng kêu xong rồi mới thấy câu mới. */
+const LEAVE_MS = 280;
+
 export interface PlayerProps {
   lesson: TheoryLesson;
   startAt: number;
@@ -19,7 +22,7 @@ export interface PlayerProps {
   /** Vừa chọn một đáp án, chưa kiểm tra. */
   onPick?(): void;
   onAttempt(attempt: StepAttempt): void;
-  /** Đã sang bước khác, tức là vừa bấm Tiếp tục. */
+  /** Vừa bấm Tiếp tục để sang bước index. Gọi ngay lúc bấm, trước khi câu mới hiện ra. */
   onStep(index: number): void;
   onFinish(): void;
 }
@@ -27,8 +30,8 @@ export interface PlayerProps {
 export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onAttempt, onStep, onFinish }: PlayerProps) {
   const { steps } = lesson;
   const [state, dispatch] = useReducer((current: PlayerState, action: PlayerAction) => reduce(steps, current, action), openStep(steps, startAt));
-  const [pad, setPad] = useState(false);
-  const title = useRef<HTMLHeadingElement>(null), action = useRef<HTMLButtonElement>(null), opened = useRef(state.index);
+  const [pad, setPad] = useState(false), [leaving, setLeaving] = useState(false), [first] = useState(state.index);
+  const title = useRef<HTMLHeadingElement>(null), action = useRef<HTMLButtonElement>(null), scroller = useRef<HTMLElement>(null), opened = useRef(state.index), turning = useRef<ReturnType<typeof setTimeout>>(undefined);
   const step = steps[state.index]!, feedback = feedbackOf(steps, state);
   const verdict: Verdict = state.status === 'correct' ? 'ok' : state.status === 'wrong' ? 'retry' : null;
 
@@ -36,11 +39,19 @@ export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onAtt
   useEffect(() => {
     if (opened.current === state.index) return;
     opened.current = state.index;
-    title.current?.focus();
-    onStep(state.index);
-  }, [state.index, onStep]);
+    // Câu mới còn đang trượt từ mép phải vào. Để trình duyệt tự cuộn tới tiêu đề thì cả khung lệch ngang.
+    title.current?.focus({ preventScroll: true });
+    scroller.current?.scrollTo(0, 0);
+  }, [state.index]);
+  useEffect(() => () => clearTimeout(turning.current), []);
   useEffect(() => { if (state.status !== 'idle') action.current?.focus({ preventScroll: true }); }, [state.status]);
 
+  const next = (): void => {
+    if (leaving) return;
+    setLeaving(true);
+    onStep(state.index + 1);
+    turning.current = setTimeout(() => { dispatch({ type: 'next' }); setLeaving(false); }, LEAVE_MS);
+  };
   const pick = (choice: number): void => {
     const action = { type: 'pick', choice } as const;
     // Đã đúng, hoặc câu trả lời bằng cách kéo, thì bấm vào lựa chọn không có tác dụng gì.
@@ -65,8 +76,8 @@ export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onAtt
       <div className="player-frame">
         {pad && <ScratchPad key={state.index} />}
         <IconButton className="pad-button" label={pad ? TEXT.closePad : TEXT.openPad} aria-pressed={pad} onClick={() => setPad(!pad)}><Icon name="pen" /></IconButton>
-        <main className="player-scroll">
-          <div key={state.index} className="player-step scalable" data-options={step.options ? '' : undefined}>
+        <main ref={scroller} className="player-scroll">
+          <div key={state.index} className="player-step scalable" data-options={step.options ? '' : undefined} data-slides={state.index !== first || undefined} data-leaving={leaving || undefined}>
             <div><h1 ref={title} tabIndex={-1}>{step.title}</h1><p className="muted">{step.guess ? TEXT.guessNote : noteFor(step)}</p></div>
             <StepWidget widget={step.widget} value={state.value} options={step.options ?? []} choice={state.choice} verdict={verdict}
               onChange={(value) => dispatch({ type: 'drag', value })} onPick={pick} />
@@ -81,7 +92,7 @@ export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onAtt
           {feedback ? (
             <FeedbackBar tone={feedback.tone} title={TEXT.feedback[feedback.title]} text={feedback.text}>
               {feedback.button === 'retry' && <Button ref={action} kind="quiet" onClick={() => dispatch({ type: 'retry' })}>{TEXT.retry}</Button>}
-              {feedback.button === 'next' && <Button ref={action} onClick={() => dispatch({ type: 'next' })}>{TEXT.next}</Button>}
+              {feedback.button === 'next' && <Button ref={action} onClick={next}>{TEXT.next}</Button>}
               {feedback.button === 'finish' && <Button ref={action} onClick={onFinish}>{TEXT.finish}</Button>}
             </FeedbackBar>
           ) : (

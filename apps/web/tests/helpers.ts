@@ -41,6 +41,8 @@ export function before(id: string, step: number): object {
 export const THEORY: [string, Student][] = [['lop5.c2.b2', 'minhan.5a'], ['thcs.c2.b2', 'hamy.8a'], ['thpt.c1.b1', 'quanghuy.11b']];
 export const LESSONS_DIR = join(import.meta.dirname, '../../../content/lessons');
 export const stepsOf = (id: string): Step[] => (JSON.parse(readFileSync(join(LESSONS_DIR, `${id}.json`), 'utf8')) as TheoryLesson).steps;
+/** Câu mới trượt vào xong. Trước đó mọi thứ trong câu còn đang di chuyển, đo vị trí là sai. */
+export const arrived = (page: Page): Promise<unknown> => page.locator('.player-step:not([data-leaving])').evaluate((step) => Promise.all(step.getAnimations().map((moving) => moving.finished)));
 export const button = (page: Page, name: string): Locator => page.getByRole('button', { name, exact: true });
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');

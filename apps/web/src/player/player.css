@@ -6,10 +6,15 @@
 .player-frame { transition: border-color .25s, box-shadow .25s; }
 .player[data-correct] { background: color-mix(in srgb, var(--ok-text) 12%, var(--bg)); }
 .player[data-correct] .player-frame { border-color: var(--ok-text); box-shadow: 0 0 22px color-mix(in srgb, var(--ok-text) 45%, transparent); }
-.player-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.player-scroll { flex: 1; min-height: 0; overflow: hidden auto; }
 .player-step { min-height: 100%; max-width: 728px; margin: 0 auto; padding: 28px 24px; display: flex; flex-direction: column; justify-content: center; gap: 24px; animation: settle .2s ease-out; }
 /* Đi từ trên xuống: đi từ dưới lên sẽ làm thanh cuộn chớp lên một thoáng. */
 @keyframes settle { from { transform: translateY(-8px); opacity: 0; } }
+/* Chuyển câu: câu cũ mờ đi trong lúc tiếng búng tay kêu, rồi câu mới trượt từ mép phải vào và rõ dần. */
+.player-step { transition: opacity .22s ease-in, transform .22s ease-in; }
+.player-step[data-leaving] { opacity: 0; transform: translateX(-36px); }
+.player-step[data-slides]:not([data-leaving]) { animation: slide-in .55s cubic-bezier(.2, .75, .25, 1); }
+@keyframes slide-in { from { transform: translateX(50vw); opacity: 0; } }
 .player-step h1 { font-size: 21px; line-height: 1.35; text-wrap: pretty; }
 .player-step h1 + p { margin-top: 6px; }
 .player[data-kid] { font-size: 18px; }
