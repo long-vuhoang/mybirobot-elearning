@@ -2,7 +2,7 @@
 
 Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Đang chờ gộp:** nhánh `viec/k2-man-kiem-dinh`, màn Kiểm định trên web. Chủ dự án thử ở http://localhost:4173 rồi mới gộp.
+Không còn nhánh nào chờ gộp, mọi thứ nằm ở `dev`.
 
 **Việc tiếp theo: phần giáo viên** của giai đoạn 5: tiến độ lớp, đặt lại mật khẩu, chấm phần kết luận, nhập danh sách lớp. Chưa có thiết kế, phải gửi ảnh duyệt trước.
 
@@ -25,7 +25,7 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 | 3. Thực hành 3D, phần 2 | Xong, đã duyệt ảnh. Ghép khối cho robot hai chân (1.2, 1.3, 1.4, 1.5, 2.1, 2.4, 2.5) |
 | 3. Thực hành 3D, phần 3 | Xong, đã duyệt ảnh. Robot tay (T1 tới T5), thanh trượt làm khó robot (1.6, 2.7), tải trước robot. Còn thiếu đo trên máy thật |
 | 4. Máy chủ và chấm lại | Xong mã, đã duyệt. Đủ sáu tiêu chí trên máy này. Chưa triển khai lên máy chủ thật |
-| 5. Ôn chương, kiểm định, giáo viên | Ôn chương: máy chủ (O1) đã gộp, web (O2) đã gộp. Kiểm định: ảnh đã duyệt, máy chủ (K1) đã gộp, web (K2) xong mã và chờ duyệt. Phần giáo viên chưa làm |
+| 5. Ôn chương, kiểm định, giáo viên | Ôn chương: máy chủ (O1) đã gộp, web (O2) đã gộp. Kiểm định: ảnh đã duyệt, máy chủ (K1) đã gộp, web (K2) đã gộp. Phần giáo viên chưa làm |
 | 6 | Chưa làm |
 | Nội dung | 69 trên 74 bài. Chưa có người chuyên môn duyệt |
 
@@ -112,7 +112,7 @@ Lỗi tìm thấy khi review mã, phải xử lý trong lúc dựng máy chủ:
 | O1 | Máy chủ chọn 8 câu, xáo lựa chọn, chấm từng câu, tính điểm chương | `contracts`, `api`, `rules` | Xong, đã duyệt |
 | O2 | Hai màn trên web: làm 8 câu, và điểm chương. Bản dùng thử có dữ liệu giả | `web/player`, `web/data`, `web/screens/lesson`, `api`, `rules` | Xong, đã duyệt |
 | K1 | Máy chủ chấm bài kiểm định: giấu đáp án khỏi tệp gửi xuống trình duyệt, tính sao 1 và 2, giữ phần kết luận chờ giáo viên | `contracts`, `api`, `rules` | Xong, đã duyệt |
-| K2 | Màn Kiểm định trên web: bảng, xem lại, ba câu hỏi, kết quả | `web/lab3d`, `web/data`, `web/screens/lesson`, `api`, `rules` | Xong mã, chờ duyệt |
+| K2 | Màn Kiểm định trên web: bảng, xem lại, ba câu hỏi, kết quả | `web/lab3d`, `web/data`, `web/screens/lesson`, `api`, `rules` | Xong, đã duyệt |
 
 - Câu ôn ở bản dùng thử mượn từ bài lý thuyết, không phải câu thật. Muốn thử câu thật thì chạy `npm run review:server`, xem [README.md](README.md).
 - **Bản phát hành không còn trống nữa.** Đã có màn ôn chương nên những chương đủ nội dung sẽ hiện ra: 4 chương lớp 5, 3 chương THCS, 3 chương THPT. Nội dung các chương đó chưa có người chuyên môn duyệt, nên chưa triển khai cho học sinh thật.
