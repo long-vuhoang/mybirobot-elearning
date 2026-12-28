@@ -40,6 +40,8 @@ Cấp học suy ra từ khối lớp trong tài khoản do trường cấp. Họ
 | AI dựng web soạn luôn bài học | Theo khuôn và quy định ở `docs/04` |
 | Sửa gì chỉ chạm vào module đó, lan ra ngoài thì phải được duyệt | `modules.json`, `npm run check:scope`, cách làm ở `CONTRIBUTING.md` |
 | Phần 2D chỉ gồm bài huấn luyện chạy được trên CPU | Không mở rộng 2D thành trò chơi hay mô phỏng khác |
+| Mọi bài huấn luyện 2D dùng mạng nơ-ron thật, tham khảo CleanRL (2026-12-28) | Thay bảng Q. **Chưa dựng**, thiết kế ở cuối `docs/07` |
+| Hình con lắc và xe đẩy giống hệt Gymnasium (2026-12-28) | Nền trắng ở cả hai nền web. Riêng hai hình này không theo nguyên tắc màu ở `docs/05` |
 
 ## Kiến trúc sư đã chọn, kèm lý do
 

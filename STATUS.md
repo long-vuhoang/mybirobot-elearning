@@ -15,7 +15,7 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 |---|---|
 | 0. Nền móng | Xong. CI đã viết cho GitHub Actions nhưng chưa chạy lần nào |
 | 1. Khung web và bài lý thuyết | Xong, chủ dự án đã duyệt một lượt |
-| 2. Thực hành 2D | Xong, chủ dự án đã duyệt ảnh. Đủ bốn tiêu chí trên Chrome, Firefox và WebKit của Playwright |
+| 2. Thực hành 2D | Bản dùng bảng Q đã xong và đang chạy. Chủ dự án chốt **làm lại bằng mạng nơ-ron và hình Gymnasium**, mới có thiết kế |
 | 3. Thực hành 3D, phần 1 | Xong, đã duyệt ảnh. Khung 3D và bài viết code (3.1, 3.4) |
 | 3. Thực hành 3D, phần 2 | Xong, đã duyệt ảnh. Ghép khối cho robot hai chân (1.2, 1.3, 1.4, 1.5, 2.1, 2.4, 2.5) |
 | 3. Thực hành 3D, phần 3 | **Chưa làm** |
@@ -26,7 +26,19 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 
 Làm theo thứ tự. Mỗi phần có giao diện thì chụp ảnh gửi chủ dự án duyệt trước khi gộp vào `dev`.
 
-### 1. Giai đoạn 3, phần 3
+### 1. Phòng 2D: chuyển sang mạng nơ-ron
+
+Yêu cầu mới của chủ dự án ngày 2026-12-28. Đọc mục "Bản mới: mạng nơ-ron" cuối [docs/07](docs/07-thuc-hanh-2d.md): đã có thuật toán, siêu tham số, kết quả mong đợi, số đo hình và tiêu chí xong.
+
+**Xin duyệt trước khi viết mã:** `lab2d`, `contracts`, `ui`, `rules`, `web/lab2d`, `web/data`, `web/screens/lesson`, và nội dung `content/thpt`. Chủ dự án mới duyệt phần thiết kế, chưa duyệt sửa các module này.
+
+- [ ] `lab2d`: mạng nơ-ron, DQN cho con lắc, PPO và vật lý cho xe đẩy. Có kiểm thử so kết quả.
+- [ ] `contracts`: ba núm chỉnh, điều kiện sao theo số bước.
+- [ ] `web/lab2d`: hình Gymnasium, chơi thử trong lúc train, đường loss, ba núm chỉnh cho THPT, nút Dừng, ba Worker cho ba seed.
+- [ ] Mở bài `thpt.c4.b4` Con lắc trên xe.
+- [ ] Chạy `node apps/web/tests/browsers.ts`, gửi ảnh cho chủ dự án duyệt.
+
+### 2. Giai đoạn 3, phần 3
 
 Dùng tiếp nhánh `viec/thuc-hanh-3d`, vì phê duyệt cho `web/lab3d`, `rules`, `web/data`, `web/screens/lesson` gắn với nhánh đó: `git switch viec/thuc-hanh-3d && git merge --ff-only dev`.
 
@@ -36,7 +48,7 @@ Dùng tiếp nhánh `viec/thuc-hanh-3d`, vì phê duyệt cho `web/lab3d`, `rule
 - [ ] **Tải trước SDK** khi học sinh đang ở bài ngay trước một bài 3D và máy rảnh, theo `docs/02`.
 - [ ] **Đo trên máy thật:** cần chủ dự án, xem mục cuối.
 
-### 2. Trước khi làm giai đoạn 4
+### 3. Trước khi làm giai đoạn 4
 
 Lỗi tìm thấy khi review mã, phải xử lý trong lúc dựng máy chủ:
 
@@ -45,12 +57,13 @@ Lỗi tìm thấy khi review mã, phải xử lý trong lúc dựng máy chủ:
 - [ ] `apps/grader`: code học sinh đọc được biến môi trường và gửi được tín hiệu tới tiến trình cha. Phải đặt riêng tiến trình chạy code vào container. Chú thích đầu `regrade.ts` bảo đặt chung là chưa đủ. **Chưa sửa thì không cho học sinh thật dùng máy chấm.**
 - [ ] `regrade` ném lỗi khi chính máy chấm hỏng. Hàng đợi phải bắt lỗi đó và chấm lại, không tính là bài sai.
 - [ ] Hàm chấm sao đang ở web: `apps/web/src/lab2d/stars.ts` và `apps/web/src/lab3d/grade.ts`. Máy chấm phải dùng đúng các hàm này, nên cần chuyển sang gói chung.
+- [ ] Khi phòng 2D dùng mạng nơ-ron, chấm một bài ba seed tốn khoảng 4 giây. Cần nhiều tiến trình chấm song song.
 - [ ] Máy chấm bài con lắc phải thay `Math.sin`, `Math.cos` y như `student-training.worker.ts`, nếu không điểm sẽ lệch với trình duyệt.
 - [ ] Máy chủ tĩnh phải gửi CSP riêng cho `/student/` và `/simulation/`, chép từ `apps/web/vite.config.ts`.
 
 Sau đó làm giai đoạn 4, 5, 6 theo `docs/09`.
 
-### 3. Việc nhỏ, làm khi tiện
+### 4. Việc nhỏ, làm khi tiện
 
 - [ ] `check:scope` bỏ qua chính `approvals.json`, nên một nhánh tự thêm phê duyệt mà không bị báo. Sửa ở `tools/modules.ts`, cần duyệt `rules`.
 - [ ] Khung phòng 2D và 3D có phần CSS giống nhau, và màu robot nằm ở `web/lab3d/palette.ts`. Nên đưa vào `ui`, cần duyệt `ui`.
@@ -68,6 +81,8 @@ Sau đó làm giai đoạn 4, 5, 6 theo `docs/09`.
 ## Duyệt nội dung
 
 AI phụ trách bài học ghi vào bảng này. Chuẩn và mẫu phiếu ở [docs/10](docs/10-soan-bai-hoc.md). Bài không có trong bảng là chưa ai review.
+
+Tạm để lại `thpt.c3.b2`, `thpt.c3.b3`, `thpt.c3.b4`, `thpt.c3.b5`: phần nhắc tới bảng Q sẽ phải viết lại khi phòng 2D chuyển sang mạng nơ-ron.
 
 | Bài | Ngày | Kết luận | Người review | Còn lại |
 |---|---|---|---|---|

@@ -50,5 +50,14 @@
     "reason": "Chủ dự án yêu cầu tạo tệp hướng dẫn riêng cho AI phụ trách bài học: docs/10-soan-bai-hoc.md",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/thiet-ke-mang-no-ron",
+    "modules": [
+      "rules"
+    ],
+    "reason": "Ghi thiết kế mạng nơ-ron cho phòng 2D vào docs/07 và quyết định vào docs/01. Chỉ sửa tài liệu, không sửa mã",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]
