@@ -73,6 +73,23 @@ for (const [name, viewport] of [['máy tính', { width: 1280, height: 860 }], ['
   await page.context().close();
 });
 
+for (const theme of ['dark', 'light'] as const) test(`Lộ trình, rê chuột vào ngôi sao: chữ vàng, sao tỏa hào quang, chữ vẫn đọc được, nền ${theme}`, async () => {
+  const page = await open('/lo-trinh', 'hamy.8a', theme, { reducedMotion: 'reduce' }, before('thcs.c2.b3', 0));
+  const look = (id: string): Promise<{ colors: number[][]; glow: string }> => starOf(page, id).evaluate((star) => { const pen = document.createElement('canvas').getContext('2d')!; return { colors: [...star.querySelectorAll(':scope > span:last-child, small')].map((text) => { pen.fillStyle = getComputedStyle(text).color; pen.fillRect(0, 0, 1, 1); return [...pen.getImageData(0, 0, 1, 1).data.slice(0, 3)]; }), glow: getComputedStyle(star.querySelector('.milestone')!).filter }; });
+  for (const id of ['thcs.c2.b2', 'thcs.c2.b3', 'thcs.c2.b4']) {
+    assert.equal((await look(id)).glow, 'none');
+    await starOf(page, id).hover();
+    await page.waitForTimeout(350);
+    const { colors, glow } = await look(id);
+    assert.match(glow, /drop-shadow/);
+    for (const [red, green, blue] of colors) assert.ok(red! > green! && green! > blue! * 1.8, `${id}: màu chữ ${[red, green, blue]} phải là vàng`);
+    assert.deepEqual(await seriousIssues(page), [], id);
+    await page.mouse.move(3, 300);
+    await page.waitForTimeout(300);
+  }
+  await page.context().close();
+});
+
 test('Bớt chuyển động: vào Lộ trình là thấy ngay kết quả', async () => {
   const page = await arrive('thcs.c2.b2', 'thcs.c2.b3', { reducedMotion: 'reduce' });
   assert.equal(await starOf(page, 'thcs.c2.b3').getAttribute('data-status'), 'current');

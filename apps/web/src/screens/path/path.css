@@ -23,9 +23,16 @@
 .path-star small { display: block; margin-top: 2px; font-size: 13.5px; font-weight: 400; color: var(--text-muted); }
 .path-star:not([data-status="locked"]), .path-star[aria-pressed="true"] { color: var(--text); }
 .path-star[data-status="current"], .path-star[aria-pressed="true"] { font-weight: 600; }
-.path-star .milestone { transition: transform .15s; }
+/* Rê chuột hoặc chọn bằng bàn phím: chữ chuyển vàng, ngôi sao tỏa hào quang nhạt dần. Nền sáng dùng vàng sẫm cho chữ, vàng tươi thì khó đọc. */
+.path { --glow-text: var(--star); }
+:root[data-theme="light"] .path { --glow-text: color-mix(in srgb, var(--star-deep) 68%, black); }
+.path-star > span:last-child, .path-star small { transition: color .18s; }
+.path-star .milestone { transition: transform .15s, filter .18s; }
+.path-star:focus-visible .milestone { filter: drop-shadow(0 0 5px var(--star)) drop-shadow(0 0 14px color-mix(in srgb, var(--star) 60%, transparent)); }
+.path-star:focus-visible > span:last-child, .path-star:focus-visible small { color: var(--glow-text); }
 @media (hover: hover) {
-  .path-star:hover .milestone { transform: scale(1.06); }
+  .path-star:hover .milestone { transform: scale(1.06); filter: drop-shadow(0 0 5px var(--star)) drop-shadow(0 0 14px color-mix(in srgb, var(--star) 60%, transparent)); }
+  .path-star:hover > span:last-child, .path-star:hover small { color: var(--glow-text); }
 }
 .path-star:active .milestone { transform: scale(.96); }
 /* Ngôi sao đang rơi nằm trên tiêu đề chương, và để lại chỗ trống màu xám bên dưới. */
