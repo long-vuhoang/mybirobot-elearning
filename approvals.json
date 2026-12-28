@@ -307,5 +307,16 @@
     "reason": "M3: web gọi máy chủ thật, mất mạng vẫn học tiếp và tự gửi lại, dấu hiệu đang chờ mạng ở thanh trên. Bản dùng thử vẫn dùng dữ liệu giả",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/m4-may-cham",
+    "modules": [
+      "grader",
+      "api",
+      "rules"
+    ],
+    "reason": "M4: máy chấm lấy bài từ hàng đợi, tính sao chính thức và ghi XP của sao, code học sinh chạy trong container không có mạng",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]

@@ -55,7 +55,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
+      # Máy chấm không bao giờ tự tải ảnh, để không chạy nhầm thứ khác. Bản slim nhẹ hơn, cùng Node.
+      - run: docker pull --quiet node:22.18.0-bookworm-slim && docker pull --quiet postgres:18-alpine
       - run: npm run test:grader
+        env: { SANDBOX_IMAGE: 'node:22.18.0-bookworm-slim' }
 
   sdk:
     runs-on: ubuntu-latest

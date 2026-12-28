@@ -1,32 +1,47 @@
-/** Kênh giữa máy chấm và tiến trình chạy code học sinh: mỗi tin là một dòng base64.
- *  Không dùng fork và process.send, vì Node tự giải mã tin của kênh đó và ném lỗi ở chỗ mình không bắt được.
- *  Chỉ cần tiến trình con ghi vài byte rác là cả máy chấm tắt. */
-import type { Duplex } from 'node:stream';
-import { deserialize, serialize } from 'node:v8';
+/** Kênh giữa máy chấm và chương trình trong container: mỗi tin là một dòng JSON, đi qua đầu vào và đầu ra chuẩn.
+ *  Không dùng v8.serialize: đọc nó là chạy bộ giải mã phức tạp trên dữ liệu không tin được, và hai phiên bản Node có thể không đọc được của nhau. */
+import type { Readable, Writable } from 'node:stream';
 
-/** Số hiệu của kênh trong tiến trình con. 0, 1, 2 là đầu vào, đầu ra và luồng lỗi. */
-export const CHANNEL_FD = 3;
+/** JSON đổi NaN thành null, khi đó SDK lấy giá trị mặc định thay vì báo lỗi như trên trình duyệt. Nên những giá trị này phải ghi rõ tên. */
+const NAMED: Record<string, unknown> = { NaN: Number.NaN, Infinity: Number.POSITIVE_INFINITY, '-Infinity': Number.NEGATIVE_INFINITY, undefined };
+const MARK = '#gia-tri';
 
-/** Dùng v8 thay cho JSON vì JSON đổi NaN thành null, khi đó SDK lấy giá trị mặc định thay vì báo lỗi như trên trình duyệt. */
-export const encode = (message: unknown): string => `${serialize(message).toString('base64')}\n`;
+/** Ném lỗi với hàm và Symbol, giống postMessage của trình duyệt. */
+export const encode = (message: unknown): string => `${JSON.stringify(message, (_, value: unknown) => {
+  if (typeof value === 'function' || typeof value === 'symbol') throw new TypeError('Không gửi được hàm.');
+  if (typeof value === 'bigint') return { [MARK]: 'bigint', text: String(value) };
+  return value === undefined || (typeof value === 'number' && !Number.isFinite(value)) ? { [MARK]: String(value) } : value;
+})}\n`;
+export const decode = (line: string): unknown => JSON.parse(line, (_, value: unknown) => {
+  if (typeof value !== 'object' || value === null || !Object.hasOwn(value, MARK)) return value;
+  const name = String((value as Record<string, unknown>)[MARK]);
+  if (name === 'bigint') return BigInt(String((value as { text?: unknown }).text));
+  if (!Object.hasOwn(NAMED, name)) throw new TypeError('Giá trị lạ.');
+  return NAMED[name];
+});
 
-export function send(channel: Duplex, message: object): void {
-  if (channel.writable) channel.write(encode(message));
-}
-
-/** Đóng kênh thì không nhận thêm tin nào, kể cả những tin đã tới cùng lúc. */
-export function receive(channel: Duplex, onMessage: (message: unknown) => void, onBroken: () => void, maxLine = Infinity): void {
-  let rest = '';
-  channel.setEncoding('latin1');
-  channel.on('data', (chunk: string) => {
-    const lines = (rest + chunk).split('\n');
-    rest = lines.pop()!;
-    for (const line of lines) {
-      if (channel.destroyed) return;
+/** onBroken: dòng không đọc được, hoặc dài quá maxLine. Sau khi luồng bị đóng thì không nhận thêm tin nào, kể cả những tin đã tới cùng lúc. */
+export function receive(from: Readable, onMessage: (message: unknown) => void, onBroken: () => void, maxLine = Infinity): void {
+  let parts: string[] = [], length = 0;
+  from.setEncoding('utf8');
+  from.on('data', (chunk: string) => {
+    const lines = chunk.split('\n');
+    for (const [i, piece] of lines.entries()) {
+      if (from.destroyed) return;
+      parts.push(piece);
+      length += piece.length;
+      if (length > maxLine) { onBroken(); return; }
+      if (i === lines.length - 1) continue;
+      const line = parts.join('');
+      parts = [];
+      length = 0;
       let message: unknown;
-      try { message = deserialize(Buffer.from(line, 'base64')); } catch { onBroken(); return; }
+      try { message = decode(line); } catch { onBroken(); return; }
       onMessage(message);
     }
-    if (rest.length > maxLine) onBroken();
   });
+}
+export function send(to: Writable, message: object): void {
+  const line = encode(message);
+  if (to.writable) to.write(line);
 }

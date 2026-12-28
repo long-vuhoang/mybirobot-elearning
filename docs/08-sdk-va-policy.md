@@ -76,17 +76,17 @@ flowchart LR
   A --> C[Sao chính thức]
 ```
 
-Tiến trình cách ly chỉ gửi được lệnh robot. Nó tự báo "xong" hay "đạt" cũng không ảnh hưởng, vì sao được tính từ trạng thái mô phỏng ở tiến trình tin cậy. Sáu kiểm thử đi kèm gồm lời giải đúng, lời giải sai, robot tay, lặp vô tận, tự báo hoàn thành, và tự thoát.
+Tiến trình cách ly chỉ gửi được lệnh robot. Nó tự báo "xong" hay "đạt" cũng không ảnh hưởng, vì sao được tính từ trạng thái mô phỏng ở tiến trình tin cậy.
 
-Trước khi dùng thật, còn phải làm:
+Bản đang dùng ở `apps/grader`:
 
-1. Đặt tiến trình cách ly vào container không có mạng, hệ thống tệp chỉ đọc, giới hạn CPU và bộ nhớ. Tách tiến trình của Node một mình thì chưa đủ an toàn.
-2. Bài khối lệnh: máy chấm nhận `workspace`, tự sinh code và tự đếm khối. Không dùng code trình duyệt gửi lên.
-3. Bài 2D: `cards` và `sliders` chạy thẳng `lab2d` với tham số. `code` chạy trong tiến trình cách ly, và số lần đứng vững hoặc số bước được đo lại từ mạng nơ-ron trả về, không lấy số do tiến trình đó báo.
+1. Mỗi lần chạy code học sinh là một container mới, dùng xong thì xóa: không mạng, chỉ đọc, không quyền đặc biệt, 1 nhân CPU, 256 MB. Trong đó chỉ có Node và `host.mjs`, không có tệp nào khác của kho, nhất là lời giải.
+2. Bài khối lệnh: máy chấm nhận `workspace`, tự sinh code và tự đếm khối. Không dùng code trình duyệt gửi lên. Có khối không thuộc hộp khối của bài thì không có sao.
+3. Bài 2D: `cards` và `sliders` chạy thẳng `lab2d` với tham số. Với `code`, container huấn luyện bằng hàm của học sinh và chỉ gửi ra các điểm thưởng theo thứ tự gọi. Máy chấm huấn luyện lại từ đầu bằng đúng những số đó rồi tự đo. Gửi số giả thì cũng chỉ là đổi phần thưởng.
 
-Tính sao bằng gói `grading`, đúng gói mà web đang dùng: `gradeRun` cho bài 3D, `training` và `grade` cho bài 2D. Tiến trình chạy hàm phần thưởng của học sinh phải gọi `shareTrig()` trước.
+Tính sao bằng gói `grading`, đúng gói mà web đang dùng: `gradeRun` cho bài 3D, `training` và `grade` cho bài 2D. Chương trình trong container gọi `shareTrig()` trước khi chạy hàm phần thưởng.
 
-`blockly-bridge` chưa chạy thẳng bằng Node: `registerBlocks()` báo `Blockly.setLocale is not a function`. Đã thử và chạy được khi đóng gói bằng esbuild: `--platform=node --format=cjs --external:jsdom`.
+`blockly-bridge` chưa chạy thẳng bằng Node, nên `apps/grader/build.ts` đóng gói bản dành cho trình duyệt của Blockly. Bản đó cần trang web để xử lý ô số điền sẵn, vì vậy `blocks.ts` đổi các ô này thành khối thường trước khi đọc.
 
 ## Policy
 

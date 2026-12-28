@@ -34,6 +34,7 @@ flowchart TD
   widgets --> ui[ui]
   player --> ui
   grader[grader] --> sdk[sdk]
+  grader --> grading
   api[api] --> contracts
   api --> scoring
   api --> rules[rules: đọc nội dung]
@@ -70,7 +71,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/screens/login` | Riêng | Màn Đăng nhập | `ui`, `web/data`, `web/lang`, `web/pictures` |
 | `web/app` | Riêng | Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn | `ui`, `web/data`, `web/lang`, `web/screens/account`, `web/screens/home`, `web/screens/lesson`, `web/screens/login`, `web/screens/path`, `web/screens/rank`, `web/shell` |
 | `api` | Riêng | Máy chủ API và cơ sở dữ liệu: đăng nhập, tiến độ, XP, xếp hạng, nhận bài nộp | `contracts`, `rules`, `scoring` |
-| `grader` | Riêng | Máy chấm: chạy lại bài thực hành và tự đo kết quả | `sdk` |
+| `grader` | Riêng | Máy chấm: lấy bài nộp từ hàng đợi, chạy lại trong container và tự đo số sao | `contracts`, `grading`, `lab2d`, `scoring`, `sdk` |
 | `content/lop5` | Riêng | Bài học lớp 5 | Không |
 | `content/thcs` | Riêng | Bài học THCS | Không |
 | `content/thpt` | Riêng | Bài học THPT | Không |
@@ -101,6 +102,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 5. Mọi đường vào bài đi qua `web/screens/lesson/Entry.tsx`: màn tải và tiếng búng tay nằm ở đó, không đặt ở từng nút. Nó báo `opened` khi học sinh đã thấy trọn bài, và phần nặng chỉ được tải sau tín hiệu này.
 6. `web/widgets` nhận tham số và giá trị. Hình không biết mình đang ở bài nào.
 7. `apps/api`: `app.ts` gắn các nhóm đường dẫn, đổi lỗi thành `ApiError` và ghi log. Nhóm nào cần biết ai đang gọi thì gọi `sessionOf`. Lỗi báo cho người dùng thì ném `Failure`, lỗi khác đều thành câu chung và mã 500.
+8. `apps/grader`: `queue.ts` lấy bài từ bảng `submissions` và ghi kết quả, `grade.ts` chọn cách chấm, `sandbox.ts` mở container. Mã trong `program-host.ts` là thứ duy nhất chạy cùng chỗ với code học sinh, không được tin gì nó gửi ra.
 
 ## Muốn thêm thứ gì thì sửa ở đâu
 

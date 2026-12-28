@@ -1,11 +1,20 @@
 import assert from 'node:assert/strict';
 import test, { after, describe } from 'node:test';
-import { LESSONS } from 'lessons';
+import { checkRun, LESSONS } from 'lessons';
 import { SOLUTIONS } from 'lessons/solutions';
-import { CHANNEL_FD, encode } from './channel.ts';
-import { regrade } from './regrade.ts';
+import { encode } from './channel.ts';
+import { simulate } from './lab3d.ts';
+import { openSandbox } from './sandbox.ts';
 
-const job = (id: string, code = SOLUTIONS[id]!) => { const p = LESSONS.find((l) => l.id === id)!.play!; return { scene: p.scene, checks: p.checks, code, seed: 0 }; };
+/** Kênh ra của container là đầu ra chuẩn. */
+const CHANNEL_FD = 1;
+type Job = { id: string; code: string };
+async function regrade({ id, code }: Job, limitMs?: number) {
+  const { scene, checks } = LESSONS.find((lesson) => lesson.id === id)!.play!, evidence = await simulate(scene, code, limitMs === undefined ? {} : { limitMs });
+  return { ...checkRun(checks, evidence), report: evidence.report };
+}
+
+const job = (id: string, code = SOLUTIONS[id]!): Job => ({ id, code });
 /** Code học sinh ghi thẳng vào kênh của máy chấm, bỏ qua các lệnh robot. Ghi từng phần vì kênh có thể đầy. */
 const writes = (text: string): string => `
   const { writeSync } = await import('node:fs'), bytes = Buffer.from(${JSON.stringify(text)});
@@ -48,8 +57,10 @@ const STRANGE: [string, string][] = [
   ['thiếu tham số', encode({ kind: 'command', id: 1, name: 'start' })],
   ['lỗi có message không phải chữ', encode({ kind: 'crashed', error: { code: 'STUDENT_CODE', message: NO_TEXT } })],
   ['loại tin lạ', encode({ kind: 'verified', stars: 3 })],
-  ['byte rác', 'AQIDBA==\n'],
-  ['một dòng dài mãi', 'A'.repeat(1_500_000)],
+  ['byte rác', '\u0001\u0002{\n'],
+  ['giá trị có tên lạ', '{"kind":{"#gia-tri":"constructor"}}\n'],
+  ['mảng thay cho tin', '[]\n'],
+  ['một dòng dài mãi', 'A'.repeat(4_500_000)],
 ];
 for (const [name, text] of STRANGE) test(`tin lạ không làm tắt máy chấm: ${name}`, async () => {
   const r = await regrade(job('1.3', writes(text)));
@@ -75,10 +86,11 @@ test('quên await thì lần nào cũng báo lỗi như trên trình duyệt', a
   const codes = await Promise.all(Array.from({ length: 12 }, async () => (await regrade(job('1.3', code))).report.error?.code));
   assert.deepEqual([...new Set(codes)], ['BUSY']);
 });
-test('máy chấm không mở được tiến trình con thì ném lỗi, không đổ cho học sinh', async () => {
-  const node = process.execPath;
-  process.execPath = '/khong/co/node';
-  try { await assert.rejects(regrade(job('1.3')), { code: 'ENOENT' }); } finally { process.execPath = node; }
+test('máy chấm không mở được container thì ném lỗi, không đổ cho học sinh', async () => {
+  process.env.SANDBOX_DOCKER = '/khong/co/docker';
+  try { await assert.rejects(regrade(job('1.3')), { code: 'ENOENT' }); } finally { delete process.env.SANDBOX_DOCKER; }
+  process.env.SANDBOX_IMAGE = 'khong-co-anh-nay:1';
+  try { await assert.rejects(regrade(job('1.3')), /Không mở được container/); } finally { delete process.env.SANDBOX_IMAGE; }
   assert.equal((await regrade(job('1.3'))).passed, true);
 });
 
@@ -130,10 +142,6 @@ test('chấm nhiều bài cùng lúc: bài treo và bài tự thoát không làm
   const [good, stuck, arms, quit] = await Promise.all([regrade(job('1.3')), regrade(job('1.3', 'while (true) {}'), 3000), regrade(job('T3')), regrade(job('1.3', 'process.exit();'))]);
   assert.deepEqual([good, stuck, arms, quit].map((r) => r!.passed), [true, false, true, false]);
 });
-test('tiến trình chạy code học sinh không được truyền biến môi trường nào', async () => {
-  assert.match((await regrade(job('1.3', 'throw new Error("có " + Object.keys(process.env).length + " biến");'))).message, /có 0 biến/);
-});
-
 test('promise hỏng bị bỏ quên: lời giải đúng vẫn đạt, bài chưa tới đích vẫn trượt, như trên trình duyệt', async () => {
   const lost = 'async function chao() { throw new Error("lẻ"); }\nchao();\nPromise.reject(null);\n';
   const [right, wrong] = await Promise.all([regrade(job('1.3', lost + GOOD)), regrade(job('1.3', `${lost}await robot.start(); await robot.wait(1);`))]);
@@ -159,11 +167,47 @@ test('lỗi không cách nào đổi ra chữ được thì báo ngay, không ch
   assert.equal(r.report.error?.code, 'STUDENT_CODE');
 });
 
-/** Lỗi đã biết mà chưa sửa. todo: vẫn chạy và hiện trong báo cáo, nhưng chưa làm hỏng CI. Sửa xong thì bỏ todo. */
-// Chỉ thử xem có quyền hay không: tín hiệu 0 không tắt ai, và chỉ đếm số byte chứ không in nội dung ra.
-for (const [name, code] of [
-  ['đọc biến môi trường của máy chấm', 'const { readFileSync } = await import("node:fs"); let size = 0; try { size = readFileSync("/proc/" + process.ppid + "/environ").length; } catch {} if (size) throw new Error("LỌT");'],
-  ['gửi tín hiệu tới máy chấm', 'let reached = false; try { reached = process.kill(process.ppid, 0); } catch {} if (reached) throw new Error("LỌT");'],
-] as const) test(`code học sinh không ${name} được`, { todo: 'Phải tách tiến trình chạy code vào container, ticket M4' }, async () => {
-  assert.doesNotMatch((await regrade(job('1.3', code))).message, /LỌT/);
+// ───────────── Cố phá container ─────────────
+/** Chạy một đoạn dò trong container, trả câu nó ném ra. */
+const probe = async (code: string): Promise<string> => (await regrade(job('1.3', code))).message;
+test('không thấy gì của máy chấm: không biến môi trường, không tiến trình khác, không tệp nào của kho', async () => {
+  process.env.BI_MAT = 'khoa-co-so-du-lieu';
+  try {
+    const seen = await probe(`const fs = await import('node:fs'); let text = '';
+      for (const name of fs.readdirSync('/proc').filter((n) => /^\\d+$/.test(n))) try { text += fs.readFileSync('/proc/' + name + '/environ', 'latin1') + fs.readFileSync('/proc/' + name + '/cmdline', 'latin1'); } catch {}
+      throw new Error([text.includes('BI_MAT'), /main\\.ts|test\\.ts|docker/.test(text), fs.existsSync(${JSON.stringify(import.meta.dirname)}), fs.readFileSync('/host.mjs', 'utf8').includes('robot.moveBy(cm(100))')].join());`);
+    assert.match(seen, /false,false,false,false/);
+  } finally { delete process.env.BI_MAT; }
+});
+test('không có mạng, kể cả tới chính máy chủ', async () => {
+  const seen = await probe(`const net = await import('node:net'), os = await import('node:os');
+    const reach = (host, port) => new Promise((resolve) => { const s = net.connect({ host, port, timeout: 800 }, () => resolve('NỐI ĐƯỢC')); s.on('error', (e) => resolve(e.code)); s.on('timeout', () => resolve('hết giờ')); });
+    throw new Error([Object.keys(os.networkInterfaces()).filter((n) => n !== 'lo').length, await reach('172.17.0.1', 22), await reach('1.1.1.1', 443), await fetch('http://example.com').then(() => 'NỐI ĐƯỢC', () => 'chặn')].join());`);
+  assert.match(seen, /0,E\w+,E\w+,chặn/);
+});
+test('không ghi được tệp nào, không phải root, không có quyền đặc biệt', async () => {
+  const seen = await probe(`const fs = await import('node:fs'); const written = ['/', '/tmp', '/dev/shm', '/home/node', '/var/tmp', '/host.mjs'].filter((dir) => { try { fs.writeFileSync(dir === '/host.mjs' ? dir : dir + '/x', 'x'); return true; } catch { return false; } });
+    throw new Error([process.getuid(), written.join('+') || 'không', /CapEff:\\s*0+\\n/.test(fs.readFileSync('/proc/self/status', 'utf8')), /NoNewPrivs:\\s*1/.test(fs.readFileSync('/proc/self/status', 'utf8'))].join());`);
+  assert.match(seen, /65534,không,true,true/);
+});
+test('sinh thật nhiều tiến trình, chiếm hết bộ nhớ, tắt mọi tiến trình thấy được: máy chấm vẫn chấm bài sau bình thường', async () => {
+  const bad = await Promise.all([
+    regrade(job('1.3', `const { spawn } = await import('node:child_process'); for (let i = 0; i < 500; i++) try { spawn('sleep', ['60']).on('error', () => 0); } catch {} await robot.start();`), 8000),
+    regrade(job('1.3', 'const a = []; for (;;) a.push(Buffer.alloc(1e7, 1));'), 8000),
+    regrade(job('1.3', `process.kill(-1, 'SIGKILL');`), 8000),
+    regrade(job('1.3', `for (let pid = 1; pid < 40; pid++) try { process.kill(pid, 'SIGKILL'); } catch {}`), 8000),
+  ]);
+  assert.deepEqual(bad.map(({ passed }) => passed), [false, false, false, false]);
+  assert.equal((await regrade(job('1.3'))).passed, true);
+});
+test('ghi rác ra luồng lỗi và console không làm hỏng bài đúng', async () => {
+  const r = await regrade(job('1.3', `console.log('chào'); console.error('x'.repeat(1e6)); console.table([1]); process.stderr.write('y'.repeat(1e6));\n${GOOD}`));
+  assert.equal(r.passed, true, r.message);
+});
+test('container bị xóa ngay khi xong, khi hết giờ, và khi mở ra mà không dùng', async () => {
+  const { execFileSync } = await import('node:child_process'), alive = (): string[] => execFileSync('docker', ['ps', '--all', '--quiet', '--filter', 'name=mybirobot-cham-'], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  await regrade(job('1.3', ''));
+  await regrade(job('1.3', 'while (true) {}'), 500);
+  (await openSandbox()).close();
+  for (const began = Date.now(); alive().length;) { assert.ok(Date.now() - began < 8000, `còn ${alive().length} container`); await new Promise((resolve) => setTimeout(resolve, 200)); }
 });

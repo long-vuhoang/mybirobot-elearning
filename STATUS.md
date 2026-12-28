@@ -4,7 +4,7 @@ Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xo
 
 **Phiên làm việc đang tạm dừng.** Không còn nhánh nào chờ gộp, mọi thứ nằm ở `dev`.
 
-**Việc tiếp theo: chủ dự án duyệt ticket M3** trên nhánh `viec/m3-noi-may-chu`, rồi xin duyệt phạm vi M4: máy chấm trong container. Cả kế hoạch M1 tới M5 ở mục 3 bên dưới.
+**Việc tiếp theo: chủ dự án duyệt ticket M4** trên nhánh `viec/m4-may-cham`, rồi xin duyệt phạm vi M5: web hiện sao chính thức. Cả kế hoạch M1 tới M5 ở mục 3 bên dưới.
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -80,15 +80,15 @@ Mã đã xong và đã gộp vào `dev`. Còn lại:
 
 ### 3. Giai đoạn 4: máy chủ và chấm lại
 
-Mỗi ticket một nhánh, duyệt xong mới sang ticket sau. M1 tới M3 đã làm xong, các ticket sau chờ duyệt phạm vi. Tiêu chí xong ở [docs/09](docs/09-ke-hoach-dung.md).
+Mỗi ticket một nhánh, duyệt xong mới sang ticket sau. M1 tới M4 đã làm xong, các ticket sau chờ duyệt phạm vi. Tiêu chí xong ở [docs/09](docs/09-ke-hoach-dung.md).
 
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
 | M1 | PostgreSQL, đăng nhập, đăng xuất, đổi mật khẩu, cài đặt, giới hạn số lần nhập sai mật khẩu | `api`, `rules` | Xong, đã duyệt. Cách chạy ở [README.md](README.md) |
 | M2 | Tiến độ, lượt trả lời, qua bài, XP, chuỗi ngày, xếp hạng. Nhận bài thực hành với sao tạm. Bỏ qua lượt gửi trùng, bài đang khóa trả `403` | `api`, `rules` | Xong, đã duyệt |
-| M3 | Web gọi máy chủ thật thay `fake.ts`. Mỗi yêu cầu phải kèm `X-User-Id`, máy chủ đã biết từ chối khi khác người đang đăng nhập. Mất mạng vẫn học tiếp, có mạng thì tự gửi lại | `web/data`, `web/shell`, `rules` | Xong, chờ duyệt. Thử với máy chủ thật: xem [README.md](README.md) |
+| M3 | Web gọi máy chủ thật thay `fake.ts`. Mỗi yêu cầu phải kèm `X-User-Id`, máy chủ đã biết từ chối khi khác người đang đăng nhập. Mất mạng vẫn học tiếp, có mạng thì tự gửi lại | `web/data`, `web/shell`, `rules` | Xong, đã duyệt. Thử với máy chủ thật: xem [README.md](README.md) |
 | M3b | Bắt đổi mật khẩu ở lần đăng nhập đầu | `contracts`, `api`, `web/data`, `web/app`, `web/screens/login`, `rules` | Chưa có thiết kế màn, chờ duyệt phạm vi |
-| M4 | Máy chấm tính sao chính thức, ghi XP của sao vào `xp_awards`, chạy code học sinh trong container không có mạng | `grader`, `api`, `rules` | Chờ duyệt phạm vi |
+| M4 | Máy chấm tính sao chính thức, ghi XP của sao vào `xp_awards`, chạy code học sinh trong container không có mạng | `grader`, `api`, `rules` | Xong, chờ duyệt. Cách chạy ở [README.md](README.md) |
 | M5 | Web hiện "Đang chấm lại" rồi cập nhật sao chính thức. Thử 40 bài nộp cùng lúc | `web/data`, `web/screens/lesson`, `rules` | Sau M3 và M4, chờ duyệt phạm vi |
 
 Đã nói với chủ dự án:
@@ -102,25 +102,17 @@ Máy của chủ dự án có Docker và Podman, chưa cài PostgreSQL. `fake.ts
 
 Lỗi tìm thấy khi review mã, phải xử lý trong lúc dựng máy chủ:
 
-- [ ] `apps/grader`: code học sinh đọc được biến môi trường và gửi được tín hiệu tới tiến trình cha. Phải đặt riêng tiến trình chạy code vào container. Chú thích đầu `regrade.ts` bảo đặt chung là chưa đủ. **Chưa sửa thì không cho học sinh thật dùng máy chấm.**
-- [ ] `regrade` ném lỗi khi chính máy chấm hỏng. Hàng đợi phải bắt lỗi đó và chấm lại, không tính là bài sai.
-- [ ] `apps/grader` mới trả đạt hay chưa đạt, chưa tính sao. Dùng `gradeRun` và `grade` của gói `grading`, không viết lại.
-- [ ] Chấm một bài 2D ba seed tốn khoảng 4 giây. Cần nhiều tiến trình chấm song song.
-- [ ] Tiến trình chạy hàm phần thưởng của học sinh phải gọi `shareTrig()` của `grading/lab2d` trước, nếu không điểm sẽ lệch với trình duyệt. Bài có ba núm thì gọi thêm `isNetworkFor` của `contracts/network`, vì schema không biết bài thuộc môi trường nào.
 - [ ] Máy chủ tĩnh phải gửi CSP riêng cho `/student/` và `/simulation/`, chép từ `apps/web/vite.config.ts`.
 
 Sau đó làm giai đoạn 5, 6 theo `docs/09`.
 
 ### 4. Lỗi tìm thấy khi thử trường hợp ngoại lệ
 
-Mỗi lỗi có kiểm thử tái hiện, đánh dấu `todo` nên chưa làm hỏng CI. Sửa xong thì bỏ `todo`. Kiểm thử ở `apps/web/tests/unusual.test.ts` và `apps/grader/src/regrade.test.ts`.
-
-| Mức | Lỗi | Sửa ở |
-|---|---|---|
-| Chặn M4 | Code học sinh đọc được biến môi trường và gửi được tín hiệu tới máy chấm (đã biết, xem mục 3) | `grader` |
+Đã sửa hết. Lỗi mới mà chưa sửa thì viết kiểm thử tái hiện, đánh dấu `todo`, và ghi vào đây.
 
 ### 5. Việc nhỏ, làm khi tiện
 
+- [ ] Bài chuyển sang `failed` chỉ có một dòng log có `gaveUp`. Cần cách báo người vận hành, và lệnh cho chấm lại những bài đó.
 - [ ] Vài luật nằm ở cả web và máy chủ: chuỗi ngày, xếp hạng, xét đúng sai một câu, loại bài đã có màn. Đã so 2.916 lần bằng thao tác ngẫu nhiên và trùng khớp, nhưng nên đưa vào một gói chung để sau này không lệch. Cần duyệt gói đó, `web/data` và `web/player`.
 - [ ] Nộp bài thực hành khi đã đăng xuất ở tab khác: web nhắc "Kiểm tra mạng", nên nói rõ là đã đăng xuất. Bài làm không mất. Sửa ở `web/lab2d` và `web/lab3d`.
 - [ ] `policies/walk-default/shapes.json` còn chép lưới robot chân cũ, bị thủng. Chạy lại `verify-policy.ts` trước khi dựng màn Kiểm định ở giai đoạn 5.
@@ -136,8 +128,8 @@ Mỗi lỗi có kiểm thử tái hiện, đánh dấu `todo` nên chưa làm h�
 - **Chạy đủ bộ kiểm thử một lần đạt chưa chắc là sạch.** Kiểm thử mới thì chạy lặp 5 tới 10 lần, cả lúc máy bận, rồi mới commit.
 - **Kiểm thử trong bài học phải chờ:** `entered(page)` cho màn tải, `arrived(page)` cho câu mới trượt vào, `leave(page)` để thoát. Đo vị trí hay độ tương phản khi còn đang chuyển động là sai.
 - **Lệnh của Playwright được tính là thao tác của người dùng.** Thử chuyện "chưa bấm gì" như chặn âm thanh thì phải để yên trang.
-- **Bước nào trong `npm run ci` cũng độc lập,** trừ kiểm thử trình duyệt phải chờ hai bản build và phải tránh `test:api`, `test:server`. Chạy song song thì xong trong khoảng một phút trên máy 20 nhân.
-- **Đừng chạy `test:api` hay `test:server` cùng lúc với kiểm thử trình duyệt khác.** Docker mở hay tắt container thì mạng của máy đổi, Chrome ngắt các tải đang dở và báo `ERR_NETWORK_CHANGED`.
+- **Bước nào trong `npm run ci` cũng độc lập,** trừ kiểm thử trình duyệt phải chờ hai bản build và phải tránh `test:api`, `test:server`, `test:grader`. Chạy song song thì xong trong khoảng một phút trên máy 20 nhân.
+- **Đừng chạy `test:api`, `test:server` hay `test:grader` cùng lúc với kiểm thử trình duyệt khác.** Docker mở hay tắt container thì mạng của máy đổi, Chrome ngắt các tải đang dở và báo `ERR_NETWORK_CHANGED`.
 - **Kiểm thử trình duyệt đọc bản build,** nên sửa mã xong phải chạy `npm run build:review` trước, nếu không là thử mã cũ.
 - **Vẽ 3D trong máy kiểm thử rất chậm** vì chạy bằng CPU. Kiểm thử về luồng học nên tắt WebGL, xem `apps/web/tests/robot-lab.ts`.
 - **Xem ảnh cả lúc chưa bấm gì.** Lỗi robot vẽ dồn một chỗ từng lọt qua vì chỉ xem ảnh sau khi chạy.
@@ -189,4 +181,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 160, `npm run test:build` đạt 223, `npm run test:server` đạt 12, `npm run test:api` đạt 57, `npm run test:grader` đạt 48 và 2 `todo`, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 160, `npm run test:build` đạt 223, `npm run test:server` đạt 12, `npm run test:api` đạt 57, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

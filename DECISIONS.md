@@ -433,3 +433,16 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Trang đăng nhập wifi của trường | Coi như mất mạng | Nó trả HTML với mã 200, đọc nhầm là hỏng cả màn |
 | Dấu chờ mạng | Biểu tượng ở thanh trên, có chữ khi màn đủ rộng | `docs/05`: màn học không có gì ngoài bài học |
 | Nút lớp mẫu ở bản `may-chu` | Web tự đổi sang mật khẩu mẫu của máy chủ | Bấm là vào, không phải gõ. Bản phát hành không có đoạn này |
+
+## M4: máy chấm
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Container cho code học sinh | Mỗi lần chạy một container mới, xong là xóa | Dùng chung thì bài này nhìn thấy hoặc phá được bài kia. Mở một cái mất 0,35 giây, và cái cho lần chạy sau được mở sẵn |
+| Bài 2D viết code | Container gửi ra danh sách điểm thưởng, máy chấm huấn luyện lại bằng danh sách đó | `docs/08` cũ định nhận mạng nơ-ron, nhưng mạng thì bịa được. Điểm thưởng vốn do học sinh quyết định nên có bịa cũng không được lợi |
+| Kênh với container | JSON theo dòng, tự viết cách ghi `NaN` | `v8.deserialize` không nên dùng với dữ liệu không tin được, và hai phiên bản Node có thể không đọc được của nhau |
+| Máy chấm hỏng | Bài về lại hàng, thử tới 5 lần rồi giữ sao tạm | Docker tắt không phải lỗi của học sinh |
+| Tiến trình chấm chết | Tiến trình chính trả bài về hàng ngay. Cả máy chết thì sau 5 phút bài tự về | Chỉ dựa vào hạn khóa thì học sinh phải chờ 5 phút |
+| XP của sao | Tính vào lúc nộp, không phải lúc chấm | Nộp tối Chủ nhật thì thuộc về tuần cũ, dù máy chấm chậm |
+| Bộ đọc khối hỏng | Thử bằng chương trình mẫu trước khi kết luận bài sai | Nếu không, một lần nâng Blockly hỏng sẽ cho cả trường 0 sao mà không ai biết |
+| Ảnh container | Không bao giờ tự tải | Ảnh phải do người vận hành chọn và tải sẵn |

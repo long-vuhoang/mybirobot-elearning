@@ -170,9 +170,4 @@ create table audit_log (
   created_at timestamptz not null default now()
 );
 
--- Máy chấm lấy việc bằng câu này, chạy được nhiều máy cùng lúc:
---   update submissions set locked_until = now() + interval '2 minutes', tries = tries + 1
---   where id = (select id from submissions
---               where status = 'provisional' and tries < 5 and (locked_until is null or locked_until < now())
---               order by created_at for update skip locked limit 1)
---   returning *;
+-- Máy chấm lấy việc và ghi kết quả ở apps/grader/src/queue.ts. Chạy được nhiều máy cùng lúc nhờ for update skip locked.

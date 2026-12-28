@@ -157,6 +157,7 @@ Mục tiêu:
 | Code học sinh treo trang | `ProgramRunner` của SDK tắt Worker sau 2 giây không phản hồi. Worker 2D cần cơ chế tương tự |
 | Học sinh sửa kết quả | Máy chủ chạy lại bài. Máy chấm đo kết quả trong tiến trình của nó, không nghe tiến trình chạy code |
 | Code học sinh phá máy chấm | Container không mạng, hệ thống tệp chỉ đọc, giới hạn CPU, bộ nhớ và thời gian. Không để khóa cơ sở dữ liệu trong container chạy code |
+| Chiếm được máy chấm là mở được mọi container | Máy chấm chạy trên một máy riêng, không chung với cơ sở dữ liệu hay API. Tài khoản cơ sở dữ liệu của nó chỉ cần đọc, sửa ba bảng `submissions`, `lesson_progress`, `xp_awards` |
 | Dò mật khẩu | Giới hạn 10 lần sai mỗi 15 phút cho mỗi tài khoản. Câu báo lỗi giống nhau cho sai trường, sai tên, sai mật khẩu |
 | Lộ phiên trên máy chung | Cookie `HttpOnly`, `Secure`, `SameSite=Lax`, không có Ghi nhớ đăng nhập |
 | Xem dữ liệu lớp khác | Mỗi truy vấn của giáo viên kiểm tra bảng `teacher_classes` ở máy chủ |
@@ -185,4 +186,4 @@ SDK tự nói Worker của nó không phải hộp cát tuyệt đối. Vì vậ
 - Sao lưu cơ sở dữ liệu hằng ngày, thử khôi phục trước khi mở cho trường.
 - Theo dõi: số bài chờ chấm, thời gian chấm, tỉ lệ kết quả máy chủ khác trình duyệt, lỗi tải SDK.
 
-Sức chứa của máy chấm, đo bằng SDK trên máy hai nhân: nạp engine 0,3 giây một lần, mỗi bài 0,3 đến 1,2 giây, khoảng 400 MB bộ nhớ. Một lớp 40 em nộp cùng lúc thì một máy chấm xử lý xong trong khoảng một phút.
+Sức chứa của máy chấm, đo ngày 2026-12-29 trên máy 20 nhân với bốn tiến trình chấm, tính cả thời gian mở container: 40 bài 3D khó nhất (mỗi bài chạy lại năm lần) xong trong 32 giây, 40 bài viết hàm phần thưởng (mỗi bài ba lần huấn luyện) xong trong 53 giây. Máy ít nhân hơn thì phải đo lại.
