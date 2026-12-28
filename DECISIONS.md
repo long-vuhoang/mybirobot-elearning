@@ -525,3 +525,5 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Nhớ em nào đã xem phần chào | Ở tài khoản trên máy chủ, cột `users.seen` | Máy trường dùng chung, nhớ trong trình duyệt thì bạn sau không được xem |
 | Học sinh mẫu | Coi như đã xem | Bấm nút lớp mẫu là thấy ngay web. Muốn xem thì đăng nhập bằng mật khẩu `lan-dau`, hoặc mở `/chao` |
 | Phim của slide chương | Quay từ chính bài học, mỗi chương hai bản tối và sáng | Đúng thứ học sinh sẽ gặp. Đổi giao diện bài học thì chạy lại `welcome-films.ts` |
+| Cách vẽ lên robot | Chiếu từng tam giác theo sáu hướng, mỗi hướng một ô trong ảnh | Lưới robot không có tọa độ ảnh. Cách này không phải dựng lại mô hình, và dùng được khi đổi robot |
+| Lưu bộ trang trí | Lưu màu, món đồ, chỗ dán và đường cọ, không lưu ảnh | Vài KB mỗi robot. Màn nào có robot cũng vẽ lại được, kể cả Playground |

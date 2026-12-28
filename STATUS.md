@@ -2,7 +2,7 @@
 
 Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Đang tập trung: học sinh mới vào lần đầu**, xem mục "Ticket: học sinh mới, Robot của em, Playground". N5 chờ duyệt để gộp. Việc tiếp theo là R1, ảnh thiết kế Robot của em.
+**Đang tập trung: học sinh mới vào lần đầu**, xem mục "Ticket: học sinh mới, Robot của em, Playground". Phần chào và hướng dẫn đã xong. R1, bản mẫu Robot của em, chờ duyệt.
 
 **Phần giáo viên tạm dừng** theo ý chủ dự án ngày 2026-12-29, để sau. Khi làm lại thì bắt đầu bằng ảnh thiết kế: tiến độ lớp, đặt lại mật khẩu, chấm phần kết luận của bài kiểm định, nhập danh sách lớp. Chưa có phần này thì học sinh chưa lấy được sao thứ ba của bài kiểm định.
 
@@ -75,18 +75,18 @@ Chủ dự án yêu cầu và trả lời phỏng vấn ngày 2026-12-29, câu t
 | N2 | Phim cho slide. MyBipedal thật: `~/LongVH34/Mybipedal-deploy/doc/gifs`. MyBimanual mới có phim mô phỏng: `mybimanual_isaac_lab/doc/gifs`. Kỹ năng mới: `mybipedal_rl_lab3/videos`. Chuyển sang MP4 nhỏ, bản mẫu ở `test-results/chao-moi/phim`, cả bộ 2,5 MB. Phim đại hội robot Bắc Kinh 2025 cắt từ [China Daily](https://www.chinadaily.com.cn/a/202508/18/WS68a29582a310b236346f227a.html), kỷ lục 100 m năm 2026 theo [beijing.gov.cn](https://english.beijing.gov.cn/beijinginfo/sci/latesttrends/202608/t20260828_4840947.html). Clip báo chí: mỗi clip ghi nguồn, đường dẫn và tình trạng xin phép vào một tệp | `web/welcome` mới, `rules` | Xong, đã duyệt |
 | N3 | Máy chủ nhớ học sinh đã xem phần nào, vì máy trường dùng chung | `contracts`, `api`, `web/data`, `rules` | Xong, đã duyệt |
 | N4 | Các slide, hiện sau lần đăng nhập đầu. Bỏ qua được, xem lại từ Tài khoản | `web/welcome`, `web/app`, `web/screens/account`, `rules` | Xong, đã duyệt |
-| N5 | Hướng dẫn: mũi tên chạy tới sáu chỗ trên Trang chủ, ít chữ, hai nút Đã hiểu và Bỏ qua. Xong thì mời sang Robot của em | `web/tour` mới, `web/app`, `web/shell`, `web/screens/home`, `rules` | Xong mã, chờ duyệt ở nhánh `viec/n5-huong-dan` |
+| N5 | Hướng dẫn: mũi tên chạy tới sáu chỗ trên Trang chủ, ít chữ, hai nút Đã hiểu và Bỏ qua. Xong thì mời sang Robot của em | `web/tour` mới, `web/app`, `web/shell`, `web/screens/home`, `rules` | Xong, đã duyệt |
 
 **R. Robot của em**
 
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
-| R1 | Ảnh thiết kế: hai tab robot chân và robot tay, bảng màu, sticker, phụ kiện, cọ vẽ | Không sửa mã | Sau N |
+| R1 | Ảnh thiết kế: hai tab robot chân và robot tay, bảng màu, sticker, phụ kiện, cọ vẽ | Không sửa mã | Chờ duyệt. Bản mẫu bấm được: `node test-results/robot-cua-em/mo.ts`, mở http://localhost:4176 |
 | R2 | Tách khung 3D khỏi phòng thực hành để nhiều màn dùng chung | `web/scene3d` mới, `web/lab3d`, `rules` | |
 | R3 | Lưu bộ trang trí theo tài khoản | `contracts`, `api`, `web/data`, `rules` | |
 | R4 | Tô màu từng khớp, động cơ, pin | `web/screens/robot` mới, `web/app`, `web/shell`, `rules` | |
 | R5 | Sticker và phụ kiện, mỗi loại 3 tới 5 mẫu: sừng, kính, râu, mũ, tóc | `web/screens/robot`, `web/scene3d` | |
-| R6 | Cọ vẽ. Lưới robot chưa có tọa độ ảnh nên phải thử cách vẽ trước | `web/screens/robot`, `web/scene3d` | |
+| R6 | Cọ vẽ. Đã thử được: chiếu mỗi tam giác theo sáu hướng để có tọa độ ảnh, xem `test-results/robot-cua-em/paint.ts` | `web/screens/robot`, `web/scene3d` | |
 
 Trang trí chỉ là phần vẽ, không đưa vào mô phỏng, nên khối lượng và quán tính bằng 0.
 
