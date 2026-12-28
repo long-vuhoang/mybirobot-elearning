@@ -139,5 +139,18 @@
     "reason": "Chủ dự án yêu cầu cập nhật tài liệu cuối phiên: giao diện bài học, XP và xếp hạng đã chốt, số đo mô hình robot",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/t3-xp",
+    "modules": [
+      "contracts",
+      "scoring",
+      "web/data",
+      "api",
+      "rules"
+    ],
+    "reason": "T3: công thức XP, chỗ lưu XP và API giả. Chưa có giao diện",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]

@@ -50,7 +50,7 @@ Một ngày được tính khi có ít nhất một câu lý thuyết trả lờ
 
 ## XP
 
-Chủ dự án chốt ngày 2026-12-28. **Chưa dựng**, xem ticket T3 trong `STATUS.md`. XP không phải điểm học tập và không ảnh hưởng tới điểm chương.
+Chủ dự án chốt ngày 2026-12-28. Đã tính và lưu, chưa có chỗ nào hiện ra, xem ticket T4 trong `STATUS.md`. XP không phải điểm học tập và không ảnh hưởng tới điểm chương. Công thức ở `packages/scoring`.
 
 | Việc | XP |
 |---|---|
@@ -60,6 +60,14 @@ Chủ dự án chốt ngày 2026-12-28. **Chưa dựng**, xem ticket T3 trong `S
 | Đã trả lời sai hoặc xem gợi ý ở câu đó | Một nửa |
 | Mỗi sao mới ở bài thực hành | 20 |
 | Làm lại | Chỉ cộng phần hơn lần tốt nhất trước đó |
+
+Chi tiết dễ sai:
+
+- Một nửa thì làm tròn lên: 3, 5, 8.
+- Câu đoán trả lời sai vẫn đi tiếp, nên vẫn được một nửa. Chọn lại ngay cho đúng thì vẫn là một nửa.
+- Thoát ra rồi vào lại câu đang sai thì câu đó vẫn tính là đã sai.
+- Học lại cả bài thì mỗi câu tính lại từ đầu, giữ lần tốt nhất.
+- Ôn chương chưa có XP, vì bảng trên không nói tới.
 
 Máy chủ tính XP chính thức, như điểm. Số trình duyệt tính chỉ để hiện tạm.
 

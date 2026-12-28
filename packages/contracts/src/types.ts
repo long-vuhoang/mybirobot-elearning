@@ -140,6 +140,8 @@ export interface Progress {
   next: { lessonId: string; stepIndex: number; steps: number } | null;
   lessons: Record<string, { status: LessonStatus; stars: number | null }>;
   streak: Streak;
+  /** Tổng XP từ trước tới nay. Không phải điểm học tập nên lớp 5 cũng thấy. */
+  xp: number;
   /** Lớp 5: score luôn là null, web chỉ hiện label. */
   chapters: Record<string, { correct: number | null; questions: number; stars: number; maxStars: number; score: number | null; label: string }>;
 }
@@ -148,6 +150,8 @@ export interface Progress {
 export interface Streak { days: number; today: boolean; /** Bảy ngày gần nhất, ngày cuối là hôm nay. */ week: boolean[] }
 
 export interface StepAttempt { stepId: string; answer: number; correct: boolean; usedHint: boolean; at: string }
+/** Trả về sau khi gửi lượt trả lời. gained là phần vừa cộng thêm, xp là tổng sau khi cộng. */
+export interface XpGain { gained: number; xp: number }
 
 export type SubmissionPayload =
   | { kind: 'lab2d'; mode: 'cards'; card: string }
@@ -158,6 +162,6 @@ export type SubmissionPayload =
   | { kind: 'verify'; weakest: number; thresholds: Record<string, number>; note: string };
 /** provisional: tính trên trình duyệt. verified: máy chủ đã chấm. failed: máy chấm hỏng, sẽ chấm lại. */
 export type SubmissionStatus = 'provisional' | 'verified' | 'needs_teacher' | 'failed';
-export interface Submission { id: string; lessonId: string; status: SubmissionStatus; stars: number; message: string; createdAt: string }
+export interface Submission { id: string; lessonId: string; status: SubmissionStatus; stars: number; /** XP từ những sao mới của lần nộp này. Chỉ là số tạm khi stars còn tạm. */ gained: number; message: string; createdAt: string }
 
 export interface ApiError { error: { code: 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'INVALID' | 'LOCKED' | 'RATE_LIMITED' | 'INTERNAL'; message: string } }

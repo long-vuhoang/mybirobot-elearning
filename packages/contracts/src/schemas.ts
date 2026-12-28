@@ -127,9 +127,11 @@ export const progressSchema = z.strictObject({
   next: z.strictObject({ lessonId: id, stepIndex: count, steps: count }).nullable(),
   lessons: z.record(z.string(), z.strictObject({ status: lessonStatusSchema, stars: starCount.nullable() })),
   streak: z.strictObject({ days: count, today: z.boolean(), week: z.array(z.boolean()) }),
+  xp: count,
   chapters: z.record(z.string(), z.strictObject({ correct: count.nullable(), questions: count, stars: count, maxStars: count, score: z.number().nullable(), label: text })),
 });
 export const stepAttemptSchema = z.strictObject({ stepId: id, answer: z.number(), correct: z.boolean(), usedHint: z.boolean(), at: text });
+export const xpGainSchema = z.strictObject({ gained: count, xp: count });
 export const submissionPayloadSchema = z.union([
   z.strictObject({ kind: z.literal('lab2d'), mode: z.literal('cards'), card: text }),
   z.strictObject({ kind: z.literal('lab2d'), mode: z.literal('sliders'), weights: weightsSchema }),
@@ -139,7 +141,7 @@ export const submissionPayloadSchema = z.union([
   z.strictObject({ kind: z.literal('verify'), weakest: count, thresholds: z.record(z.string(), z.number()), note: text }),
 ]);
 export const submissionStatusSchema = z.enum(['provisional', 'verified', 'needs_teacher', 'failed']);
-export const submissionSchema = z.strictObject({ id, lessonId: id, status: submissionStatusSchema, stars: starCount, message: text, createdAt: text });
+export const submissionSchema = z.strictObject({ id, lessonId: id, status: submissionStatusSchema, stars: starCount, gained: count, message: text, createdAt: text });
 export const apiErrorSchema = z.strictObject({
   error: z.strictObject({ code: z.enum(['UNAUTHENTICATED', 'FORBIDDEN', 'NOT_FOUND', 'INVALID', 'LOCKED', 'RATE_LIMITED', 'INTERNAL']), message: text }),
 });
@@ -158,6 +160,7 @@ same<typeof roleSchema, T.Role>(true);
 same<typeof meSchema, T.Me>(true);
 same<typeof progressSchema, T.Progress>(true);
 same<typeof stepAttemptSchema, T.StepAttempt>(true);
+same<typeof xpGainSchema, T.XpGain>(true);
 same<typeof submissionPayloadSchema, T.SubmissionPayload>(true);
 same<typeof submissionSchema, T.Submission>(true);
 same<typeof apiErrorSchema, T.ApiError>(true);

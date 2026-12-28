@@ -20,6 +20,7 @@ flowchart TD
   lab3dui --> scoring
   lab2dui --> lab2d[lab2d]
   lab2dui --> scoring[scoring]
+  data --> scoring
   player --> widgets[web/widgets]
   widgets --> pictures[web/pictures]
   screens --> celebrate[web/celebrate]
@@ -39,12 +40,12 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | Module | Mức | Việc | Được dùng |
 |---|---|---|---|
 | `contracts` | Chung | Hợp đồng dữ liệu: kiểu và schema của nội dung, API, policy | Không |
-| `scoring` | Chung | Công thức điểm và sao | Không |
+| `scoring` | Chung | Công thức điểm, sao và XP | Không |
 | `lab2d` | Chung | Con lắc và xe đẩy học bằng mạng nơ-ron, kết quả giống nhau trên mọi máy | Không |
 | `ui` | Chung | Màu, phông, nút, thanh trượt, dải phản hồi | Không |
 | `sdk` | Chung | Năm gói mybirobot_sdk và bộ kiểm thử của nó. Không sửa, chỉ ghi vào SDK-CHANGES.md | Không |
 | `web/lang` | Chung | Xưng hô theo cấp, cách viết số, câu dùng ở nhiều phần | `contracts` |
-| `web/data` | Chung | Dữ liệu cho các màn: API, bộ nhớ đệm, lộ trình, chuỗi ngày học | `contracts`, `web/lang` |
+| `web/data` | Chung | Dữ liệu cho các màn: API, bộ nhớ đệm, lộ trình, chuỗi ngày học, XP | `contracts`, `scoring`, `web/lang` |
 | `web/pictures` | Riêng | Hình minh họa tra theo tên | Không |
 | `web/celebrate` | Riêng | Âm thanh phản hồi trong bài và pháo giấy | Không |
 | `web/shell` | Riêng | Thanh trên, nút đổi nền, màn báo tin | `contracts`, `ui`, `web/data`, `web/lang` |

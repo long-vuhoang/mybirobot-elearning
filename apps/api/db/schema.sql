@@ -95,6 +95,23 @@ create table submissions (
 create index submissions_queue on submissions (created_at) where status = 'provisional';
 create index on submissions (user_id, lesson_id, created_at desc);
 
+-- Sổ XP: mỗi lần được cộng là một dòng, không sửa, không xóa. XP không phải điểm học tập.
+-- Số XP tính bằng packages/scoring: stepXps từ step_attempts của cả bài, starXp khi máy chấm đã ghi stars.
+-- Có sổ riêng thay vì tính lại mỗi lần, vì xếp hạng cần biết XP kiếm được lúc nào, và đổi công thức không được lấy lại XP đã cộng.
+create table xp_awards (
+  user_id uuid not null references users on delete cascade,
+  lesson_id text not null,
+  source text not null,                                -- mã câu, hoặc 'stars' cho bài thực hành
+  best smallint not null check (best > 0),             -- XP cao nhất của nguồn này sau lần cộng
+  gained smallint not null check (gained > 0 and gained <= best), -- phần hơn lần tốt nhất trước đó
+  earned_at timestamptz not null,                      -- lúc học sinh trả lời hoặc nộp bài, không phải lúc máy chủ chấm
+  -- Gửi trùng hoặc chấm lại ra cùng kết quả thì chèn bị trùng khóa: dùng on conflict do nothing.
+  primary key (user_id, lesson_id, source, best)
+);
+create index on xp_awards (user_id, earned_at);
+-- Tổng XP:           select coalesce(sum(gained), 0) from xp_awards where user_id = $1;
+-- XP của tuần này:   thêm  and earned_at >= date_trunc('week', now() at time zone 'Asia/Ho_Chi_Minh') at time zone 'Asia/Ho_Chi_Minh'
+
 create table review_attempts (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references users on delete cascade,

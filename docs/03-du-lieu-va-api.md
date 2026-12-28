@@ -9,7 +9,8 @@ Kiểu dữ liệu nằm trong `reference/contracts.ts`, lược đồ bảng tr
 | `schools`, `classes`, `users`, `teacher_classes` | Trường, lớp, tài khoản, giáo viên phụ trách lớp nào |
 | `sessions` | Phiên đăng nhập, chỉ lưu mã băm của token |
 | `lesson_progress` | Mỗi học sinh một dòng cho mỗi bài đã mở: bước đang dở, số sao cao nhất, thời điểm xong |
-| `step_attempts` | Nhật ký trả lời bài lý thuyết. Không tính điểm |
+| `step_attempts` | Nhật ký trả lời bài lý thuyết. Không tính điểm, chỉ dùng để tính XP |
+| `xp_awards` | Sổ XP: mỗi lần được cộng là một dòng, có giờ kiếm được |
 | `submissions` | Bài thực hành đã nộp, đồng thời là hàng đợi của máy chấm |
 | `review_attempts` | Mỗi lần ôn chương: 8 câu được chọn, câu trả lời, số câu đúng |
 | `audit_log` | Việc giáo viên và quản trị đã làm |
@@ -17,6 +18,8 @@ Kiểu dữ liệu nằm trong `reference/contracts.ts`, lược đồ bảng tr
 Chuỗi ngày học cũng không lưu thành cột. Tính từ ngày của `step_attempts` có câu đúng và của `submissions`, câu truy vấn ở `apps/api/db/schema.sql`.
 
 Điểm chương không lưu thành cột. Tính từ `review_attempts` (lần có nhiều câu đúng nhất) và `lesson_progress.best_stars` bằng `packages/scoring`, để đổi công thức không phải sửa dữ liệu.
+
+XP thì ngược lại, có sổ riêng: xếp hạng theo tuần cần biết XP kiếm được lúc nào, và đổi công thức không được lấy lại XP đã cộng. Máy chủ tự xét đúng sai từ `answer`, không tin `correct` trình duyệt gửi, rồi tính bằng `stepXps`. XP của sao chỉ ghi sổ khi máy chấm đã chấm xong.
 
 Mã bài như `thcs.c2.b2` không được đổi sau khi phát hành, vì tiến độ của học sinh gắn với nó. Đổi tên bài thì được. Thêm bài vào giữa chương thì dùng mã mới, không đánh số lại.
 
@@ -33,7 +36,7 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `POST /me/password` | Đã đăng nhập | Mật khẩu cũ và mới, tối thiểu 8 ký tự. Hủy các phiên khác |
 | `GET /me/progress` | Học sinh | `Progress`, đủ để vẽ Trang chủ và Lộ trình |
 | `PUT /me/lessons/:id/step` | Học sinh | Lưu bước đang dở |
-| `POST /me/lessons/:id/attempts` | Học sinh | Một lô `StepAttempt`. Gửi trùng thì bỏ qua |
+| `POST /me/lessons/:id/attempts` | Học sinh | Một lô `StepAttempt`, trả `XpGain`. Gửi trùng thì bỏ qua |
 | `POST /me/lessons/:id/complete` | Học sinh | Xong bài lý thuyết. Máy chủ kiểm tra mọi bước đã có lượt đúng, riêng câu đoán chỉ cần có lượt trả lời |
 | `POST /me/lessons/:id/submissions` | Học sinh | Nộp bài thực hành: `SubmissionPayload` và số sao tạm. Trả 202 và `Submission` |
 | `GET /me/submissions/:id` | Học sinh | Trạng thái chấm |

@@ -2,13 +2,13 @@
   "trunk": "dev",
   "modules": [
     { "id": "contracts", "what": "Hợp đồng dữ liệu: kiểu và schema của nội dung, API, policy", "shared": true, "paths": ["packages/contracts/**"], "entry": ["packages/contracts/src/{index,network,slider}.ts"], "uses": [], "npm": ["zod"], "pure": true },
-    { "id": "scoring", "what": "Công thức điểm và sao", "shared": true, "paths": ["packages/scoring/**"], "entry": ["packages/scoring/src/scoring.mjs"], "uses": [], "npm": [], "pure": true },
+    { "id": "scoring", "what": "Công thức điểm, sao và XP", "shared": true, "paths": ["packages/scoring/**"], "entry": ["packages/scoring/src/scoring.mjs"], "uses": [], "npm": [], "pure": true },
     { "id": "lab2d", "what": "Con lắc và xe đẩy học bằng mạng nơ-ron, kết quả giống nhau trên mọi máy", "shared": true, "paths": ["packages/lab2d/**"], "entry": ["packages/lab2d/src/index.ts"], "uses": [], "npm": [], "pure": true },
     { "id": "ui", "what": "Màu, phông, nút, thanh trượt, dải phản hồi", "shared": true, "paths": ["packages/ui/**"], "entry": ["packages/ui/src/{index.ts,styles.css}"], "uses": [], "npm": ["react", "@fontsource/**"] },
     { "id": "sdk", "what": "Năm gói mybirobot_sdk và bộ kiểm thử của nó. Không sửa, chỉ ghi vào SDK-CHANGES.md", "shared": true, "vendor": true, "paths": ["packages/{mybirobot-sdk,sim-core,viewer-adapter,blockly-bridge,lessons}/**", "sdk/**"], "entry": ["packages/{mybirobot-sdk,sim-core,viewer-adapter,blockly-bridge,lessons}/**"], "uses": [], "npm": [] },
 
     { "id": "web/lang", "what": "Xưng hô theo cấp, cách viết số, câu dùng ở nhiều phần", "shared": true, "paths": ["apps/web/src/lang/**"], "entry": ["apps/web/src/lang/index.ts"], "uses": ["contracts"], "npm": [] },
-    { "id": "web/data", "what": "Dữ liệu cho các màn: API, bộ nhớ đệm, lộ trình, chuỗi ngày học", "shared": true, "paths": ["apps/web/src/data/**"], "entry": ["apps/web/src/data/index.ts"], "uses": ["contracts", "web/lang"], "npm": ["@tanstack/react-query"] },
+    { "id": "web/data", "what": "Dữ liệu cho các màn: API, bộ nhớ đệm, lộ trình, chuỗi ngày học, XP", "shared": true, "paths": ["apps/web/src/data/**"], "entry": ["apps/web/src/data/index.ts"], "uses": ["contracts", "scoring", "web/lang"], "npm": ["@tanstack/react-query"] },
     { "id": "web/pictures", "what": "Hình minh họa tra theo tên", "paths": ["apps/web/src/pictures/**"], "entry": ["apps/web/src/pictures/index.ts"], "uses": [], "npm": [] },
     { "id": "web/celebrate", "what": "Âm thanh phản hồi trong bài và pháo giấy", "paths": ["apps/web/src/celebrate/**"], "entry": ["apps/web/src/celebrate/index.ts"], "uses": [], "npm": [] },
     { "id": "web/shell", "what": "Thanh trên, nút đổi nền, màn báo tin", "paths": ["apps/web/src/shell/**"], "entry": ["apps/web/src/shell/index.ts"], "uses": ["contracts", "ui", "web/data", "web/lang"], "npm": ["react", "wouter"] },

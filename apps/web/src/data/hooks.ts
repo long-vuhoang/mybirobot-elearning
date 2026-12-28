@@ -1,5 +1,5 @@
 /** Dữ liệu cho các màn: nội dung tĩnh và API, đều qua bộ nhớ đệm của React Query. */
-import type { Course, Lab2dLesson, Lab3dLesson, Level, Me, Progress, Settings, StepAttempt, SubmissionPayload, TheoryLesson } from 'contracts';
+import type { Course, Lab2dLesson, Lab3dLesson, Level, Me, Progress, Settings, StepAttempt, SubmissionPayload, TheoryLesson, XpGain } from 'contracts';
 import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { VOICES, type Voice } from '../lang/index.ts';
 import { visibleCourse } from './course.ts';
@@ -78,16 +78,23 @@ export function useSaveSettings() {
   });
 }
 
-export async function sendAttempt(lessonId: string, attempt: StepAttempt): Promise<void> {
-  await api.sendAttempts(lessonId, [attempt]);
-  // Câu đúng đầu tiên trong ngày làm chuỗi ngày học dài thêm.
+/** Sửa một phần tiến độ đang có. Giữ nguyên thời điểm tải để chuỗi ngày học của hôm trước không bị coi là mới. */
+const patchProgress = (change: (progress: Progress) => Progress): void => {
+  queryClient.setQueryData<Progress>(progressQuery.queryKey, (progress) => progress && change(progress), { updatedAt: queryClient.getQueryState(progressQuery.queryKey)?.dataUpdatedAt });
+};
+
+/** Gửi một lượt trả lời. Trả về XP vừa cộng thêm, do máy chủ tính. */
+export async function sendAttempt(lessonId: string, attempt: StepAttempt): Promise<XpGain> {
+  const gain = await api.sendAttempts(lessonId, [attempt]);
+  // XP không bao giờ giảm, nên câu trả lời về muộn không được kéo số xuống.
+  patchProgress((progress) => ({ ...progress, xp: Math.max(progress.xp, gain.xp) }));
+  // Câu đúng đầu tiên trong ngày làm chuỗi ngày học dài thêm. Tải lại phía sau, không giữ số XP phải chờ.
   const known = queryClient.getQueryState<Progress>(progressQuery.queryKey);
-  if (attempt.correct && !(known?.data?.streak.today && isFromToday(known.dataUpdatedAt))) await queryClient.invalidateQueries(progressQuery);
+  if (attempt.correct && !(known?.data?.streak.today && isFromToday(known.dataUpdatedAt))) void queryClient.invalidateQueries(progressQuery);
+  return gain;
 }
 export function saveStep(lessonId: string, stepIndex: number): void {
-  // Chỉ sửa bước đang dở, nên giữ nguyên thời điểm tải để chuỗi ngày học của hôm trước không bị coi là mới.
-  queryClient.setQueryData<Progress>(['progress'], (progress) =>
-    progress?.next?.lessonId === lessonId ? { ...progress, next: { ...progress.next, stepIndex } } : progress, { updatedAt: queryClient.getQueryState(['progress'])?.dataUpdatedAt });
+  patchProgress((progress) => (progress.next?.lessonId === lessonId ? { ...progress, next: { ...progress.next, stepIndex } } : progress));
   void api.saveStep(lessonId, stepIndex);
 }
 export const useCompleteLesson = () => {

@@ -35,7 +35,7 @@ Cấp học suy ra từ khối lớp trong tài khoản do trường cấp. Họ
 | Màn học tối giản, nền tối hoặc trắng nhẹ | Luật 9 trong `AGENTS.md` |
 | Xưng hô theo cấp | Tiểu học và THCS gọi học sinh là "em". THPT gọi là "bạn", học sinh tự xưng "mình". Không ghi gạch chéo. Bộ kiểm tra nội dung bắt lỗi này |
 | Âm thanh phản hồi trong bài (2026-12-28) | Chọn đáp án: tiếng tạch khẽ. Đúng: hai nốt chuông. Sai: tiếng bụp mềm và trầm. Bấm Tiếp tục: tiếng búng tay nhẹ và trầm. Bản thân nút Em chưa biết và Kiểm tra không có tiếng Tắt được trong Tài khoản |
-| Có XP và bảng xếp hạng (2026-12-28), **chưa dựng** | Công thức ở `docs/06`. Xếp hạng trong lớp, theo XP của tuần, đầu tuần tính lại từ 0, tên bạn khác chỉ hiện dạng "Hà My". Lớp 5 cũng thấy, vì XP không phải điểm học tập |
+| Có XP và bảng xếp hạng (2026-12-28), **mới tính và lưu XP, chưa có giao diện** | Công thức ở `docs/06`. Xếp hạng trong lớp, theo XP của tuần, đầu tuần tính lại từ 0, tên bạn khác chỉ hiện dạng "Hà My". Lớp 5 cũng thấy, vì XP không phải điểm học tập |
 | Học được ngay từ Trang chủ, mỗi bài có mô tả và hình động (2026-12-28) | `purpose`, `outcome`, `demo` trong `course.<cấp>.json`, khuôn ở `docs/04` |
 | Hỏi lại trước khi thoát bài (2026-12-28) | Nút X, nút Quay lại, tải lại và đóng trang |
 | Câu hỏi hiện trọn rồi mới tải phần 3D (2026-12-28) | Áp dụng cho bài 3D và cho việc tải trước robot ở bài lý thuyết |

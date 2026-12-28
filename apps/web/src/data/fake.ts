@@ -1,5 +1,6 @@
 /** API giả của giai đoạn 1: ba học sinh mẫu, tiến độ lưu trong trình duyệt để tải lại trang không mất. */
 import type { Course, Level, Me, Progress, Settings, StepAttempt, SubmissionPayload, TheoryLesson } from 'contracts';
+import { starXp, stepXps } from 'scoring';
 import { ApiFailure, type Api } from './api.ts';
 import { isLab, lessonsOf } from './course.ts';
 import { dayOf, shiftDay, streakOf } from './streak.ts';
@@ -13,17 +14,30 @@ export const DEMO_SCHOOL = 'THU';
 const KEY = 'mybirobot.ban-duyet';
 const DELAY_MS = 120;
 
-interface Learned { /** Bài đã xong và số sao, null nếu bài không có sao. */ done: Record<string, number | null>; steps: Record<string, number>; /** Những ngày đã học. */ days: string[] }
+interface Learned {
+  /** Bài đã xong và số sao, null nếu bài không có sao. */
+  done: Record<string, number | null>;
+  steps: Record<string, number>;
+  /** Những ngày đã học. */
+  days: string[];
+  /** Mọi lượt trả lời theo từng bài, cũ trước mới sau. XP tính lại từ đây. */
+  attempts: Record<string, Pick<StepAttempt, 'stepId' | 'correct' | 'usedHint'>[]>;
+  /** XP kiếm được theo ngày, vì bảng xếp hạng tính theo tuần. */
+  xp: Record<string, number>;
+}
 interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned> }
 interface Content { version: string; course(level: Level): Promise<Course>; lesson(id: string): Promise<TheoryLesson> }
 
+const sum = (amounts: Record<string, number>): number => Object.values(amounts).reduce((total, amount) => total + amount, 0);
+
 /** Máy chủ thật sẽ tính như vậy: bài chưa xong đầu tiên là bài đang học, các bài sau khóa. */
-export function progressOf(course: Course, { done, steps, days, stepCount }: Learned & { stepCount(id: string): number }, contentVersion: string, today: string): Progress {
+export function progressOf(course: Course, { done, steps, days, xp, stepCount }: Omit<Learned, 'attempts'> & { stepCount(id: string): number }, contentVersion: string, today: string): Progress {
   const lessons = lessonsOf(course), next = lessons.find((lesson) => !(lesson.id in done));
   return {
     level: course.level, contentVersion,
     next: next ? { lessonId: next.id, stepIndex: steps[next.id] ?? 0, steps: stepCount(next.id) } : null,
     streak: streakOf(days, today),
+    xp: sum(xp),
     lessons: Object.fromEntries(lessons.map((lesson) => [lesson.id, { status: lesson.id in done ? 'done' : lesson === next ? 'current' : 'locked', stars: done[lesson.id] ?? null }])),
     chapters: Object.fromEntries(course.chapters.map((chapter) => {
       const labs = chapter.lessons.filter(isLab);
@@ -50,11 +64,12 @@ export function createFakeApi(content: Content): Api {
   });
   const learnedOf = async (user: (typeof DEMO_USERS)[number]): Promise<{ course: Course; learned: Learned }> => {
     const course = await content.course(user.level), saved = read().learned[user.username];
-    if (saved) return { course, learned: { ...saved, days: saved.days ?? [] } };
+    // Tiến độ lưu từ bản web cũ chưa có đủ các phần.
+    if (saved) return { course, learned: { ...saved, days: saved.days ?? [], attempts: saved.attempts ?? {}, xp: saved.xp ?? {} } };
     // Học sinh mẫu đã học hai ngày trước, nên trả lời đúng một câu là thấy chuỗi lên 3.
     const today = dayOf(new Date()), days = [shiftDay(today, -2), shiftDay(today, -1)];
     const lessons = lessonsOf(course), before = lessons.slice(0, Math.max(0, lessons.findIndex((l) => l.id === user.next)));
-    return { course, learned: { done: Object.fromEntries(before.map((l) => [l.id, isLab(l) ? 2 : null])), steps: { [user.next]: user.step }, days } };
+    return { course, learned: { done: Object.fromEntries(before.map((l) => [l.id, isLab(l) ? 2 : null])), steps: { [user.next]: user.step }, days, attempts: {}, xp: {} } };
   };
   const update = async (change: (learned: Learned) => void): Promise<void> => {
     const user = student(), { learned } = await learnedOf(user);
@@ -62,6 +77,7 @@ export function createFakeApi(content: Content): Api {
     write((saved) => { saved.learned[user.username] = learned; });
   };
   const studyToday = (learned: Learned): void => { const today = dayOf(new Date()); if (!learned.days.includes(today)) learned.days.push(today); };
+  const earn = (learned: Learned, amount: number): void => { const today = dayOf(new Date()); if (amount > 0) learned.xp[today] = (learned.xp[today] ?? 0) + amount; };
   const progress = async (): Promise<Progress> => {
     const { course, learned } = await learnedOf(student());
     const next = lessonsOf(course).find((lesson) => !(lesson.id in learned.done));
@@ -87,15 +103,31 @@ export function createFakeApi(content: Content): Api {
     async changePassword({ next }) { student(); await reply(null); if (next.length < 8) throw new ApiFailure('INVALID', 'Mật khẩu mới cần ít nhất 8 ký tự.'); },
     progress,
     async saveStep(lessonId, stepIndex) { await update((learned) => { if (!(lessonId in learned.done)) learned.steps[lessonId] = stepIndex; }); return reply(undefined); },
-    async sendAttempts(_lessonId: string, attempts: StepAttempt[]) {
-      if (attempts.some((attempt) => attempt.correct)) await update(studyToday);
-      return reply(undefined);
+    async sendAttempts(lessonId: string, attempts: StepAttempt[]) {
+      const { steps } = await content.lesson(lessonId);
+      let gained = 0, xp = 0;
+      await update((learned) => {
+        const before = learned.attempts[lessonId] ?? [], after = [...before, ...attempts.map(({ stepId, correct, usedHint }) => ({ stepId, correct, usedHint }))];
+        learned.attempts[lessonId] = after;
+        gained = sum(stepXps(steps, after)) - sum(stepXps(steps, before));
+        earn(learned, gained);
+        xp = sum(learned.xp);
+        if (attempts.some((attempt) => attempt.correct)) studyToday(learned);
+      });
+      return reply({ gained, xp });
     },
     async completeLesson(lessonId) { await update((learned) => { learned.done[lessonId] ??= null; }); return reply(await progress()); },
     // API giả không chấm lại, nên sao mãi là sao tạm. Bài xong khi có ít nhất một sao, giữ lần cao nhất.
     async submitLab(lessonId: string, _payload: SubmissionPayload, clientStars: number) {
-      await update((learned) => { studyToday(learned); if (clientStars > 0) learned.done[lessonId] = Math.max(learned.done[lessonId] ?? 0, clientStars); });
-      return reply({ id: crypto.randomUUID(), lessonId, status: 'provisional' as const, stars: clientStars, message: '', createdAt: new Date().toISOString() });
+      let gained = 0;
+      await update((learned) => {
+        const best = learned.done[lessonId] ?? 0;
+        studyToday(learned);
+        gained = starXp(best, clientStars);
+        earn(learned, gained);
+        if (clientStars > 0) learned.done[lessonId] = Math.max(best, clientStars);
+      });
+      return reply({ id: crypto.randomUUID(), lessonId, status: 'provisional' as const, stars: clientStars, gained, message: '', createdAt: new Date().toISOString() });
     },
   };
 }

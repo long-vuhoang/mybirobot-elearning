@@ -21,11 +21,11 @@ test('tên gọi ở lời chào', () => assert.deepEqual(['Nguyễn Hà My', 'T
 
 test('tiến độ: bài chưa xong đầu tiên là bài đang học, sau đó khóa', () => {
   const course = load('thcs'), ids = lessonsOf(course).map((l) => l.id);
-  const progress = progressOf(course, { done: { [ids[0]!]: null, [ids[1]!]: null }, steps: { [ids[2]!]: 0 }, days: [], stepCount: () => 5 }, 'v1', '2026-12-28');
+  const progress = progressOf(course, { done: { [ids[0]!]: null, [ids[1]!]: null }, steps: { [ids[2]!]: 0 }, days: [], xp: {}, stepCount: () => 5 }, 'v1', '2026-12-28');
   assert.equal(progress.next?.lessonId, ids[2]);
   assert.deepEqual(ids.slice(0, 4).map((id) => progress.lessons[id]?.status), ['done', 'done', 'current', 'locked']);
 });
 test('tiến độ: học hết thì không còn bài kế tiếp', () => {
   const course = load('lop5');
-  assert.equal(progressOf(course, { done: Object.fromEntries(lessonsOf(course).map((l) => [l.id, null])), steps: {}, days: [], stepCount: () => 1 }, 'v1', '2026-12-28').next, null);
+  assert.equal(progressOf(course, { done: Object.fromEntries(lessonsOf(course).map((l) => [l.id, null])), steps: {}, days: [], xp: {}, stepCount: () => 1 }, 'v1', '2026-12-28').next, null);
 });

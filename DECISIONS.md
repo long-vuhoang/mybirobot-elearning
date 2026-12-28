@@ -273,3 +273,15 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Tải trước robot | Bắt đầu khi màn tải đã đi hẳn và máy rảnh | Trước đó bắt đầu ngay lúc bấm vào bài, tranh máy với màn câu hỏi |
 | Bài 3D | Đề bài và khung soạn chương trình hiện trọn, máy rảnh, rồi mới dựng khung 3D và nạp robot | CPU chậm 4 lần: lúc thanh tải chạy, khựng lâu nhất giảm từ 0,27 xuống 0,07 tới 0,13 giây. Đổi lại, robot sẵn sàng sau khi màn mở khoảng 1 giây thay vì có sẵn |
 | Phòng 2D | Không đổi | Đo trên CPU chậm 4 lần: không tải gì nặng, không khựng |
+
+## T3: tính XP
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Một nửa của số lẻ | Làm tròn lên: 5 còn 3, 15 còn 8 | XP nhảy từng 1 ở T4 nên phải là số nguyên. Làm tròn lên thì có lợi cho học sinh |
+| Câu đoán trả lời sai | Được một nửa, tức 3 XP | Câu đoán sai vẫn đi tiếp, và bảng ở `docs/06` ghi "đã trả lời sai thì một nửa" |
+| Ôn chương | Chưa có XP | Bảng ở `docs/06` không nói tới |
+| Ranh giới giữa hai lần làm | Trả lời đúng, hoặc đã sang câu khác | Chỉ cần nhật ký trả lời là tính được. Thoát ra vào lại không xóa được lần sai |
+| Chỗ lưu | Sổ `xp_awards`, mỗi lần cộng một dòng có giờ | Xếp hạng theo tuần cần biết kiếm lúc nào. Đổi công thức thì XP cũ còn nguyên. Khóa chính chặn cộng trùng |
+| Số hiện trên web | Lấy từ câu trả lời của máy chủ, trình duyệt không tự tính | Chỉ một nơi tính. Riêng XP từ sao tạm là số tạm |
+| Học sinh mẫu | Bắt đầu từ 0 XP | Các bài đã xong của học sinh mẫu không có nhật ký trả lời |

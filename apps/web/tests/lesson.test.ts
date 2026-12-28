@@ -92,6 +92,8 @@ test('sai thì được thử lại, thoát ra vào lại đúng bước đang d
   await page.getByText('đang ở bước 4 trên 5').waitFor();
   await page.reload();
   await page.getByText('đang ở bước 4 trên 5').waitFor();
+  // Câu kéo 15 XP, đã sai một lần nên còn một nửa.
+  assert.deepEqual(await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('mybirobot.ban-duyet')!).learned['hamy.8a'].xp)), [8]);
   await page.context().close();
 });
 
