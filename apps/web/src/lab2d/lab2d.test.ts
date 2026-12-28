@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { Lab2dLesson } from 'contracts';
-import { grade } from 'grading/lab2d';
+import { grade, type Lab2dPayload, training } from 'grading/lab2d';
 import { VOICES } from '../lang/index.ts';
 import { remarkOn, resultOf } from './remark.ts';
 import { startPayload } from './draft.ts';
+import { readReport } from './report.ts';
 
 const lessonOf = (id: string): Lab2dLesson => JSON.parse(readFileSync(new URL(`../../../../content/labs/${id}.json`, import.meta.url), 'utf8')) as Lab2dLesson;
 const KID = lessonOf('lop5.c5.b3'), THCS = lessonOf('thcs.c5.b2'), THPT = lessonOf('thpt.c4.b3'), CART = lessonOf('thpt.c4.b4');
@@ -55,4 +56,35 @@ test('nhận xét của xe đẩy', () => {
   assert.match(said([300, 300, 300]), /trung bình 300 trên 500 bước \| .*từ 475 bước/);
   assert.match(said([500, 500, 430]), /Seed kém nhất mới được 430 bước/);
   assert.match(said([500, 496.4, 500]), /Cả ba seed đều giữ được gậy từ 496 bước/);
+});
+
+// ───────────── Tin từ Worker, nơi code học sinh cũng gửi tin được ─────────────
+const play = { env: 'pendulum', path: [[3, 0, 2]] }, round = { share: 0.1, games: 5, score: 0, loss: 0.2, play };
+const result = { env: 'pendulum', wins: 10, meanTorque: 0.5, meanSpeed: 1, highest: 1, trials: Array.from({ length: 10 }, () => ({ stood: true, path: [[0, 0, 0]] })) };
+const cartResult = { env: 'cartpole', steps: 1, trials: Array.from({ length: 10 }, () => [[0, 0, 10]]) };
+test('tin đúng khuôn thì được dùng nguyên vẹn', () => {
+  for (const good of [{ kind: 'ready' }, { kind: 'alive' }, { kind: 'round', round }, { kind: 'round', round: { ...round, loss: Infinity } }, { kind: 'done', result }, { kind: 'failed', problem: { reason: 'not-number' } }, { kind: 'failed', problem: { reason: 'threw', detail: 'x' } }]) assert.equal(readReport(good, 'pendulum'), good);
+  assert.ok(readReport({ kind: 'done', result: cartResult }, 'cartpole'));
+});
+test('tin hỏng, thiếu phần, hoặc của môi trường khác thì bị bỏ', () => {
+  const broken: unknown[] = [
+    null, undefined, 'done', 5, [], {}, { kind: 'verified' },
+    ...[null, {}, { ...round, share: NaN }, { ...round, score: '5' }, { ...round, loss: null }, { ...round, play: null }, { ...round, play: { env: 'pendulum', path: [] } }, { ...round, play: { env: 'pendulum', path: [[1, 2]] } }, { ...round, play: { env: 'cartpole', path: [[0, 0, 10]] } }].map((bad) => ({ kind: 'round', round: bad })),
+    ...[null, {}, cartResult, { ...result, wins: undefined }, { ...result, meanTorque: NaN }, { ...result, trials: [] }, { ...result, trials: [...result.trials.slice(1), null] }, { ...result, trials: [...result.trials.slice(1), { stood: true, path: [] }] }].map((bad) => ({ kind: 'done', result: bad })),
+    ...[undefined, null, {}, { reason: 'stuck' }, { reason: 'constructor' }, { reason: 'threw' }, { reason: 'name', detail: 5 }].map((problem) => ({ kind: 'failed', problem })),
+  ];
+  for (const bad of broken) assert.equal(readReport(bad, 'pendulum'), null, JSON.stringify(bad));
+});
+test('tin thật của cả hai môi trường không bao giờ bị bỏ nhầm, kể cả khi phần thưởng lớn hết cỡ', () => {
+  const payloads: [Lab2dLesson, Lab2dPayload][] = [[KID, startPayload(KID)], [CART, startPayload(CART)], [THPT, { ...startPayload(THPT), mode: 'code', code: 'function reward() { return Number.MAX_VALUE; }' } as Lab2dPayload]];
+  for (const [{ env, seeds }, payload] of payloads) {
+    const run = training(env, payload, seeds[0]!);
+    let rounds = 0;
+    for (let step = run.next(); ; step = run.next()) {
+      // Qua postMessage thì tin bị chép lại, nên thử trên bản chép.
+      if (step.done) { assert.ok(readReport(structuredClone({ kind: 'done', result: step.value }), env), env); break; }
+      if (step.value) { rounds++; assert.ok(readReport(structuredClone({ kind: 'round', round: step.value }), env), `${env}, đợt ${rounds}`); }
+    }
+    assert.ok(rounds > 0, 'phải có đợt học thì mới thử được gì');
+  }
 });

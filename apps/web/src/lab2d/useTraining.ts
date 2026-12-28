@@ -2,7 +2,8 @@ import { ROUNDS } from 'lab2d';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Env, Lab2dPayload, Outcome, Play, SeedResult, Shown } from 'grading/lab2d';
 import type { Problem } from './draft.ts';
-import type { Order, Report } from './student-training.worker.ts';
+import { readReport } from './report.ts';
+import type { Order } from './student-training.worker.ts';
 
 /** Worker im lặng quá lâu là hàm của học sinh không dừng. */
 const SILENCE_MS = 2000;
@@ -58,10 +59,12 @@ export function useTraining(env: Env, seeds: readonly number[], onDone: (outcome
       let silence: ReturnType<typeof setTimeout> | undefined, started = false;
       const stopWorker = (): void => { clearTimeout(silence); worker.terminate(); };
       endings.push(stopWorker);
-      worker.addEventListener('message', ({ data }: MessageEvent<Report>) => {
+      worker.addEventListener('message', ({ data: raw }: MessageEvent<unknown>) => {
+        const data = readReport(raw, env);
         // Chỉ đếm giờ khi code học sinh đã bắt đầu chạy, để mạng chậm không bị báo nhầm là lặp vô tận.
         clearTimeout(silence);
         silence = setTimeout(() => fail({ reason: 'stuck' }), SILENCE_MS);
+        if (!data) { fail({ reason: 'strange' }); return; }
         if (data.kind === 'ready') { started = true; worker.postMessage({ env, payload, seed } satisfies Order); }
         else if (data.kind === 'round') { arrived[k]!.push(data.round); if (quick && k === 0) { shown = arrived[0]!.length; setTraining({ status: 'busy', progress: progress() }); } }
         else if (data.kind === 'failed') fail(data.problem);

@@ -1,6 +1,6 @@
 # Đang ở đâu
 
-Cập nhật: 2026-12-28, cuối phiên. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
+Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
 **Phiên làm việc đang tạm dừng.** Không còn nhánh nào chờ gộp, mọi thứ nằm ở `dev`.
 
@@ -117,7 +117,6 @@ Mỗi lỗi có kiểm thử tái hiện, đánh dấu `todo` nên chưa làm h�
 
 | Mức | Lỗi | Sửa ở |
 |---|---|---|
-| Chặn | Phòng 2D: code học sinh gọi `postMessage` với kết quả hoặc đợt học rỗng thì cả màn học trắng | `web/lab2d`, `useTraining.ts` |
 | Chặn M4 | Lời giải đúng nhưng có một promise hỏng bị bỏ quên: trình duyệt cho 3 sao, máy chấm đánh trượt | `grader`, `program-host.ts` |
 | Chặn M4 | Code học sinh đọc được biến môi trường và gửi được tín hiệu tới máy chấm (đã biết, xem mục 3) | `grader` |
 | Cần sửa, trước M3 | Đăng xuất ở tab khác hoặc không lưu được tiến độ: bấm Hoàn thành bài không có gì xảy ra, cũng không báo | `web/screens/lesson`, `theory.tsx` |
@@ -192,4 +191,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 141, `npm run test:build` đạt 211 và 7 `todo`, `npm run test:grader` đạt 43 và 4 `todo`, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 144, `npm run test:build` đạt 212 và 4 `todo`, `npm run test:grader` đạt 43 và 4 `todo`, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

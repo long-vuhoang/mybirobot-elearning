@@ -9,6 +9,7 @@ const PROBLEM: { [R in Problem['reason']]: (detail: string) => string } = {
   threw: (detail) => `Lỗi trong code: ${detail}`,
   'not-number': () => 'Hàm phải trả về một con số ở mọi trạng thái.',
   stuck: () => 'Hàm phần thưởng chạy mãi không dừng.',
+  strange: () => 'Code gửi ra dữ liệu lạ, không phải kết quả huấn luyện. Bỏ lệnh postMessage đi rồi thử lại.',
   unloaded: () => 'Không mở được phần huấn luyện. Kiểm tra mạng rồi thử lại.',
 };
 

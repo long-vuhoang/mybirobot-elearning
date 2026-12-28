@@ -4,8 +4,8 @@ import { isNetworkFor } from 'contracts/network';
 import type { CodeProblem, Lab2dPayload } from 'grading/lab2d';
 import { CARDS } from 'lab2d';
 
-/** stuck và unloaded do trang tự phát hiện, các lý do khác do Worker báo. */
-export type Problem = CodeProblem | { reason: 'stuck' | 'unloaded' };
+/** stuck, strange và unloaded do trang tự phát hiện, các lý do khác do Worker báo. */
+export type Problem = CodeProblem | { reason: 'stuck' | 'strange' | 'unloaded' };
 
 const within = (value: unknown, min: number, max: number): value is number => typeof value === 'number' && value >= min && value <= max;
 /** Bản nháp nằm trong trình duyệt nên có thể hỏng hoặc của bản web cũ. Không dùng được thì lấy trạng thái đầu của bài. */

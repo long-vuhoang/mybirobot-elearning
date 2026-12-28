@@ -144,7 +144,7 @@ describe('bấm dồn và nhiều tab', { concurrency: 5 }, () => {
   });
 });
 
-const REWARD = 'Hàm phần thưởng', openReward = (loose = false): Promise<Page> => (loose ? openLoose : open)('/hoc/thpt.c4.b3', 'quanghuy.11b', 'dark', { reducedMotion: 'reduce' }, before('thpt.c4.b3', 0));
+const REWARD = 'Hàm phần thưởng', openReward = (): Promise<Page> => open('/hoc/thpt.c4.b3', 'quanghuy.11b', 'dark', { reducedMotion: 'reduce' }, before('thpt.c4.b3', 0));
 test('phòng 2D: hàm phần thưởng viết lạ thì nói đúng lý do, không cho nộp', async () => {
   const page = await openReward();
   for (const [code, says] of [
@@ -165,6 +165,22 @@ test('phòng 2D: hàm phần thưởng viết lạ thì nói đúng lý do, khô
     await page.getByRole('textbox', { name: REWARD }).fill('// đang sửa');
     await page.locator('.lab-foot').getByText(says).waitFor({ state: 'detached' });
   }
+  await page.context().close();
+});
+
+test('phòng 2D: code học sinh gửi tin hỏng bằng postMessage thì báo lý do, màn học vẫn còn và học lại được', async () => {
+  const page = await openReward(), code = page.getByRole('textbox', { name: REWARD }), sample = await code.inputValue();
+  for (const message of ['null', '{ kind: "done", result: null }', '{ kind: "round", round: null }', '{ kind: "round", round: {} }', '{ kind: "failed" }']) {
+    await code.fill(`postMessage(${message});\nfunction reward() { return 1; }`);
+    await button(page, 'Huấn luyện').click();
+    await page.locator('.lab-foot').getByText('Code gửi ra dữ liệu lạ').waitFor();
+    assert.equal(await button(page, 'Nộp bài').count(), 0, message);
+    await code.fill('// đang sửa');
+    await page.locator('.lab-foot').getByText('Code gửi ra dữ liệu lạ').waitFor({ state: 'detached' });
+  }
+  await code.fill(sample);
+  await button(page, 'Huấn luyện').click();
+  await button(page, 'Nộp bài').waitFor({ timeout: 30_000 });
   await page.context().close();
 });
 
@@ -197,15 +213,6 @@ describe('phòng 3D', { concurrency: 2 }, () => {
 /** Lỗi đã tìm thấy mà chưa sửa. todo: vẫn chạy và hiện trong báo cáo, nhưng chưa làm hỏng CI. Sửa xong thì bỏ todo. */
 describe('lỗi chưa sửa', { concurrency: 4 }, () => {
   test('hai cú bấm Nộp bài dồn sát nhau: màn kết thúc vẫn báo đủ XP', { todo: 'web/screens/lesson: useLabWiring.tsx nộp hai lần, lần sau báo 0 XP đè lên lần đầu. Dễ gặp khi máy yếu bị khựng' }, () => submitTwice(0));
-  for (const [name, message] of [['kết quả rỗng', '{ kind: "done", result: null }'], ['đợt học rỗng', '{ kind: "round", round: null }'], ['đợt học thiếu số đo', '{ kind: "round", round: {} }']] as const) test(`phòng 2D: code học sinh gửi ${name} thì màn học vẫn còn`, { todo: 'web/lab2d: useTraining.ts tin mọi tin nhắn từ Worker, nên cả trang trắng' }, async () => {
-    const page = await openReward(true);
-    await entered(page);
-    await page.getByRole('textbox', { name: REWARD }).fill(`postMessage(${message});\nfunction reward() { return 1; }`);
-    await button(page, 'Huấn luyện').click();
-    // Màn nào còn sống cũng quay về lúc bấm được Huấn luyện, dù báo lỗi hay học xong.
-    try { await page.getByRole('button', { name: /^Huấn luyện( lại)?$/ }).waitFor({ timeout: 6000 }); } finally { await page.context().close(); }
-  });
-
   /** Học tới câu cuối, làm hỏng một thứ, rồi hoàn thành bài. */
   const finishAfter = async (harm: (page: Page) => Promise<void>): Promise<Page> => {
     const page = await openLoose(`/hoc/${LESSON}`, 'hamy.8a', 'dark', {}, before(LESSON, LAST));
