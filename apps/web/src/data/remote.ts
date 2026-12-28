@@ -1,0 +1,136 @@
+/** API gọi máy chủ thật, theo docs/03. Việc học đi qua hàng chờ ở outbox.ts nên mất mạng vẫn học tiếp được. */
+import type { ApiError, LessonFinish, Me, Progress, StepAttempt, Submission, TheoryLesson, XpGain } from 'contracts';
+import { attemptXps, stepXps } from 'scoring';
+import { ApiFailure, type Api, Unreachable } from './api.ts';
+import { createOutbox, type Item, type Lock, type Shelf } from './outbox.ts';
+
+/** Quá chừng này thì coi như mất mạng. */
+const WAIT_MS = 15_000;
+/** Còn việc trong hàng mà chưa có mạng thì thử lại sau 5 giây, rồi thưa dần tới một phút. */
+const RETRY_MS = 5000, RETRY_MOST_MS = 60_000;
+/** Học sinh bấm Đăng xuất lúc mất mạng. Phiên nằm trong cookie trang không đụng tới được, nên nhớ lại để đăng xuất nốt khi có mạng. */
+const LEFT = 'mybirobot.cho-dang-xuat';
+
+type Attempts = StepAttempt[];
+export interface RemoteOptions {
+  /** Id của học sinh đang hiện trên trang, undefined khi chưa đăng nhập. */
+  viewer(): string | undefined;
+  lesson(id: string): Promise<TheoryLesson>;
+  /** Tiến độ đang có trên trang, để ước lượng XP lúc mất mạng. */
+  known(): Progress | undefined;
+  shelf: Shelf; lock: Lock;
+  onWaiting(user: string, waiting: boolean): void;
+  onCaughtUp(user: string): void;
+  fetch?: typeof fetch;
+}
+export interface Remote extends Api {
+  /** Gửi nốt những gì học sinh này còn trong hàng chờ, và tự thử lại tới khi hết. */
+  wake(user: string): void;
+}
+
+const keyOf = (...parts: string[]): string => parts.join('_').replace(/[^\w-]/g, '-').slice(0, 100);
+
+export function createRemoteApi({ viewer, lesson, known, shelf, lock, onWaiting, onCaughtUp, fetch: load = fetch }: RemoteOptions): Remote {
+  async function request<T>(method: string, path: string, { body, user = viewer() ?? null, key }: { body?: object; /** null là không kèm: chính là câu hỏi ai đang đăng nhập. */ user?: string | null; key?: string } = {}): Promise<T> {
+    let response: Response, data: unknown;
+    try {
+      response = await load(`/api/v1${path}`, {
+        method, signal: AbortSignal.timeout(WAIT_MS), cache: 'no-store',
+        headers: { ...(body && { 'content-type': 'application/json' }), ...(user !== null && { 'x-user-id': user }), ...(key !== undefined && { 'idempotency-key': key }) },
+        ...(body && { body: JSON.stringify(body) }),
+      });
+      if (response.status === 204) return undefined as T;
+      // Trang đăng nhập wifi của trường trả HTML với mã 200.
+      if (!response.headers.get('content-type')?.includes('json')) throw new Unreachable();
+      data = await response.json();
+    } catch { throw new Unreachable(); }
+    if (response.ok) return data as T;
+    const error = (data as Partial<ApiError> | null)?.error;
+    if (response.status >= 500 || !error) throw new Unreachable();
+    throw new ApiFailure(error.code, error.message);
+  }
+
+  const at = (lessonId: string): string => `/me/lessons/${encodeURIComponent(lessonId)}`;
+  const send = ({ user, job }: Item): Promise<unknown> => {
+    if (job.kind === 'attempt') return request('POST', `${at(job.lessonId)}/attempts`, { user, body: { attempts: [job.attempt] }, key: keyOf(job.lessonId, job.attempt.stepId, job.attempt.at) });
+    if (job.kind === 'step') return request('PUT', `${at(job.lessonId)}/step`, { user, body: { stepIndex: job.stepIndex } });
+    return request('POST', `${at(job.lessonId)}/complete`, { user });
+  };
+
+  let timer: ReturnType<typeof setTimeout> | undefined, pause = RETRY_MS;
+  const outbox = createOutbox({
+    shelf, lock, send, onCaughtUp,
+    onWaiting(user, waiting) {
+      clearTimeout(timer);
+      if (waiting) { timer = setTimeout(() => wake(user), pause); pause = Math.min(pause * 2, RETRY_MOST_MS); } else pause = RETRY_MS;
+      onWaiting(user, waiting);
+    },
+  });
+  const wake = (user: string): void => { if (viewer() === undefined || viewer() === user) void outbox.flush(user); };
+
+  const mustView = (): string => { const user = viewer(); if (user === undefined) throw new ApiFailure('UNAUTHENTICATED', 'Cần đăng nhập lại.'); return user; };
+
+  /** Các lượt trả lời từ lúc mở trang, theo từng bài. */
+  const session = new Map<string, Attempts>();
+  /** Mất mạng thì tự tính XP để số trên màn vẫn nhảy. Chỉ là số tạm: có mạng lại thì lấy số của máy chủ. */
+  async function estimate(lessonId: string, before: Attempts, sent: Attempts): Promise<XpGain> {
+    const { steps } = await lesson(lessonId), all = [...before, ...sent], total = (attempts: Attempts): number => Object.values(stepXps(steps, attempts)).reduce((sum, xp) => sum + xp, 0), progress = known();
+    const gained = progress?.lessons[lessonId]?.status === 'done' ? 0 : total(all) - total(before);
+    return { worth: attemptXps(steps, all).slice(before.length).reduce((sum, xp) => sum + xp, 0), gained, xp: (progress?.xp ?? 0) + gained };
+  }
+
+  /** Khóa của bài nộp chưa nhận được câu trả lời: bấm Nộp bài lần nữa với đúng bài đó thì vẫn là một lần nộp. */
+  const pendingSubmissions = new Map<string, string>();
+
+  return {
+    wake,
+    async login(input) {
+      const me = await request<Me>('POST', '/auth/login', { body: input, user: null });
+      try { localStorage.removeItem(LEFT); } catch { /* Chặn bộ nhớ trang thì cũng chưa từng nhớ gì. */ }
+      return me;
+    },
+    async logout() {
+      try { await request('POST', '/auth/logout'); } catch (error) {
+        if (!(error instanceof Unreachable)) throw error;
+        localStorage.setItem(LEFT, '1');
+      }
+    },
+    async me() {
+      let left = false;
+      try { left = localStorage.getItem(LEFT) !== null; } catch { /* Như trên. */ }
+      if (left) { await request('POST', '/auth/logout'); localStorage.removeItem(LEFT); return null; }
+      try { return await request<Me>('GET', '/me', { user: null }); } catch (error) { if ((error as ApiFailure).code === 'UNAUTHENTICATED') return null; throw error; }
+    },
+    saveSettings: (settings) => request('PATCH', '/me/settings', { body: settings }),
+    changePassword: (input) => request('POST', '/me/password', { body: input }),
+    progress: () => request('GET', '/me/progress'),
+    rank: () => request('GET', '/me/rank'),
+    async saveStep(lessonId, stepIndex) { const user = mustView(); await outbox.post(user, `${user}|cau|${lessonId}`, { kind: 'step', lessonId, stepIndex }); },
+    async sendAttempts(lessonId, attempts) {
+      const user = mustView(), before = session.get(lessonId) ?? [];
+      const gains: XpGain[] = [];
+      for (const [i, attempt] of attempts.entries()) {
+        const earlier = [...before.filter(({ stepId, at: when }) => !attempts.some((one) => one.stepId === stepId && one.at === when)), ...attempts.slice(0, i)];
+        try { gains.push(await outbox.post(user, `${user}|tra-loi|${lessonId}|${attempt.stepId}|${attempt.at}`, { kind: 'attempt', lessonId, attempt }) as XpGain); } catch (error) {
+          // Đã nằm trong hàng chờ, sẽ tự gửi. Học sinh học tiếp như thường.
+          if (!(error instanceof Unreachable)) throw error;
+          gains.push(await estimate(lessonId, earlier, [attempt]));
+        }
+        session.set(lessonId, [...earlier, attempt]);
+      }
+      return { worth: gains.reduce((sum, { worth }) => sum + worth, 0), gained: gains.reduce((sum, { gained }) => sum + gained, 0), xp: Math.max(...gains.map(({ xp }) => xp)) };
+    },
+    async completeLesson(lessonId) {
+      const user = mustView(), finish = await outbox.post(user, `${user}|xong|${lessonId}`, { kind: 'complete', lessonId }) as LessonFinish;
+      session.delete(lessonId);
+      return finish;
+    },
+    async submitLab(lessonId, payload, stars) {
+      const user = mustView(), same = JSON.stringify([user, lessonId, payload, stars]), key = pendingSubmissions.get(same) ?? crypto.randomUUID();
+      pendingSubmissions.set(same, key);
+      const submission = await request<Submission>('POST', `${at(lessonId)}/submissions`, { user, body: { payload, stars }, key });
+      pendingSubmissions.delete(same);
+      return submission;
+    },
+  };
+}

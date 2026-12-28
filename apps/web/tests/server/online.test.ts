@@ -1,0 +1,205 @@
+/** Web với máy chủ thật. Cần Docker (hoặc TEST_DATABASE_URL) và `npm run build:server`.
+ *  Đừng chạy cùng lúc với thứ khác có mở container, xem STATUS.md. */
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+import type { Page } from 'playwright-core';
+import { findLeaks } from '../../../../tools/find-leaks.ts';
+import { arrived, button, leave, type Student } from '../helpers.ts';
+import { lessonOf, openLesson, openServerStage, type ServerStage, signIn } from './stage.ts';
+
+const LESSON = 'thcs.c2.b2', { steps } = lessonOf(LESSON), LAST = steps.length - 1, MY = 'hamy.8a', AN = 'minhan.5a';
+let all: ServerStage, origin: string;
+before(async () => { all = await openServerStage(); origin = all.stage.origin; await all.stand(MY, LESSON); });
+after(() => all?.close());
+
+async function answer(page: Page, index: number, onward?: 'Tiếp tục' | 'Hoàn thành bài', lesson = steps): Promise<void> {
+  const step = lesson[index]!;
+  await page.getByRole('heading', { level: 1, name: step.title }).waitFor();
+  await arrived(page);
+  if ('min' in step.answer) await page.getByRole('slider').fill(String(step.answer.min)); else await button(page, step.options![step.answer.choice]!).click();
+  await button(page, 'Kiểm tra').click();
+  if (onward) await button(page, onward).click();
+}
+const signedIn = async (student: Student, path = '/'): Promise<Page> => { const page = await (await all.computer()).newPage(); await signIn(page, origin, student); await page.getByRole('heading', { name: /^Chào / }).waitFor(); if (path !== '/') await page.goto(origin + path); return page; };
+/** Chờ máy chủ có đúng số XP này. */
+const xpBecomes = async (student: Student, xp: number): Promise<void> => { for (const began = Date.now(); (await all.progress(student)).xp !== xp;) { if (Date.now() - began > 8000) assert.fail(`chờ ${xp} XP, máy chủ có ${(await all.progress(student)).xp}`); await new Promise((resolve) => setTimeout(resolve, 100)); } };
+const chip = (page: Page) => page.locator('.waiting-chip');
+
+// Các kiểm thử nối tiếp nhau trên cùng một học sinh, như một buổi học.
+test('đăng nhập sai thì báo đúng câu của máy chủ; đúng thì vào, sang máy khác vẫn thấy tiến độ đó', async () => {
+  const page = await (await all.computer()).newPage();
+  await signIn(page, origin, MY, 'sai');
+  await page.getByRole('alert').getByText('Mã trường, tên đăng nhập hoặc mật khẩu chưa đúng.').waitFor();
+  await signIn(page, origin, MY);
+  await page.getByRole('heading', { name: 'Chào Hà My' }).waitFor();
+  await openLesson(page, origin, LESSON);
+  await answer(page, 0, 'Tiếp tục');
+  await answer(page, 1, 'Tiếp tục');
+  await leave(page);
+  await page.waitForURL('**/lo-trinh');
+  const other = await signedIn(MY, '/lo-trinh');
+  await other.getByText(`đang ở bước 3 trên ${steps.length}`).waitFor();
+  await page.context().close(); await other.context().close();
+});
+test('mất mạng giữa bài: học tiếp được, thoát ra thì thấy dấu chờ mạng, có mạng thì tự gửi và dấu biến mất', async () => {
+  const page = await signedIn(MY), { xp } = await all.progress(MY), context = page.context();
+  await openLesson(page, origin, LESSON);
+  await context.setOffline(true);
+  await answer(page, 2, 'Tiếp tục');
+  await answer(page, 3, 'Tiếp tục');
+  await page.getByRole('heading', { level: 1, name: steps[4]!.title }).waitFor();
+  // Câu kéo 15 và câu chọn 10: số XP trên màn vẫn nhảy dù máy chủ chưa biết gì.
+  await page.locator('.xp-count').getByText('25').first().waitFor();
+  await leave(page);
+  await chip(page).waitFor();
+  assert.match(await page.getByRole('status').first().innerText(), /Câu trả lời của em đang được giữ trong máy này/);
+  assert.equal((await all.progress(MY)).xp, xp, 'chưa có mạng thì máy chủ chưa biết gì');
+  await context.setOffline(false);
+  await chip(page).waitFor({ state: 'detached' });
+  await xpBecomes(MY, xp + 25);
+  assert.equal((await all.progress(MY)).next?.stepIndex, 4);
+  await context.close();
+});
+test('mất mạng rồi đóng tab: lần sau mở web là câu trả lời tự gửi', async () => {
+  const page = await signedIn(MY), { xp } = await all.progress(MY), context = page.context();
+  await openLesson(page, origin, LESSON);
+  await context.setOffline(true);
+  await answer(page, LAST);
+  await page.getByText('Đúng rồi').waitFor();
+  await page.waitForFunction(() => new Promise((resolve) => { const open = indexedDB.open('mybirobot'); open.onsuccess = () => { const all = open.result.transaction('cho-gui').objectStore('cho-gui').count(); all.onsuccess = () => { open.result.close(); resolve(all.result > 0); }; }; }));
+  await page.close();
+  await context.setOffline(false);
+  const again = await context.newPage();
+  await again.goto(origin);
+  await xpBecomes(MY, xp + 10);
+  await context.close();
+});
+test('mất mạng đúng lúc hoàn thành: báo rõ, có mạng bấm Thử lại là xong bài', async () => {
+  const page = await signedIn(MY), context = page.context();
+  await openLesson(page, origin, LESSON);
+  await answer(page, LAST);
+  await button(page, 'Hoàn thành bài').waitFor();
+  await context.setOffline(true);
+  await button(page, 'Hoàn thành bài').click();
+  await page.getByRole('heading', { name: 'Chưa lưu được bài' }).waitFor();
+  await context.setOffline(false);
+  await button(page, 'Thử lại').click();
+  await page.waitForURL('**/xong');
+  assert.equal((await all.progress(MY)).lessons[LESSON]?.status, 'done');
+  await context.close();
+});
+test('máy chủ nhận rồi mà câu trả lời bị mất giữa đường: gửi lại không cộng hai lần, màn kết thúc báo đúng XP', async () => {
+  const id = 'thcs.c2.b3', lesson = lessonOf(id).steps, { xp } = await all.progress(MY), page = await signedIn(MY);
+  let lost = 0;
+  await page.route('**/attempts', async (route) => { if (lost++ % 2) { await route.continue(); return; } await route.fetch(); await route.abort(); });
+  await openLesson(page, origin, id);
+  for (const i of lesson.keys()) await answer(page, i, i === lesson.length - 1 ? 'Hoàn thành bài' : 'Tiếp tục', lesson);
+  await page.waitForURL('**/xong');
+  const full = lesson.reduce((sum, step) => sum + (step.guess ? 5 : 'min' in step.answer ? 15 : 10), 0);
+  await page.getByRole('status').getByText(`Được cộng ${full} XP.`).waitFor({ state: 'attached' });
+  assert.equal((await all.progress(MY)).xp, xp + full);
+  await page.context().close();
+});
+test('mạng trường chen trang đăng nhập wifi: bài học vẫn chạy, đổi nền không làm mất bài', async () => {
+  const id = 'thcs.c2.b4', lesson = lessonOf(id).steps, page = await signedIn(MY), broken: string[] = [];
+  page.on('pageerror', ({ message }) => broken.push(message));
+  await openLesson(page, origin, id);
+  await page.route('**/api/v1/**', (route) => route.fulfill({ contentType: 'text/html', body: '<html>Đăng nhập wifi</html>' }));
+  await answer(page, 0, 'Tiếp tục', lesson);
+  await button(page, 'Đổi sang nền sáng').click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+  await answer(page, 1, undefined, lesson);
+  await page.getByText('Đúng rồi').waitFor();
+  assert.deepEqual(broken, []);
+  await page.unroute('**/api/v1/**');
+  await page.context().close();
+});
+
+test('hết phiên lúc đang ở Trang chủ thì về màn Đăng nhập, không báo nhầm là mất mạng', async () => {
+  const page = await signedIn(MY);
+  await page.context().clearCookies();
+  await page.reload();
+  await page.getByRole('heading', { name: 'Vào học' }).waitFor();
+  await page.context().close();
+});
+test('hết phiên giữa bài: học nốt rồi mới báo, đăng nhập lại ở tab mới, Thử lại là đủ XP', async () => {
+  const id = 'thcs.c2.b4', lesson = lessonOf(id).steps, page = await signedIn(MY);
+  await openLesson(page, origin, id);
+  await page.context().clearCookies();
+  const from = (await all.progress(MY)).next!.stepIndex;
+  for (let i = from; i < lesson.length; i++) await answer(page, i, i === lesson.length - 1 ? 'Hoàn thành bài' : 'Tiếp tục', lesson);
+  await page.getByRole('heading', { name: 'Em đã đăng xuất' }).waitFor();
+  const [login] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: 'Đăng nhập lại' }).click()]);
+  await signIn(login, origin, MY);
+  await login.getByRole('heading', { name: 'Chào Hà My' }).waitFor();
+  await page.bringToFront();
+  await button(page, 'Thử lại').click();
+  await page.waitForURL('**/xong');
+  assert.equal((await all.progress(MY)).lessons[id]?.status, 'done');
+  await page.context().close();
+});
+test('máy dùng chung: Hà My đăng xuất lúc mất mạng, Minh An vào sau; bài của Hà My chờ đúng Hà My', async () => {
+  // Bài kế tiếp của Hà My là bài 3D, nên ôn lại một bài đã xong: lượt trả lời vẫn phải tới máy chủ, thể hiện qua chuỗi ngày.
+  const page = await signedIn(MY), context = page.context(), sent: string[] = [];
+  context.on('request', (request) => { if (request.url().endsWith('/attempts')) sent.push(request.headers()['x-user-id'] ?? ''); });
+  await openLesson(page, origin, LESSON);
+  await context.setOffline(true);
+  await answer(page, 0);
+  await page.getByText('Đúng rồi').waitFor();
+  await leave(page);
+  await page.getByRole('link', { name: 'Tài khoản' }).click();
+  await button(page, 'Đăng xuất').click();
+  await page.getByRole('heading', { name: 'Vào học' }).waitFor();
+  await context.setOffline(false);
+  await page.reload();
+  await page.getByRole('heading', { name: 'Vào học' }).waitFor();
+  sent.length = 0;
+  await signIn(page, origin, AN);
+  await page.getByRole('heading', { name: 'Chào Minh An' }).waitFor();
+  await page.waitForTimeout(800);
+  assert.deepEqual(sent, [], 'không gửi gì của Hà My khi Minh An đang đăng nhập');
+  assert.equal((await all.progress(AN)).xp, 0);
+  await page.getByRole('link', { name: 'Tài khoản' }).click();
+  await button(page, 'Đăng xuất').click();
+  const delivered = page.waitForResponse((response) => response.url().endsWith('/attempts') && response.ok());
+  await signIn(page, origin, MY);
+  await delivered;
+  await context.close();
+});
+test('nộp bài thực hành mà mất câu trả lời: bấm nộp lần nữa vẫn là một bài nộp', async () => {
+  const id = 'lop5.c5.b3', ids: string[] = [];
+  await all.stand(AN, id);
+  const page = await signedIn(AN);
+  await openLesson(page, origin, id);
+  await page.route('**/submissions', async (route) => { const response = await route.fetch(); ids.push(((await response.json()) as { id: string }).id); if (ids.length === 1) await route.abort(); else await route.fulfill({ response }); });
+  await button(page, 'Hướng lên trên').click();
+  await button(page, 'Dạy con lắc').click();
+  await button(page, 'Nộp bài').click({ timeout: 30_000 });
+  await page.getByText('Chưa nộp được.').waitFor();
+  await button(page, 'Nộp bài').click();
+  await page.waitForURL('**/ket-qua');
+  assert.equal(ids.length, 2);
+  assert.equal(ids[0], ids[1]);
+  assert.equal((await all.progress(AN)).lessons[id]?.stars, 3);
+  await page.context().close();
+});
+test('bấm nút lớp mẫu là vào; mọi màn mở được với máy chủ thật, không lỗi trong console', async () => {
+  const page = await (await all.computer()).newPage(), errors: string[] = [];
+  await page.goto(`${origin}/dang-nhap`);
+  await button(page, 'Lớp 11B').click();
+  await page.getByRole('heading', { name: 'Chào Quang Huy' }).waitFor();
+  page.on('pageerror', ({ message }) => errors.push(message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  for (const [path, title] of [['/', /^Chào Quang Huy/], ['/xep-hang', /Xếp hạng|hạng/], ['/tai-khoan', /./], ['/lo-trinh', /./]] as const) { await page.goto(origin + path); await page.getByRole('heading', { name: title }).first().waitFor(); }
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});
+
+test('bản phát hành không mang theo dữ liệu giả hay mật khẩu mẫu; bản nào cũng không lộ đáp án', () => {
+  const web = join(import.meta.dirname, '../..'), code = readdirSync(join(web, 'dist/assets')).filter((name) => name.endsWith('.js')).map((name) => readFileSync(join(web, 'dist/assets', name), 'utf8')).join('\n');
+  for (const secret of ['mybirobot.ban-duyet', 'robot-thu-nghiem']) assert.equal(code.includes(secret), false, secret);
+  assert.ok(code.includes('/api/v1'));
+  assert.deepEqual(findLeaks(join(web, 'dist-may-chu'), join(web, '../../content')), []);
+});

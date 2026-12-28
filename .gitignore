@@ -2,6 +2,7 @@ node_modules
 !/sdk/node_modules
 dist/
 dist-duyet/
+dist-may-chu/
 test-results/
 .env*
 

@@ -55,11 +55,11 @@ Không dùng `git commit --no-verify`, không nới luật trong `modules.json`,
 | Vừa sửa | Chạy |
 |---|---|
 | Bất kỳ thứ gì | `npm run check:scope`, `npm run lint`, `npm run typecheck`, `npm test` |
-| Web | Thêm `npm run build`, `npm run build:review`, `npm run test:build` |
+| Web | Thêm `npm run build`, `npm run build:review`, `npm run build:server`, `npm run test:build` |
 | Giao diện | Thêm `node apps/web/tests/shots.ts` rồi so ảnh trong `test-results/man-hinh` |
 | Bài học | `npm run check:content`, và `npm run test:build` nếu là bài lý thuyết |
 | Máy chấm | `npm run test:grader` |
-| Máy chủ API | `npm run test:api`, cần Docker |
+| Máy chủ API, hoặc `web/data` | `npm run test:api`, `npm run test:server`, cần Docker |
 | Phiên bản thư viện, SDK, policy | `npm run test:sdk` |
 | Trước khi gộp | `npm run ci`, tức là tất cả |
 

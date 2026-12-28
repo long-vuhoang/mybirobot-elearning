@@ -1,13 +1,18 @@
 /** Dữ liệu cho các màn: nội dung tĩnh và API, đều qua bộ nhớ đệm của React Query. */
 import type { Course, Lab2dLesson, Lab3dLesson, Level, Me, Progress, Settings, StepAttempt, SubmissionPayload, TheoryLesson, XpGain } from 'contracts';
-import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { QueryCache, QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { VOICES, type Voice } from '../lang/index.ts';
+import { type Api, ApiFailure, Unreachable } from './api.ts';
 import { visibleCourse } from './course.ts';
-import { createFakeApi } from './fake.ts';
+import { createFakeApi, DEMO_USERS } from './fake.ts';
+import { browserLock, browserShelf } from './outbox.ts';
+import { createRemoteApi } from './remote.ts';
 import { dayOf } from './streak.ts';
 
 /** Bản phát hành (`vite build`) ẩn chương chưa đủ nội dung và phần dành cho người duyệt. */
 export const SHOW_DRAFTS = import.meta.env.MODE !== 'production';
+/** Bản phát hành và bản may-chu gọi máy chủ thật. Bản phát triển và bản duyệt dùng dữ liệu giả, để xem giao diện mà không cần bật gì. */
+const USES_SERVER = import.meta.env.MODE === 'production' || import.meta.env.MODE === 'may-chu';
 
 async function getContent<T>(path: string): Promise<T> {
   const response = await fetch(`/content/${__CONTENT_VERSION__}/${path}`);
@@ -15,27 +20,53 @@ async function getContent<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: 1, refetchOnWindowFocus: false } } });
+export const queryClient: QueryClient = new QueryClient({
+  queryCache: new QueryCache({
+    // Hết phiên mà màn chưa có gì để hiện thì hỏi lại xem ai đang đăng nhập, để về màn Đăng nhập. Đang có dữ liệu, tức là có thể đang học dở, thì để yên.
+    onError: (error, { state }) => { if (error instanceof ApiFailure && error.code === 'UNAUTHENTICATED' && state.data === undefined) void queryClient.invalidateQueries({ queryKey: ['me'] }); },
+  }),
+  defaultOptions: {
+    // Mặc định của thư viện là chờ có mạng rồi mới làm. Vậy thì lúc mất mạng, bấm nút nào cũng đứng im mà không báo gì.
+    mutations: { networkMode: 'always' },
+    queries: { networkMode: 'always', staleTime: Infinity, refetchOnWindowFocus: false, retry: (failures, error) => failures < 1 && (!(error instanceof ApiFailure) || error instanceof Unreachable) },
+  },
+});
 const courseQuery = (level: Level) => ({ queryKey: ['course', level], queryFn: async () => visibleCourse(await getContent<Course>(`course.${level}.json`), SHOW_DRAFTS) });
 const lessonQuery = (id: string) => ({ queryKey: ['lesson', id], queryFn: () => getContent<TheoryLesson>(`lessons/${id}.json`) });
 
-const api = createFakeApi({
-  version: __CONTENT_VERSION__,
-  course: (level) => queryClient.fetchQuery(courseQuery(level)),
-  lesson: (id) => queryClient.fetchQuery(lessonQuery(id)),
-}, () => shownUser());
-
 /** Học sinh đang hiện trên trang này. */
-const shownUser = (): string | undefined => queryClient.getQueryData<Me | null>(['me'])?.username;
+const shownUser = (): string | undefined => queryClient.getQueryData<Me | null>(['me'])?.id;
+const lessonOf = (id: string): Promise<TheoryLesson> => queryClient.fetchQuery(lessonQuery(id));
+
+const WAITING = ['cho-mang'];
+const remote = USES_SERVER ? createRemoteApi({
+  viewer: shownUser, lesson: lessonOf, known: () => queryClient.getQueryData<Progress>(['progress']), shelf: browserShelf(), lock: browserLock(),
+  onWaiting: (user, waiting) => { if (user === shownUser()) queryClient.setQueryData(WAITING, waiting); },
+  // Hàng chờ vừa gửi xong: XP, bài đã mở và hạng trên máy chủ đã khác.
+  onCaughtUp: (user) => { if (user === shownUser()) for (const key of ['progress', 'rank']) void queryClient.invalidateQueries({ queryKey: [key] }); },
+}) : null;
+// Hỏi lại USES_SERVER thay vì viết remote ?? ..., để trình đóng gói biết mà bỏ hẳn dữ liệu giả khỏi bản phát hành.
+const api: Api = USES_SERVER ? remote! : createFakeApi({ version: __CONTENT_VERSION__, course: (level) => queryClient.fetchQuery(courseQuery(level)), lesson: lessonOf }, shownUser);
+/** Có câu trả lời đang nằm trong máy vì chưa có mạng. */
+export const useWaiting = (): boolean => useQuery({ queryKey: WAITING, queryFn: () => false, initialData: false }).data;
+
 /** Đổi học sinh thì bỏ hết dữ liệu riêng của học sinh trước. Máy trường dùng chung. */
-const forget = (client: QueryClient): void => { for (const key of ['progress', 'rank']) client.removeQueries({ queryKey: [key] }); };
+const forget = (client: QueryClient): void => { for (const key of ['progress', 'rank']) client.removeQueries({ queryKey: [key] }); client.setQueryData(WAITING, false); };
+/** Lần trước đóng tab lúc chưa có mạng thì trong máy có thể còn câu trả lời của học sinh này. */
+const catchUp = (me: Me | null): void => { if (me) setTimeout(() => remote?.wake(me.id)); };
+if (remote) {
+  const wake = (): void => { const user = shownUser(); if (user !== undefined) remote.wake(user); };
+  addEventListener('online', wake);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+}
 
 const meQuery = {
   queryKey: ['me'],
   queryFn: async (): Promise<Me | null> => {
     const before = shownUser(), me = await api.me();
     // Tải lại mà thấy bạn khác đã đăng nhập ở tab khác.
-    if (before !== undefined && before !== me?.username) forget(queryClient);
+    if (before !== undefined && before !== me?.id) forget(queryClient);
+    catchUp(me);
     return me;
   },
 };
@@ -70,11 +101,16 @@ export function useCourse(level: Level) {
   };
 }
 
+type LoginInput = Parameters<Api['login']>[0];
+/** Ba nút lớp mẫu ở màn Đăng nhập gửi mật khẩu "thu". Máy chủ thật có mật khẩu mẫu riêng, chép từ apps/api/src/demo.ts. Bản phát hành không có đoạn này. */
+const login = USES_SERVER && SHOW_DRAFTS
+  ? (input: LoginInput) => api.login(input.password === 'thu' && DEMO_USERS.some(({ username }) => username === input.username) ? { ...input, password: 'robot-thu-nghiem' } : input)
+  : (input: LoginInput) => api.login(input);
 export function useLogin() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: api.login,
-    onSuccess: (me) => { forget(client); client.setQueryData<Me | null>(['me'], me); },
+    mutationFn: login,
+    onSuccess: (me) => { forget(client); client.setQueryData<Me | null>(['me'], me); catchUp(me); },
   });
 }
 export function useLogout() {
@@ -89,7 +125,8 @@ export function useSaveSettings() {
   return useMutation({
     mutationFn: api.saveSettings,
     onMutate: (change: Partial<Settings>) => client.setQueryData<Me | null>(['me'], (me) => me && { ...me, settings: { ...me.settings, ...change } }),
-    onError: () => client.invalidateQueries({ queryKey: ['me'] }),
+    // Mất mạng thì giữ lựa chọn trên màn. Hỏi lại máy chủ lúc này cũng hỏng, và hỏng ở đây là cả web thành màn báo lỗi, mất bài đang học.
+    onError: (error) => { if (!(error instanceof Unreachable)) void client.invalidateQueries({ queryKey: ['me'] }); },
   });
 }
 

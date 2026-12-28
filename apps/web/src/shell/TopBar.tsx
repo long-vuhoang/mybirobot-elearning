@@ -2,7 +2,7 @@ import type { Me } from 'contracts';
 import type { ReactNode } from 'react';
 import { Icon, IconButton, Logo } from 'ui';
 import { Link, useRoute } from 'wouter';
-import { useMe, useProgress, useSaveSettings } from '../data/index.ts';
+import { useMe, useProgress, useSaveSettings, useVoice, useWaiting } from '../data/index.ts';
 import { TEXT } from './text.ts';
 import './shell.css';
 
@@ -13,6 +13,9 @@ export function ThemeButton() {
 
 /** Bục ba bậc của mục Xếp hạng. */
 const Podium = () => <svg width={17} height={17} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 20V5h6v15M9 11H3v9h18v-6h-6" /></svg>;
+
+/** Đám mây gạch chéo: chưa có mạng. */
+const Offline = () => <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.5 6.2A6 6 0 0 1 17.6 11 4 4 0 0 1 20 17.6M16 19H7a4.500 4.500 0 0 1-.9-8.900M4 4l16 16" /></svg>;
 
 function NavLink({ href, icon, label, foldable }: { href: string; icon: ReactNode; label: string; foldable?: boolean }) {
   const [active] = useRoute(href);
@@ -26,6 +29,13 @@ export function StreakChip() {
   return <Link key={String(streak.today)} href="/" className="streak-chip" data-lit={streak.today || undefined} aria-label={TEXT.streak(streak.days)}><Icon name="flame" size={20} />{streak.days}</Link>;
 }
 
+/** Chỉ hiện khi có câu trả lời đang kẹt trong máy. Không có trong màn học, vì học vẫn tiếp tục như thường. */
+function WaitingChip() {
+  const waiting = useWaiting(), note = TEXT.waitingNote(useVoice());
+  // Vùng role=status phải có sẵn từ trước thì máy đọc màn hình mới đọc phần hiện thêm.
+  return <span role="status" className="waiting">{waiting && <span className="waiting-chip" title={note}><Offline /><span className="wide-only" aria-hidden="true">{TEXT.waiting}</span><span className="sr-only">{note}</span></span>}</span>;
+}
+
 export function TopBar({ me }: { me: Me }) {
   return (
     <header className="topbar">
@@ -33,6 +43,7 @@ export function TopBar({ me }: { me: Me }) {
         <Link href="/" className="logo" aria-label={TEXT.brandHome}><Logo /><strong className="wide-only">{TEXT.brand}</strong></Link>
         <nav aria-label={TEXT.mainNav}><NavLink href="/" icon={<Icon name="home" size={17} />} label={TEXT.home} /><NavLink href="/lo-trinh" icon={<Icon name="path" size={17} />} label={TEXT.path} /><NavLink href="/xep-hang" icon={<Podium />} label={TEXT.rank} /></nav>
         <div className="topbar-end">
+          <WaitingChip />
           <StreakChip />
           {me.class && <span className="class-chip wide-only">{TEXT.className(me.class.name)}</span>}
           <NavLink href="/tai-khoan" icon={<Icon name="account" size={17} />} label={TEXT.account} foldable />

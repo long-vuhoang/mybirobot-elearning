@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "build:review": "vite build --mode duyet --outDir dist-duyet",
-    "review": "vite preview --outDir dist-duyet --host 127.0.0.1 --port 4173"
+    "build:server": "vite build --mode may-chu --outDir dist-may-chu",
+    "review": "vite preview --outDir dist-duyet --host 127.0.0.1 --port 4173",
+    "review:server": "vite preview --outDir dist-may-chu --host 127.0.0.1 --port 4174"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

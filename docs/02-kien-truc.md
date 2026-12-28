@@ -169,7 +169,10 @@ SDK tự nói Worker của nó không phải hộp cát tuyệt đối. Vì vậ
 
 | Tình huống | Web làm gì |
 |---|---|
-| Mất mạng giữa bài | Vẫn học tiếp bài đang mở. Lượt trả lời xếp hàng trong IndexedDB, gửi lại khi có mạng |
+| Mất mạng giữa bài | Vẫn học tiếp bài đang mở. Lượt trả lời xếp hàng trong IndexedDB, gửi lại khi có mạng, kể cả sau khi đóng tab. Hoàn thành bài thì cần mạng: hiện "Chưa lưu được bài" và nút Thử lại |
+| Có câu trả lời đang kẹt trong máy | Dấu "Chờ mạng" ở thanh trên, không có trong màn học. Gửi xong thì tự biến mất |
+| Hai học sinh dùng chung một máy | Mỗi người một hàng chờ. Việc của bạn trước chỉ gửi khi chính bạn đó đăng nhập lại |
+| Đăng xuất lúc mất mạng | Về màn Đăng nhập ngay. Có mạng thì hủy phiên trên máy chủ trước khi cho ai vào |
 | Máy không có WebGL | Hiện ảnh robot và câu "Máy này không mở được khung 3D." Vẫn cho chạy và xem kết quả bằng chữ |
 | Tải SDK lỗi | Nút Thử lại, không mất code đang viết |
 | Máy chấm chậm | Giữ kết quả tạm, ghi "Đang chấm lại". Quá 5 lần lỗi thì chuyển `failed` và báo cho người vận hành |

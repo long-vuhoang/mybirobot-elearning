@@ -23,8 +23,13 @@ const csp: Plugin = {
   },
 };
 
+/** Bản may-chu và bản phát hành gọi API cùng địa chỉ với trang, như khi triển khai thật. */
+const proxy = { '/api': process.env.API_URL ?? 'http://127.0.0.1:3001' };
+
 export default defineConfig({
   plugins: [react(), csp, contentPlugin(fileURLToPath(new URL('../../content', import.meta.url)))],
+  server: { proxy },
+  preview: { proxy },
   worker: {
     format: 'es',
     // Hai loại Worker có CSP riêng nên nằm ở thư mục riêng: student-* chạy code học sinh, simulation chạy MuJoCo.

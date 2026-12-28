@@ -419,3 +419,17 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Bản duyệt | Biến `SHOW_DRAFTS=1` cho hiện chương chưa đủ nội dung và bỏ qua bài chưa có màn | Giống bản duyệt của web. Mặc định tắt, vì bật lên là tự báo xong được bài thực hành |
 | Nội dung | `api` đọc bằng `tools/public-content.ts` | Phiên bản nội dung phải trùng từng ký tự với web |
 | Nhiều yêu cầu cùng lúc của một học sinh | Làm lần lượt | Hai tab học cùng bài thì XP không bị cộng hai lần |
+
+## M3: web nối máy chủ
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Bản nào dùng máy chủ thật | Bản phát hành và bản mới `may-chu`. Bản dùng thử giữ dữ liệu giả | Chủ dự án xem giao diện mà không phải bật gì. Bản phát hành không mang theo dữ liệu giả |
+| Cất trước, gửi sau | Mọi lượt trả lời vào IndexedDB rồi mới gửi | Cất khi gửi hỏng thì đóng tab đúng lúc đang gửi là mất |
+| XP lúc mất mạng | Web tự ước lượng để số vẫn nhảy, có mạng thì lấy số của máy chủ | Đứng im thì học sinh tưởng hỏng |
+| Hoàn thành bài lúc mất mạng | Báo và cho thử lại, đồng thời tự hoàn thành khi có mạng | Máy chủ mới xét được đã qua bài chưa |
+| Nộp bài thực hành lúc mất mạng | Báo để bấm lại, không tự nộp sau | Học sinh cần thấy kết quả ngay. Bài làm còn trong bản nháp |
+| Việc bị máy chủ từ chối hẳn | Bỏ khỏi hàng | Giữ lại thì chặn mọi việc phía sau mãi mãi |
+| Trang đăng nhập wifi của trường | Coi như mất mạng | Nó trả HTML với mã 200, đọc nhầm là hỏng cả màn |
+| Dấu chờ mạng | Biểu tượng ở thanh trên, có chữ khi màn đủ rộng | `docs/05`: màn học không có gì ngoài bài học |
+| Nút lớp mẫu ở bản `may-chu` | Web tự đổi sang mật khẩu mẫu của máy chủ | Bấm là vào, không phải gõ. Bản phát hành không có đoạn này |

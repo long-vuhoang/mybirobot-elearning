@@ -1,4 +1,4 @@
-import { COMMON } from '../lang/index.ts';
+import { COMMON, type Voice } from '../lang/index.ts';
 
 export const TEXT = {
   ...COMMON,
@@ -13,4 +13,6 @@ export const TEXT = {
   loadFailed: 'Chưa tải được trang này',
   loadFailedNote: 'Kiểm tra mạng rồi thử lại.',
   tryAgain: 'Thử lại',
+  waiting: 'Chờ mạng',
+  waitingNote: ({ you }: Voice) => `Chưa có mạng. Câu trả lời của ${you} đang được giữ trong máy này và sẽ tự gửi khi có mạng.`,
 } as const;

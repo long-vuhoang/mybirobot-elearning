@@ -296,5 +296,16 @@
     "reason": "M2: tiến độ, lượt trả lời, qua bài, XP, chuỗi ngày, xếp hạng và nhận bài thực hành trên máy chủ. Bỏ qua lượt gửi trùng, bài đang khóa trả 403",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/m3-noi-may-chu",
+    "modules": [
+      "web/data",
+      "web/shell",
+      "rules"
+    ],
+    "reason": "M3: web gọi máy chủ thật, mất mạng vẫn học tiếp và tự gửi lại, dấu hiệu đang chờ mạng ở thanh trên. Bản dùng thử vẫn dùng dữ liệu giả",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]

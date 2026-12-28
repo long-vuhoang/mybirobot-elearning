@@ -17,6 +17,7 @@
       "content/*.mjs",
       "!**/dist",
       "!**/dist-duyet",
+      "!**/dist-may-chu",
       "!apps/web/public"
     ]
   },

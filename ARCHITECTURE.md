@@ -96,7 +96,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 
 1. `content/` là nguồn bài học. `apps/web/content-plugin.ts` phát phần công khai ở `/content/<mã băm>/`. Ngân hàng ôn chương không bao giờ được phát.
 2. Màn gọi hàm của `web/data`, ví dụ `useCourse`. Màn không gọi `fetch` và không biết dữ liệu là thật hay giả.
-3. `web/data/api.ts` là hợp đồng với máy chủ. `fake.ts` đang đóng vai máy chủ. Giai đoạn 4 viết bản thật theo cùng hợp đồng, các màn không phải sửa.
+3. `web/data/api.ts` là hợp đồng với máy chủ. `remote.ts` gọi máy chủ thật, `fake.ts` là dữ liệu giả của bản phát triển và bản dùng thử. Việc học đi qua hàng chờ ở `outbox.ts`: cất vào IndexedDB trước rồi mới gửi.
 4. `web/player` nhận bài học và báo ra ngoài bằng `onPick`, `onAttempt`, `onStep`, `onFinish`. Nó không biết gì về dữ liệu, âm thanh hay đường dẫn. `web/screens/lesson/theory.tsx` nối các phần đó lại.
 5. Mọi đường vào bài đi qua `web/screens/lesson/Entry.tsx`: màn tải và tiếng búng tay nằm ở đó, không đặt ở từng nút. Nó báo `opened` khi học sinh đã thấy trọn bài, và phần nặng chỉ được tải sau tín hiệu này.
 6. `web/widgets` nhận tham số và giá trị. Hình không biết mình đang ở bài nào.
@@ -114,7 +114,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | Thêm hay đổi âm thanh | `web/celebrate/sounds.ts`; nơi gọi là `web/screens/lesson` | Không, nếu chỉ sửa một module |
 | Thêm loại bài có màn riêng, ví dụ con lắc 2D | Module mới, một dòng trong `web/screens/lesson/players.tsx`, thêm loại vào `BUILT_KINDS` ở `web/data` | `rules`, `web/data`, `web/screens/lesson` |
 | Thêm màn mới | Module mới dưới `screens/`, một dòng trong `web/app/App.tsx` | `rules`, `web/app` |
-| Đổi API giả sang thật | `web/data` | `web/data` |
+| Thêm một lệnh API | `apps/api`, `docs/03`; ở web là `api.ts`, `remote.ts` và `fake.ts` của `web/data` | `web/data`, `rules` |
 | Đổi màu, nút, thanh trượt | `ui` | `ui` |
 
 Quên một mắt xích thì máy báo: thiếu hình trong bảng đăng ký hoặc thiếu màn cho một loại bài là lỗi kiểu, còn thiếu khai báo module là lỗi lint.

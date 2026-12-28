@@ -9,12 +9,18 @@
 .class-chip { padding: 8px 16px; border: 2px solid var(--line-strong); border-radius: var(--radius-pill); font-weight: 500; line-height: 1.25; }
 .notice { max-width: 744px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
 .notice .button { margin-top: 8px; min-width: 200px; }
+/* Lúc trống vẫn phải nằm sẵn trong trang cho máy đọc màn hình, nhưng không được chiếm chỗ. */
+.waiting:empty { position: absolute; }
+.waiting-chip { min-height: 44px; padding: 0 8px; display: flex; align-items: center; gap: 6px; font-weight: 500; white-space: nowrap; color: var(--retry-text); }
 .streak-chip { min-height: 44px; min-width: 44px; padding: 0 8px; display: flex; align-items: center; justify-content: center; gap: 4px; font-weight: 700; color: var(--text-faint); }
 .streak-chip[data-lit] { color: var(--force-text); }
 .streak-chip[data-lit] svg { color: var(--star-now); }
 .streak-chip[data-lit] svg { animation: earn .5s cubic-bezier(.3, 1.6, .5, 1); }
 /* Ba mục bên trái và nhóm bên phải không vừa máy tính bảng dọc: bỏ tên web, tên lớp, chữ Tài khoản trước. */
 @media (max-width: 900px) { .topbar .wide-only { display: none; } }
+/* Dấu chờ mạng ít khi hiện, nên nhường chữ của nó trước khi phải bỏ tên web và tên lớp. */
+@media (max-width: 1100px) { .waiting-chip .wide-only { display: none; } }
+@media (max-width: 1000px) { .topbar-inner:has(.waiting-chip) .wide-only { display: none; } }
 @media (max-width: 720px) {
   .topbar-inner { padding: 0 16px; }
   .topbar nav { gap: 18px; }
@@ -24,10 +30,15 @@
 @media (max-width: 640px) {
   .topbar-inner { gap: 10px; }
   .topbar nav { gap: 8px; }
+  .waiting-chip { padding: 0; }
+  /* Có dấu chờ mạng thì các mục nhường bớt chỗ, nếu không điện thoại bị cuộn ngang. */
+  .topbar-inner:has(.waiting-chip) { gap: 4px; padding: 0 8px; }
+  .topbar-inner:has(.waiting-chip) nav { gap: 0; }
   .topbar nav span { display: none; }
   .topbar nav svg { width: 22px; height: 22px; }
 }
-@media (max-width: 360px) {
+/* Tới 374 chứ không phải 360: chuỗi ngày có ba chữ số thì vẫn phải vừa. */
+@media (max-width: 374px) {
   .topbar-inner { padding: 0 6px; gap: 2px; }
   .topbar nav { gap: 0; }
 }

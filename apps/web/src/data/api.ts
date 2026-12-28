@@ -1,4 +1,4 @@
-/** Hợp đồng giữa các màn và máy chủ, theo docs/03. Giai đoạn 4 thay bản giả bằng bản gọi /api/v1. */
+/** Hợp đồng giữa các màn và máy chủ, theo docs/03. remote.ts gọi máy chủ thật, fake.ts là dữ liệu giả của bản dùng thử. */
 import type { ApiError, ClassRank, LessonFinish, Me, Progress, Settings, StepAttempt, Submission, SubmissionPayload, XpGain } from 'contracts';
 
 export interface Api {
@@ -22,4 +22,8 @@ export interface Api {
 export class ApiFailure extends Error {
   readonly code: ApiError['error']['code'];
   constructor(code: ApiError['error']['code'], message: string) { super(message); this.code = code; }
+}
+/** Mất mạng, máy chủ đang tắt, hoặc mạng trường chen trang đăng nhập wifi vào. Gửi lại sau thì có thể được. */
+export class Unreachable extends ApiFailure {
+  constructor() { super('INTERNAL', 'Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại.'); }
 }

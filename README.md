@@ -38,15 +38,16 @@ Mở http://localhost:4173 rồi bấm một trong ba lớp mẫu ở màn đăn
 
 Các lệnh này cần `npm run build:review` trước.
 
-## Chạy máy chủ API
+## Chạy với máy chủ thật
 
-Đã có đăng nhập, tiến độ, XP, xếp hạng và nhận bài nộp. Web chưa nối vào, nên phần này chỉ dành cho người viết mã. Cần Docker.
+Xem web chạy với máy chủ thật. Cần Docker. Chỉ xem giao diện thì dùng `npm run review` ở trên, không cần bật gì.
 
 ```bash
 docker run --detach --rm --name mybirobot-db --publish 127.0.0.1:5432:5432 --env POSTGRES_HOST_AUTH_METHOD=trust postgres:18-alpine
 export DATABASE_URL=postgres://postgres@127.0.0.1:5432/postgres
 npm run api:setup -- --demo    # tạo bảng và ba học sinh mẫu, in ra mật khẩu
 SHOW_DRAFTS=1 npm run api      # http://127.0.0.1:3001/api/v1, hiện cả chương chưa đủ nội dung như bản duyệt
+npm run review:server          # ở cửa sổ khác: http://localhost:4174, bấm một lớp mẫu là vào
 docker stop mybirobot-db       # tắt là mất hết dữ liệu thử
 ```
 
@@ -61,8 +62,9 @@ docker stop mybirobot-db       # tắt là mất hết dữ liệu thử
 | `npm run content:print` | In toàn bộ bài học kèm đáp án ra `test-results/noi-dung.md` để duyệt câu chữ |
 | `npm run typecheck` | Kiểu dữ liệu |
 | `npm test` | Kiểm thử đơn vị và nội dung |
-| `npm run build`, `npm run build:review`, rồi `npm run test:build` | Không lộ đáp án. Học trọn cả 32 bài lý thuyết, ba bài mẫu thử thêm bằng phím và cảm ứng. Không tràn ngang, đạt kiểm tra tiếp cận |
+| `npm run build`, `npm run build:review`, `npm run build:server`, rồi `npm run test:build` | Không lộ đáp án. Học trọn cả 32 bài lý thuyết, ba bài mẫu thử thêm bằng phím và cảm ứng. Không tràn ngang, đạt kiểm tra tiếp cận |
 | `npm run test:api` | Máy chủ API trên PostgreSQL thật. Tự mở một container Docker rồi tắt khi xong. Có sẵn máy chủ khác thì đặt `TEST_DATABASE_URL` |
+| `npm run build:server`, rồi `npm run test:server` | Web với máy chủ và cơ sở dữ liệu thật: mất mạng, hết phiên, máy dùng chung. Cần Docker |
 | `npm run test:grader` | Chấm lại bài ở máy chủ |
 | `npm run test:sdk` | Toàn bộ kiểm thử của SDK |
 | `npm run ci` | Tất cả các kiểm tra |
