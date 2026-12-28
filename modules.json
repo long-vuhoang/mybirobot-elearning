@@ -26,9 +26,9 @@
     { "id": "api", "what": "Máy chủ API. Mới có lược đồ cơ sở dữ liệu", "paths": ["apps/api/**"], "entry": [], "uses": [], "npm": [] },
     { "id": "grader", "what": "Máy chấm: chạy lại bài thực hành và tự đo kết quả", "paths": ["apps/grader/**"], "entry": [], "uses": ["sdk"], "npm": ["node:*"] },
 
-    { "id": "content/lop5", "what": "Bài học lớp 5", "paths": ["content/course.lop5.json", "content/{lessons,labs,banks}/lop5.*.json"], "entry": [], "uses": [], "npm": [] },
-    { "id": "content/thcs", "what": "Bài học THCS", "paths": ["content/course.thcs.json", "content/{lessons,labs,banks}/thcs.*.json"], "entry": [], "uses": [], "npm": [] },
-    { "id": "content/thpt", "what": "Bài học THPT", "paths": ["content/course.thpt.json", "content/{lessons,labs,banks}/thpt.*.json"], "entry": [], "uses": [], "npm": [] },
+    { "id": "content/lop5", "what": "Bài học lớp 5", "paths": ["content/course.lop5.json", "content/{lessons,labs,banks}/lop5.*.json", "content/demos/lop5.*"], "entry": [], "uses": [], "npm": [] },
+    { "id": "content/thcs", "what": "Bài học THCS", "paths": ["content/course.thcs.json", "content/{lessons,labs,banks}/thcs.*.json", "content/demos/thcs.*"], "entry": [], "uses": [], "npm": [] },
+    { "id": "content/thpt", "what": "Bài học THPT", "paths": ["content/course.thpt.json", "content/{lessons,labs,banks}/thpt.*.json", "content/demos/thpt.*"], "entry": [], "uses": [], "npm": [] },
     { "id": "policies", "what": "Gói policy do dự án cung cấp", "paths": ["policies/**"], "entry": [], "uses": [], "npm": [] },
 
     { "id": "rules", "what": "Luật của dự án: cấu hình, công cụ kiểm tra, CI, tài liệu đã chốt, phê duyệt", "shared": true, "paths": ["*.json", ".gitignore", ".nvmrc", ".githooks/**", ".github/**", ".claude/**", "AGENTS.md", "CLAUDE.md", "REVIEW.md", "NOTICE", "docs/**", "reference/**", "tools/**", "content/validate.mjs", "content/nguon-tham-khao.md", "apps/web/{package.json,vite.config.ts,content-plugin.ts,index.html}", "apps/web/public/**"], "entry": ["tools/{public-content,find-leaks}.ts"], "uses": ["contracts", "sdk"], "npm": ["node:*", "vite", "@vitejs/plugin-react"] },

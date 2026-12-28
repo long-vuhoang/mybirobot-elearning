@@ -1,6 +1,6 @@
 /** Phát nội dung công khai ở /content/<phiên bản>/..., cả lúc phát triển lẫn trong bản build. */
 import type { Plugin } from 'vite';
-import { readPublicContent } from '../../tools/public-content.ts';
+import { contentTypeOf, readPublicContent } from '../../tools/public-content.ts';
 
 export function contentPlugin(root: string): Plugin {
   return {
@@ -12,7 +12,7 @@ export function contentPlugin(root: string): Plugin {
         const path = decodeURIComponent((request.url ?? '').split('?')[0]!).replace(/^\/[^/]+\//, '');
         const data = readPublicContent(root).files.get(path);
         if (!data) return next();
-        response.setHeader('Content-Type', 'application/json; charset=utf-8');
+        response.setHeader('Content-Type', contentTypeOf(path));
         response.end(data);
       });
     },

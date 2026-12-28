@@ -13,6 +13,7 @@ export const lessonKindSchema = z.enum(['theory', 'lab2d', 'lab3d', 'verify', 'r
 export const lessonRefSchema = z.strictObject({
   id, title: text, kind: lessonKindSchema, picture: text, ask: text.optional(),
   sdkLesson: text.optional(), sdkReady: z.boolean().optional(), status: z.enum(['ready', 'needs-content']),
+  purpose: z.string().min(1), outcome: z.string().min(1), demo: text.optional(),
 });
 export const chapterSchema = z.strictObject({ id, title: text, about: text, picture: text, lessons: z.array(lessonRefSchema) });
 export const courseSchema = z.strictObject({ level: levelSchema, title: text, about: text, picture: text, chapters: z.array(chapterSchema) });

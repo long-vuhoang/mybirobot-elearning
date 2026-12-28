@@ -80,6 +80,68 @@ test('Bớt chuyển động: vào Lộ trình là thấy ngay kết quả', asy
   await page.context().close();
 });
 
+describe('Trang chủ: học ngay từ ngăn xếp chương', { concurrency: 3 }, () => {
+  const about = (page: Page, title: string) => page.locator('.lesson-about', { hasText: title }), brief = (page: Page) => page.locator('.brief');
+  test('bài đã xong có nút Học lại, bài đang học có Học tiếp, bài khóa thì nói phải xong bài nào', async () => {
+    const page = await open('/', 'hamy.8a', 'dark', {}, before('thcs.c2.b4', 0));
+    assert.equal(await page.getByRole('link', { name: 'Học lại: Nâng khay bằng hai tay' }).count(), 0);
+    await about(page, 'Nâng khay bằng hai tay').hover();
+    await brief(page).getByText('Xong bài "Tỉ số truyền" thì mở bài này.').waitFor();
+    await page.getByRole('link', { name: 'Học tiếp: Tỉ số truyền' }).waitFor();
+    await page.getByRole('link', { name: 'Học lại: Lực làm quay' }).click();
+    await page.waitForURL('**/hoc/thcs.c2.b1');
+    await page.getByRole('heading', { name: stepsOf('thcs.c2.b1')[0]!.title }).waitFor();
+    await page.context().close();
+  });
+  test('rê chuột: khung có hình động, bài để làm gì, học xong làm được gì; rời ra hoặc bấm Esc thì đóng', async () => {
+    const page = await open('/', 'hamy.8a', 'dark', { viewport: { width: 1366, height: 860 } }, before('thcs.c2.b4', 0)), files: string[] = [];
+    page.on('response', (response) => { if (response.url().includes('/demos/')) files.push(`${response.status()} ${response.headers()['content-type']}`); });
+    assert.deepEqual(files, [], 'chưa mở khung thì chưa tải hình động');
+    await about(page, 'Cánh tay đòn của robot').hover();
+    await brief(page).getByText('Bài này để làm gì').waitFor();
+    await brief(page).getByText('Học xong em sẽ').waitFor();
+    await page.waitForFunction(() => { const demo = document.querySelector<HTMLImageElement>('.brief-media img')!; return demo.src.endsWith('/demos/thcs.c2.b2.gif') && demo.naturalWidth > 0; });
+    assert.deepEqual(files, ['200 image/gif']);
+    await page.keyboard.press('Escape');
+    assert.equal(await brief(page).count(), 0);
+    await about(page, 'Tỉ số truyền').hover();
+    await brief(page).waitFor();
+    assert.equal(await page.locator('.brief-media[data-still]').count(), 1, 'bài chưa có demo thì dùng hình của bài');
+    await page.mouse.move(5, 400);
+    await brief(page).waitFor({ state: 'detached' });
+    await page.context().close();
+  });
+  test('chạm trên máy tính bảng, và bàn phím; phim MP4 chạy được, Bớt chuyển động thì hình đứng yên', async () => {
+    const page = await open('/', 'minhan.5a', 'light', { viewport: { width: 820, height: 1100 }, hasTouch: true }, before('lop5.c4.b4', 0));
+    await about(page, 'Đi tới lá cờ').tap();
+    await page.waitForFunction(() => { const film = document.querySelector<HTMLVideoElement>('.brief-media video'); return film && film.currentTime > 0.1; });
+    await about(page, 'Đi tới lá cờ').tap();
+    assert.equal(await brief(page).count(), 0, 'chạm lần nữa thì đóng');
+    await about(page, 'Đi hình vuông').focus();
+    await page.keyboard.press('Enter');
+    await brief(page).waitFor();
+    for (const width of [390, 820, 1280]) { await page.setViewportSize({ width, height: 900 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `tràn ngang ở ${width} px`); }
+    await page.context().close();
+    const calm = await open('/', 'minhan.5a', 'light', { reducedMotion: 'reduce' }, before('lop5.c4.b4', 0));
+    await about(calm, 'Đi tới lá cờ').hover();
+    await calm.locator('.brief-media[data-still]').waitFor();
+    await calm.context().close();
+  });
+  for (const theme of ['dark', 'light'] as const) test(`khung mô tả đọc được ở cả năm màu chương, nền ${theme}`, async () => {
+    const page = await open('/', 'hamy.8a', theme, { reducedMotion: 'reduce', viewport: { width: 1366, height: 860 } }, before('thcs.c5.b5', 0));
+    for (const title of ['Đếm bậc tự do', 'Lực làm quay', 'Lò xo và giảm chấn', 'Con lắc ngược', 'Chấm điểm cho robot']) {
+      if (!await about(page, title).count()) for (const head of await page.locator('.chapter-head').all()) { await head.click(); if (await about(page, title).count()) break; }
+      await about(page, title).focus();
+      await page.keyboard.press('Enter');
+      // Khung hiện dần trong 0,16 giây. Đo lúc đang mờ thì chữ nào cũng nhạt.
+      await brief(page).evaluate((box) => Promise.all(box.getAnimations().map((moving) => moving.finished)));
+      assert.deepEqual(await seriousIssues(page), [], title);
+      await page.keyboard.press('Escape');
+    }
+    await page.context().close();
+  });
+});
+
 test('mục Tài khoản nằm ngay cạnh nút sáng/tối, đổi nền thì tải lại vẫn giữ', async () => {
   const page = await open('/', 'hamy.8a');
   const [account, toggle] = [(await page.getByRole('link', { name: 'Tài khoản' }).boundingBox())!, (await button(page, 'Đổi sang nền sáng').boundingBox())!];

@@ -73,7 +73,7 @@ Hình robot bên trái, biểu mẫu bên phải: Mã trường, Tên đăng nh�
 Một cột rộng 696 px ở giữa.
 1. "Chào Hà My". Bên dưới là khung chuỗi ngày học: số ngày và bảy ngọn lửa cho bảy ngày gần nhất.
 2. Thẻ bài đang học: tên chương, tên bài, câu hỏi gợi mở (`ask`), thanh bước, nút **Học tiếp**, hình 190 px.
-3. "Lộ trình của em": nút lọc Tất cả, Lý thuyết, 2D, 3D. Thanh tiến độ và "Đã xong 6 trên 25 bài". Danh sách chương, chương đang học mở sẵn. Khi lọc, chỉ hiện chương có bài thuộc loại đó.
+3. "Lộ trình của em": nút lọc Tất cả, Lý thuyết, 2D, 3D. Thanh tiến độ và "Đã xong 6 trên 25 bài". Danh sách chương, chương đang học mở sẵn. Bài đã mở có nút Học tiếp hoặc Học lại ngay tại chỗ. Rê chuột, chạm hoặc chọn bằng bàn phím thì hiện khung mô tả: hình động, bài để làm gì, học xong làm được gì. Khi lọc, chỉ hiện chương có bài thuộc loại đó.
 
 ### Lộ trình
 Cả trang cao bằng màn hình, chỉ cột phải cuộn.

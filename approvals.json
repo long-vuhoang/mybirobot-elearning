@@ -106,5 +106,19 @@
     "reason": "T2: tiếng tạch khi chọn đáp án, tiếng gạt công tắc khi Kiểm tra, tiếng xì trầm khi sai; sửa luật trả lời sai không có tiếng",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/f2-trang-chu",
+    "modules": [
+      "web/screens/home",
+      "contracts",
+      "rules",
+      "content/lop5",
+      "content/thcs",
+      "content/thpt"
+    ],
+    "reason": "F2: học và học lại ngay từ Trang chủ, khung mô tả bài khi rê chuột, chỗ đặt GIF demo cho từng bài",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]

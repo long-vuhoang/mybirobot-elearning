@@ -228,3 +228,14 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Nhịp chuyển | Câu cũ mờ đi 0,28 giây, câu mới trượt từ mép phải vào trong 0,55 giây | Tiếng búng tay dài 0,18 giây, chủ dự án muốn nghe hết tiếng rồi mới thấy câu mới |
 | Mở bài lần đầu | Không trượt | Chưa bấm gì mà hình đã chạy thì rối |
 | Bớt chuyển động | Vẫn chờ cùng một nhịp, chỉ không trượt | Tiếng vẫn kêu nên câu mới vẫn phải chờ |
+
+## F2: học ngay từ Trang chủ
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Khung mô tả | Màn từ 1280 px: nằm cạnh ngăn xếp. Hẹp hơn: đè lên bài bên dưới và không chắn chuột | Không che danh sách, và rê sang bài khác vẫn được |
+| Lúc hiện | Dừng chuột 0,18 giây mới hiện | Lướt chuột qua cả danh sách thì không nhấp nháy |
+| Hình động | Tệp riêng ở `content/demos`, chỉ tải khi mở khung | Trang chủ không nặng thêm. Người soạn bài tự thay được |
+| Định dạng | GIF, WebP, MP4, WebM, tối đa 1.500 KB | Chủ dự án yêu cầu GIF. Bài 3D quay bằng GIF nặng 3,9 MB, MP4 chỉ 0,1 MB |
+| Địa chỉ hình động | Gắn phiên bản nội dung lúc phát ra trình duyệt | Đổi hình là thấy ngay |
+| Bài chưa có demo | Dùng hình của bài | 71 bài chưa có vẫn hiện đủ khung |

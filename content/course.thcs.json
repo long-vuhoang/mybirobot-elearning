@@ -16,6 +16,8 @@
      "kind": "theory",
      "picture": "robot",
      "ask": "Cánh tay em chuyển động được theo bao nhiêu cách?",
+     "purpose": "Đếm xem một cánh tay robot cử động được theo bao nhiêu cách độc lập.",
+     "outcome": "Tính được số bậc tự do của robot và biết tay cần ít nhất mấy khớp để với tới mọi hướng.",
      "status": "ready"
     },
     {
@@ -24,6 +26,8 @@
      "kind": "theory",
      "picture": "leg",
      "ask": "Gập gối là góc dương hay góc âm?",
+     "purpose": "Học quy ước dấu của góc khớp để ra lệnh không bị ngược chiều.",
+     "outcome": "Đọc được góc của hông, gối, cổ chân và biết lệnh nào vượt giới hạn của khớp.",
      "status": "ready"
     },
     {
@@ -32,6 +36,8 @@
      "kind": "lab3d",
      "picture": "foot",
      "ask": "Ra lệnh góc quá lớn thì khớp có gãy không?",
+     "purpose": "Xoay từng khớp của robot đang treo trên dây để thấy mỗi góc làm gì.",
+     "outcome": "Đặt được chân robot vào một tư thế cho trước bằng các con số.",
      "sdkLesson": "2.1",
      "sdkReady": true,
      "status": "ready"
@@ -42,6 +48,8 @@
      "kind": "lab3d",
      "picture": "arms",
      "ask": "Em sẽ cho robot tạo dáng gì?",
+     "purpose": "Dùng các góc khớp để tạo dáng riêng cho robot hai tay.",
+     "outcome": "Tự ghép được một tư thế hoặc điệu nhảy từ nhiều khớp.",
      "sdkLesson": "T5",
      "sdkReady": true,
      "status": "ready"
@@ -52,6 +60,8 @@
      "kind": "review",
      "picture": "star",
      "ask": "Em đọc được góc của từng khớp chưa?",
+     "purpose": "Kiểm tra lại cách đếm bậc tự do và đọc góc khớp.",
+     "outcome": "Biết phần nào của chương 1 em đã chắc, phần nào nên xem lại.",
      "status": "ready"
     }
    ]
@@ -68,6 +78,8 @@
      "kind": "theory",
      "picture": "lever",
      "ask": "Vì sao tay nắm cửa luôn ở xa bản lề?",
+     "purpose": "Tìm hiểu vì sao cùng một lực mà đặt xa trục thì dễ làm quay hơn.",
+     "outcome": "Tính được mô-men từ lực và khoảng cách, và làm đòn bẩy cân bằng.",
      "status": "ready"
     },
     {
@@ -76,6 +88,9 @@
      "kind": "theory",
      "picture": "arm",
      "ask": "Vì sao đưa vật ra xa thì động cơ khuỷu phải gắng sức hơn?",
+     "purpose": "Áp dụng mô-men vào khuỷu tay robot khi nó cầm một vật.",
+     "outcome": "Tính được tay robot đưa vật ra xa tới đâu thì động cơ còn giữ nổi.",
+     "demo": "thcs.c2.b2.gif",
      "status": "ready"
     },
     {
@@ -84,6 +99,8 @@
      "kind": "theory",
      "picture": "motors",
      "ask": "Khớp nào cần động cơ khỏe nhất?",
+     "purpose": "Đóng vai kỹ sư chọn động cơ vừa đủ khỏe cho từng khớp.",
+     "outcome": "Chọn được động cơ có phần dư an toàn mà không quá nặng.",
      "status": "ready"
     },
     {
@@ -92,6 +109,8 @@
      "kind": "theory",
      "picture": "gears",
      "ask": "Làm sao để động cơ yếu nâng được vật nặng?",
+     "purpose": "Dùng bánh răng để đổi tốc độ lấy sức quay.",
+     "outcome": "Tính được tỉ số truyền và biết cái giá phải trả khi khớp khỏe hơn.",
      "status": "ready"
     },
     {
@@ -100,6 +119,8 @@
      "kind": "lab3d",
      "picture": "arms",
      "ask": "Hai tay lệch nhịp thì khay sẽ ra sao?",
+     "purpose": "Cho hai tay robot nâng chung một cái khay mà không làm nghiêng.",
+     "outcome": "Phối hợp được hai tay đi cùng nhịp trong một chương trình.",
      "sdkLesson": "T4",
      "sdkReady": true,
      "status": "ready"
@@ -110,6 +131,8 @@
      "kind": "review",
      "picture": "star",
      "ask": "Em tính được mô-men của khớp chưa?",
+     "purpose": "Kiểm tra lại mô-men, cách chọn động cơ và tỉ số truyền.",
+     "outcome": "Biết phần nào của chương 2 em đã chắc, phần nào nên xem lại.",
      "status": "ready"
     }
    ]
@@ -126,6 +149,8 @@
      "kind": "theory",
      "picture": "spring",
      "ask": "Vì sao khớp robot dừng êm mà không lắc?",
+     "purpose": "Chỉnh độ cứng và độ hãm để khớp tới đích êm, không lắc.",
+     "outcome": "Biết Kp và Kd làm gì, và nên chỉnh số nào khi khớp bị lệch hay bị lắc.",
      "sdkLesson": "2.2",
      "status": "ready"
     },
@@ -135,6 +160,8 @@
      "kind": "theory",
      "picture": "sensors",
      "ask": "Nhắm mắt, sao em vẫn biết mình đang nghiêng?",
+     "purpose": "Tìm hiểu robot biết mình đang nghiêng bằng cách nào.",
+     "outcome": "Mô tả được vòng lặp đo, nghĩ, cử động giúp robot đứng vững.",
      "sdkLesson": "2.3",
      "status": "ready"
     },
@@ -144,6 +171,8 @@
      "kind": "lab3d",
      "picture": "chart",
      "ask": "Vì sao robot luôn dừng trước đích em tính?",
+     "purpose": "Tính trước quãng đường rồi so với robot đi thật.",
+     "outcome": "Đo được sai số và biết chỉnh lại lệnh dựa trên kết quả thử.",
      "sdkLesson": "2.4",
      "sdkReady": true,
      "status": "ready"
@@ -154,6 +183,8 @@
      "kind": "lab3d",
      "picture": "loop",
      "ask": "Robot đi lệch thì tự sửa bằng cách nào?",
+     "purpose": "Ghép vòng lặp để robot tự nhìn cờ và tự sửa hướng khi đi lệch.",
+     "outcome": "Viết được một vòng phản hồi vẫn đúng khi robot có lỗi hoặc cờ đổi chỗ.",
      "sdkLesson": "2.5",
      "sdkReady": true,
      "status": "ready"
@@ -164,6 +195,8 @@
      "kind": "review",
      "picture": "star",
      "ask": "Em giải thích được vòng phản hồi chưa?",
+     "purpose": "Kiểm tra lại cách khớp giữ góc và cách robot tự sửa sai.",
+     "outcome": "Biết phần nào của chương 3 em đã chắc, phần nào nên xem lại.",
      "status": "ready"
     }
    ]
@@ -180,6 +213,8 @@
      "kind": "theory",
      "picture": "foot",
      "ask": "Vì sao áp lưng vào tường thì không cúi được?",
+     "purpose": "Dời trọng tâm của robot để tìm ranh giới giữa đứng vững và ngã.",
+     "outcome": "Đoán được khi nào robot ngã từ vị trí trọng tâm so với bàn chân.",
      "status": "ready"
     },
     {
@@ -188,6 +223,8 @@
      "kind": "theory",
      "picture": "pendtilt",
      "ask": "Gậy dài hay gậy ngắn dễ giữ hơn?",
+     "purpose": "Tìm hiểu vì sao robot hai chân giống một cây gậy dựng ngược.",
+     "outcome": "Giải thích được gậy ngã nhanh hay chậm tùy vào đâu và vì sao robot phải bước để khỏi ngã.",
      "status": "ready"
     },
     {
@@ -196,6 +233,8 @@
      "kind": "lab2d",
      "picture": "cart",
      "ask": "Em có giữ được con lắc đứng bằng tay không?",
+     "purpose": "Tự tay giữ con lắc để cảm nhận việc mà bộ điều khiển phải làm.",
+     "outcome": "Biết phải phản ứng sớm và vừa đủ thì con lắc mới đứng được.",
      "status": "needs-content"
     },
     {
@@ -204,6 +243,8 @@
      "kind": "review",
      "picture": "star",
      "ask": "Em biết khi nào robot sắp ngã chưa?",
+     "purpose": "Kiểm tra lại trọng tâm, vùng đỡ và con lắc ngược.",
+     "outcome": "Biết phần nào của chương 4 em đã chắc, phần nào nên xem lại.",
      "status": "ready"
     }
    ]
@@ -220,6 +261,8 @@
      "kind": "theory",
      "picture": "star",
      "ask": "Chấm điểm thế nào để robot hiểu ý em?",
+     "purpose": "Viết bảng điểm để nói cho robot biết cách đi nào là tốt.",
+     "outcome": "Chỉnh được mức thưởng, phạt để cách đi em muốn có điểm cao nhất.",
      "sdkLesson": "2.6",
      "status": "ready"
     },
@@ -229,6 +272,8 @@
      "kind": "lab2d",
      "picture": "pend",
      "ask": "Động cơ yếu thì lên đỉnh bằng cách nào?",
+     "purpose": "Đặt phần thưởng để con lắc tự tìm cách đu lên đỉnh.",
+     "outcome": "Cân được ba phần thưởng để con lắc đứng vững mà ít tốn lực.",
      "status": "ready"
     },
     {
@@ -237,6 +282,8 @@
      "kind": "lab3d",
      "picture": "fall",
      "ask": "Phải trơn tới mức nào thì robot ngã?",
+     "purpose": "Làm khó robot theo nhiều cách để tìm giới hạn của nó.",
+     "outcome": "Làm được thí nghiệm mỗi lần đổi một thứ và ghi lại ngưỡng robot ngã.",
      "sdkLesson": "2.7",
      "sdkReady": true,
      "status": "ready"
@@ -247,6 +294,8 @@
      "kind": "lab3d",
      "picture": "body",
      "ask": "Robot đi lệch, bệnh nằm ở đâu?",
+     "purpose": "Tìm lỗi ẩn trong một robot đi lệch, như bác sĩ tìm bệnh.",
+     "outcome": "Đưa ra được kết luận có bằng chứng sau vài lần thử.",
      "sdkLesson": "2.8",
      "sdkReady": false,
      "status": "needs-content"
@@ -257,6 +306,8 @@
      "kind": "review",
      "picture": "star",
      "ask": "Em đã biết dạy robot bằng điểm chưa?",
+     "purpose": "Kiểm tra lại cách dạy robot bằng điểm thưởng.",
+     "outcome": "Biết phần nào của chương 5 em đã chắc, phần nào nên xem lại.",
      "status": "ready"
     }
    ]

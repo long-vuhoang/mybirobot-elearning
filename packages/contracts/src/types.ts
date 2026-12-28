@@ -11,7 +11,15 @@ export type LessonKind = 'theory' | 'lab2d' | 'lab3d' | 'verify' | 'review';
 export interface Course { level: Level; title: string; about: string; picture: string; chapters: Chapter[] }
 export interface Chapter { id: string; title: string; about: string; picture: string; lessons: LessonRef[] }
 /** Thứ tự trong mảng là thứ tự học. Bài cuối của mỗi chương luôn là review. */
-export interface LessonRef { id: string; title: string; kind: LessonKind; picture: string; ask?: string; sdkLesson?: string; sdkReady?: boolean; status: 'ready' | 'needs-content' }
+export interface LessonRef {
+  id: string; title: string; kind: LessonKind; picture: string; ask?: string; sdkLesson?: string; sdkReady?: boolean; status: 'ready' | 'needs-content';
+  /** Bài này để làm gì. Một câu, hiện ở khung mô tả trên Trang chủ. */
+  purpose: string;
+  /** Học xong làm được gì. Đi sau chữ "Học xong em sẽ" nên bắt đầu bằng động từ. */
+  outcome: string;
+  /** Hình động minh họa. Trong content/ là tên tệp ở content/demos, xuống tới trình duyệt là địa chỉ đầy đủ. Không có thì khung dùng picture. */
+  demo?: string;
+}
 
 export type Lesson = TheoryLesson | Lab2dLesson | Lab3dLesson | VerifyLesson | ReviewLesson;
 interface LessonBase { id: string; title: string; sources: Source[] }

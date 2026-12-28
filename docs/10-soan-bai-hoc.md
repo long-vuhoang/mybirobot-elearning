@@ -136,7 +136,7 @@ Khi review thì **không sửa luôn**, trừ khi được giao cả hai việc.
 2. Đọc nguồn trước, viết sau. Chưa có nguồn thì dừng, không tự nghĩ ra kiến thức.
 3. Chọn hình trong danh mục. Không có hình hợp thì ghi đề xuất, không mô tả hình bằng chữ cho qua.
 4. Viết 4 đến 5 bước, rồi viết gợi ý cho từng lỗi hiểu nhầm.
-5. Đặt tệp, đổi `status` trong `course.<cấp>.json` thành `ready`, chạy phần kiểm tra ở dưới.
+5. Đặt tệp, viết `purpose` và `outcome`, đổi `status` trong `course.<cấp>.json` thành `ready`, chạy phần kiểm tra ở dưới.
 6. Tự review bằng đúng quy trình trên, rồi xin một lượt review khác.
 
 ### Sửa bài theo nhận xét

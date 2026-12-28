@@ -10,11 +10,31 @@ content/
   lessons/<id>.json                                          bài lý thuyết
   labs/<id>.json                                             bài 2D, 3D và kiểm định
   banks/<id>.json                                            ngân hàng câu ôn chương, chỉ ở máy chủ
+  demos/<id>.gif, .webp, .mp4, .webm                         hình động minh họa, không bắt buộc
 ```
 
 Lộ trình hiện có 74 bài: 32 lý thuyết, 8 thực hành 2D, 18 thực hành 3D, 1 kiểm định, 15 ôn chương. Trong đó 27 bài gắn với mã bài của `mybirobot_sdk` qua trường `sdkLesson`. Trường `sdkReady` cho biết bài 3D đó đã chạy được trong SDK hay mới có ý tưởng.
 
 Bài có `status: "needs-content"` là chỗ trống. Chương còn bài như vậy thì ẩn khi phát hành, và hiện chữ "Đang soạn" trong bản phát triển.
+
+## Mô tả bài và hình động
+
+Mỗi bài trong `course.<cấp>.json` có hai câu, hiện ở khung mô tả trên Trang chủ:
+
+| Trường | Trả lời | Quy định |
+|---|---|---|
+| `purpose` | Bài này để làm gì | Một câu, tối đa 120 ký tự. Không nói ra đáp án của câu đoán mở bài |
+| `outcome` | Học xong làm được gì | Đi sau chữ "Học xong em sẽ" nên bắt đầu bằng động từ. Tối đa 120 ký tự |
+
+Muốn có hình động:
+
+1. Đặt tệp vào `content/demos`, tên là mã bài, ví dụ `lop5.c5.b3.gif`. Tối đa 1.500 KB, khuôn 16:10, nên rộng 480 px và dài dưới 7 giây.
+2. Thêm `"demo": "lop5.c5.b3.gif"` vào bài đó.
+3. Chạy `npm run check:content`.
+
+GIF hợp với hình ít chuyển động. Bài 3D cả khung cùng chuyển động thì dùng `.mp4`, nhẹ hơn khoảng 35 lần. Bài chưa có demo thì khung dùng `picture`. Ai chọn Bớt chuyển động cũng thấy `picture`.
+
+Quay từ chính bài trong web: thêm một mục vào `apps/web/tests/demos.ts` rồi chạy `node apps/web/tests/demos.ts <mã bài>`. Cần có `ffmpeg`. Hình lấy từ nơi khác thì phải có quyền sử dụng.
 
 ## Bài lý thuyết
 

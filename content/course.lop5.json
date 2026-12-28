@@ -16,6 +16,8 @@
      "kind": "theory",
      "picture": "robot",
      "ask": "Robot có mắt, có não, có cơ bắp không?",
+     "purpose": "So sánh robot với cơ thể em: mắt, não và cơ bắp của robot nằm ở đâu.",
+     "outcome": "Kể được robot làm theo ba bước: cảm nhận, suy nghĩ, rồi cử động.",
      "sdkLesson": "1.1",
      "status": "ready"
     },
@@ -25,6 +27,8 @@
      "kind": "theory",
      "picture": "leg",
      "ask": "Đầu gối của em gập được mấy phía?",
+     "purpose": "Tìm chỗ gập được trên chân robot, giống đầu gối của em.",
+     "outcome": "Chỉ ra được khớp nào đang quay và đếm đủ số khớp ở hai chân robot.",
      "status": "ready"
     },
     {
@@ -33,6 +37,8 @@
      "kind": "lab3d",
      "picture": "body",
      "ask": "Bấm nút xong, robot có đi ngay được không?",
+     "purpose": "Ghép những khối lệnh đầu tiên và biết vì sao phải khởi động robot trước.",
+     "outcome": "Tự bật được robot và cho nó đi một đoạn.",
      "sdkLesson": "1.2",
      "sdkReady": true,
      "status": "ready"
@@ -43,6 +49,8 @@
      "kind": "lab3d",
      "picture": "arms",
      "ask": "Làm sao để robot vẫy tay với em?",
+     "purpose": "Ra lệnh cho robot hai tay làm một việc thân quen: vẫy chào.",
+     "outcome": "Điều khiển được tay trái, tay phải, hoặc cả hai tay cùng lúc.",
      "sdkLesson": "T1",
      "sdkReady": true,
      "status": "ready"
@@ -53,6 +61,8 @@
      "kind": "review",
      "picture": "star",
      "ask": "Em còn nhớ gì về các bộ phận của robot?",
+     "purpose": "Nhớ lại các bộ phận của robot và cách bật nó lên.",
+     "outcome": "Biết mình đã nắm chắc phần nào của chương 1, phần nào nên xem lại.",
      "status": "ready"
     }
    ]
@@ -69,6 +79,8 @@
      "kind": "theory",
      "picture": "lever",
      "ask": "Bạn nhẹ ngồi ở đâu thì nâng được bạn nặng?",
+     "purpose": "Chơi bập bênh để thấy đứng xa hay gần quan trọng không kém nặng hay nhẹ.",
+     "outcome": "Làm được bập bênh nằm ngang dù hai bên nặng khác nhau.",
      "status": "ready"
     },
     {
@@ -77,6 +89,8 @@
      "kind": "theory",
      "picture": "arm",
      "ask": "Cùng một quả tạ, cầm kiểu nào đỡ mỏi tay hơn?",
+     "purpose": "Tìm hiểu vì sao cùng một vật mà cầm xa người lại mỏi tay hơn.",
+     "outcome": "Biết cách cầm đồ nặng cho đỡ mỏi, cả em lẫn robot.",
      "status": "ready"
     },
     {
@@ -85,6 +99,8 @@
      "kind": "theory",
      "picture": "foot",
      "ask": "Vì sao đứng một chân dễ ngã hơn hai chân?",
+     "purpose": "Nghiêng thử robot để xem lúc nào nó mất thăng bằng.",
+     "outcome": "Đoán được khi nào robot sắp ngã và biết cách đứng cho vững.",
      "status": "ready"
     },
     {
@@ -93,6 +109,8 @@
      "kind": "lab2d",
      "picture": "pendtilt",
      "ask": "Em giữ cây gậy đứng được bao lâu?",
+     "purpose": "Tự tay giữ một cây gậy đứng thẳng để hiểu robot giữ thăng bằng khó thế nào.",
+     "outcome": "Biết phải di chuyển theo hướng gậy nghiêng để nó không đổ.",
      "status": "needs-content"
     },
     {
@@ -101,6 +119,8 @@
      "kind": "review",
      "picture": "star",
      "ask": "Em đã biết cách giúp robot đỡ mỏi và khỏi ngã chưa?",
+     "purpose": "Nhớ lại chuyện nặng nhẹ, gần xa và đứng vững.",
+     "outcome": "Biết mình đã nắm chắc phần nào của chương 2, phần nào nên xem lại.",
      "status": "ready"
     }
    ]
@@ -117,6 +137,8 @@
      "kind": "theory",
      "picture": "motors",
      "ask": "Quạt điện và robot có chung thứ gì?",
+     "purpose": "Tìm hiểu động cơ, thứ làm khớp robot quay.",
+     "outcome": "Biết động cơ biến điện thành chuyển động và robot đo được mình quay bao nhiêu.",
      "status": "ready"
     },
     {
@@ -125,6 +147,8 @@
      "kind": "theory",
      "picture": "gears",
      "ask": "Vì sao lên dốc thì đạp xe phải đổi bánh răng?",
+     "purpose": "Thử các cỡ bánh răng để thấy quay nhanh và quay khỏe khác nhau ra sao.",
+     "outcome": "Chọn được bánh răng hợp với việc nâng nặng hoặc quay nhanh.",
      "status": "ready"
     },
     {
@@ -133,6 +157,8 @@
      "kind": "lab3d",
      "picture": "gripper",
      "ask": "Tay robot tới đúng chỗ em muốn bằng cách nào?",
+     "purpose": "Đưa tay robot tới đúng một điểm trên bàn rồi kẹp và mở.",
+     "outcome": "Chỉ được cho robot một chỗ trên bàn bằng ba con số.",
      "sdkLesson": "T2",
      "sdkReady": true,
      "status": "ready"
@@ -143,6 +169,8 @@
      "kind": "lab3d",
      "picture": "arm",
      "ask": "Nhặt một khối vuông cần mấy bước?",
+     "purpose": "Chia việc nhặt đồ thành các bước nhỏ rồi cho robot làm theo.",
+     "outcome": "Cho robot nhặt được khối vuông bằng ba bước: tới, kẹp, nhấc.",
      "sdkLesson": "T3",
      "sdkReady": true,
      "status": "ready"
@@ -153,6 +181,8 @@
      "kind": "review",
      "picture": "star",
      "ask": "Nhanh hay khỏe, em chọn đúng chưa?",
+     "purpose": "Nhớ lại động cơ, bánh răng và cách robot nhặt đồ.",
+     "outcome": "Biết mình đã nắm chắc phần nào của chương 3, phần nào nên xem lại.",
      "status": "ready"
     }
    ]
@@ -169,6 +199,8 @@
      "kind": "theory",
      "picture": "blocks",
      "ask": "Đánh răng trước hay lấy kem trước?",
+     "purpose": "Hiểu vì sao robot làm đúng từng lệnh, theo đúng thứ tự em xếp.",
+     "outcome": "Đọc được một chương trình ngắn và đoán robot sẽ đi tới đâu.",
      "status": "ready"
     },
     {
@@ -177,6 +209,9 @@
      "kind": "lab3d",
      "picture": "flag",
      "ask": "Đi mấy bước, xoay bao nhiêu thì tới cờ?",
+     "purpose": "Ghép khối để đưa robot tới lá cờ, sai thì sửa số rồi thử lại.",
+     "outcome": "Tính được cần đi bao xa và xoay bao nhiêu để tới đích.",
+     "demo": "lop5.c4.b2.mp4",
      "sdkLesson": "1.3",
      "sdkReady": true,
      "status": "ready"
@@ -187,6 +222,8 @@
      "kind": "lab3d",
      "picture": "loop",
      "ask": "Có cách nào khỏi viết một lệnh bốn lần?",
+     "purpose": "Dùng khối lặp để khỏi phải ghép đi ghép lại cùng một lệnh.",
+     "outcome": "Viết được chương trình ngắn cho robot đi hết một hình vuông.",
      "sdkLesson": "1.4",
      "sdkReady": true,
      "status": "ready"
@@ -197,6 +234,8 @@
      "kind": "lab3d",
      "picture": "robot",
      "ask": "Cờ bị dời chỗ thì robot có tìm được không?",
+     "purpose": "Dạy robot tự nhìn xem đã gần cờ chưa, thay vì đi một đoạn cố định.",
+     "outcome": "Viết được chương trình vẫn đúng khi lá cờ bị dời chỗ.",
      "sdkLesson": "1.5",
      "sdkReady": true,
      "status": "ready"
@@ -207,6 +246,8 @@
      "kind": "review",
      "picture": "star",
      "ask": "Em đọc được chương trình của robot chưa?",
+     "purpose": "Nhớ lại cách ra lệnh, lặp lại và dừng đúng lúc.",
+     "outcome": "Biết mình đã nắm chắc phần nào của chương 4, phần nào nên xem lại.",
      "status": "ready"
     }
    ]
@@ -223,6 +264,8 @@
      "kind": "theory",
      "picture": "loop",
      "ask": "Vì sao càng tập em càng ít ngã xe?",
+     "purpose": "Xem robot học đường đi bằng cách thử nhiều lần, giống em tập xe đạp.",
+     "outcome": "Giải thích được vì sao càng tập robot càng nhớ đường.",
      "status": "ready"
     },
     {
@@ -231,6 +274,8 @@
      "kind": "theory",
      "picture": "star",
      "ask": "Thưởng kẹo sai chỗ thì chuyện gì xảy ra?",
+     "purpose": "Xem chuyện gì xảy ra khi thưởng nhầm việc.",
+     "outcome": "Biết nên thưởng lúc nào để robot làm đúng điều em muốn.",
      "status": "ready"
     },
     {
@@ -239,6 +284,9 @@
      "kind": "lab2d",
      "picture": "pend",
      "ask": "Thưởng gì để con lắc chịu đứng lên?",
+     "purpose": "Chọn phần thưởng rồi xem con lắc học được gì từ phần thưởng đó.",
+     "outcome": "Dạy được con lắc tự đứng lên bằng cách thưởng đúng việc.",
+     "demo": "lop5.c5.b3.gif",
      "status": "ready"
     },
     {
@@ -247,6 +295,8 @@
      "kind": "lab3d",
      "picture": "fall",
      "ask": "Sàn trơn hay đồ nặng làm robot ngã?",
+     "purpose": "Làm sàn trơn, cho robot đeo nặng, làm tín hiệu chậm để xem nó chịu được tới đâu.",
+     "outcome": "Tìm ra được thứ làm robot ngã bằng cách thử từng thứ một.",
      "sdkLesson": "1.6",
      "sdkReady": true,
      "status": "ready"
@@ -257,6 +307,8 @@
      "kind": "review",
      "picture": "star",
      "ask": "Em đã biết cách thưởng cho robot chưa?",
+     "purpose": "Nhớ lại cách robot học bằng phần thưởng.",
+     "outcome": "Biết mình đã nắm chắc phần nào của chương 5, phần nào nên xem lại.",
      "status": "ready"
     }
    ]

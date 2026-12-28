@@ -1,5 +1,5 @@
 /** Kiểm tra nội dung trước khi đưa lên web. Chạy: node validate.mjs [thư mục]. Thoát mã 1 nếu có lỗi. */
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isNetworkFor } from '../packages/contracts/src/network.ts';
@@ -16,6 +16,22 @@ const RULES = {
 /** Con lắc chấm bằng số lần đứng vững và mô-men, xe đẩy chấm bằng số bước. */
 const ENV_RULES = { pendulum: ['winsAtLeast', 'meanTorqueAtMost'], cartpole: ['meanStepsAtLeast'] };
 const MIN_BANK = 16;
+
+/** Khung mô tả ở Trang chủ: hai câu ngắn, và hình động nếu có. */
+const MAX_BRIEF = 120, MAX_DEMO_KB = 1500, usedDemos = new Set();
+function checkBrief(ref, level, fail) {
+  for (const key of ['purpose', 'outcome']) {
+    if (!ref[key]) fail(`thiếu ${key} trong course.${level}.json.`);
+    else if (ref[key].length > MAX_BRIEF) fail(`${key} dài ${ref[key].length} ký tự, tối đa ${MAX_BRIEF}.`);
+    checkVoice(level, { title: ref[key] ?? '' }, key, fail);
+  }
+  if (!ref.demo) return;
+  usedDemos.add(ref.demo);
+  const file = join(root, 'demos', ref.demo);
+  if (!['gif', 'webp', 'mp4', 'webm'].some((type) => ref.demo === `${ref.id}.${type}`)) fail(`demo phải tên là ${ref.id}.gif, .webp, .mp4 hoặc .webm.`);
+  if (!existsSync(file)) fail(`thiếu tệp demos/${ref.demo}.`);
+  else if (statSync(file).size > MAX_DEMO_KB * 1024) fail(`demos/${ref.demo} nặng ${Math.round(statSync(file).size / 1024)} KB, tối đa ${MAX_DEMO_KB} KB. Rút ngắn, thu nhỏ, hoặc đổi sang .webm.`);
+}
 
 /** Xưng hô: tiểu học và THCS gọi học sinh là em, THPT gọi là bạn. Không ghi gạch chéo kiểu "em/bạn". */
 function checkVoice(level, step, where, fail) {
@@ -76,10 +92,11 @@ for (const level of ['lop5', 'thcs', 'thpt']) {
     const kinds = chapter.lessons.map((l) => l.kind);
     if (kinds.at(-1) !== 'review' || kinds.filter((k) => k === 'review').length !== 1) errors.push(`${chapter.id}: phải kết thúc bằng đúng một bài ôn chương.`);
     if (!kinds.some((k) => ['lab2d', 'lab3d', 'verify'].includes(k))) errors.push(`${chapter.id}: cần ít nhất một bài thực hành, nếu không sẽ không tính được điểm chương.`);
-    for (const ref of chapter.lessons) { if (ids.has(ref.id)) errors.push(`${ref.id}: trùng mã bài.`); ids.add(ref.id); checkLesson(ref, chapter.lessons.map((l) => l.id)); }
+    for (const ref of chapter.lessons) { if (ids.has(ref.id)) errors.push(`${ref.id}: trùng mã bài.`); ids.add(ref.id); checkBrief(ref, level, (message) => errors.push(`${ref.id}: ${message}`)); checkLesson(ref, chapter.lessons.map((l) => l.id)); }
   }
 }
 for (const dir of ['lessons', 'labs', 'banks']) if (existsSync(join(root, dir))) for (const f of readdirSync(join(root, dir))) if (!ids.has(f.replace('.json', ''))) errors.push(`${dir}/${f}: không có trong course nào.`);
+if (existsSync(join(root, 'demos'))) for (const f of readdirSync(join(root, 'demos'))) if (!usedDemos.has(f)) errors.push(`demos/${f}: không bài nào dùng. Thêm "demo": "${f}" vào bài, hoặc xóa tệp.`);
 
 console.log(`${ids.size} bài trong lộ trình, ${ids.size - waiting.length} bài đã có nội dung, ${waiting.length} bài đang chờ.`);
 if (errors.length) { console.error(`${errors.length} lỗi:\n- ${errors.join('\n- ')}`); process.exit(1); }

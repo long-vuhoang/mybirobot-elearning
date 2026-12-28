@@ -16,6 +16,8 @@
      "kind": "theory",
      "picture": "arm",
      "ask": "Giữ tay ở góc nào thì tốn sức nhất?",
+     "purpose": "Tìm góc mà trọng lực gây mô-men lớn nhất lên khớp.",
+     "outcome": "Tính được mô-men trọng lực ở mọi góc của cánh tay robot.",
      "status": "ready"
     },
     {
@@ -24,6 +26,8 @@
      "kind": "theory",
      "picture": "gears",
      "ask": "Vì sao co tay lại thì xoay nhanh hơn?",
+     "purpose": "Tìm hiểu vì sao khối lượng đặt xa trục làm khớp khó tăng tốc.",
+     "outcome": "Tính được mô-men cần để khớp đạt một gia tốc góc cho trước.",
      "status": "ready"
     },
     {
@@ -32,6 +36,8 @@
      "kind": "lab3d",
      "picture": "blocks",
      "ask": "Thiếu một chữ await thì robot làm gì?",
+     "purpose": "Chuyển từ ghép khối sang viết JavaScript điều khiển robot.",
+     "outcome": "Dùng đúng await và vòng lặp để robot đi hết một hình vuông.",
      "sdkLesson": "3.1",
      "sdkReady": true,
      "status": "ready"
@@ -42,6 +48,8 @@
      "kind": "review",
      "picture": "star",
      "ask": "Bạn tính được mô-men và gia tốc góc của một khớp chưa?",
+     "purpose": "Kiểm tra lại mô-men, quán tính và gia tốc góc.",
+     "outcome": "Biết phần nào của chương 1 bạn đã chắc, phần nào nên xem lại.",
      "status": "ready"
     }
    ]
@@ -58,6 +66,8 @@
      "kind": "theory",
      "picture": "spring",
      "ask": "Hai con số nào quyết định khớp rung hay êm?",
+     "purpose": "Tìm hiểu hai con số quyết định khớp cứng, êm hay rung.",
+     "outcome": "Chọn được Kp, Kd và tính được mô-men mà bộ điều khiển PD đưa ra.",
      "status": "ready"
     },
     {
@@ -66,6 +76,8 @@
      "kind": "lab2d",
      "picture": "pendtilt",
      "ask": "Bạn viết được hàm giữ con lắc ở đỉnh không?",
+     "purpose": "Tự viết hàm mô-men giữ con lắc đứng ở đỉnh.",
+     "outcome": "Biến được công thức PD thành code chạy được.",
      "sdkLesson": "3.3",
      "status": "needs-content"
     },
@@ -75,6 +87,8 @@
      "kind": "lab3d",
      "picture": "flag",
      "ask": "Công thức đúng, sao robot vẫn dừng trước đích?",
+     "purpose": "Đọc đồ thị để tìm vì sao robot dừng trước đích dù công thức đúng.",
+     "outcome": "Nhận ra vùng chết và viết được bộ điều khiển vẫn tới đích khi cờ đổi chỗ.",
      "sdkLesson": "3.4",
      "sdkReady": true,
      "status": "ready"
@@ -85,6 +99,8 @@
      "kind": "review",
      "picture": "star",
      "ask": "Bạn chỉnh được Kp và Kd chưa?",
+     "purpose": "Kiểm tra lại bộ điều khiển PD và cách chỉnh nó.",
+     "outcome": "Biết phần nào của chương 2 bạn đã chắc, phần nào nên xem lại.",
      "status": "ready"
     }
    ]
@@ -101,6 +117,8 @@
      "kind": "theory",
      "picture": "loop",
      "ask": "Robot nhìn gì, làm gì và được thưởng gì?",
+     "purpose": "Gọi tên các thành phần của học tăng cường trên một robot thật.",
+     "outcome": "Phân biệt được quan sát, hành động, phần thưởng và ý nghĩa của hệ số chiết khấu.",
      "status": "ready"
     },
     {
@@ -109,6 +127,8 @@
      "kind": "theory",
      "picture": "sensors",
      "ask": "Một bảng số có giúp máy chọn được hành động không?",
+     "purpose": "Xem một bảng số dần chỉ ra hành động nên chọn.",
+     "outcome": "Tự tính được một lần cập nhật Q và giải thích được luật ε-greedy.",
      "status": "ready"
     },
     {
@@ -117,6 +137,8 @@
      "kind": "lab2d",
      "picture": "pend",
      "ask": "Phần thưởng gốc của Gymnasium đã tốt nhất chưa?",
+     "purpose": "Huấn luyện con lắc bằng mạng nơ-ron ngay trong trình duyệt.",
+     "outcome": "Đọc được đường cong học và viết được phần thưởng tốt hơn hàm gốc.",
      "sdkLesson": "3.6",
      "status": "ready"
     },
@@ -126,6 +148,8 @@
      "kind": "theory",
      "picture": "chart",
      "ask": "Vì sao robot dùng mạng nơ-ron thay cho bảng Q?",
+     "purpose": "Tìm hiểu cách huấn luyện policy khi bảng Q không còn đủ chỗ.",
+     "outcome": "Giải thích được vì sao PPO giới hạn mức thay đổi trong mỗi lần cập nhật.",
      "status": "ready"
     },
     {
@@ -134,6 +158,8 @@
      "kind": "review",
      "picture": "star",
      "ask": "Bạn phân biệt được Q-learning và PPO chưa?",
+     "purpose": "Kiểm tra lại từ Q-learning tới PPO.",
+     "outcome": "Biết phần nào của chương 3 bạn đã chắc, phần nào nên xem lại.",
      "status": "ready"
     }
    ]
@@ -150,6 +176,8 @@
      "kind": "theory",
      "picture": "star",
      "ask": "Đi nhanh, đi êm, ít tốn điện: cân thế nào?",
+     "purpose": "Gộp nhiều mục tiêu trái ngược vào một con số phần thưởng.",
+     "outcome": "Chỉnh được trọng số có cơ sở, mỗi lần đổi một thứ.",
      "status": "ready"
     },
     {
@@ -158,6 +186,8 @@
      "kind": "theory",
      "picture": "fall",
      "ask": "Điểm rất cao mà vẫn sai, vì sao?",
+     "purpose": "Xem những lần máy đạt điểm rất cao mà vẫn làm sai ý người.",
+     "outcome": "Phát hiện được lỗ hổng phần thưởng và biết cần thêm thước đo nào.",
      "status": "ready"
     },
     {
@@ -166,6 +196,8 @@
      "kind": "lab2d",
      "picture": "pend",
      "ask": "Thưởng gì để con lắc tự dựng lên đỉnh và đứng yên?",
+     "purpose": "Viết hàm phần thưởng để con lắc tự đu lên đỉnh dù động cơ yếu.",
+     "outcome": "Cân được độ cao, tốc độ và lực để kết quả tốt trên cả ba seed.",
      "sdkLesson": "3.5",
      "status": "ready"
     },
@@ -175,6 +207,8 @@
      "kind": "lab2d",
      "picture": "cart",
      "ask": "Xe chạy tới lui thế nào để gậy không đổ?",
+     "purpose": "Chỉnh mạng nơ-ron và phần thưởng để xe giữ được gậy.",
+     "outcome": "Biết số nơ-ron, tốc độ học và số ván tập ảnh hưởng tới kết quả ra sao.",
      "status": "ready"
     },
     {
@@ -183,6 +217,8 @@
      "kind": "theory",
      "picture": "robot",
      "ask": "Dạy robot đi thì thưởng gì, phạt gì?",
+     "purpose": "Đọc từng số hạng trong phần thưởng dạy robot hai chân đi.",
+     "outcome": "Chọn được số hạng cần thêm khi robot trượt chân hoặc bước giật.",
      "status": "ready"
     },
     {
@@ -191,6 +227,8 @@
      "kind": "theory",
      "picture": "arms",
      "ask": "Dạy tay với tới vật có giống dạy chân đi không?",
+     "purpose": "So sánh phần thưởng của tay với phần thưởng của chân.",
+     "outcome": "Thiết kế được phần thưởng với tới và biết sửa khi nó quá nhỏ ở xa.",
      "status": "ready"
     },
     {
@@ -199,6 +237,8 @@
      "kind": "review",
      "picture": "star",
      "ask": "Bạn tìm được lỗ hổng trong hàm phần thưởng chưa?",
+     "purpose": "Kiểm tra lại cách thiết kế và soi lỗi hàm phần thưởng.",
+     "outcome": "Biết phần nào của chương 4 bạn đã chắc, phần nào nên xem lại.",
      "status": "ready"
     }
    ]
@@ -215,6 +255,8 @@
      "kind": "theory",
      "picture": "sensors",
      "ask": "Không có camera, robot biết đường mà đi bằng cách nào?",
+     "purpose": "Mở 42 con số mà policy nhận được để xem robot biết những gì.",
+     "outcome": "Giải thích được vì sao sai hệ số hoặc tín hiệu chậm làm hỏng policy.",
      "sdkLesson": "3.2",
      "status": "ready"
     },
@@ -224,6 +266,8 @@
      "kind": "verify",
      "picture": "fall",
      "ask": "Policy này sẽ ngã vì điều gì trước?",
+     "purpose": "Đọc bảng thử nghiệm để biết policy yếu nhất ở điều kiện nào.",
+     "outcome": "Đưa ra được kết luận kèm số liệu trước khi chạy trên robot thật.",
      "sdkLesson": "3.7",
      "status": "ready"
     },
@@ -233,6 +277,8 @@
      "kind": "lab3d",
      "picture": "robot",
      "ask": "Robot có hai lỗi ẩn, bạn tìm ra không?",
+     "purpose": "Gom mọi thứ đã học để tìm hai lỗi ẩn của một robot.",
+     "outcome": "Tự lên kế hoạch thử, tìm nguyên nhân và chứng minh bằng số liệu.",
      "sdkLesson": "3.8",
      "sdkReady": false,
      "status": "needs-content"
@@ -243,6 +289,8 @@
      "kind": "review",
      "picture": "star",
      "ask": "Bạn sẵn sàng đưa policy ra robot thật chưa?",
+     "purpose": "Kiểm tra lại chặng đường từ mô phỏng ra robot thật.",
+     "outcome": "Biết phần nào của chương 5 bạn đã chắc, phần nào nên xem lại.",
      "status": "ready"
     }
    ]

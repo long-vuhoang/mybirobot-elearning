@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { courseSchema, lessonSchema, policyPackSchema, policyVerifySchema } from 'contracts';
-import { readPublicContent } from './public-content.ts';
+import { contentTypeOf, readPublicContent } from './public-content.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const CONTENT = join(ROOT, 'content');
@@ -53,4 +53,26 @@ test('phần công khai bỏ banks và mọi thư mục lạ, nhưng phiên bả
   assert.deepEqual([...files.keys()], [...before.files.keys()]);
   assert.ok(files.has('course.thcs.json') && files.has('lessons/thcs.c2.b2.json') && files.has('labs/thcs.c5.b2.json'));
   assert.notEqual(version, before.version);
+});
+
+test('hình động minh họa: xuống trình duyệt là địa chỉ có phiên bản, tệp lạ và tệp quá nặng bị báo', () => {
+  const dir = copy('co-demo'), course = json(join(dir, 'course.thcs.json')), lesson = course.chapters[0].lessons[0];
+  mkdirSync(join(dir, 'demos'), { recursive: true });
+  const put = (name: string, bytes: number, used = name): string => { writeFileSync(join(dir, 'demos', name), Buffer.alloc(bytes)); lesson.demo = used; writeFileSync(join(dir, 'course.thcs.json'), JSON.stringify(course)); return validate(dir).stderr; };
+  assert.equal(put('thcs.c1.b1.gif', 1000), '');
+  const { version, files } = readPublicContent(dir), shown = JSON.parse(files.get('course.thcs.json')!.toString('utf8'));
+  assert.equal(shown.chapters[0].lessons[0].demo, `/content/${version}/demos/thcs.c1.b1.gif`);
+  assert.ok(files.has('demos/thcs.c1.b1.gif'));
+  assert.deepEqual(['a.gif', 'a.webm', 'a.json'].map(contentTypeOf), ['image/gif', 'video/webm', 'application/json; charset=utf-8']);
+  assert.match(put('thcs.c1.b1.gif', 2_000_000), /nặng 1953 KB, tối đa 1500 KB/);
+  assert.match(put('la.gif', 10), /demo phải tên là thcs\.c1\.b1\.gif[\s\S]*demos\/thcs\.c1\.b1\.gif: không bài nào dùng/);
+  assert.match(put('la.gif', 10, 'thcs.c1.b1.webm'), /thiếu tệp demos\/thcs\.c1\.b1\.webm/);
+});
+test('thiếu mô tả hoặc xưng hô sai thì bị báo', () => {
+  const dir = copy('thieu-mo-ta'), course = json(join(dir, 'course.thpt.json')), [first, second] = course.chapters[0].lessons;
+  delete first.purpose; second.outcome = 'Em tính được mô-men.';
+  writeFileSync(join(dir, 'course.thpt.json'), JSON.stringify(course));
+  const { stderr } = validate(dir);
+  assert.match(stderr, /thpt\.c1\.b1: thiếu purpose/);
+  assert.match(stderr, /thpt\.c1\.b2: outcome: THPT gọi học sinh là bạn/);
 });
