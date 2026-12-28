@@ -30,8 +30,15 @@ async function dragBlock(page: Page, type: string): Promise<void> {
   await page.mouse.down();
   await page.mouse.move(block.x + 60, block.y + 40, { steps: 4 });
   await page.mouse.move(x + 12, y + 14, { steps: 8 });
+  // Nhả chuột khi đã thấy bóng khối ở chỗ sẽ dính, như học sinh làm. Blockly cần một khung hình mới tính xong chỗ đó.
+  if (stack) await page.locator('.blocklyInsertionMarker').first().waitFor({ state: 'attached' });
   await page.mouse.up();
 }
+/** Blockly báo tạo khối trước, báo nối khối ở nhịp sau, nên code đổi hai lần liền nhau. Chờ tới khi đúng, quá 3 giây thì so để thấy khác chỗ nào. */
+const expectCode = async (page: Page, code: string): Promise<void> => {
+  await page.waitForFunction((wanted) => document.querySelector('.bot-generated pre')?.textContent === wanted, code, { timeout: 3000 }).catch(() => undefined);
+  assert.equal(await codeOf(page), code);
+};
 const codeOf = (page: Page): Promise<string> => page.locator('.bot-generated pre').evaluate((pre) => pre.textContent!);
 
 describe('ghép khối', { concurrency: 4 }, () => {
@@ -39,7 +46,7 @@ describe('ghép khối', { concurrency: 4 }, () => {
     const page = await openLab(FLAG);
     assert.equal(await button(page, 'Chạy').isDisabled(), true, 'chưa có khối thì chưa chạy được');
     for (const type of ['robot_start', 'robot_move', 'robot_turn', 'robot_move']) await dragBlock(page, type);
-    assert.equal(await codeOf(page), 'await robot.start();\nawait robot.moveBy(cm(50));\nawait robot.turnBy(deg(90));\nawait robot.moveBy(cm(50));');
+    await expectCode(page, 'await robot.start();\nawait robot.moveBy(cm(50));\nawait robot.turnBy(deg(90));\nawait robot.moveBy(cm(50));');
     await run(page);
     assert.match(await foot(page), /Chưa tới\s+Robot dừng cách cờ 67 cm, cần dưới 30 cm/);
     for (const i of [0, 1]) {
