@@ -4,17 +4,17 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { after, before as beforeAll, test } from 'node:test';
 import type { Course, Step, TheoryLesson } from 'contracts';
-import { chromium, type Locator, type Browser, type BrowserContextOptions, type Page } from 'playwright-core';
+import { chromium, type Locator, type Browser, type BrowserContextOptions, type BrowserType, type Page } from 'playwright-core';
 import { preview, type PreviewServer } from 'vite';
 
 const CHROME = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium', chromium.executablePath()].find((path) => path && existsSync(path));
 
 export interface Stage { origin: string; browser: Browser; close(): Promise<void> }
 /** Mở bản dựng sẵn bằng Chrome thật, có CSP như máy chủ thật. */
-export async function openStage(outDir: 'dist' | 'dist-duyet'): Promise<Stage> {
-  if (!CHROME) throw new Error('Không tìm thấy Chrome. Chạy: npx playwright-core install chromium');
+export async function openStage(outDir: 'dist' | 'dist-duyet', type: BrowserType = chromium): Promise<Stage> {
+  if (type === chromium && !CHROME) throw new Error('Không tìm thấy Chrome. Chạy: npx playwright-core install chromium');
   const server: PreviewServer = await preview({ root: join(import.meta.dirname, '..'), build: { outDir }, preview: { port: 0 }, logLevel: 'silent' });
-  const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+  const browser = await (type === chromium ? chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] }) : type.launch());
   return { origin: new URL(server.resolvedUrls!.local[0]!).origin, browser, close: async () => { await browser.close(); await server.close(); } };
 }
 

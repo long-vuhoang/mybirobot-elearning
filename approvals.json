@@ -16,5 +16,18 @@
     "reason": "Chuỗi ngày học đứng yên khi để web mở qua nửa đêm",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/con-lac-2d",
+    "modules": [
+      "rules",
+      "web/data",
+      "web/screens/lesson",
+      "web/app",
+      "web/lab2d"
+    ],
+    "reason": "Giai đoạn 2, con lắc 2D: khai báo module web/lab2d và CSP riêng cho Worker, loại bài và nộp bài 2D, nối vào màn học, đường dẫn màn Kết quả",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]

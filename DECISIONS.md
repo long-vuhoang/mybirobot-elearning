@@ -94,3 +94,23 @@ Sáu bài chưa có nội dung vì cần công cụ chưa có:
 |---|---|---|
 | Để web mở qua nửa đêm | Tiến độ tải từ hôm trước coi là cũ. Tải lại khi mở màn khác, khi quay lại trang, hoặc khi có câu đúng đầu tiên của ngày | Không cần hẹn giờ lúc nửa đêm. Trước đó web vẫn ghi "Hôm nay đã học" và không tăng chuỗi |
 | Tải lại tiến độ bị lỗi | Dùng tiếp bản đang có | Mạng trường chập chờn không được đẩy học sinh ra khỏi bài đang học |
+
+## Giai đoạn 2: con lắc 2D
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| CSP của Worker chạy code học sinh | Tệp Worker có tên `student-*` được dựng vào `/student/`. Máy chủ gắn CSP chặn mạng cho cả thư mục đó | Gắn theo thư mục thì không phụ thuộc mã băm trong tên tệp. Lúc phát triển (`npm run dev`) không có CSP, giống trang chính |
+| Kết quả huấn luyện | Đổi phần thưởng thì sao cũ mất hiệu lực, phải huấn luyện lại mới nộp được. Đường cong cũ vẫn còn để so | Nếu không, học sinh nộp một phần thưởng khác với cái đang thấy |
+| Bản nháp | Giữ trong `sessionStorage` theo tài khoản và bài | Bấm Làm lại hay tải lại trang không mất code. Đóng trình duyệt là hết, vì trường dùng máy chung |
+| Màn Kết quả | Số liệu đi theo lịch sử trình duyệt, ở `/hoc/:id/ket-qua` | Hợp đồng `Submission` chỉ có số sao và một câu, không có từng điều kiện. Mở thẳng đường dẫn khi chưa nộp thì vào bài |
+| Hàm chấm từng điều kiện sao | `apps/web/src/lab2d/stars.ts` | `docs/04` yêu cầu web và máy chấm dùng chung. Tới giai đoạn 4 phải chuyển sang gói chung, cùng với việc thay `Math.sin`, `Math.cos` |
+| Tiếng ting ting | Kêu khi huấn luyện xong mà có ít nhất một sao | `docs/05`: đúng thì có tiếng. Không có sao thì không kêu |
+| Bài nhiều seed chưa đủ ba sao | Thêm câu "Sao tính theo lần kém nhất trong ba lần huấn luyện" | Mười vòng tròn là của seed đầu, có thể đẹp hơn số sao |
+
+Chỗ khác ảnh mẫu:
+
+| Màn | Khác | Lý do |
+|---|---|---|
+| Thực hành 2D, Kết quả | "Mô-men trung bình", "không quá 0,9 N·m" thay cho "Lực trung bình", "dưới 0,9 N·m" | `docs/06` ghi như vậy, và N·m là đơn vị của mô-men |
+| Thực hành 2D | Lúc mới mở chưa có kết quả | `docs/05` đã nêu |
+| Laptop màn thấp | Thu nhỏ ô code, thanh trượt và đồ thị | Để thấy đường cong học mà không phải cuộn |

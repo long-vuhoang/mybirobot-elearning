@@ -8,29 +8,24 @@ Cập nhật: 2026-12-28. Sửa tệp này mỗi khi xong một việc.
 |---|---|
 | 0. Nền móng | Xong. CI đã viết cho GitHub Actions nhưng chưa chạy lần nào |
 | 1. Khung web và bài lý thuyết | Xong phần mã, chủ dự án đã góp ý một lượt và đã sửa. Chưa thử trên máy tính bảng thật, Firefox, Safari |
+| 2. Thực hành 2D | Xong, chủ dự án đã duyệt ảnh. Bốn tiêu chí đạt trên Chrome, Firefox và WebKit của Playwright. Chưa thử trên Safari và máy tính bảng thật |
 | Nội dung | 68 trên 74 bài. Đủ 32 lý thuyết và 15 ngân hàng ôn chương. Chưa có người chuyên môn duyệt |
 | Tách module | Xong. 16 màn giống bản trước khi tách tới từng điểm ảnh |
 
 ## Chưa có
 
-- **Phòng thực hành 2D, 3D, kiểm định, ôn chương, phần giáo viên:** có nội dung, chưa có màn.
+- **Phòng thực hành 3D, kiểm định, ôn chương, phần giáo viên:** có nội dung, chưa có màn.
 - **Máy chủ:** mới có lược đồ ở `apps/api/db`. Web chạy bằng dữ liệu giả trong `web/data/fake.ts`.
 - **Máy chấm:** `apps/grader` chấm được bài code 3D. Bài khối lệnh, bài 2D và container cách ly chưa làm.
 - **Sáu bài chưa có nội dung** vì cần công cụ mới, danh sách ở cuối phần "Sau lần duyệt thứ nhất" trong [DECISIONS.md](DECISIONS.md).
 
-## Việc tiếp theo: giai đoạn 2, con lắc 2D
+## Việc tiếp theo: giai đoạn 3, thực hành 3D
 
-Đọc [docs/07](docs/07-thuc-hanh-2d.md), phần Thực hành 2D trong [docs/05](docs/05-ui-ux.md), ba ảnh `thuc-hanh-2d-*` và `reference/ui/ma-nguon-mau/ThucHanh2D.html`.
+Đọc [docs/08](docs/08-sdk-va-policy.md), phần Thực hành 3D trong [docs/05](docs/05-ui-ux.md), giai đoạn 3 trong [docs/09](docs/09-ke-hoach-dung.md) và `docs/integration.md` của SDK trong `sdk/`.
 
-1. Tạo module `web/lab2d` ở `apps/web/src/lab2d/`, dùng `lab2d`, `contracts`, `ui`, `web/lang`.
-2. Worker huấn luyện gửi kết quả sau mỗi 100 lượt. Tắt Worker khi 2 giây không trả lời.
-3. Ba cách đặt phần thưởng: `cards`, `sliders`, `code`. Bài mẫu là `lop5.c5.b3`, `thcs.c5.b2`, `thpt.c4.b3`.
-4. Nối vào `web/screens/lesson/players.tsx` và `BUILT_KINDS`.
-5. Màn Kết quả theo ảnh `ket-qua-*`.
+Làm giống con lắc 2D: module riêng, một dòng trong `web/screens/lesson/players.tsx`, thêm loại vào `BUILT_KINDS`. Màn Kết quả ở `web/screens/lesson/Result.tsx` dùng lại được. Worker chạy code học sinh phải có tên bắt đầu bằng `student-`.
 
-Cần xin duyệt trước: `rules` (thêm module, CSP riêng cho Worker), `web/data` (loại bài mới, nộp bài), `web/screens/lesson` (một dòng trong bảng), và `web/app` nếu màn Kết quả có đường dẫn riêng.
-
-Xong khi đạt bốn tiêu chí của giai đoạn 2 trong `docs/09`.
+Cần xin duyệt trước: `rules`, `web/data`, `web/screens/lesson`, và việc đổi màu khối trong `SDK-CHANGES.md`.
 
 ## Đang chờ chủ dự án
 
@@ -52,4 +47,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 67, `npm run test:build` đạt 79, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 75, `npm run test:build` đạt 94, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. So kết quả con lắc giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

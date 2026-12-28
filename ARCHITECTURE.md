@@ -14,6 +14,9 @@ flowchart TD
   lesson[web/screens/lesson] --> player[web/player]
   lesson --> data
   app --> lesson
+  lesson --> lab2dui[web/lab2d]
+  lab2dui --> lab2d[lab2d]
+  lab2dui --> scoring[scoring]
   player --> widgets[web/widgets]
   widgets --> pictures[web/pictures]
   screens --> celebrate[web/celebrate]
@@ -44,9 +47,10 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/shell` | Riêng | Thanh trên, nút đổi nền, màn báo tin | `contracts`, `ui`, `web/data`, `web/lang` |
 | `web/widgets` | Riêng | Hình tương tác trong bài lý thuyết, mỗi loại một tệp | `contracts`, `ui`, `web/lang`, `web/pictures` |
 | `web/player` | Riêng | Trình phát bài lý thuyết: máy trạng thái, dải phản hồi, giấy nháp | `contracts`, `ui`, `web/lang`, `web/widgets` |
+| `web/lab2d` | Riêng | Phòng thực hành 2D: con lắc học bằng phần thưởng, huấn luyện trong Worker | `contracts`, `lab2d`, `scoring`, `ui`, `web/lang` |
 | `web/screens/home` | Riêng | Màn Trang chủ | `contracts`, `ui`, `web/data`, `web/lang`, `web/pictures`, `web/shell` |
 | `web/screens/path` | Riêng | Màn Lộ trình | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/pictures`, `web/shell` |
-| `web/screens/lesson` | Riêng | Màn học: tra loại bài ra màn tương ứng, nối trình phát với dữ liệu | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/player`, `web/shell` |
+| `web/screens/lesson` | Riêng | Màn học: tra loại bài ra màn tương ứng, nối trình phát với dữ liệu | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lab2d`, `web/lang`, `web/pictures`, `web/player`, `web/shell` |
 | `web/screens/account` | Riêng | Màn Tài khoản và cài đặt | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang` |
 | `web/screens/login` | Riêng | Màn Đăng nhập | `ui`, `web/data`, `web/lang`, `web/pictures` |
 | `web/app` | Riêng | Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn | `ui`, `web/data`, `web/lang`, `web/screens/account`, `web/screens/home`, `web/screens/lesson`, `web/screens/login`, `web/screens/path`, `web/shell` |
@@ -100,6 +104,7 @@ Quên một mắt xích thì máy báo: thiếu hình trong bảng đăng ký ho
 
 - **Hai nơi giữ kích thước hình khi màn thấp.** `player.css` đặt biến `--widget-around`, `--widget-min`, `--image-around`. `widgets.css` đọc các biến đó. Thêm biến mới thì có giá trị mặc định ở nơi đọc.
 - **`sin`, `cos` trong `lab2d` tự viết có chủ đích.** Thay bằng `Math.sin` thì kết quả học khác nhau giữa các trình duyệt.
+- **Worker chạy code học sinh phải có tên bắt đầu bằng `student-`.** `vite.config.ts` xếp nó vào `/student/`, nơi máy chủ gắn CSP chặn mạng. Đặt tên khác thì code học sinh gọi được mạng.
 - **`three` ghim ở 0.180.0** bằng `overrides` trong `package.json`.
 - **`sdk/packages` và `sdk/node_modules` là liên kết tượng trưng.** Trên Windows cần `git config core.symlinks true`.
 - **Bản phát hành đang trống có chủ đích.** Nó ẩn chương có loại bài chưa dựng màn. Xem giao diện bằng `npm run review`.

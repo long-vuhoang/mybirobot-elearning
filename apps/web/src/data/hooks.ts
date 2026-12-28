@@ -1,5 +1,5 @@
 /** Dữ liệu cho các màn: nội dung tĩnh và API, đều qua bộ nhớ đệm của React Query. */
-import type { Course, Level, Me, Progress, Settings, StepAttempt, TheoryLesson } from 'contracts';
+import type { Course, Lab2dLesson, Level, Me, Progress, Settings, StepAttempt, SubmissionPayload, TheoryLesson } from 'contracts';
 import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { VOICES, type Voice } from '../lang/index.ts';
 import { visibleCourse } from './course.ts';
@@ -38,6 +38,7 @@ export const useMe = () => useQuery(meQuery);
 export const useVoice = (): Voice => VOICES[useMe().data?.class?.level ?? 'thcs'];
 export const useProgress = () => useQuery(progressQuery).data;
 export const useLesson = (id: string) => useQuery(lessonQuery(id));
+export const useLab2d = (id: string) => useQuery({ queryKey: ['lab', id], queryFn: () => getContent<Lab2dLesson>(`labs/${id}.json`) });
 /** Tải sẵn bài kế tiếp để bấm Học tiếp là vào ngay. */
 export const prefetchLesson = (id: string): Promise<void> => queryClient.prefetchQuery(lessonQuery(id));
 
@@ -91,3 +92,12 @@ export const useCompleteLesson = () => {
   const client = useQueryClient();
   return useMutation({ mutationFn: api.completeLesson, onSuccess: (progress) => client.setQueryData(['progress'], progress) });
 };
+
+/** Nộp bài thực hành. Chờ tiến độ mới rồi mới xong, để màn sau thấy ngay bài kế tiếp đã mở. */
+export function useSubmitLab(lessonId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ payload, stars }: { payload: SubmissionPayload; stars: number }) => api.submitLab(lessonId, payload, stars),
+    onSuccess: () => client.invalidateQueries(progressQuery),
+  });
+}

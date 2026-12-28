@@ -1,5 +1,5 @@
 /** API giả của giai đoạn 1: ba học sinh mẫu, tiến độ lưu trong trình duyệt để tải lại trang không mất. */
-import type { Course, Level, Me, Progress, Settings, StepAttempt, TheoryLesson } from 'contracts';
+import type { Course, Level, Me, Progress, Settings, StepAttempt, SubmissionPayload, TheoryLesson } from 'contracts';
 import { ApiFailure, type Api } from './api.ts';
 import { isLab, lessonsOf } from './course.ts';
 import { dayOf, shiftDay, streakOf } from './streak.ts';
@@ -61,6 +61,7 @@ export function createFakeApi(content: Content): Api {
     change(learned);
     write((saved) => { saved.learned[user.username] = learned; });
   };
+  const studyToday = (learned: Learned): void => { const today = dayOf(new Date()); if (!learned.days.includes(today)) learned.days.push(today); };
   const progress = async (): Promise<Progress> => {
     const { course, learned } = await learnedOf(student());
     const next = lessonsOf(course).find((lesson) => !(lesson.id in learned.done));
@@ -87,10 +88,14 @@ export function createFakeApi(content: Content): Api {
     progress,
     async saveStep(lessonId, stepIndex) { await update((learned) => { if (!(lessonId in learned.done)) learned.steps[lessonId] = stepIndex; }); return reply(undefined); },
     async sendAttempts(_lessonId: string, attempts: StepAttempt[]) {
-      const today = dayOf(new Date());
-      if (attempts.some((attempt) => attempt.correct)) await update((learned) => { if (!learned.days.includes(today)) learned.days.push(today); });
+      if (attempts.some((attempt) => attempt.correct)) await update(studyToday);
       return reply(undefined);
     },
     async completeLesson(lessonId) { await update((learned) => { learned.done[lessonId] ??= null; }); return reply(await progress()); },
+    // API giả không chấm lại, nên sao mãi là sao tạm. Bài xong khi có ít nhất một sao, giữ lần cao nhất.
+    async submitLab(lessonId: string, _payload: SubmissionPayload, clientStars: number) {
+      await update((learned) => { studyToday(learned); if (clientStars > 0) learned.done[lessonId] = Math.max(learned.done[lessonId] ?? 0, clientStars); });
+      return reply({ id: crypto.randomUUID(), lessonId, status: 'provisional' as const, stars: clientStars, message: '', createdAt: new Date().toISOString() });
+    },
   };
 }

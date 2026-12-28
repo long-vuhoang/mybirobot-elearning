@@ -1,0 +1,92 @@
+.lab { height: 100vh; height: 100dvh; padding: 0 10px 10px; display: flex; flex-direction: column; gap: 10px; }
+.lab[data-kid] { font-size: 18px; }
+.lab-top { flex: none; height: 56px; margin-bottom: -10px; padding: 0 6px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; }
+.lab-top h1 { font-size: 16px; font-weight: 600; text-align: center; }
+.lab-body { flex: 1; min-height: 0; display: flex; gap: 10px; }
+.lab-frame { min-width: 0; display: flex; flex-direction: column; border: 2px solid var(--line-strong); border-radius: var(--radius-card); background: var(--surface); overflow: hidden auto; }
+.lab-stage { flex: 1; background: var(--stage); }
+.lab-panel { flex: 0 0 400px; }
+.lab[data-mode="code"] .lab-panel { flex-basis: min(520px, 50%); }
+.lab-inner { flex: 1 0 auto; min-height: 100%; display: flex; flex-direction: column; }
+.lab-stage .lab-inner { flex-shrink: 1; min-height: 0; padding: 24px 28px 20px; gap: 10px; }
+.lab-panel .lab-inner { padding: 24px; gap: 16px; }
+.lab-inner h2 { max-width: 34em; font-size: 1.12em; line-height: 1.4; }
+.lab-stage h2 { text-wrap: pretty; }
+
+/* Con lắc */
+.lab-pendulum { width: 100%; flex: 1; min-height: 190px; display: block; }
+.lab-pendulum text { font-size: 16px; font-weight: 600; }
+.lab-trials { display: flex; flex-direction: column; gap: 10px; }
+.lab-trials > div:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.lab-trials strong { font-weight: 600; }
+.lab-trials span { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.lab-dials { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
+.lab-dials svg { width: 100%; max-height: 50px; --ink: var(--line-strong); }
+.lab-dials svg[data-stood="false"] { --ink: var(--text-muted); }
+.lab-dials svg[data-stood="true"] { --ink: var(--ok-text); }
+.lab-dial { fill: none; stroke: var(--line-strong); stroke-width: 2.5; }
+[data-stood="true"] .lab-dial { fill: var(--ok-bg); stroke: var(--ok-text); }
+.lab-dials path { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+.lab-tip { fill: var(--ink); }
+
+/* Phần thưởng */
+.lab-cards { display: flex; flex-direction: column; gap: 12px; }
+.lab-card { min-height: 88px; padding: 12px 20px; display: flex; align-items: center; gap: 20px; border: 2px solid var(--line-strong); border-radius: var(--radius-row); background: transparent; font-weight: 600; text-align: left; }
+.lab-card svg { flex: none; stroke: var(--hue-text); }
+.lab-card[aria-pressed="true"] { border-color: var(--hue); background: var(--hue-tint); }
+.lab-weights { display: flex; flex-direction: column; gap: 6px; }
+.lab-weights > div > div { display: flex; justify-content: space-between; gap: 12px; }
+.lab-weights strong { font-weight: 600; }
+.lab-weights span { color: var(--hue-text); font-variant-numeric: tabular-nums; }
+.lab-weights [data-effect="none"] { color: var(--text-muted); }
+.lab-weights [data-effect="penalty"] { color: var(--force-text); }
+.lab-code { display: flex; flex-direction: column; gap: 10px; }
+.lab-code textarea { width: 100%; padding: 14px 16px; border: 2px solid var(--line-strong); border-radius: var(--radius-option); background: var(--surface-raised); font: 400 14px/1.6 var(--font-code); white-space: pre; overflow-x: auto; resize: vertical; }
+.lab-panel .button { flex: none; }
+.lab-curve { margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--text-muted); }
+.lab-curve > div { display: flex; justify-content: space-between; gap: 12px; }
+.lab-curve span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lab-curve svg { width: 100%; display: block; }
+.lab-curve text { font-size: 12px; fill: var(--text-muted); text-anchor: end; }
+
+/* Dải đáy */
+.lab-foot { flex: none; min-height: 96px; padding: 16px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; border-radius: var(--radius-card); background: var(--surface-raised); --tone: var(--text); }
+.lab-foot[data-tone="ok"] { background: var(--ok-bg); --tone: var(--ok-text); }
+.lab-foot[data-tone="retry"] { background: var(--retry-bg); --tone: var(--retry-text); }
+.lab-foot .button { min-width: 160px; }
+.lab-remark { flex: 1 1 360px; min-width: 0; }
+.lab-remark strong { font-size: 18px; font-weight: 700; color: var(--tone); }
+.lab-remark p { margin-top: 2px; font-size: 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+.lab-stars { display: flex; }
+.lab-stars svg { fill: none; stroke: var(--text-faint); }
+.lab-stars [data-earned] { fill: var(--star); stroke: var(--star); }
+
+/* Laptop màn thấp: thu gọn để thấy đường cong học mà không phải cuộn. */
+@media (max-height: 760px) and (min-width: 1001px) {
+  .lab-stage .lab-inner { padding-block: 16px 14px; }
+  .lab-pendulum text { font-size: 22px; }
+  .lab-panel .lab-inner { padding: 14px 24px; gap: 10px; }
+  .lab-weights { gap: 2px; }
+  .lab-weights .slider { height: 36px; }
+  .lab-code { gap: 6px; }
+  .lab-code textarea { height: 200px; padding-block: 8px; }
+  .lab-card { min-height: 72px; }
+  .lab-curve { padding-top: 0; gap: 2px; }
+  .lab-curve svg { max-height: 84px; }
+}
+/* Máy tính bảng dọc và điện thoại: xếp dọc, cả trang cuộn. */
+@media (max-width: 1000px) {
+  .lab { height: auto; min-height: 100dvh; }
+  .lab-body { flex-direction: column; }
+  .lab-frame, .lab[data-mode="code"] .lab-panel { flex: none; overflow: visible; }
+  .lab-pendulum { flex: none; height: auto; }
+  .lab-curve { width: 100%; max-width: 480px; margin-inline: auto; }
+}
+@media (max-width: 720px) {
+  .lab-stage .lab-inner, .lab-panel .lab-inner { padding: 18px 14px; }
+  .lab-dials { gap: 4px; }
+  .lab-pendulum text { font-size: 26px; }
+  .lab-foot { padding: 14px; }
+  .lab-remark { flex-basis: 100%; }
+  .lab-foot .button { width: 100%; }
+}

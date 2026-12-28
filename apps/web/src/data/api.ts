@@ -1,5 +1,5 @@
 /** Hợp đồng giữa các màn và máy chủ, theo docs/03. Giai đoạn 4 thay bản giả bằng bản gọi /api/v1. */
-import type { ApiError, Me, Progress, Settings, StepAttempt } from 'contracts';
+import type { ApiError, Me, Progress, Settings, StepAttempt, Submission, SubmissionPayload } from 'contracts';
 
 export interface Api {
   login(input: { schoolCode: string; username: string; password: string }): Promise<Me>;
@@ -12,6 +12,8 @@ export interface Api {
   saveStep(lessonId: string, stepIndex: number): Promise<void>;
   sendAttempts(lessonId: string, attempts: StepAttempt[]): Promise<void>;
   completeLesson(lessonId: string): Promise<Progress>;
+  /** Sao gửi kèm chỉ là sao tạm. Máy chủ chấm lại rồi mới thành sao chính thức. */
+  submitLab(lessonId: string, payload: SubmissionPayload, clientStars: number): Promise<Submission>;
 }
 
 export class ApiFailure extends Error {
