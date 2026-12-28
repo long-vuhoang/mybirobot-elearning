@@ -59,6 +59,19 @@ for (const type of [chromium, firefox, webkit] as BrowserType[]) {
   const solved = await lab.getByRole('img', { name: /trên 3 sao/ }).getAttribute('aria-label').catch(() => 'không chạy được'), robot = starter === 'Robot dừng cách cờ 51 cm, cần dưới 25 cm.' && solved === '3 trên 3 sao';
   if (!robot) wrong++;
   console.log(`  ${robot ? 'đúng' : 'SAI '} robot 3D (${drawnScene}): ${starter} Lời giải: ${solved}`);
+  // Ghép khối: kéo thật một khối bằng chuột, rồi chạy được.
+  const kid = await pageOf(stage, 'minhan.5a', 'dark', {}, before('lop5.c4.b2', 0)), flyout = kid.locator('.blocklyFlyoutBackground');
+  await kid.goto(`${stage.origin}/hoc/lop5.c4.b2`);
+  const block = (await kid.locator('.blocklyFlyout .blocklyDraggable.robot_start').boundingBox())!, side = (await flyout.boundingBox())!;
+  await kid.mouse.move(block.x + 12, block.y + 14);
+  await kid.mouse.down();
+  await kid.mouse.move(block.x + 60, block.y + 40, { steps: 4 });
+  await kid.mouse.move(side.x + side.width + 80, side.y + 90, { steps: 8 });
+  await kid.mouse.up();
+  await kid.getByRole('button', { name: 'Chạy', exact: true }).click({ timeout: 30_000 }).catch(() => undefined);
+  const blocks = await kid.locator('.bot-foot').getByText(/^Robot dừng cách cờ/).waitFor({ timeout: 30_000 }).then(() => true, () => false);
+  if (!blocks) wrong++;
+  console.log(`  ${blocks ? 'đúng' : 'SAI '} kéo khối rồi chạy`);
   await stage.close();
 }
 console.log(wrong ? `${wrong} chỗ sai` : 'Mọi trình duyệt ra cùng kết quả.');

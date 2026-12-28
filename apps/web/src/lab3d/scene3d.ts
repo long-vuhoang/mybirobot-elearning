@@ -7,9 +7,11 @@ import { RobotView } from 'viewer-adapter/three';
 import { PALETTE, POLE, TRAIL } from './palette.ts';
 
 const CAMERA = {
-  biped: { position: [1.05, -1.48, 0.88], target: [-0.15, 0.2, 0.2] },
-  arms: { position: [1.5, -0.95, 1.6], target: [0.1, 0, 1.06] },
+  biped: { target: [0, 0.1, 0.2], away: [1.2, -1.68, 0.68] },
+  arms: { target: [0.1, 0, 1.06], away: [1.4, -0.95, 0.54] },
 } as const;
+/** Điểm nhìn nằm ở phần này của đoạn từ robot tới cờ. */
+const GOAL_SHARE = 0.45;
 /** Sau khung hình cuối vẫn vẽ thêm một lúc cho nội suy và camera dừng hẳn, rồi nghỉ để đỡ tốn pin. */
 const SETTLE_MS = 1500;
 const TRAIL_POINTS = 4000, TRAIL_STEP = 0.01;
@@ -46,7 +48,8 @@ export class Scene3d {
   readonly #followed = new THREE.Vector3();
   readonly #onFps: ((fps: number) => void) | undefined;
   #shapes: readonly Shape[] = [];
-  #follow = false;
+  /** Camera đi theo robot bao nhiêu phần: 0 là đứng yên, 1 là bám sát. */
+  #follow = 0;
   #trailLength = 0;
   #drawUntil = 0;
   #frames = 0;
@@ -76,7 +79,7 @@ export class Scene3d {
 
     this.#camera.up.set(0, 0, 1);
     this.#controls = new OrbitControls(this.#camera, this.#renderer.domElement);
-    Object.assign(this.#controls, { enablePan: false, minDistance: 0.8, maxDistance: 6, maxPolarAngle: Math.PI / 2 - 0.03 });
+    Object.assign(this.#controls, { enablePan: false, minDistance: 0.8, maxDistance: 8, maxPolarAngle: Math.PI / 2 - 0.03 });
     this.#controls.addEventListener('change', () => this.#wake());
     this.#resize = new ResizeObserver(() => this.#fit());
     this.#resize.observe(container);
@@ -94,9 +97,9 @@ export class Scene3d {
       this.#flag.position.set(scene.goal.x, scene.goal.y, 0.002);
       for (const child of this.#flag.children) if (child.name === 'zone') child.scale.set(scene.goal.radius, scene.goal.radius, 1);
     }
-    this.#follow = scene.robot === 'biped' && !scene.suspended;
-    this.#camera.position.fromArray(CAMERA[scene.robot].position);
-    this.#controls.target.fromArray(CAMERA[scene.robot].target);
+    // Có cờ thì bám điểm giữa robot và cờ, để lúc nào cũng thấy cả hai.
+    this.#follow = scene.robot !== 'biped' || scene.suspended ? 0 : scene.goal ? 1 - GOAL_SHARE : 1;
+    this.#frame(scene);
     this.#followed.set(0, 0, 0);
     this.#controls.update();
     this.clearTrail();
@@ -152,8 +155,23 @@ export class Scene3d {
     this.#frames = 0;
   }
 
+  /** Nhìn vào khoảng giữa robot và cờ, rồi lùi dần tới khi thấy trọn cả hai, dù khung rộng hay hẹp. */
+  #frame({ robot, goal }: Scene): void {
+    const away = new THREE.Vector3().fromArray(CAMERA[robot].away), target = this.#controls.target.fromArray(CAMERA[robot].target);
+    if (goal) target.set(goal.x * GOAL_SHARE, goal.y * GOAL_SHARE, target.z);
+    const seen: readonly (readonly [number, number, number])[] = goal ? [[-0.25, -0.25, 0], [0.25, 0.25, 0.6], [goal.x - goal.radius, goal.y, 0], [goal.x + goal.radius, goal.y, 0], [goal.x, goal.y - goal.radius, 0], [goal.x, goal.y + goal.radius, 0], [goal.x + 0.2, goal.y, 0.6]] : [];
+    for (let step = 0; step < 40; step++) {
+      this.#camera.position.copy(target).add(away);
+      this.#camera.lookAt(target);
+      this.#camera.updateMatrixWorld();
+      // Nửa dưới khung có hàng nút nên chừa nhiều hơn.
+      if (seen.every((point) => { const { x, y } = new THREE.Vector3(...point).project(this.#camera); return Math.abs(x) < 0.92 && y < 0.9 && y > -0.72; })) break;
+      away.multiplyScalar(1.05);
+    }
+  }
+
   #followRobot(x: number, y: number): void {
-    const moved = new THREE.Vector3(x, y, 0).sub(this.#followed).multiplyScalar(0.05);
+    const moved = new THREE.Vector3(x, y, 0).multiplyScalar(this.#follow).sub(this.#followed).multiplyScalar(0.05);
     this.#followed.add(moved);
     this.#camera.position.add(moved);
     this.#controls.target.add(moved);

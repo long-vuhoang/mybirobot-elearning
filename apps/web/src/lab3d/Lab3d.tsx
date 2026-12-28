@@ -4,6 +4,7 @@ import type { PoseFrame } from 'mybirobot-sdk';
 import { lazy, type ReactNode, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'ui';
 import { pictureUrl } from '../pictures/index.ts';
+import type { BlockProgram } from './BlockEditor.tsx';
 import type { Graded } from './grade.ts';
 import type { Theme } from './palette.ts';
 import { type LabResult, type Remark, remarkOn, resultOf } from './remark.ts';
@@ -13,8 +14,8 @@ import { type Play, type Screen, useRobot } from './useRobot.ts';
 import { VelocityChart } from './VelocityChart.tsx';
 import './lab3d.css';
 
-const CodeEditor = lazy(() => import('./CodeEditor.tsx'));
-const SPEEDS = [1, 2, 4];
+const CodeEditor = lazy(() => import('./CodeEditor.tsx')), BlockEditor = lazy(() => import('./BlockEditor.tsx'));
+const SPEEDS = [1, 2, 4], NO_BLOCKS: string[] = [];
 
 export type Lab3dPayload = Extract<SubmissionPayload, { kind: 'lab3d' }>;
 export interface Lab3dProps {
@@ -37,11 +38,18 @@ export interface Lab3dProps {
 
 /** Bài trong SDK ứng với bài này. Cảnh, code cho sẵn và điều kiện sao 1 đọc từ đó, không chép lại. */
 export const playOf = (lesson: Lab3dLesson): Play | undefined => LESSONS.find(({ id }) => id === lesson.sdkLesson)?.play;
-const codeIn = (draft: unknown): string | undefined => { const saved = draft as { mode?: unknown; code?: unknown } | null; return saved?.mode === 'code' && typeof saved.code === 'string' ? saved.code : undefined; };
+/** Chương trình lúc mở bài. Bản nháp khác chế độ hoặc hỏng thì bỏ qua. count là số khối, null với bài viết code. */
+interface Program { payload: Lab3dPayload; code: string; count: number | null }
+function startProgram({ mode, starterCode = '' }: Play, draft: unknown): Program {
+  const saved = draft as { mode?: unknown; code?: unknown; workspace?: unknown } | null;
+  if (mode === 'blocks') return { payload: { kind: 'lab3d', mode, workspace: saved?.mode === mode ? saved.workspace : null }, code: '', count: 0 };
+  const code = saved?.mode === mode && typeof saved.code === 'string' ? saved.code : starterCode;
+  return { payload: { kind: 'lab3d', mode, code }, code, count: null };
+}
 
 export function Lab3d({ lesson, kid, theme, draft, exit, tools, stars, submission, showFps, onDraft, onGraded, onSubmit }: Lab3dProps) {
   const play = useMemo(() => playOf(lesson)!, [lesson]), { scene, checks } = play;
-  const [code, setCode] = useState(() => codeIn(draft) ?? play.starterCode ?? '');
+  const [program, setProgram] = useState(() => startProgram(play, draft)), { payload, code, count } = program, usesBlocks = play.mode === 'blocks', [opened] = useState(payload);
   const holder = useRef<HTMLDivElement>(null), clock = useRef<HTMLSpanElement>(null), rate = useRef<HTMLSpanElement>(null), screen = useRef<Screen | null>(null), scene3d = useRef<Scene3d | null>(null);
   const [noWebgl, setNoWebgl] = useState(false);
 
@@ -70,16 +78,22 @@ export function Lab3d({ lesson, kid, theme, draft, exit, tools, stars, submissio
     : work.status === 'checking' ? { title: say.checking, text: say.checkingNote(work.done, work.all) }
     : done ? remarkOn(done.graded, done.first, checks)
     : changed ? { title: say.changed, text: say.changedNote }
+    : usesBlocks ? (scene.goal ? { title: say.goal(scene.goal.radius), text: say.startNoteBlocks } : { title: say.noGoalBlocks, text: say.noGoalNoteBlocks })
     : { title: scene.goal ? say.goal(scene.goal.radius) : say.noGoal, text: say.startNote };
-  const edit = useCallback((next: string) => { setCode(next); onDraft({ kind: 'lab3d', mode: 'code', code: next }); }, [onDraft]);
+  const edit = useCallback((next: Program) => { setProgram(next); onDraft(next.payload); }, [onDraft]);
+  const editCode = useCallback((next: string) => edit({ payload: { kind: 'lab3d', mode: 'code', code: next }, code: next, count: null }), [edit]);
+  const editBlocks = useCallback((next: BlockProgram) => edit({ payload: { kind: 'lab3d', mode: 'blocks', workspace: next.workspace }, code: next.code, count: next.count }), [edit]);
 
   return (
-    <div className="bot" data-kid={kid || undefined}>
+    <div className="bot" data-kid={kid || undefined} data-mode={play.mode}>
       <header className="bot-top">{exit}<h1>{lesson.title}</h1>{tools}</header>
       <main className="bot-body">
         <section className="bot-frame bot-editor" aria-label={TEXT.editor}>
           <h2 className="scalable">{lesson.task}</h2>
-          <Suspense fallback={<p className="bot-wait muted" role="status">{TEXT.loadingEditor}</p>}><CodeEditor code={code} robot={scene.robot} badLine={done?.first.report.error?.line ?? null} onChange={edit} /></Suspense>
+          <Suspense fallback={<p className="bot-wait muted" role="status">{usesBlocks ? TEXT.loadingBlocks : TEXT.loadingEditor}</p>}>
+            {opened.mode === 'blocks' ? <BlockEditor blocks={play.blocks ?? NO_BLOCKS} object={scene.objects?.[0]?.name} start={opened.workspace} code={code} onChange={editBlocks} />
+              : <CodeEditor code={code} robot={scene.robot} badLine={done?.first.report.error?.line ?? null} onChange={editCode} />}
+          </Suspense>
           {messages.length > 0 && <ol className="bot-messages" aria-label={TEXT.messages}>{messages.map(({ kind, text, count }, i) => <li key={i} data-kind={kind}>{text}{count > 1 && <span>{TEXT.times(count)}</span>}</li>)}</ol>}
         </section>
         <section className="bot-frame bot-stage" aria-label={TEXT.stage}>
@@ -95,18 +109,18 @@ export function Lab3d({ lesson, kid, theme, draft, exit, tools, stars, submissio
             )}
             <p className="bot-clock"><span ref={rate} /><span ref={clock} /></p>
             <div className="bot-controls">
-              <Button disabled={busy || engine.status !== 'ready'} onClick={() => void run({ code, blocks: null })}>{work.status === 'running' ? TEXT.running : work.status === 'checking' ? TEXT.checking : TEXT.run}</Button>
+              <Button disabled={busy || engine.status !== 'ready' || !code} onClick={() => void run({ code, blocks: count })}>{work.status === 'running' ? TEXT.running : work.status === 'checking' ? TEXT.checking : TEXT.run}</Button>
               <Button kind="quiet" disabled={engine.status !== 'ready'} onClick={reset}>{busy ? TEXT.stop : TEXT.reset}</Button>
               <div role="group" aria-label={TEXT.speed} className="bot-speed">{SPEEDS.map((n) => <button key={n} type="button" aria-pressed={speed === n} disabled={work.status === 'checking'} onClick={() => setSpeed(n)}>{TEXT.speedOf(n)}</button>)}</div>
             </div>
           </div>
-          <VelocityChart recording={first?.recording ?? null} showZone={work.status === 'done' && work.graded.stars === 0} />
+          {!usesBlocks && <VelocityChart recording={first?.recording ?? null} showZone={work.status === 'done' && work.graded.stars === 0} />}
         </section>
       </main>
       <footer className="bot-foot scalable" aria-live="polite" data-tone={remark.tone}>
         {done && done.graded.stars > 0 && stars(done.graded.stars)}
         <div className="bot-remark"><strong>{remark.title}</strong><p>{submission === 'failed' && done ? TEXT.submitFailed : remark.text}</p></div>
-        {done && done.graded.stars > 0 && <Button disabled={submission === 'sending'} onClick={() => onSubmit({ kind: 'lab3d', mode: 'code', code }, resultOf(done.graded, done.first, checks))}>{submission === 'sending' ? TEXT.submitting : TEXT.submit}</Button>}
+        {done && done.graded.stars > 0 && <Button disabled={submission === 'sending'} onClick={() => onSubmit(payload, resultOf(done.graded, done.first, checks))}>{submission === 'sending' ? TEXT.submitting : TEXT.submit}</Button>}
       </footer>
     </div>
   );

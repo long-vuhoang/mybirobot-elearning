@@ -139,3 +139,20 @@ Chỗ khác ảnh mẫu:
 | | Có hàng ba sao khi đã đạt | Bài có tới ba mức sao, học sinh cần biết còn thiếu gì |
 | | Số hình mỗi giây | Chỉ ở bản duyệt, để đo trên máy thật |
 | | Đường vận tốc thật mượt hơn | Lấy trung bình từng đoạn, vì robot rung theo bước chân |
+
+## Giai đoạn 3, phần 2: ghép khối lệnh
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Màu khối | Gán từ phía web ở `apps/web/src/lab3d/blockColors.ts`, không sửa SDK | Mã màu cứng trong SDK thì không đổi được theo nền sáng, tối. Chủ dự án đã cho sửa SDK nhưng không cần dùng tới |
+| Khối lặp, nếu, so sánh, cảm biến | Hai màu xanh ngọc đậm có sẵn trong token | Thiết kế chỉ có ba nhóm: khởi động, đi, xoay |
+| Hình của Blockly | Chép vào `apps/web/public/blockly/`, bỏ tệp âm thanh | Không gọi ra máy chủ ngoài. `docs/05` chỉ cho tiếng khi trả lời đúng |
+| Số khối | Đếm mọi khối, trừ ô số gắn sẵn | Đúng cách lời giải mẫu đếm: khởi động, đi, xoay, đi là 4 khối |
+| Góc nhìn | Camera tự lùi tới khi thấy trọn robot và cờ | Mỗi bài đặt cờ một chỗ, và khung có thể rất hẹp |
+
+Chỗ khác ảnh mẫu:
+
+| Màn | Khác | Lý do |
+|---|---|---|
+| Thực hành 3D, khối lệnh | Vùng ghép kéo thả thay cho bốn khối cố định | `docs/05` đã nêu |
+| | Khung bên trái rộng hơn, và rộng theo bài | Phải chứa cả cột khối để kéo lẫn chỗ ghép |

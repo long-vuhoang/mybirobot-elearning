@@ -14,7 +14,9 @@ export function RobotLab({ id, ...rest }: LessonPlayerProps) {
   const { data: lesson, isError, refetch } = useLab3d(id);
   if (isError && !lesson) return <LoadFailed retry={() => void refetch()} />;
   if (!lesson) return null;
-  if (playOf(lesson)?.mode !== 'code') return <NotBuilt id={id} kind="lab3d" current={!rest.again} />;
+  const play = playOf(lesson);
+  // Robot tay và bài có thanh trượt làm hỏng robot nằm ở phần sau của giai đoạn 3.
+  if (!play || play.scene.robot === 'arms' || play.faultControls) return <NotBuilt id={id} kind="lab3d" current={!rest.again} />;
   return <RobotRoom lesson={lesson} {...rest} />;
 }
 

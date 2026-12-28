@@ -47,6 +47,9 @@ export function useRobot(lesson: Lab3dLesson, { scene, checks }: Play, screen: {
       const shapes = await robot.client.load(scene);
       if (left) return;
       screen.current?.show(scene, shapes);
+      // Vị trí gửi kèm lúc dựng cảnh tới trước khi khung 3D có hình, nên xin lại một lần. Thiếu bước này thì các bộ phận robot dồn vào một chỗ.
+      await robot.client.reset(SEED);
+      if (left) return;
       setEngine({ status: 'ready' });
     })().catch(() => { if (!left) setEngine({ status: 'failed' }); });
     return () => { left = true; if (current.current) current.current.stopped = true; robot.release(); };

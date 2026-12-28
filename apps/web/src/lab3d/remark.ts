@@ -6,10 +6,12 @@ import { deadZoneOf } from './velocity.ts';
 
 export interface Remark { tone: 'ok' | 'retry'; title: string; text: string }
 
-export function remarkOn({ stars, lines, message }: Graded, { scene, report, recording }: Evidence, checks: readonly Check[]): Remark {
+export function remarkOn({ stars, lines, message }: Graded, { scene, report, recording, blocks }: Evidence, checks: readonly Check[]): Remark {
   const say = TEXT.remark, { error } = report;
   if (error) return { tone: 'retry', title: error.line ? say.atLine(error.line, error.message) : error.message, text: say.errorNote };
   if (!stars) {
+    // Bài khối dành cho lớp nhỏ: nói ngắn trước, số đo sau, như màn mẫu.
+    if (blocks !== null) return { tone: 'retry', title: scene.goal ? say.notThere : say.notDone, text: message };
     const zone = deadZoneOf(recording);
     return { tone: 'retry', title: message, text: zone ? say.deadZone(zone.command) : say.notYet };
   }

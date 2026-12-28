@@ -1,26 +1,12 @@
-/** Phòng thực hành 3D, bài viết code. Cần `npm run build:review` trước. */
+/** Phòng thực hành 3D: bài viết code, khung vẽ và lúc trục trặc. Cần `npm run build:review` trước. */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { SOLUTIONS } from 'lessons/solutions';
-import type { Page } from 'playwright-core';
 import { before, button, seriousIssues, withStage } from './helpers.ts';
+import { robotLab } from './robot-lab.ts';
 
 const { stage, open, checkQuiet } = withStage();
-const CONTROLLER = 'thpt.c2.b3', SQUARE = 'thpt.c1.b3';
-/** Máy kiểm thử vẽ 3D bằng CPU nên rất chậm. Chỉ bài nào thử khung 3D mới để vẽ, các bài khác chạy như máy không có WebGL. */
-const openLab = async (id: string, draws = false, options = {}, theme: 'dark' | 'light' = 'dark'): Promise<Page> => {
-  const page = await open('/lo-trinh', 'quanghuy.11b', theme, options, before(id, 0));
-  page.setDefaultTimeout(30_000);
-  if (!draws) await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
-  await page.goto(`${stage().origin}/hoc/${id}`);
-  await ready(page);
-  return page;
-};
-const ready = async (page: Page): Promise<void> => { await page.waitForFunction(() => [...document.querySelectorAll('.bot-controls .primary')].some((run) => !(run as HTMLButtonElement).disabled)); await editor(page).waitFor(); };
-const editor = (page: Page) => page.getByRole('textbox', { name: 'Code điều khiển robot' });
-const write = async (page: Page, code: string): Promise<void> => { await editor(page).fill(code); };
-const run = async (page: Page, speed = '4×'): Promise<void> => { await button(page, speed).click(); await button(page, 'Chạy').click(); await button(page, 'Dừng').waitFor(); await button(page, 'Chạy').waitFor(); };
-const foot = (page: Page): Promise<string> => page.locator('.bot-foot').innerText();
+const { openLab, ready, editor, write, run, foot } = robotLab(stage, open), CONTROLLER = 'thpt.c2.b3', SQUARE = 'thpt.c1.b3';
 
 describe('luồng học', { concurrency: 7 }, () => {
   test('bài 3.4: code cho sẵn dừng trước đích, sửa xong được ba sao, nộp và xem kết quả', async () => {
@@ -136,21 +122,23 @@ describe('luồng học', { concurrency: 7 }, () => {
 
 test('khung 3D vẽ được robot, đổi nền thì khung đổi theo', async () => {
   const page = await openLab(CONTROLLER, true), canvas = page.locator('.bot-canvas canvas');
-  /** Số màu khác nhau trong khung, và màu nền ở gần góc trên bên trái. Góc thật bị bo tròn nên lấy lùi vào 40 điểm. */
-  const look = async (): Promise<{ colors: number; corner: string }> => {
+  /** Chiều cao của robot trong khung, và màu nền ở gần góc trên bên trái. Góc thật bị bo tròn nên lấy lùi vào 40 điểm. */
+  const look = async (): Promise<{ tall: number; corner: string }> => {
     const image = (await canvas.screenshot({ type: 'png' })).toString('base64');
     return page.evaluate(async (data) => {
       const picture = new Image(); picture.src = `data:image/png;base64,${data}`; await picture.decode();
       const copy = Object.assign(document.createElement('canvas'), { width: picture.width, height: picture.height }), pen = copy.getContext('2d')!;
       pen.drawImage(picture, 0, 0);
-      const { data: pixels } = pen.getImageData(0, 0, copy.width, copy.height), found = new Set<number>();
-      for (let i = 0; i < pixels.length; i += 4) found.add((pixels[i]! << 16) | (pixels[i + 1]! << 8) | pixels[i + 2]!);
-      return { colors: found.size, corner: [...pen.getImageData(40, 40, 1, 1).data.slice(0, 3)].join(',') };
+      const { width, height } = copy, { data: pixels } = pen.getImageData(0, 0, width, height);
+      // Vỏ robot màu xám sáng hơn hẳn nền tối. Hàng nào có từ 6 điểm như vậy liền nhau thì tính là có robot, đường lưới mảnh hơn nhiều.
+      let tall = 0;
+      for (let y = 60; y < height - 90; y++) { let streak = 0; for (let x = width * 0.2; x < width * 0.8 && streak < 6; x++) { const i = (y * width + Math.floor(x)) * 4, [red, green, blue] = [pixels[i]!, pixels[i + 1]!, pixels[i + 2]!]; streak = green > 55 && Math.abs(red - blue) < 25 ? streak + 1 : 0; } if (streak >= 6) tall++; }
+      return { tall, corner: [...pen.getImageData(40, 40, 1, 1).data.slice(0, 3)].join(',') };
     }, image);
   };
   await page.waitForTimeout(500);
   const dark = await look();
-  assert.ok(dark.colors > 100, `chỉ có ${dark.colors} màu, khung trống`);
+  assert.ok(dark.tall > 110, `robot chỉ cao ${dark.tall} điểm: chưa vẽ, hoặc các bộ phận dồn vào một chỗ`);
   assert.equal(dark.corner, '19,22,24');
   await button(page, 'Đổi sang nền sáng').click();
   await page.waitForTimeout(500);
@@ -159,7 +147,7 @@ test('khung 3D vẽ được robot, đổi nền thì khung đổi theo', async 
 });
 
 describe('bố cục và tiếp cận', { concurrency: 2 }, () => {
-  for (const theme of ['dark', 'light'] as const) test(`nền ${theme}`, async () => {
+  for (const theme of ['dark', 'light'] as const) test(`viết code, nền ${theme}`, async () => {
     const page = await openLab(CONTROLLER, false, { viewport: { width: 1366, height: 650 } }, theme);
     assert.deepEqual(await seriousIssues(page), [], 'lúc mở bài');
     await write(page, 'await robot.start();\nawait robot.setVelocity(0.9);\nawait robot.moveb(1);');

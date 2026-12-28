@@ -1,0 +1,105 @@
+/** Phòng thực hành 3D: ghép khối lệnh. Cần `npm run build:review` trước. */
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+import type { Page } from 'playwright-core';
+import { button, seriousIssues, withStage } from './helpers.ts';
+import { robotLab } from './robot-lab.ts';
+
+const { stage, open, checkQuiet } = withStage();
+const { openLab, ready, run, foot } = robotLab(stage, open), FLAG = 'lop5.c4.b2', LOOP = 'thcs.c3.b4';
+
+/** Khối trong khung ghép, không tính khối trong cột khối. */
+const CANVAS = '.blocklySvg > .blocklyWorkspace > .blocklyBlockCanvas', PLACED = `${CANVAS} > .blocklyDraggable`;
+/** Kéo một khối từ cột khối, thả ngay dưới chuỗi đang có, hoặc vào chỗ trống nếu chưa có khối nào. */
+async function dragBlock(page: Page, type: string): Promise<void> {
+  const block = (await page.locator(`.blocklyFlyout .blocklyDraggable.${type}`).boundingBox())!, stack = await page.locator(PLACED).count() ? (await page.locator(PLACED).first().boundingBox())! : null;
+  const flyout = (await page.locator('.blocklyFlyoutBackground').boundingBox())!, [x, y] = stack ? [stack.x + 4, stack.y + stack.height - 4] : [flyout.x + flyout.width + 40, flyout.y + 40];
+  await page.mouse.move(block.x + 12, block.y + 14);
+  await page.mouse.down();
+  await page.mouse.move(block.x + 60, block.y + 40, { steps: 4 });
+  await page.mouse.move(x + 12, y + 14, { steps: 8 });
+  await page.mouse.up();
+}
+const codeOf = (page: Page): Promise<string> => page.locator('.bot-generated pre').evaluate((pre) => pre.textContent!);
+
+describe('ghép khối', { concurrency: 4 }, () => {
+  test('bài 1.3: kéo khối bằng chuột, chưa tới thì sửa số, được ba sao, nộp rồi làm lại khối vẫn còn', async () => {
+    const page = await openLab(FLAG);
+    assert.equal(await button(page, 'Chạy').isDisabled(), true, 'chưa có khối thì chưa chạy được');
+    for (const type of ['robot_start', 'robot_move', 'robot_turn', 'robot_move']) await dragBlock(page, type);
+    assert.equal(await codeOf(page), 'await robot.start();\nawait robot.moveBy(cm(50));\nawait robot.turnBy(deg(90));\nawait robot.moveBy(cm(50));');
+    await run(page);
+    assert.match(await foot(page), /Chưa tới\s+Robot dừng cách cờ 67 cm, cần dưới 30 cm/);
+    for (const i of [0, 1]) {
+      await page.locator(`${CANVAS} .math_number`).nth(i * 2).click(); // ô số thứ hai là góc xoay
+      await page.locator('.blocklyHtmlInput').fill('100');
+      await page.keyboard.press('Enter');
+    }
+    assert.match(await foot(page), /Chương trình đã đổi/);
+    await run(page);
+    await page.getByRole('img', { name: '3 trên 3 sao' }).waitFor();
+    await button(page, 'Nộp bài').click();
+    await page.getByText('Dùng tối đa 4 khối').waitFor();
+    await page.getByText('4 khối', { exact: true }).waitFor();
+    await page.getByRole('link', { name: 'Làm lại' }).click();
+    await ready(page);
+    await page.waitForFunction(() => document.querySelector('.bot-generated pre')?.textContent?.includes('cm(100)'));
+    await page.context().close();
+  });
+
+  test('ghép khối bằng bàn phím: Tab vào cột khối, Enter để lấy, Enter để đặt', async () => {
+    const page = await openLab(FLAG);
+    await button(page, 'Đổi sang nền sáng').focus();
+    for (const key of ['Tab', 'Enter', 'Enter']) await page.keyboard.press(key);
+    await page.waitForFunction(() => document.querySelector('.bot-generated pre')?.textContent?.includes('robot.start()'));
+    await page.context().close();
+  });
+
+  test('kéo khối bằng cảm ứng trên máy tính bảng', async () => {
+    const page = await openLab(FLAG, false, { viewport: { width: 1180, height: 820 }, hasTouch: true }), cdp = await page.context().newCDPSession(page);
+    const block = (await page.locator('.blocklyFlyout .blocklyDraggable.robot_start').boundingBox())!, flyout = (await page.locator('.blocklyFlyoutBackground').boundingBox())!;
+    const from = { x: block.x + 20, y: block.y + 18 }, to = { x: flyout.x + flyout.width + 90, y: flyout.y + 120 }, STEPS = 12;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+    for (let i = 1; i <= STEPS; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x + ((to.x - from.x) * i) / STEPS, y: from.y + ((to.y - from.y) * i) / STEPS }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForFunction(() => document.querySelector('.bot-generated pre')?.textContent === 'await robot.start();');
+    await page.context().close();
+  });
+
+  test('bài 2.5: khối điều khiển và cảm biến ghép được vòng lặp, chạy đúng cả khi dời cờ', async () => {
+    const page = await openLab(LOOP), number = (NUM: number) => ({ shadow: { type: 'math_number', fields: { NUM } } }), goal = (WHAT: string) => ({ block: { type: 'robot_goal', fields: { WHAT } } });
+    const compare = (OP: string, what: string, B: number) => ({ block: { type: 'logic_compare', fields: { OP }, inputs: { A: goal(what), B: number(B) } } });
+    const velocity = (forward: number, turn: number) => ({ block: { type: 'robot_velocity', inputs: { FORWARD: number(forward), TURN: number(turn) } } });
+    const steer = { type: 'controls_ifelse', inputs: { IF0: compare('GT', 'bearing', 10), DO0: velocity(0, 28), ELSE: { block: { type: 'controls_ifelse', inputs: { IF0: compare('LT', 'bearing', -10), DO0: velocity(0, -28), ELSE: velocity(50, 0) } } } }, next: { block: { type: 'robot_wait', inputs: { SECONDS: number(0.1) } } } };
+    const loop = { type: 'controls_whileUntil', fields: { MODE: 'WHILE' }, inputs: { BOOL: compare('GT', 'distance', 25), DO: { block: steer } }, next: { block: { type: 'robot_stop' } } };
+    await page.evaluate((workspace) => sessionStorage.setItem('mybirobot.nhap.hamy.8a.thcs.c3.b4', JSON.stringify({ kind: 'lab3d', mode: 'blocks', workspace })), { blocks: { languageVersion: 0, blocks: [{ type: 'robot_start', x: 20, y: 20, next: { block: loop } }] } });
+    await page.reload();
+    await ready(page);
+    await run(page);
+    await page.getByRole('img', { name: '3 trên 3 sao' }).waitFor();
+    await page.context().close();
+  });
+
+  test('bản nháp hỏng thì mở khung trống, không hỏng màn', async () => {
+    const page = await openLab(FLAG);
+    await page.evaluate(() => sessionStorage.setItem('mybirobot.nhap.minhan.5a.lop5.c4.b2', JSON.stringify({ kind: 'lab3d', mode: 'blocks', workspace: { blocks: { languageVersion: 0, blocks: [{ type: 'khong_co' }] } } })));
+    await page.reload();
+    await ready(page);
+    assert.equal(await codeOf(page), '// chưa có khối nào');
+    await page.context().close();
+  });
+});
+
+describe('bố cục và tiếp cận', { concurrency: 2 }, () => {
+  for (const theme of ['dark', 'light'] as const) test(`ghép khối, nền ${theme}`, async () => {
+    const page = await openLab(LOOP, false, { viewport: { width: 1366, height: 650 } }, theme);
+    // Hai lỗi nằm trong mã của Blockly 13.5.1: role của đường nối bên trong khối, và aria-owns trỏ tới mã có ký tự lạ. Đọc và chọn khối vẫn được.
+    assert.deepEqual((await seriousIssues(page)).filter((issue) => issue !== 'aria-required-children: g[role="listbox"]' && !issue.startsWith('aria-valid-attr-value: #blockly-')), []);
+    const room = await page.evaluate(() => document.querySelector('.bot-blocks')!.getBoundingClientRect().right - document.querySelector('.blocklyFlyoutBackground')!.getBoundingClientRect().right);
+    assert.ok(room >= 280, `chỗ ghép khối chỉ còn ${room} px`);
+    for (const width of [390, 820, 1280]) { await page.setViewportSize({ width, height: 860 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `tràn ngang ở ${width} px`); }
+    await page.context().close();
+  });
+});
+
+checkQuiet();

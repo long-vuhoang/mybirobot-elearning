@@ -8,7 +8,7 @@ export const TEXT = {
   notReady: 'Bài này đang soạn',
   notReadyNote: 'Nội dung sẽ do người soạn bài cung cấp.',
   notBuilt: 'Màn này chưa dựng',
-  notBuiltNote: { lab2d: 'Phòng thực hành 2D nằm ở giai đoạn 2.', lab3d: 'Phần ghép khối lệnh đang được dựng.', verify: 'Màn kiểm định nằm ở giai đoạn 5.', review: 'Ôn chương nằm ở giai đoạn 5.', theory: '' } satisfies Record<LessonKind, string>,
+  notBuiltNote: { lab2d: 'Phòng thực hành 2D nằm ở giai đoạn 2.', lab3d: 'Phần này của phòng 3D đang được dựng.', verify: 'Màn kiểm định nằm ở giai đoạn 5.', review: 'Ôn chương nằm ở giai đoạn 5.', theory: '' } satisfies Record<LessonKind, string>,
   exitLesson: 'Thoát, tiến độ đã được lưu',
   partFailed: 'Không tải được phòng thực hành',
   partFailedNote: 'Kiểm tra mạng rồi tải lại trang.',
