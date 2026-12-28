@@ -122,12 +122,12 @@ describe('mọi bài lý thuyết: học hết được, laptop 1366 × 650 khô
 
 test('trả lời đúng thì có tiếng và chuỗi ngày học dài thêm, xong bài có pháo giấy một lần', async () => {
   const page = await pageOf(stage(), 'hamy.8a');
-  // Ghi lại từng tiếng được phát: nốt của chuông, hoặc độ dài của tiếng ồn. Tiếng xì là tiếng ồn dài nhất.
+  // Nhận ra từng tiếng qua nốt hoặc độ dài đặc trưng của nó.
   await page.addInitScript(() => {
     const heard: string[] = [], tone = OscillatorNode.prototype.start, noise = AudioBufferSourceNode.prototype.start;
     (globalThis as any).heard = heard;
-    OscillatorNode.prototype.start = function (...args) { if (this.frequency.value === 1318.5) heard.push('chuông'); return tone.apply(this, args); };
-    AudioBufferSourceNode.prototype.start = function (...args) { heard.push(this.buffer!.duration > 0.5 ? 'xì' : 'cạch'); return noise.apply(this, args); };
+    OscillatorNode.prototype.start = function (...args) { const name = ({ 1318.5: 'chuông', 380: 'bụp' } as Record<number, string>)[this.frequency.value]; if (name) heard.push(name); return tone.apply(this, args); };
+    AudioBufferSourceNode.prototype.start = function (...args) { const ms = Math.round(this.buffer!.duration * 1000), name = ({ 18: 'tạch', 170: 'búng' } as Record<number, string>)[ms]; if (name) heard.push(name); return noise.apply(this, args); };
   });
   const heard = (): Promise<string[]> => page.evaluate(() => (globalThis as any).heard.splice(0) as string[]);
   await page.goto(stage().origin);
@@ -135,14 +135,14 @@ test('trả lời đúng thì có tiếng và chuỗi ngày học dài thêm, xo
   await page.getByRole('link', { name: 'Học tiếp' }).first().click();
   await page.getByRole('slider').fill('35');
   await button(page, 'Kiểm tra').click();
-  assert.deepEqual(await heard(), ['cạch', 'cạch', 'xì'], 'sai: tiếng công tắc rồi tiếng xì');
+  assert.deepEqual(await heard(), ['búng', 'bụp'], 'sai: tiếng búng tay rồi tiếng bụp');
   await button(page, 'Thử lại').click();
   await page.getByRole('slider').fill('25');
   await button(page, 'Kiểm tra').click();
-  assert.deepEqual((await heard()).filter((sound) => sound !== 'cạch'), ['chuông'], 'đúng: có chuông, không có tiếng xì');
+  assert.deepEqual(await heard(), ['búng', 'chuông'], 'đúng: tiếng búng tay rồi chuông');
   await button(page, 'Tiếp tục').click();
   await button(page, '4 N·m').click();
-  assert.deepEqual(await heard(), ['cạch'], 'chọn đáp án: một tiếng tạch');
+  assert.deepEqual(await heard(), ['tạch'], 'chọn đáp án: một tiếng tạch');
   await button(page, 'Kiểm tra').click(); await heard();
   await button(page, '4 N·m').click();
   assert.deepEqual(await heard(), [], 'đã đúng rồi thì bấm lại lựa chọn không kêu');

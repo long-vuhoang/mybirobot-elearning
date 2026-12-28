@@ -30,7 +30,7 @@ Chủ dự án yêu cầu ngày 2026-12-28, theo mẫu Brilliant. Làm lần lư
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
 | T1. Viền xanh và rê chuột | Đúng thì viền xanh lá bao quanh bài. Nút ở đáy đổi khi rê chuột | `web/player` | Xong, đã duyệt |
-| T2. Âm thanh trong bài | Chọn đáp án: "tạch" nhẹ. Bấm Kiểm tra: tiếng gạt công tắc, đanh hơn. Sai: tiếng xì trầm, êm. Đúng: giữ ting ting | `web/celebrate`, `web/player`, `web/screens/lesson`, `rules` | Xong trên nhánh `viec/t2-am-thanh`, chờ nghe và duyệt |
+| T2. Âm thanh trong bài | Chọn đáp án: "tạch" nhẹ. Bấm Kiểm tra: búng tay. Sai: tiếng bụp mềm. Đúng: giữ ting ting | `web/celebrate`, `web/player`, `web/screens/lesson`, `rules` | Xong trên nhánh `viec/t2-am-thanh`, chờ nghe và duyệt |
 | T3. Tính XP | Công thức XP, chỗ lưu, API giả. Chưa có giao diện | `contracts`, `scoring`, `web/data`, `api`, `rules` | Đã chốt công thức, chờ duyệt phạm vi |
 | T4. XP nhảy số trong bài | Góc phải, tăng từng 1 kèm tiếng domino. Lớp riêng, sang câu mới vẫn chạy tiếp | `web/celebrate`, `web/screens/lesson` | Sau T3 |
 | T5. Màn kết thúc bài | XP chạy lên, rồi một câu cổ vũ ngẫu nhiên. Dùng cho cả bài lý thuyết và thực hành | `web/screens/lesson`, `web/app` | Sau T4 |

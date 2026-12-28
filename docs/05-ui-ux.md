@@ -6,7 +6,7 @@
 
 1. Mỗi màn có một việc chính và một nút chính.
 2. Phản hồi hiện ngay tại chỗ, ở dải dưới cùng, không dùng hộp thoại che màn hình.
-3. Sai là chuyện bình thường: màu cam ấm, không dùng màu đỏ báo lỗi, không trừ điểm. Sai thì chỉ có tiếng xì trầm, êm, không giật mình. Đúng thì có tiếng ting ting ngắn.
+3. Sai là chuyện bình thường: màu cam ấm, không dùng màu đỏ báo lỗi, không trừ điểm. Sai thì chỉ có tiếng bụp mềm, trầm, không giật mình. Đúng thì có tiếng ting ting ngắn.
 4. Màu có nghĩa. Một đại lượng hoặc một chương giữ một màu ở mọi nơi.
 5. Trong bài lý thuyết, các lựa chọn luôn trung tính. Màu không được gợi ra đáp án.
 6. Hình dạng, chữ và màu phải là của MyBiRobot. Bố cục có tham khảo Brilliant, nhưng không dùng logo, phông, hình vẽ, bảng màu hay câu chữ của họ.
