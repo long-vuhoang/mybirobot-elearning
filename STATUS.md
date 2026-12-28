@@ -37,6 +37,7 @@ Chủ dự án yêu cầu ngày 2026-12-28, theo mẫu Brilliant. Làm lần lư
 | T3. Tính XP | Công thức XP, chỗ lưu, API giả. Chưa có giao diện | `contracts`, `scoring`, `web/data`, `api`, `rules` | Đã duyệt phạm vi, làm sau F2 trên nhánh `viec/t3-xp` |
 | F1. Sửa: chuyển câu quá nhanh | Câu mới đang hiện ra khi tiếng búng tay chưa dứt. Cho câu cũ mờ đi trước, rồi câu mới trượt từ mép phải vào | `web/player` | Xong trên nhánh `viec/t2b-chuyen-cau`, chờ duyệt |
 | F3. Vào bài | Thanh tải bắt mắt và tiếng búng tay mỗi lần vào bài, bằng đường nào cũng vậy | `web/screens/lesson` | Xong trên nhánh `viec/f3-vao-bai`, chờ duyệt |
+| F4. Hỏi trước khi thoát | Bấm X hoặc tải lại trang giữa bài thì hỏi lại có muốn thoát không | `web/screens/lesson` | Xong trên nhánh `viec/f4-hoi-truoc-khi-thoat`, chờ duyệt. Nằm trên nhánh F3 |
 | F2. Sửa: học ngay từ Trang chủ | Mỗi bài trong ngăn xếp chương có nút vào học hoặc học lại, không phải qua Lộ trình. Rê chuột hiện khung mô tả: bài để làm gì, học xong làm được gì | `web/screens/home`, `contracts`, `rules`, `content/lop5`, `content/thcs`, `content/thpt` | Chờ duyệt phạm vi |
 | T3. Tính XP | Công thức XP, chỗ lưu, API giả. Chưa có giao diện | `contracts`, `scoring`, `web/data`, `api`, `rules` | Đã chốt công thức, chờ duyệt phạm vi |
 | T4. XP nhảy số trong bài | Góc phải, tăng từng 1 kèm tiếng domino. Lớp riêng, sang câu mới vẫn chạy tiếp | `web/celebrate`, `web/screens/lesson` | Sau T3 |
@@ -146,3 +147,4 @@ npm run review                         # http://localhost:4173
 
 Kết quả đúng khi bàn giao: `npm test` đạt 104, `npm run test:build` đạt 153, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
 Kết quả đúng khi bàn giao: `npm test` đạt 102, `npm run test:build` đạt 149, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 102, `npm run test:build` đạt 152, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

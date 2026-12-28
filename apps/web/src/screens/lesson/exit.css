@@ -1,0 +1,8 @@
+.leave { width: min(440px, calc(100vw - 32px)); padding: 0; border: 2px solid var(--line-strong); border-radius: var(--radius-card); background: var(--surface-raised); color: var(--text); }
+.leave[open] { animation: leave-in .18s ease-out; }
+.leave::backdrop { background: color-mix(in srgb, black 55%, transparent); }
+.leave-inner { padding: 28px 28px 24px; display: flex; flex-direction: column; gap: 10px; }
+.leave h2 { font-size: 21px; line-height: 1.35; }
+.leave-actions { margin-top: 14px; display: flex; flex-wrap: wrap-reverse; gap: 12px; }
+.leave-actions .button { flex: 1 1 150px; }
+@keyframes leave-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }

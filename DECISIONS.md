@@ -256,3 +256,12 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Trong lúc chạy | Bài đã nằm sẵn bên dưới nhưng chưa bấm được | Tải song song nên không mất thêm thời gian |
 | Tiếng búng tay | Kêu lúc vào bài. Gõ thẳng địa chỉ hoặc tải lại trang thì không | Trình duyệt chặn tiếng khi chưa có cú bấm, rồi phát muộn ở lần bấm sau |
 | Bớt chuyển động | Không giữ nhịp, tải xong là vào | Cùng luật với các hiệu ứng khác |
+
+## F4: hỏi trước khi thoát
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Bấm X | Hộp hỏi của web, nói rõ phần đang làm có mất không | Học sinh biết chuyện gì xảy ra rồi mới chọn |
+| Nút chọn sẵn | Học tiếp. Phím Esc và bấm ra ngoài cũng là ở lại | Lỡ tay thì không mất gì |
+| Tải lại, đóng trang | Hộp hỏi của trình duyệt | Trình duyệt không cho web tự vẽ hộp này hay đổi câu chữ. Nó chỉ hiện khi đã có thao tác trên trang |
+| Nút Quay lại của trình duyệt | Không hỏi | Chủ dự án chỉ nêu nút X và tải lại trang. Tiến độ vẫn được lưu |

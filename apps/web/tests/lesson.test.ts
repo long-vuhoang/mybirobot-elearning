@@ -4,7 +4,7 @@ import { readdirSync } from 'node:fs';
 import type { Step } from 'contracts';
 import type { Page } from 'playwright-core';
 import { describe, test } from 'node:test';
-import { arrived, LESSONS_DIR, THEORY, before, button, pageOf, seriousIssues, stepsOf, withStage, entered } from './helpers.ts';
+import { arrived, LESSONS_DIR, THEORY, before, button, pageOf, seriousIssues, stepsOf, withStage, entered, leave } from './helpers.ts';
 
 const { stage, open, checkQuiet } = withStage();
 
@@ -88,7 +88,7 @@ test('sai thì được thử lại, thoát ra vào lại đúng bước đang d
   await page.getByRole('slider').fill('25');
   await button(page, 'Kiểm tra').click();
   await button(page, 'Tiếp tục').click();
-  await page.getByRole('link', { name: 'Thoát, tiến độ đã được lưu' }).click();
+  await leave(page);
   await page.getByText('đang ở bước 4 trên 5').waitFor();
   await page.reload();
   await page.getByText('đang ở bước 4 trên 5').waitFor();
@@ -241,7 +241,7 @@ describe('vào bài', { concurrency: 3 }, () => {
     assert.equal(await snaps(page), 0);
     await entered(page);
     await page.reload(); await bar.waitFor(); await entered(page);
-    await page.getByRole('link', { name: 'Thoát, tiến độ đã được lưu' }).click();
+    await leave(page);
     await page.getByRole('button', { name: /^Lực làm quay/ }).click();
     const quiet = await snaps(page);
     await page.getByRole('link', { name: 'Học lại' }).click();
@@ -266,6 +266,62 @@ describe('vào bài', { concurrency: 3 }, () => {
   });
 });
 
+describe('hỏi trước khi thoát', { concurrency: 3 }, () => {
+  const exit = (page: Page) => page.getByRole('button', { name: 'Thoát khỏi bài' }), dialog = (page: Page) => page.getByRole('dialog', { name: 'Thoát khỏi bài học?' });
+  test('bấm X thì hỏi: ở lại bằng nút, phím Esc, bấm ra ngoài; thoát rồi vào lại đúng câu đang dở', async () => {
+    const page = await open('/hoc/thcs.c2.b2', 'hamy.8a', 'light', {}, before('thcs.c2.b2', 2)), title = stepsOf('thcs.c2.b2')[2]!.title;
+    await exit(page).click();
+    await dialog(page).getByText('Em đang học dở. Lần sau vào lại sẽ tiếp tục từ đúng câu này.').waitFor();
+    await dialog(page).evaluate((box) => Promise.all(box.getAnimations().map((moving) => moving.finished)));
+    assert.deepEqual(await seriousIssues(page), []);
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Học tiếp', 'lỡ bấm Enter thì ở lại');
+    await page.keyboard.press('Enter');
+    assert.equal(await dialog(page).count(), 0);
+    await exit(page).click(); await page.keyboard.press('Escape');
+    assert.equal(await dialog(page).count(), 0);
+    await exit(page).click(); await page.mouse.click(5, 5);
+    await dialog(page).waitFor({ state: 'detached' });
+    assert.match(page.url(), /\/hoc\/thcs\.c2\.b2$/);
+    await page.getByRole('heading', { name: title }).waitFor();
+    await leave(page);
+    await page.waitForURL('**/lo-trinh');
+    await page.getByRole('link', { name: 'Học tiếp' }).click();
+    await page.getByRole('heading', { name: title }).waitFor();
+    await page.context().close();
+  });
+  test('tải lại trang giữa bài thì trình duyệt hỏi: chọn ở lại thì còn nguyên; ngoài bài học thì không hỏi', async () => {
+    const page = await open('/hoc/thcs.c2.b2', 'hamy.8a'), asked: string[] = [];
+    await page.getByRole('slider').fill('25');
+    let answer: 'dismiss' | 'accept' = 'dismiss';
+    page.on('dialog', (box) => { asked.push(box.type()); void box[answer](); });
+    await page.evaluate(() => { setTimeout(() => location.reload()); });
+    await page.waitForTimeout(700);
+    assert.deepEqual(asked, ['beforeunload']);
+    assert.equal(await page.getByRole('slider').inputValue(), '25', 'ở lại thì bài còn nguyên');
+    answer = 'accept';
+    await page.reload();
+    assert.deepEqual(asked, ['beforeunload', 'beforeunload']);
+    await entered(page);
+    await leave(page);
+    await page.waitForURL('**/lo-trinh');
+    await page.reload();
+    await page.getByRole('link', { name: 'Học tiếp' }).waitFor();
+    assert.equal(asked.length, 2, 'ở Lộ trình thì tải lại không hỏi');
+    await page.context().close();
+  });
+  test('phòng thực hành và bài học lại nói đúng chuyện gì xảy ra; học xong thì không hỏi', async () => {
+    const lab = await open('/hoc/thpt.c4.b3', 'quanghuy.11b', 'dark', {}, before('thpt.c4.b3', 0));
+    await exit(lab).click();
+    await dialog(lab).getByText('Phần bạn đang làm được giữ lại cho tới khi đóng trình duyệt.').waitFor();
+    await lab.context().close();
+    const again = await open('/hoc/thcs.c2.b1', 'hamy.8a', 'dark', {}, before('thcs.c2.b2', 0));
+    await exit(again).click();
+    await dialog(again).getByText('Em đang học lại bài đã xong.').waitFor();
+    for (const width of [390, 820]) { await again.setViewportSize({ width, height: 700 }); const box = (await dialog(again).boundingBox())!; assert.ok(box.x >= 0 && box.x + box.width <= width, `hộp hỏi lọt trong ${width} px`); }
+    await again.context().close();
+  });
+});
+
 test('để web mở qua nửa đêm thì chuỗi ngày học vẫn theo ngày mới', async () => {
   const page = await pageOf(stage(), 'hamy.8a'), at = (time: string) => page.clock.setFixedTime(new Date(`${time}+07:00`));
   await at('2027-03-01T23:50:00');
@@ -281,7 +337,7 @@ test('để web mở qua nửa đêm thì chuỗi ngày học vẫn theo ngày m
   await button(page, 'Tiếp tục').click();
   await button(page, '4 N·m').click(); await button(page, 'Kiểm tra').click();
   await page.getByText('Đúng rồi').waitFor();
-  await page.getByRole('link', { name: 'Thoát, tiến độ đã được lưu' }).click();
+  await leave(page);
   await page.getByRole('link', { name: 'Chuỗi 4 ngày' }).click();
   await page.getByText('Hôm nay đã học').waitFor();
   // Sáng hôm sau mở lại máy, trang vẫn đứng ở Trang chủ.

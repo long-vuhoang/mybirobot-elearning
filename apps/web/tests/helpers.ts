@@ -41,6 +41,8 @@ export function before(id: string, step: number): object {
 export const THEORY: [string, Student][] = [['lop5.c2.b2', 'minhan.5a'], ['thcs.c2.b2', 'hamy.8a'], ['thpt.c1.b1', 'quanghuy.11b']];
 /** Vào bài thì có màn tải chạy hơn một giây. Chờ nó mở ra, hoặc chờ màn báo tin nếu bài không vào được. */
 export const entered = (page: Page): Promise<void> => page.locator('.entry-room:not([inert]), .notice, .result').first().waitFor({ state: 'attached' });
+/** Bấm X rồi xác nhận thoát. */
+export const leave = async (page: Page): Promise<void> => { await page.getByRole('button', { name: 'Thoát khỏi bài' }).click(); await page.getByRole('dialog').getByRole('button', { name: 'Thoát', exact: true }).click(); };
 export const LESSONS_DIR = join(import.meta.dirname, '../../../content/lessons');
 export const stepsOf = (id: string): Step[] => (JSON.parse(readFileSync(join(LESSONS_DIR, `${id}.json`), 'utf8')) as TheoryLesson).steps;
 /** Câu mới trượt vào xong. Trước đó mọi thứ trong câu còn đang di chuyển, đo vị trí là sai. */

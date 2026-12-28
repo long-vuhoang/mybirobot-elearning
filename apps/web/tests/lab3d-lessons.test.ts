@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import type { Page } from 'playwright-core';
-import { before, button, seriousIssues, withStage } from './helpers.ts';
+import { before, button, seriousIssues, withStage, leave } from './helpers.ts';
 import { robotLab } from './robot-lab.ts';
 
 const { stage, open, checkQuiet } = withStage();
@@ -131,7 +131,7 @@ test('đang ở bài ngay trước bài 3D thì robot được tải trước, v
   await Promise.all([page.waitForRequest(/\.onnx$/), page.getByRole('link', { name: 'Học lại' }).click()]);
   await page.waitForLoadState('networkidle');
   const warmed = loads.length;
-  await page.getByRole('link', { name: 'Thoát, tiến độ đã được lưu' }).click();
+  await leave(page);
   await page.getByRole('link', { name: 'Học tiếp' }).click();
   await ready(page);
   assert.equal(loads.length, warmed, 'robot đã nạp sẵn thì không tải lần nữa');

@@ -1,5 +1,5 @@
 /** Đổi bài 3D qua lại nhiều lần xem bộ nhớ và số Worker có tăng mãi không, với bài viết code, bài ghép khối, và khi đổi giữa hai loại robot. Chạy: node apps/web/tests/memory.ts [số lần]. */
-import { before, openStage, pageOf, type Student } from './helpers.ts';
+import { before, openStage, pageOf, type Student, leave } from './helpers.ts';
 
 const ROUNDS = Number(process.argv[2] ?? 20);
 const stage = await openStage('dist-duyet');
@@ -25,7 +25,7 @@ async function trial(name: string, student: Student, after: string, lessons: [Re
     if (await run.isEnabled()) await run.click();
     await page.waitForTimeout(300);
     seen.push(await measure());
-    await page.getByRole('link', { name: 'Thoát, về Lộ trình' }).click();
+    await leave(page);
     await page.getByRole('link', { name: 'Học tiếp' }).waitFor();
     if (round === 1 || round % 5 === 0) { const { heap, nodes, contexts, workers } = seen.at(-1)!; console.log(`${name}, lần ${String(round).padStart(2)}: ${heap.toFixed(1)} MB, ${nodes} nút, ${contexts} khung vẽ, ${workers} Worker`); }
   }
