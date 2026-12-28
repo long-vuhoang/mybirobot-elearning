@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { snapSound } from '../../celebrate/index.ts';
 import { useMe } from '../../data/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
+import { lessMotion } from './motion.ts';
 import { TEXT } from './text.ts';
 import './entry.css';
 
@@ -11,7 +12,6 @@ import './entry.css';
 const LEAST_MS = 1100;
 /** Chạy nốt tới cuối thanh rồi mờ đi. */
 const FINISH_MS = 420;
-const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Entry({ lesson, chapter, hue, onOpen, children }: { lesson: LessonRef; chapter: string; hue: number; /** Màn tải đã đi hẳn, học sinh thấy trọn câu hỏi. */ onOpen(): void; children: ReactNode }) {
   const [phase, setPhase] = useState<'loading' | 'finishing' | 'open'>('loading'), room = useRef<HTMLDivElement>(null);

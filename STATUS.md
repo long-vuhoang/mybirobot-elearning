@@ -2,9 +2,9 @@
 
 Cập nhật: 2026-12-28, cuối phiên. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Đang chờ: chủ dự án duyệt ticket T3** trên nhánh `viec/t3-xp`, nhất là ba cách hiểu công thức XP ở mục "T3: tính XP" của [DECISIONS.md](DECISIONS.md). Duyệt xong thì gộp vào `dev`.
+**Đang chờ: chủ dự án thử và duyệt ticket T4** trên nhánh `viec/t4-xp-nhay-so`. Duyệt xong thì gộp vào `dev`.
 
-**Việc tiếp theo: ticket T4, XP nhảy số trong bài,** trên nhánh mới. Dữ liệu đã có sẵn: `sendAttempt` trả về `{ gained, xp }`, `useProgress().xp` là tổng, bài thực hành thì `useSubmitLab` trả về `gained`.
+**Việc tiếp theo: ticket T5, màn kết thúc bài,** trên nhánh mới. Số XP của cả bài đang nằm trong `TheoryPlayer` (`earned`), bài thực hành thì `useSubmitLab` trả về `gained`.
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -49,8 +49,8 @@ Chủ dự án yêu cầu ngày 2026-12-28, theo mẫu Brilliant. Làm lần lư
 | F4. Hỏi trước khi thoát | Bấm X, Quay lại hoặc tải lại trang giữa bài thì hỏi lại có muốn thoát không | `web/screens/lesson` | Xong, đã duyệt |
 | F5. Phần 3D tải sau câu hỏi | Màn câu hỏi hiện trọn rồi mới tải phần nặng. Phần 1: tải trước robot ở bài lý thuyết. Phần 2: khung 3D và robot trong chính bài 3D | Phần 1 `web/screens/lesson`, phần 2 thêm `web/lab3d` | Xong, đã duyệt |
 | F6. Rê chuột vào bài | Chữ chuyển vàng, viền có hào quang nhạt dần. Áp dụng ở Trang chủ và Lộ trình | `web/screens/home`, `web/screens/path` | Xong, đã duyệt |
-| T3. Tính XP | Công thức XP, chỗ lưu, API giả. Chưa có giao diện | `contracts`, `scoring`, `web/data`, `api`, `rules` | Xong mã, chờ duyệt. Nhánh `viec/t3-xp` |
-| T4. XP nhảy số trong bài | Góc phải, tăng từng 1 kèm tiếng domino. Lớp riêng, sang câu mới vẫn chạy tiếp | `web/celebrate`, `web/screens/lesson` | Sau T3 |
+| T3. Tính XP | Công thức XP, chỗ lưu, API giả. Chưa có giao diện | `contracts`, `scoring`, `web/data`, `api`, `rules` | Xong, đã duyệt |
+| T4. XP nhảy số trong bài | Góc phải, tăng từng 1 kèm tiếng domino. Lớp riêng, sang câu mới vẫn chạy tiếp | `web/celebrate`, `web/screens/lesson` | Xong mã, chờ duyệt. Nhánh `viec/t4-xp-nhay-so`. `docs/01`, `docs/05`, `docs/06`, `AGENTS.md` và `REVIEW.md` còn ghi là chưa dựng, sửa khi được duyệt `rules` |
 | T5. Màn kết thúc bài | XP chạy lên, rồi một câu cổ vũ ngẫu nhiên. Dùng cho cả bài lý thuyết và thực hành | `web/screens/lesson`, `web/app` | Sau T4 |
 | T6. Màn chuỗi ngày | Bài đầu tiên trong ngày: hiện chuỗi tăng 1 và các ngày trong tuần | `web/screens/lesson`, `web/data` | Sau T5 |
 | T7. Bảng xếp hạng | Màn xem hạng theo XP | `contracts`, `web/data`, `api`, `rules`, `web/app`, `web/shell`, module mới `web/screens/rank` | Sau T3. Cần duyệt phạm vi module trước khi làm |
@@ -152,4 +152,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 117, `npm run test:build` đạt 165, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 117, `npm run test:build` đạt 167, `npm run test:grader` đạt 18, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

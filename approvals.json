@@ -152,5 +152,15 @@
     "reason": "T3: công thức XP, chỗ lưu XP và API giả. Chưa có giao diện",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/t4-xp-nhay-so",
+    "modules": [
+      "web/celebrate",
+      "web/screens/lesson"
+    ],
+    "reason": "T4: số XP nhảy từng 1 ở góc phải màn học, kèm tiếng domino",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]

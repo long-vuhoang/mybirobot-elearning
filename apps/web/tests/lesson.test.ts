@@ -97,6 +97,12 @@ test('sai thì được thử lại, thoát ra vào lại đúng bước đang d
   await page.context().close();
 });
 
+/** Những phần của bài nằm dưới số XP ở góc màn. */
+const underXp = (page: Page): Promise<string[]> => page.evaluate(() => {
+  const xp = document.querySelector('.xp-count')?.getBoundingClientRect();
+  return xp ? [...document.querySelectorAll('.player-step h1, .player-step p, .player-step button, .player-step svg, .player-step img')].filter((part) => { const box = part.getBoundingClientRect(); return box.right > xp.left && box.left < xp.right && box.bottom > xp.top && box.top < xp.bottom; }).map((part) => `${part.tagName} ${part.textContent!.slice(0, 30)}`) : [];
+});
+
 describe('mọi bài lý thuyết: học hết được, laptop 1366 × 650 không phải cuộn, điện thoại không tràn ngang, axe không báo lỗi', { concurrency: 8 }, () => {
   for (const file of readdirSync(LESSONS_DIR)) {
     const id = file.replace('.json', ''), student = THEORY.find(([sample]) => sample.split('.')[0] === id.split('.')[0])![1];
@@ -109,8 +115,10 @@ describe('mọi bài lý thuyết: học hết được, laptop 1366 × 650 khô
         const hidden = await page.locator('.player-scroll').evaluate((el) => el.scrollHeight - el.clientHeight);
         assert.ok(hidden <= 0, `bước ${i + 1} khuất ${hidden} px`);
         assert.deepEqual(await seriousIssues(page), [], `bước ${i + 1}`);
+        assert.deepEqual(await underXp(page), [], `bước ${i + 1}: số XP đè lên bài`);
         await page.setViewportSize({ width: 390, height: 800 });
         assert.ok(await page.locator('.player-scroll').evaluate((el) => el.scrollWidth <= el.clientWidth), `bước ${i + 1} tràn ngang ở 390 px`);
+        assert.deepEqual(await underXp(page), [], `bước ${i + 1}: số XP đè lên bài ở 390 px`);
         await page.setViewportSize({ width: 1366, height: 650 });
         if ('min' in step.answer) await page.getByRole('slider').fill(String(step.answer.min)); else await button(page, step.options![step.answer.choice]!).click();
         await button(page, 'Kiểm tra').click();
@@ -164,6 +172,62 @@ test('trả lời đúng thì có tiếng và chuỗi ngày học dài thêm, xo
   await page.getByRole('link', { name: 'Chuỗi 3 ngày' }).waitFor();
   assert.equal(await page.locator('.confetti').count(), 0);
   await page.context().close();
+});
+
+describe('XP nhảy số trong bài', { concurrency: 3 }, () => {
+  /** Ghi lại mọi số đã hiện ở góc màn và đếm tiếng domino, nhận ra qua mẫu ồn dài 12 ms của nó. */
+  const watch = (page: Page): Promise<unknown> => page.addInitScript(() => {
+    const seen: number[] = [], start = AudioBufferSourceNode.prototype.start;
+    Object.assign(globalThis, { seen, clicks: 0 });
+    AudioBufferSourceNode.prototype.start = function (...args) { if (Math.round(this.buffer!.duration * 1000) === 12) (globalThis as any).clicks++; return start.apply(this, args); };
+    new MutationObserver(() => { const now = Number(document.querySelector('.xp-count b')?.textContent ?? 0); if (now && now !== seen.at(-1)) seen.push(now); }).observe(document, { childList: true, subtree: true, characterData: true });
+  });
+  const seen = (page: Page): Promise<number[]> => page.evaluate(() => (globalThis as any).seen as number[]), clicks = (page: Page): Promise<number> => page.evaluate(() => (globalThis as any).clicks as number);
+  const upTo = (n: number): number[] => Array.from({ length: n }, (_, i) => i + 1), reached = (page: Page, n: number): Promise<void> => page.locator('.xp-count:not([data-counting])', { hasText: String(n) }).waitFor();
+  const enter = async (motion: 'full' | 'reduced', sound: 'on' | 'off'): Promise<Page> => {
+    const page = await pageOf(stage(), 'hamy.8a');
+    await watch(page);
+    await page.addInitScript((change) => { const key = 'mybirobot.ban-duyet', saved = JSON.parse(localStorage.getItem(key)!); Object.assign(saved.settings['hamy.8a'], change); localStorage.setItem(key, JSON.stringify(saved)); }, { motion, sound });
+    await page.goto(`${stage().origin}/hoc/thcs.c2.b2`);
+    await entered(page);
+    return page;
+  };
+  test('tăng từng 1 kèm tiếng domino, sang câu mới vẫn chạy tiếp; sai rồi mới đúng thì được một nửa', async () => {
+    const page = await enter('full', 'on'), steps = stepsOf('thcs.c2.b2');
+    assert.equal(await page.locator('.xp-count').count(), 0, 'chưa có XP thì góc màn để trống');
+    await page.getByRole('slider').fill('25'); await button(page, 'Kiểm tra').click();
+    // Bấm và đo ngay trong trang: gọi từ ngoài vào thì lúc máy bận, số đã chạy xong trước khi lệnh bấm tới nơi.
+    const atNewStep = await page.evaluate(async () => {
+      const title = document.querySelector('h1')!.textContent, frame = (): Promise<number> => new Promise(requestAnimationFrame);
+      while (!document.querySelector('.xp-count')) await frame();
+      [...document.querySelectorAll('button')].find((b) => b.textContent === 'Tiếp tục')!.click();
+      while (document.querySelector('h1')!.textContent === title) await frame();
+      return Number(document.querySelector('.xp-count b')!.textContent);
+    });
+    assert.ok(atNewStep < 15, `câu mới đã hiện mà số vẫn đang chạy, lúc đó là ${atNewStep}`);
+    await page.getByRole('heading', { name: steps[3]!.title }).waitFor();
+    await reached(page, 15);
+    assert.deepEqual(await seen(page), upTo(15));
+    await arrived(page);
+    await button(page, steps[3]!.options!.find((_, i) => 'choice' in steps[3]!.answer && i !== steps[3]!.answer.choice)!).click(); await button(page, 'Kiểm tra').click();
+    await page.waitForTimeout(700);
+    assert.equal((await seen(page)).at(-1), 15, 'trả lời sai thì số đứng yên');
+    await button(page, 'Thử lại').click(); await button(page, '4 N·m').click(); await button(page, 'Kiểm tra').click();
+    await reached(page, 20);
+    assert.deepEqual([await seen(page), await clicks(page)], [upTo(20), 20]);
+    await page.getByRole('status').getByText('Được 20 XP từ lúc mở bài').waitFor({ state: 'attached' });
+    assert.deepEqual(await seriousIssues(page), []);
+    await page.context().close();
+  });
+  test('Bớt chuyển động thì hiện ngay số cuối; tắt âm thanh thì không có tiếng', async () => {
+    for (const [sound, heard] of [['on', 1], ['off', 0]] as const) {
+      const page = await enter('reduced', sound);
+      await page.getByRole('slider').fill('25'); await button(page, 'Kiểm tra').click();
+      await reached(page, 15);
+      assert.deepEqual([await seen(page), await clicks(page)], [[15], heard]);
+      await page.context().close();
+    }
+  });
 });
 
 test('đúng thì viền xanh bao quanh bài, sai và xin gợi ý thì không; rê chuột vào nút thì nút đổi', async () => {

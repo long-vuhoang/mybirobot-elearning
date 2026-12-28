@@ -285,3 +285,15 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Chỗ lưu | Sổ `xp_awards`, mỗi lần cộng một dòng có giờ | Xếp hạng theo tuần cần biết kiếm lúc nào. Đổi công thức thì XP cũ còn nguyên. Khóa chính chặn cộng trùng |
 | Số hiện trên web | Lấy từ câu trả lời của máy chủ, trình duyệt không tự tính | Chỉ một nơi tính. Riêng XP từ sao tạm là số tạm |
 | Học sinh mẫu | Bắt đầu từ 0 XP | Các bài đã xong của học sinh mẫu không có nhật ký trả lời |
+
+## T4: XP nhảy số trong bài
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Số nào | XP kiếm được từ lúc mở bài, bắt đầu từ 0 | Học sinh thấy ngay câu vừa rồi được bao nhiêu |
+| Lúc chưa có XP | Không hiện gì | Màn học không có gì thừa. Học lại mà không hơn lần trước thì cũng không hiện số 0 |
+| Chỗ đặt | Góc phải khung bài, ngang nút giấy nháp | Ở mọi cỡ màn đã thử đều không đè lên câu hỏi |
+| Nhịp | Chờ hai nốt chuông xong rồi tăng 1 mỗi 0,07 giây, câu 15 XP mất khoảng 1 giây | Đếm ngay thì tiếng domino lẫn vào chuông |
+| Tiếng domino | Bốn độ cao xoay vòng, nhỏ hơn tiếng chuông | Mọi quân kêu y hệt thì nghe như máy đếm |
+| Bớt chuyển động | Hiện ngay số cuối, một tiếng domino | Cùng luật với các hiệu ứng khác |
+| Phòng thực hành | Chưa có số nhảy | XP ở đó chỉ có khi nộp bài, lúc đã sang màn Kết quả. Để T5 |

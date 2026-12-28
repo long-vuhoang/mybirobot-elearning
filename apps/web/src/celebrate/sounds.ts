@@ -1,7 +1,7 @@
 /** Âm thanh phản hồi trong bài, tạo bằng Web Audio nên không phải tải tệp nào.
  *  Gọi trong lúc xử lý cú bấm, vì trình duyệt chỉ cho phát tiếng khi đó. */
 
-type Draw = (context: BaseAudioContext, start: number) => void;
+type Draw = (context: BaseAudioContext, start: number, nth: number) => void;
 
 /** Âm lượng tăng tức thì rồi tắt dần. */
 function fade(context: BaseAudioContext, start: number, loudness: number, seconds: number, attack = 0.001): GainNode {
@@ -58,14 +58,21 @@ export const SOUNDS = {
     tone(context, start, 380, 150, 0.2, 0.13, 'sine', 0.006);
     tone(context, start, 760, 300, 0.035, 0.06, 'sine', 0.004);
   },
+  /** XP tăng thêm 1: một quân domino gõ vào quân kế tiếp. Mỗi quân cao thấp hơi khác nhau, nếu không nghe như máy đếm. */
+  domino(context, start, nth) {
+    const pitch = [1, 1.07, 0.96, 1.03][nth % 4]!;
+    noise(context, start, 'bandpass', 2900 * pitch, 2900 * pitch, 2.5, 0.2, 0.012);
+    tone(context, start, 1450 * pitch, 1150 * pitch, 0.09, 0.04, 'triangle');
+    tone(context, start, 520 * pitch, 430 * pitch, 0.05, 0.03);
+  },
 } satisfies Record<string, Draw>;
 
 let audio: AudioContext | undefined;
-function play(sound: keyof typeof SOUNDS): void {
+function play(sound: keyof typeof SOUNDS, nth = 0): void {
   try {
     audio ??= new AudioContext();
     if (audio.state === 'suspended') void audio.resume();
-    SOUNDS[sound](audio, audio.currentTime);
+    (SOUNDS[sound] as Draw)(audio, audio.currentTime, nth);
   } catch { /* Máy không có loa thì thôi, không ảnh hưởng việc học. */ }
 }
 
@@ -76,3 +83,5 @@ export const snapSound = (): void => play('snap');
 export const chime = (): void => play('chime');
 /** Trả lời sai. */
 export const popSound = (): void => play('pop');
+/** Quân domino thứ nth. */
+export const dominoSound = (nth: number): void => play('domino', nth);
