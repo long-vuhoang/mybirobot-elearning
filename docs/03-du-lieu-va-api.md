@@ -41,7 +41,7 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `PUT /me/lessons/:id/step` | Học sinh | Nhận `{ stepIndex }`, lưu bước đang dở |
 | `POST /me/lessons/:id/attempts` | Học sinh | Nhận `{ attempts }`, một lô tới 500 `StepAttempt`, trả `XpGain`. Gửi trùng thì bỏ qua |
 | `POST /me/lessons/:id/complete` | Học sinh | Học tới cuối bài lý thuyết. Máy chủ xét qua bài bằng `stepsToRedo`, trả `LessonFinish`: đã xong, hoặc danh sách câu phải làm lại |
-| `POST /me/lessons/:id/submissions` | Học sinh | Nộp bài thực hành: `{ payload, stars }` gồm `SubmissionPayload` và số sao tạm. Trả 202 và `Submission` |
+| `POST /me/lessons/:id/submissions` | Học sinh | Nộp bài thực hành: `{ payload, stars }` gồm `SubmissionPayload` và số sao tạm. Trả 202 và `Submission`. Bài kiểm định thì API chấm ngay, không đọc `stars`, và `Submission` có thêm `verify`: từng câu đúng hay chưa |
 | `GET /me/submissions/:id` | Học sinh | Trạng thái chấm |
 | `POST /me/chapters/:id/reviews` | Học sinh | Bắt đầu ôn hoặc trả về lần ôn đang dở. Trả `Review`: 8 câu, và kết quả của những câu đã trả lời |
 | `POST /me/reviews/:id/answers` | Học sinh | Nhận `{ questionId, answer }`, trả `ReviewAnswer`: đúng hay sai và lời giải thích. Chỉ nhận lần đầu, gửi lại thì nhận kết quả cũ |

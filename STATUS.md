@@ -2,7 +2,9 @@
 
 Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Việc tiếp theo: chủ dự án duyệt ảnh màn Kiểm định** ở `test-results/kiem-dinh` (dựng lại bằng `node test-results/kiem-dinh/chup.ts`, thư mục này không vào Git), cách tính ngưỡng ngã, và phạm vi ticket K1. Nhánh `viec/kiem-dinh-thiet-ke` chỉ có gói policy vẽ lại bằng lưới robot đã vá, chờ gộp.
+**Đang chờ gộp:** nhánh `viec/k1-kiem-dinh-may-chu`, máy chủ chấm bài kiểm định và giấu đáp án.
+
+**Việc tiếp theo: K2, màn Kiểm định trên web**, theo ảnh đã duyệt ở `test-results/kiem-dinh` (dựng lại bằng `node test-results/kiem-dinh/chup.ts`, thư mục này không vào Git). Lúc mở màn thì chọn sẵn ô đầu tiên, không phải ô 30 ms như trong ảnh. Phải xin duyệt phạm vi trước.
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -23,7 +25,7 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 | 3. Thực hành 3D, phần 2 | Xong, đã duyệt ảnh. Ghép khối cho robot hai chân (1.2, 1.3, 1.4, 1.5, 2.1, 2.4, 2.5) |
 | 3. Thực hành 3D, phần 3 | Xong, đã duyệt ảnh. Robot tay (T1 tới T5), thanh trượt làm khó robot (1.6, 2.7), tải trước robot. Còn thiếu đo trên máy thật |
 | 4. Máy chủ và chấm lại | Xong mã, đã duyệt. Đủ sáu tiêu chí trên máy này. Chưa triển khai lên máy chủ thật |
-| 5. Ôn chương, kiểm định, giáo viên | Ôn chương: máy chủ (O1) đã gộp, web (O2) đã gộp. Kiểm định: ảnh chờ duyệt. Phần giáo viên chưa làm |
+| 5. Ôn chương, kiểm định, giáo viên | Ôn chương: máy chủ (O1) đã gộp, web (O2) đã gộp. Kiểm định: ảnh đã duyệt, máy chủ (K1) xong mã và chờ duyệt, web (K2) chưa làm. Phần giáo viên chưa làm |
 | 6 | Chưa làm |
 | Nội dung | 69 trên 74 bài. Chưa có người chuyên môn duyệt |
 
@@ -109,7 +111,7 @@ Lỗi tìm thấy khi review mã, phải xử lý trong lúc dựng máy chủ:
 |---|---|---|---|
 | O1 | Máy chủ chọn 8 câu, xáo lựa chọn, chấm từng câu, tính điểm chương | `contracts`, `api`, `rules` | Xong, đã duyệt |
 | O2 | Hai màn trên web: làm 8 câu, và điểm chương. Bản dùng thử có dữ liệu giả | `web/player`, `web/data`, `web/screens/lesson`, `api`, `rules` | Xong, đã duyệt |
-| K1 | Máy chủ chấm bài kiểm định: giấu đáp án khỏi tệp gửi xuống trình duyệt, tính sao 1 và 2, giữ phần kết luận chờ giáo viên | `contracts`, `api`, `rules` | Chờ duyệt phạm vi |
+| K1 | Máy chủ chấm bài kiểm định: giấu đáp án khỏi tệp gửi xuống trình duyệt, tính sao 1 và 2, giữ phần kết luận chờ giáo viên | `contracts`, `api`, `rules` | Xong mã, chờ duyệt |
 | K2 | Màn Kiểm định trên web: bảng, xem lại, ba câu hỏi, kết quả | `web/lab3d`, `web/data`, `web/screens/lesson`, `api`, `rules` | Sau K1 |
 
 - Câu ôn ở bản dùng thử mượn từ bài lý thuyết, không phải câu thật. Muốn thử câu thật thì chạy `npm run review:server`, xem [README.md](README.md).
@@ -192,4 +194,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 177, `npm run test:build` đạt 262, `npm run test:server` đạt 18, `npm run test:api` đạt 80, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 179, `npm run test:build` đạt 263, `npm run test:server` đạt 18, `npm run test:api` đạt 93, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

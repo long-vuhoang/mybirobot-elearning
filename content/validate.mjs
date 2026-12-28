@@ -87,6 +87,11 @@ function checkLesson(ref, siblings) {
       for (const r of lesson.stars?.flat() ?? []) if (RULES.lab2d.includes(r.rule) && !ENV_RULES[lesson.env]?.includes(r.rule)) fail(`điều kiện "${r.rule}" không dùng cho ${lesson.env}.`);
       if (lesson.start.network && !isNetworkFor(lesson.env, lesson.start.network)) fail(`start.network có số nằm ngoài các mức của ${lesson.env}, xem packages/contracts/src/network.ts.`);
     }
+    if (ref.kind === 'verify') {
+      const { options = [], choice, correct, wrong } = lesson.weakest ?? {};
+      if (options.length < 2 || !(Number.isInteger(choice) && choice >= 0 && choice < options.length)) fail('weakest cần ít nhất hai lựa chọn, và choice phải trỏ vào một trong số đó.');
+      if (!correct || !wrong) fail('weakest thiếu correct hoặc wrong.');
+    }
     if (ref.kind === 'lab3d' && lesson.sdkLesson !== ref.sdkLesson) fail('sdkLesson không khớp course.json.');
   }
 }

@@ -125,6 +125,8 @@ Tệp trong `labs/` ghi việc cần làm, trạng thái ban đầu và điều 
 }
 ```
 
+Bài kiểm định ghi đáp án ngay trong `weakest` của tệp bài. Khi phát xuống trình duyệt, `tools/public-content.ts` chỉ giữ `question` và `options`. Vì vậy câu `wrong` không được nói ra đáp án, vì học sinh được làm lại.
+
 Các điều kiện có sẵn nằm trong `Lab2dRule`, `Lab3dRule`, `VerifyRule` của `contracts.ts`. Mỗi điều kiện là một hàm thuần nhận kết quả đo và trả đúng hoặc sai kèm một câu. Web và máy chấm dùng chung hàm đó.
 
 ## Ngân hàng câu ôn chương

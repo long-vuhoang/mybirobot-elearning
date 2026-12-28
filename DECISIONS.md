@@ -494,3 +494,8 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 |---|---|---|
 | Đáp án câu "Policy này yếu nhất ở điểm nào?" | Chỉ nằm ở máy chủ | Chủ dự án chốt ngày 2026-12-29. Câu này tính sao |
 | Gói `walk-default` | Đo lại bằng `tools/verify-policy.ts`, `verify.json` giữ nguyên từng số | Hình cũ chép lưới robot bị thủng ở đùi, gối và cổ chân |
+| Ngưỡng ngã | Mức đầu tiên mà robot ngã quá nửa số lần | Chủ dự án chốt ngày 2026-12-29. Tính từ lần ngã đầu tiên thì một lần xui trên mười cũng thành ngưỡng |
+| Nơi giấu đáp án | Lọc lúc phát nội dung, tệp soạn bài giữ nguyên | Người soạn vẫn thấy câu hỏi và đáp án ở một chỗ. `find-leaks.ts` canh mọi bản dựng |
+| Nơi chấm | API chấm ngay lúc nộp | Chỉ so số, không chạy code học sinh, nên không cần container hay hàng đợi |
+| Viết kết luận khi chưa đủ hai sao | Không đưa cho thầy cô, báo cho học sinh biết | Sao cộng dồn nên chấm cũng không thêm được gì |
+| Đang chờ thầy cô chấm | Điểm chương không ghi là điểm tạm | Có thể chờ nhiều ngày. Web cũng sẽ hỏi máy chủ mãi |

@@ -1,5 +1,6 @@
 /** Phần nội dung được phép đưa xuống trình duyệt. Danh sách cho phép, không phải danh sách cấm:
- *  thư mục mới thêm vào content/ mặc định không bị lộ. banks/ là đáp án ôn chương, chỉ ở máy chủ. */
+ *  thư mục mới thêm vào content/ mặc định không bị lộ. banks/ là đáp án ôn chương, chỉ ở máy chủ.
+ *  Đáp án của bài kiểm định nằm chung tệp với đề bài, nên được lọc ra ở đây. */
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -22,7 +23,16 @@ export function readPublicContent(root: string): PublicContent {
   }
   const version = hash.digest('hex').slice(0, 12);
   for (const [path, data] of files) if (path.startsWith('course.')) files.set(path, withDemoAddress(data, version));
+  for (const [path, data] of files) if (path.startsWith('labs/')) files.set(path, withoutAnswer(data));
   return { version, files };
+}
+
+/** Bài kiểm định chỉ giữ câu hỏi và các lựa chọn. Bài thực hành khác giữ nguyên từng byte. */
+function withoutAnswer(data: Buffer): Buffer {
+  const lesson = JSON.parse(data.toString('utf8')) as { kind: string; weakest?: { question: string; options: string[] } };
+  if (lesson.kind !== 'verify') return data;
+  const { question, options } = lesson.weakest!;
+  return Buffer.from(JSON.stringify({ ...lesson, weakest: { question, options } }));
 }
 
 /** Người soạn chỉ ghi tên tệp. Trình duyệt nhận địa chỉ có phiên bản, để đổi hình là thấy ngay chứ không dùng bản cũ trong bộ nhớ đệm. */

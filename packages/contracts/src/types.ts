@@ -113,6 +113,8 @@ export interface VerifyLesson extends LessonBase {
   weakest: { question: string; options: string[]; choice: number; correct: string; wrong: string };
   stars: StarRules<VerifyRule>;
 }
+/** Phần của bài kiểm định được gửi xuống trình duyệt: không có đáp án và lời giải thích của câu hỏi. */
+export type VerifyTask = Omit<VerifyLesson, 'weakest'> & { weakest: Pick<VerifyLesson['weakest'], 'question' | 'options'> };
 export type VerifyRule = { rule: 'weakestFound' } | { rule: 'allThresholdsFound' } | { rule: 'teacherAccepted' };
 
 // ───────────── Ôn chương ─────────────
@@ -193,9 +195,12 @@ export type SubmissionPayload =
   | { kind: 'lab2d'; mode: 'code'; code: string; network?: NetworkSettings }
   | { kind: 'lab3d'; mode: 'blocks'; workspace: unknown }
   | { kind: 'lab3d'; mode: 'code'; code: string }
-  | { kind: 'verify'; weakest: number; thresholds: Record<string, number>; note: string };
-/** provisional: tính trên trình duyệt. verified: máy chủ đã chấm. failed: máy chấm hỏng, sẽ chấm lại. */
+  | { kind: 'verify'; weakest: number; /** Mức bắt đầu ngã theo từng điều kiện. null: mức nào cũng còn đi được. Không có khóa: chưa trả lời. */ thresholds: Record<string, number | null>; note: string };
+/** Từng câu của bài kiểm định đúng hay chưa. thresholds là số điều kiện đã nêu đúng trên of điều kiện.
+ *  note: none chưa viết, held đã viết nhưng còn thiếu sao trước, waiting chờ thầy cô chấm, accepted hoặc declined khi đã chấm. */
+export interface VerifyResult { weakest: boolean; thresholds: number; of: number; note: 'none' | 'held' | 'waiting' | 'accepted' | 'declined' }
+/** provisional: tính trên trình duyệt. verified: máy chủ đã chấm. needs_teacher: sao hiện có là chính thức, còn phần viết chờ thầy cô. failed: máy chấm hỏng, sẽ chấm lại. */
 export type SubmissionStatus = 'provisional' | 'verified' | 'needs_teacher' | 'failed';
-export interface Submission { id: string; lessonId: string; status: SubmissionStatus; stars: number; /** XP từ những sao mới của lần nộp này. Chỉ là số tạm khi stars còn tạm. */ gained: number; message: string; createdAt: string }
+export interface Submission { id: string; lessonId: string; status: SubmissionStatus; stars: number; /** XP từ những sao mới của lần nộp này. Chỉ là số tạm khi stars còn tạm. */ gained: number; message: string; createdAt: string; /** Chỉ có ở bài kiểm định. */ verify?: VerifyResult }
 
 export interface ApiError { error: { code: 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'INVALID' | 'LOCKED' | 'RATE_LIMITED' | 'INTERNAL'; message: string } }

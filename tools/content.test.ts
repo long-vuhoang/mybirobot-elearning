@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { courseSchema, lessonSchema, policyPackSchema, policyVerifySchema } from 'contracts';
+import { courseSchema, lessonSchema, policyPackSchema, policyVerifySchema, verifyTaskSchema } from 'contracts';
 import { contentTypeOf, readPublicContent } from './public-content.ts';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -64,6 +64,26 @@ test('phần công khai bỏ banks và mọi thư mục lạ, nhưng phiên bả
   assert.deepEqual([...files.keys()], [...before.files.keys()]);
   assert.ok(files.has('course.thcs.json') && files.has('lessons/thcs.c2.b2.json') && files.has('labs/thcs.c5.b2.json'));
   assert.notEqual(version, before.version);
+});
+
+test('bài kiểm định xuống trình duyệt không kèm đáp án; bài thực hành khác giữ nguyên từng byte', () => {
+  const { files } = readPublicContent(CONTENT);
+  let verifies = 0;
+  for (const [path, data] of files) {
+    if (!path.startsWith('labs/')) continue;
+    const original = readFileSync(join(CONTENT, path)), lesson = JSON.parse(original.toString('utf8'));
+    if (lesson.kind !== 'verify') { assert.ok(data.equals(original), path); continue; }
+    verifies++;
+    const { weakest } = verifyTaskSchema.parse(JSON.parse(data.toString('utf8')));
+    assert.deepEqual(weakest, { question: lesson.weakest.question, options: lesson.weakest.options });
+  }
+  assert.ok(verifies > 0);
+});
+test('bài kiểm định có đáp án trỏ ra ngoài thì bị báo', () => {
+  const dir = copy('kiem-dinh-sai'), file = join(dir, 'labs/thpt.c5.b2.json'), lesson = json(file);
+  lesson.weakest.choice = 3; lesson.weakest.wrong = '';
+  writeFileSync(file, JSON.stringify(lesson));
+  assert.match(validate(dir).stderr, /thpt\.c5\.b2: weakest cần ít nhất hai lựa chọn[\s\S]*weakest thiếu correct hoặc wrong/);
 });
 
 test('hình động minh họa: xuống trình duyệt là địa chỉ có phiên bản, tệp lạ và tệp quá nặng bị báo', () => {

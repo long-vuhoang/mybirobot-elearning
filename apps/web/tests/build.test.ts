@@ -1,6 +1,6 @@
 /** Chạy sau `npm run build`. Bản build công khai không được chứa đáp án. */
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
@@ -35,4 +35,10 @@ test('bộ tìm bắt được ngân hàng câu hỏi dù đã đổi tên tệp
   writeFileSync(join(content, 'banks/x.json'), JSON.stringify({ bank: [{ title: 'Câu hỏi "bí mật" số một' }] }));
   writeFileSync(join(dist, 'chunk.js'), 'const q=["Câu hỏi \\"bí mật\\" số một"]');
   assert.equal(findLeaks(dist, content).length, 1);
+});
+
+test('bộ tìm bắt được đáp án bài kiểm định: cả lời giải thích, cả riêng vị trí đáp án', () => {
+  const dist = join(temp, 'kiem-dinh'), original = readFileSync(join(CONTENT, 'labs/thpt.c5.b2.json'), 'utf8'), { weakest } = JSON.parse(original) as { weakest: Record<string, unknown> };
+  mkdirSync(dist);
+  for (const leaked of [original, JSON.stringify({ note: weakest.correct }), JSON.stringify({ weakest: { ...weakest, correct: '', wrong: '' } })]) { writeFileSync(join(dist, 'a.json'), leaked); assert.notDeepEqual(findLeaks(dist, CONTENT), [], leaked.slice(0, 80)); }
 });

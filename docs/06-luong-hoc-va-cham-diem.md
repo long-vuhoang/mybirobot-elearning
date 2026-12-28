@@ -118,6 +118,12 @@ Sao đo kết quả của robot, không đo số lần thử hay thời gian. Sa
 | Bộ điều khiển đi tới đích | Dừng cách cờ dưới 25 cm | Đạt với ba vị trí cờ | Thêm: vẫn đạt khi tín hiệu chậm 20 ms |
 | Kiểm định policy | Tìm đúng điều kiện yếu nhất | Nêu đúng ngưỡng ngã của cả bốn điều kiện | Thêm: kết luận kèm số liệu, giáo viên chấm |
 
+Bài kiểm định do API chấm ngay lúc nộp, không qua máy chấm:
+
+- **Ngưỡng ngã** là mức đầu tiên mà robot ngã quá nửa số lần. Chủ dự án chốt ngày 2026-12-29. Với `walk-default` là độ bám 0,1; chậm 30 ms; độ cứng 60%; đeo 8 kg. Điều kiện không bao giờ ngã thì học sinh phải nói rõ là không ngã.
+- **Phần kết luận** chỉ vào danh sách chờ thầy cô khi đã có hai sao, vì thiếu sao trước thì chấm cũng không thêm được sao nào. Hai sao đã có là chính thức và được cộng XP ngay, không ghi là điểm tạm.
+- Trả lời sai thì nói cách tìm, không nói đáp án. Làm lại không giới hạn.
+
 Lời giải mẫu của SDK cho bài 1.3 dừng cách cờ 6 cm, và lời giải bài 3.4 đạt với cả ba vị trí cờ lẫn độ trễ 20 ms. Vậy ba sao là làm được.
 
 Làm lại không giới hạn, giữ số sao cao nhất. Không trừ sao khi làm lại kém hơn.

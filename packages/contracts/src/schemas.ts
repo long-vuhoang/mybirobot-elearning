@@ -94,6 +94,7 @@ export const verifyLessonSchema = z.strictObject({
   weakest: z.strictObject({ question: text, options: z.array(text), choice: count, correct: text, wrong: text }),
   stars: starRules(verifyRuleSchema),
 });
+export const verifyTaskSchema = z.strictObject({ ...verifyLessonSchema.shape, weakest: verifyLessonSchema.shape.weakest.pick({ question: true, options: true }) });
 
 // ───────────── Ôn chương ─────────────
 export const reviewLessonSchema = z.strictObject({ ...lessonBase, kind: z.literal('review'), bank: z.array(z.strictObject({ ...stepSchema.shape, lessonId: id })) });
@@ -144,10 +145,11 @@ export const submissionPayloadSchema = z.union([
   z.strictObject({ kind: z.literal('lab2d'), mode: z.literal('code'), code: text, network: networkSettingsSchema.optional() }),
   z.strictObject({ kind: z.literal('lab3d'), mode: z.literal('blocks'), workspace: z.unknown() }),
   z.strictObject({ kind: z.literal('lab3d'), mode: z.literal('code'), code: text }),
-  z.strictObject({ kind: z.literal('verify'), weakest: count, thresholds: z.record(z.string(), z.number()), note: text }),
+  z.strictObject({ kind: z.literal('verify'), weakest: count, thresholds: z.record(z.string(), z.number().nullable()), note: text }),
 ]);
+export const verifyResultSchema = z.strictObject({ weakest: z.boolean(), thresholds: count, of: count, note: z.enum(['none', 'held', 'waiting', 'accepted', 'declined']) });
 export const submissionStatusSchema = z.enum(['provisional', 'verified', 'needs_teacher', 'failed']);
-export const submissionSchema = z.strictObject({ id, lessonId: id, status: submissionStatusSchema, stars: starCount, gained: count, message: text, createdAt: text });
+export const submissionSchema = z.strictObject({ id, lessonId: id, status: submissionStatusSchema, stars: starCount, gained: count, message: text, createdAt: text, verify: verifyResultSchema.optional() });
 export const apiErrorSchema = z.strictObject({
   error: z.strictObject({ code: z.enum(['UNAUTHENTICATED', 'FORBIDDEN', 'NOT_FOUND', 'INVALID', 'LOCKED', 'RATE_LIMITED', 'INTERNAL']), message: text }),
 });
@@ -159,6 +161,8 @@ same<typeof courseSchema, T.Course>(true);
 same<typeof widgetSchema, T.Widget>(true);
 same<typeof stepSchema, T.Step>(true);
 same<typeof lessonSchema, T.Lesson>(true);
+same<typeof verifyTaskSchema, T.VerifyTask>(true);
+same<typeof verifyResultSchema, T.VerifyResult>(true);
 same<typeof reviewQuestionSchema, T.ReviewQuestion>(true);
 same<typeof reviewAnswerSchema, T.ReviewAnswer>(true);
 same<typeof reviewSchema, T.Review>(true);

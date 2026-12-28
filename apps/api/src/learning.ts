@@ -1,8 +1,8 @@
 /** Việc học của học sinh: tiến độ, lượt trả lời, qua bài, nộp bài thực hành, xếp hạng. Luật ở docs/06. */
 import { readFileSync } from 'node:fs';
-import { type ClassRank, type LessonFinish, type LessonRef, type Progress, type StepAttempt, stepAttemptSchema, type Submission, submissionPayloadSchema, type TheoryLesson, type XpGain } from 'contracts';
+import { type ClassRank, type LessonFinish, type LessonRef, type Progress, type StepAttempt, stepAttemptSchema, type Submission, type SubmissionPayload, submissionPayloadSchema, type TheoryLesson, type XpGain } from 'contracts';
 import { type Context, Hono } from 'hono';
-import { attemptXps, levelOfGrade, REVIEW_QUESTIONS, starXp, stepsToRedo } from 'scoring';
+import { attemptXps, levelOfGrade, REVIEW_QUESTIONS, STAR_XP, starXp, stepsToRedo } from 'scoring';
 import { readBody, sessionOf } from './account.ts';
 import type { Content, Track } from './content.ts';
 import type { Sql, Tx } from './db.ts';
@@ -11,11 +11,14 @@ import { type Attempt, isOpen, isRight, nextOf, type Opened, progressOf } from '
 import { rankRows, shortName } from './ranking.ts';
 import { once } from './replies.ts';
 import type { User } from './sessions.ts';
+import { gradeVerify, isPossible, type VerifyPayload } from './verifying.ts';
 
 const VIETNAM = 'Asia/Ho_Chi_Minh';
 const SDK_VERSION = (JSON.parse(readFileSync(new URL('../../../packages/mybirobot-sdk/package.json', import.meta.url), 'utf8')) as { version: string }).version;
 /** Một lần gửi bù sau khi mất mạng cũng không nhiều hơn chừng này. */
 const MAX_ATTEMPTS = 500;
+/** Phần kết luận của bài kiểm định, chừng một trang viết tay. */
+const MAX_NOTE = 2000;
 /** Học lúc mất mạng được tính đúng ngày trong chừng này. Lâu hơn, hoặc ở tương lai, thì là đồng hồ của máy sai. */
 const TRUSTED_MS = 7 * 86_400_000;
 
@@ -27,6 +30,7 @@ const SAY = {
   shape: 'Dữ liệu gửi lên không đúng khuôn.',
   wrongKind: 'Bài này không nhận kiểu trả lời đó.',
   notReady: 'Bài này chưa học được.',
+  longNote: 'Phần kết luận dài quá. Viết gọn trong 2000 ký tự.',
   letters: 'Bài làm có ký tự không lưu được. Xóa ký tự lạ rồi nộp lại.',
 };
 
@@ -111,6 +115,13 @@ async function bestStars(tx: Tx, userId: string, lessonId: string): Promise<numb
   return row!.best;
 }
 
+/** Cộng XP cho những sao chính thức chưa từng được cộng. Bài do máy chấm chấm thì apps/grader làm việc này. */
+async function payStars({ tx, user, lesson }: Place, stars: number): Promise<void> {
+  const [paid] = await tx<{ best: number }[]>`select coalesce(max(best), 0)::int as best from xp_awards where user_id = ${user.id} and lesson_id = ${lesson.id} and source = 'stars'`;
+  const worth = stars * STAR_XP, gained = worth - paid!.best;
+  if (gained > 0) await tx`insert into xp_awards (user_id, lesson_id, source, best, gained, earned_at) values (${user.id}, ${lesson.id}, 'stars', ${worth}, ${gained}, now())`;
+}
+
 /** PostgreSQL không lưu được ký tự 0 và nửa ký tự lẻ trong JSON. */
 const isStorable = (value: unknown): boolean => {
   const bad = (text: string): boolean => text.includes('\0') || /\p{Surrogate}/u.test(text);
@@ -119,8 +130,15 @@ const isStorable = (value: unknown): boolean => {
 };
 const isMoment = (at: string): boolean => { const year = new Date(at).getUTCFullYear(); return year >= 1970 && year < 3000; };
 
-interface SubmissionRow { id: string; lessonId: string; status: Submission['status']; stars: number; before: number; message: string | null; createdAt: Date }
-const submissionOf = ({ id, lessonId, status, stars, before, message, createdAt }: SubmissionRow): Submission => ({ id, lessonId, status, stars, gained: starXp(before, stars), message: message ?? '', createdAt: createdAt.toISOString() });
+interface SubmissionRow { id: string; lessonId: string; status: Submission['status']; stars: number; before: number; message: string | null; createdAt: Date; payload: SubmissionPayload; /** Giáo viên đã chấm phần viết. */ marked: boolean }
+function submissionOf({ id, lessonId, status, stars, before, message, createdAt, payload, marked }: SubmissionRow, content: Content): Submission {
+  const source = payload.kind === 'verify' ? content.verify(lessonId) : null;
+  return {
+    id, lessonId, status, stars, gained: starXp(before, stars), message: message ?? '', createdAt: createdAt.toISOString(),
+    ...(source && { verify: gradeVerify(source, payload as VerifyPayload, marked ? stars === source.lesson.stars.length : undefined).result }),
+  };
+}
+const rowFields = (sql: Sql | Tx) => sql`s.id, s.lesson_id as "lessonId", s.status, coalesce(s.stars, s.client_stars) as stars, s.message, s.created_at as "createdAt", s.payload, s.graded_by is not null as marked`;
 
 /** Mọi việc ghi vào một bài: giữ khóa của học sinh để các yêu cầu cùng lúc làm lần lượt, rồi kiểm tra bài có thật và đã mở. */
 export async function withLesson<T>(c: Context, sql: Sql, content: Content, lessonId: string, work: (place: Place) => Promise<T>): Promise<T> {
@@ -193,22 +211,29 @@ export function learningRoutes(sql: Sql, content: Content): Hono {
 
   routes.post('/me/lessons/:id/submissions', async (c) => {
     const { payload: raw, stars } = await readBody(c), { success, data: payload } = submissionPayloadSchema.safeParse(raw);
-    if (!success || typeof stars !== 'number' || !Number.isInteger(stars) || stars < 0 || stars > 3) throw new Failure('INVALID', SAY.shape);
+    // Bài kiểm định do máy chủ chấm ngay, nên không cần và không đọc số sao gửi kèm.
+    const claimed = payload?.kind === 'verify' ? 0 : stars;
+    if (!success || typeof claimed !== 'number' || !Number.isInteger(claimed) || claimed < 0 || claimed > 3) throw new Failure('INVALID', SAY.shape);
     if (!isStorable(payload)) throw new Failure('INVALID', SAY.letters);
     const { status, body } = await inLesson(c, (place) => once(c, place.tx, place.user.id, async () => {
       const { tx, user, lesson } = place;
-      if (payload.kind === 'verify' || payload.kind !== lesson.kind) throw new Failure('INVALID', SAY.wrongKind);
+      if (payload.kind !== lesson.kind) throw new Failure('INVALID', SAY.wrongKind);
       if (lesson.status !== 'ready') throw new Failure('INVALID', SAY.notReady);
+      const source = content.verify(lesson.id);
+      if (payload.kind === 'verify' && (!source || !isPossible(source, payload))) throw new Failure('INVALID', SAY.shape);
+      if (payload.kind === 'verify' && payload.note.length > MAX_NOTE) throw new Failure('INVALID', SAY.longNote);
+      const graded = payload.kind === 'verify' ? gradeVerify(source!, payload) : null, earned = graded?.stars ?? claimed;
       const before = await bestStars(tx, user.id, lesson.id);
       // Giờ lấy sau khi đã giữ khóa, để các lần nộp dồn nhau vẫn có thứ tự rõ ràng.
       const [row] = await tx<SubmissionRow[]>`
-        insert into submissions (user_id, lesson_id, content_version, sdk_version, payload, client_stars, created_at)
-        values (${user.id}, ${lesson.id}, ${content.version}, ${SDK_VERSION}, ${tx.json(payload as never)}, ${stars}, clock_timestamp())
-        returning id, lesson_id as "lessonId", status, client_stars as stars, ${before}::int as before, message, created_at as "createdAt"`;
-      await tx`insert into lesson_progress (user_id, lesson_id, best_stars) values (${user.id}, ${lesson.id}, ${Math.max(before, stars)}) on conflict (user_id, lesson_id) do update set best_stars = excluded.best_stars, updated_at = now()`;
+        insert into submissions as s (user_id, lesson_id, content_version, sdk_version, payload, client_stars, created_at, status, stars, message, graded_at)
+        values (${user.id}, ${lesson.id}, ${content.version}, ${SDK_VERSION}, ${tx.json(payload as never)}, ${earned}, clock_timestamp(), ${graded?.status ?? 'provisional'}, ${graded?.stars ?? null}, ${graded?.message ?? null}, ${graded ? tx`now()` : null})
+        returning ${rowFields(tx)}, ${before}::int as before`;
+      await tx`insert into lesson_progress (user_id, lesson_id, best_stars) values (${user.id}, ${lesson.id}, ${Math.max(before, earned)}) on conflict (user_id, lesson_id) do update set best_stars = excluded.best_stars, updated_at = now()`;
       // Sao tạm cũng đủ để mở bài sau, theo docs/06. XP của sao thì chờ máy chấm.
-      if (stars > 0) await finishLesson(place);
-      return { status: 202, body: submissionOf(row!) };
+      if (earned > 0) await finishLesson(place);
+      if (graded) await payStars(place, earned);
+      return { status: 202, body: submissionOf(row!, content) };
     }));
     return c.json(body, status);
   });
@@ -216,11 +241,11 @@ export function learningRoutes(sql: Sql, content: Content): Hono {
   routes.get('/me/submissions/:id', async (c) => {
     const { user } = await studentOf(c, sql, content), id = c.req.param('id');
     const [row] = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) ? await sql<SubmissionRow[]>`
-      select s.id, s.lesson_id as "lessonId", s.status, coalesce(s.stars, s.client_stars) as stars, s.message, s.created_at as "createdAt",
+      select ${rowFields(sql)},
         (select coalesce(max(coalesce(b.stars, b.client_stars)), 0)::int from submissions b where b.user_id = s.user_id and b.lesson_id = s.lesson_id and b.created_at < s.created_at) as before
       from submissions s where s.id = ${id} and s.user_id = ${user.id}` : [];
     if (!row) throw new Failure('NOT_FOUND', 'Không tìm thấy bài nộp này.');
-    return c.json(submissionOf(row));
+    return c.json(submissionOf(row, content));
   });
 
   return routes;

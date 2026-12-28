@@ -367,5 +367,16 @@
     "reason": "O2: hai màn ôn chương trên web theo ảnh đã duyệt: trình phát câu ôn, gọi API ôn chương, dữ liệu giả cho bản dùng thử, bật loại bài ôn ở web và máy chủ",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/k1-kiem-dinh-may-chu",
+    "modules": [
+      "contracts",
+      "api",
+      "rules"
+    ],
+    "reason": "K1: máy chủ chấm bài kiểm định, giấu đáp án khỏi nội dung gửi xuống trình duyệt, ngưỡng ngã là mức đầu tiên mà robot ngã quá nửa số lần",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]
