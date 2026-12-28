@@ -8,7 +8,7 @@ import { doneIn, findLesson, hueOf, isLab, lessonsOf, prefetchLesson, useCourse 
 import { pictureUrl } from '../../pictures/index.ts';
 import { LoadFailed, Notice } from '../../shell/index.ts';
 import { TEXT } from './text.ts';
-import { prefersLessMotion, TOPBAR, useArrival, useFall } from './useArrival.ts';
+import { prefersLessMotion, TOPBAR, useArrival, useFall, useScrollLock } from './useArrival.ts';
 import './path.css';
 
 /** Số đo của chuỗi sao, theo docs/05. */
@@ -51,6 +51,7 @@ function PathScreen({ course, progress }: { course: Course; progress: Progress }
     mounted.current = true;
   }, [show, lit, crossing]);
   useFall(phase, setPhase, droppedStar, scroller, !crossing && justDone !== current);
+  useScrollLock(!lit);
   // Sao rơi xuống tới chỗ thì tung một ít pháo giấy, một lần. Tải lại trang không diễn lại nữa.
   const landed = phase !== 'falling', celebrated = useRef(false), finishedId = finished?.finished;
   useEffect(() => {
@@ -75,7 +76,7 @@ function PathScreen({ course, progress }: { course: Course; progress: Progress }
         </div>
       </aside>
       <div className="path-column">
-        <main ref={scroller} className="path-scroll" tabIndex={-1}>
+        <main ref={scroller} className="path-scroll" data-locked={!lit || undefined} tabIndex={-1}>
           {course.chapters.map((chapter, i) => {
             const points = chapter.lessons.map((_, k) => centerOf(i, k)), here = chapter.lessons.findIndex((lesson) => lesson.id === progress.next?.lessonId);
             // Đang diễn thì đường màu mới tới ngôi sao vừa rơi, đoạn sau đó chảy dần xuống bài kế tiếp.

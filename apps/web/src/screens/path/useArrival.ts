@@ -35,3 +35,19 @@ export function useFall(phase: Phase, setPhase: (phase: Phase) => void, dropped:
     return () => clearTimeout(rest);
   }, [phase, setPhase, flows]);
 }
+
+const SCROLL_KEYS = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+/** Đang diễn thì khóa cuộn, để ngôi sao và đoạn đường không trôi khỏi màn. Chặn thao tác chứ không ẩn thanh cuộn, vì ẩn thì hình xê ngang. */
+export function useScrollLock(locked: boolean): void {
+  useEffect(() => {
+    if (!locked) return;
+    const stop = (event: Event): void => { if (event.cancelable) event.preventDefault(); };
+    // Phím cách trên nút hay liên kết là để bấm, không phải để cuộn.
+    const stopKey = (event: KeyboardEvent): void => { if (SCROLL_KEYS.includes(event.key) && !(event.key === ' ' && (event.target as Element).closest('button, a'))) stop(event); };
+    const options = { passive: false } as const;
+    window.addEventListener('wheel', stop, options);
+    window.addEventListener('touchmove', stop, options);
+    window.addEventListener('keydown', stopKey);
+    return () => { window.removeEventListener('wheel', stop); window.removeEventListener('touchmove', stop); window.removeEventListener('keydown', stopKey); };
+  }, [locked]);
+}

@@ -197,4 +197,5 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Trình tự | Sao rơi 1 giây trên trục dọc của chỗ nó sẽ nằm, pháo giấy khi chạm chỗ, đường chảy 1,1 giây, rồi bài sau mới sáng | Đúng thứ tự chủ dự án mô tả |
 | Bài cuối chương | Đứng ở chương cũ xem sao rơi, nghỉ một nhịp, rồi cuộn sang bài đầu chương sau | Hai chương không có đường nối |
 | Khi nào diễn | Chỉ lần đầu xong bài. Học lại thì chỉ có pháo giấy như cũ | Học lại không có ngôi sao mới |
+| Cuộn trang lúc đang diễn | Khóa, mở lại khi bài sau đã sáng | Chủ dự án yêu cầu. Cuộn giữa chừng thì ngôi sao trôi khỏi màn |
 | Bớt chuyển động | Hiện ngay trạng thái cuối | Cùng luật với các hiệu ứng khác |

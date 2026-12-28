@@ -61,6 +61,18 @@ test('xong bài cuối chương: sao rơi ở chương cũ rồi cuộn sang bà
   await page.context().close();
 });
 
+for (const [name, viewport] of [['máy tính', { width: 1280, height: 860 }], ['điện thoại', { width: 390, height: 800 }]] as const) test(`đang diễn thì không cuộn được, xong thì cuộn lại được, ${name}`, async () => {
+  const page = await arrive('thcs.c2.b2', 'thcs.c2.b3', { viewport }), place = (): Promise<number> => page.evaluate(() => document.querySelector('.path-scroll')!.scrollTop + document.documentElement.scrollTop);
+  const width = (): Promise<number> => page.evaluate(() => document.querySelector('.path-scroll')!.getBoundingClientRect().width), start = await place(), wide = await width();
+  await page.mouse.move(viewport.width === 390 ? 195 : 900, 300);
+  while (await page.locator('.path-scroll[data-locked]').count()) { await page.mouse.wheel(0, 200); await page.keyboard.press('PageDown'); if (await page.locator('.path-scroll[data-locked]').count()) assert.equal(await place(), start, 'trang bị trôi lúc đang diễn'); await page.waitForTimeout(60); }
+  const before = await place();
+  await page.mouse.wheel(0, 300);
+  await page.waitForFunction((from) => document.querySelector('.path-scroll')!.scrollTop + document.documentElement.scrollTop > from, before);
+  assert.equal(await width(), wide, 'mở khóa không làm hình xê ngang');
+  await page.context().close();
+});
+
 test('Bớt chuyển động: vào Lộ trình là thấy ngay kết quả', async () => {
   const page = await arrive('thcs.c2.b2', 'thcs.c2.b3', { reducedMotion: 'reduce' });
   assert.equal(await starOf(page, 'thcs.c2.b3').getAttribute('data-status'), 'current');
