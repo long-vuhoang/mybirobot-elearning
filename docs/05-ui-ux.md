@@ -204,6 +204,16 @@ Template là bản mẫu để duyệt hình, nên có những chỗ giả. Bả
 
 Không màn nào được tràn ngang ở bề rộng 390 px.
 
+## Ôn chương
+
+Chủ dự án duyệt ảnh ngày 2026-12-29.
+
+**Làm bài:** khung của bài lý thuyết, 8 vạch bước. Dưới câu hỏi ghi "Ôn chương 2, câu 3 trên 8. Mỗi câu chỉ trả lời một lần." Không có bóng đèn gợi ý và nút Em chưa biết. Nút Kiểm tra nằm bên phải. Trả lời xong thì dải phản hồi hiện lời giải thích và nút Câu tiếp theo. Câu cuối là nút Xem điểm, lớp 5 là Xem kết quả. Mất mạng thì dải này báo chưa gửi được và có nút Thử lại, câu đã chọn vẫn còn.
+
+**Điểm chương:** hình ngôi sao, con số lớn "7,0 trên 10", tên chương, hai dòng cho biết điểm từ đâu ra, những bài vừa trả lời sai để xem lại, nút Ôn lần nữa để nâng điểm và nút Tiếp tục. Còn bài thực hành đang chấm lại thì ghi "Điểm tạm" và tự cập nhật. Lần này kém hơn lần trước thì ghi cả hai số câu đúng. Laptop màn thấp thì bỏ hình.
+
+**Lớp 5:** thay con số bằng lời nhận xét. Không có chữ "điểm" và không có con số nào trên màn.
+
 ## Tiếp cận
 
 - Dùng được toàn bộ bằng bàn phím. Viền focus 3 px `--brand-text`, cách 3 px.
@@ -220,8 +230,6 @@ Tiểu học và THCS gọi học sinh là "em". THPT gọi là "bạn", học s
 
 Ghép từ thành phần ở trên, gửi ảnh để duyệt trước khi làm chi tiết.
 
-- Làm bài ôn chương: dùng khung bài lý thuyết, 8 vạch bước, không có nút xin gợi ý, không cho sửa câu đã trả lời.
-- Kết quả ôn chương: điểm chương. Lớp 5 chỉ thấy nhận xét.
 - Phần nhập ngưỡng và phần viết kết luận của bài kiểm định, cho sao 2 và sao 3.
 - Con lắc điều khiển bằng tay, viết PD cho con lắc.
 - Lỗi tải trang, trình duyệt không hỗ trợ.

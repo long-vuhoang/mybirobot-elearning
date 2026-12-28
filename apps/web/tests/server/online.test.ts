@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import type { ReviewLesson } from 'contracts';
 import { SOLUTIONS } from 'lessons/solutions';
 import type { Page } from 'playwright-core';
 import { findLeaks } from '../../../../tools/find-leaks.ts';
@@ -242,6 +243,41 @@ test('bài viết code robot đi qua container thật: lời giải được ba 
   await all.hand(HUY, id, { kind: 'lab3d', mode: 'code', code: SOLUTIONS['3.1']! }, 1);
   for (const began = Date.now(); (await all.progress(HUY)).xp !== xp + 60;) { assert.ok(Date.now() - began < 40_000, 'chờ chấm quá lâu'); await new Promise((resolve) => setTimeout(resolve, 300)); }
   assert.deepEqual((await all.progress(HUY)).lessons[id], { status: 'done', stars: 3 });
+});
+
+test('ôn chương với ngân hàng câu thật: không gói tin nào lộ đáp án trước khi trả lời, thoát ra vào lại đúng câu, nộp xong ra điểm của máy chủ', async () => {
+  const REVIEW = 'thcs.c2.b6', { bank } = JSON.parse(readFileSync(join(import.meta.dirname, `../../../../content/banks/${REVIEW}.json`), 'utf8')) as ReviewLesson;
+  await all.stand(MY, REVIEW);
+  const page = await signedIn(MY), replies: string[] = [], known = new Set<string>();
+  page.on('response', async (response) => { if (response.url().includes('/api/v1/')) replies.push(await response.text().catch(() => '')); });
+  /** Lời giải thích của những câu chưa trả lời mà lại có trong gói tin. */
+  const leaked = (): string[] => bank.filter(({ id, title, options, feedback }) => !known.has(id) && Object.values(feedback).some((text) => text.length > 12 && !title.includes(text) && !options!.includes(text) && replies.some((body) => body.includes(JSON.stringify(text).slice(1, -1))))).map(({ id }) => id);
+  const answerOne = async (no: number, right: boolean): Promise<void> => {
+    await page.getByText(`câu ${no} trên 8`).waitFor();
+    await arrived(page);
+    const title = await page.locator('h1').innerText(), question = bank.find((one) => one.title === title)!, good = question.options![(question.answer as { choice: number }).choice]!;
+    assert.deepEqual(leaked(), []);
+    await page.locator('.choice').getByText(right ? good : question.options!.find((option) => option !== good)!, { exact: true }).click();
+    known.add(question.id);
+    await button(page, 'Kiểm tra').click();
+    await page.locator('.feedback').getByText(right ? 'Đúng rồi' : 'Chưa đúng', { exact: true }).waitFor();
+  };
+  await openLesson(page, origin, REVIEW);
+  for (const no of [1, 2, 3]) { await answerOne(no, no > 1); await button(page, 'Câu tiếp theo').click(); }
+  await page.getByText('câu 4 trên 8').waitFor();
+  await leave(page);
+  await page.waitForURL('**/lo-trinh');
+  await openLesson(page, origin, REVIEW);
+  for (const no of [4, 5, 6, 7, 8]) { await answerOne(no, no < 8); await button(page, no < 8 ? 'Câu tiếp theo' : 'Xem điểm').click(); }
+  await page.waitForURL('**/ket-qua');
+  await page.getByText('Câu ôn: đúng 6 trên 8 câu').waitFor();
+  const { chapters, lessons } = await all.progress(MY);
+  assert.equal(await page.locator('.score-number strong').innerText(), chapters['thcs.c2']!.label);
+  // Hà My có thể đã học tới chương sau ở các kiểm thử trước. Việc mở chương sau được thử riêng ở apps/api/src/reviewing.test.ts.
+  assert.deepEqual([chapters['thcs.c2']!.correct, lessons[REVIEW]!.status], [6, 'done']);
+  assert.notEqual(lessons['thcs.c3.b1']!.status, 'locked');
+  assert.deepEqual(leaked(), []);
+  await page.context().close();
 });
 
 test('lần đăng nhập đầu: đặt mật khẩu mới rồi vào học, mật khẩu được phát hết dùng được', async () => {

@@ -1,11 +1,11 @@
 /** Dữ liệu cho các màn: nội dung tĩnh và API, đều qua bộ nhớ đệm của React Query. */
-import type { Course, Lab2dLesson, Lab3dLesson, Level, Me, Progress, Settings, StepAttempt, Submission, SubmissionPayload, TheoryLesson, XpGain } from 'contracts';
+import type { Course, Lab2dLesson, Lab3dLesson, Level, Me, Progress, Review, ReviewAnswer, Settings, StepAttempt, Submission, SubmissionPayload, TheoryLesson, XpGain } from 'contracts';
 import { QueryCache, QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { VOICES, type Voice } from '../lang/index.ts';
 import { type Api, ApiFailure, Unreachable } from './api.ts';
 import { visibleCourse } from './course.ts';
 import { createFakeApi, DEMO_ENTRY, HANDED_OUT } from './fake.ts';
-import { createWatch } from './grading.ts';
+import { createWatch, pauseAfter } from './grading.ts';
 import { browserLock, browserShelf } from './outbox.ts';
 import { createRemoteApi } from './remote.ts';
 import { dayOf } from './streak.ts';
@@ -77,7 +77,7 @@ let handedOut: string | null = null;
 const forget = (client: QueryClient): void => {
   handedOut = null;
   watch.stopAll();
-  for (const key of ['progress', 'rank', 'submission']) client.removeQueries({ queryKey: [key] });
+  for (const key of ['progress', 'rank', 'submission', 'review']) client.removeQueries({ queryKey: [key] });
   client.setQueryData(WAITING, false);
 };
 /** Lần trước đóng tab lúc chưa có mạng thì trong máy có thể còn câu trả lời của học sinh này. */
@@ -215,4 +215,23 @@ export function useSubmitLab(lessonId: string) {
       return client.invalidateQueries(progressQuery);
     },
   });
+}
+
+/** Lần ôn chương đang làm. Rời màn là quên, vì vào lại có thể là một lần ôn khác. Trong lúc làm thì không tải lại. */
+export const useReview = (chapterId: string) => useQuery({ queryKey: ['review', chapterId], queryFn: () => api.startReview(chapterId), gcTime: 0 });
+/** Gửi câu trả lời, nhận đúng hay sai và lời giải thích. */
+export async function answerReview({ id, questions }: Review, lessonId: string, questionId: string, answer: number): Promise<ReviewAnswer> {
+  const result = await api.answerReview(id, questionId, answer), done = questions.findIndex((question) => question.id === questionId) + 1;
+  // Để Trang chủ và Lộ trình ghi đúng câu đang dở.
+  patchProgress((progress) => (progress.next?.lessonId === lessonId ? { ...progress, next: { ...progress.next, stepIndex: Math.min(done, questions.length - 1), steps: questions.length } } : progress));
+  return result;
+}
+/** Nộp lần ôn. Xong thì tiến độ đã có điểm chương mới. */
+export const useFinishReview = () => {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: api.finishReview, onSuccess: ({ progress }) => client.setQueryData(['progress'], progress) });
+};
+/** Điểm chương còn là điểm tạm thì hỏi lại tới khi chấm xong, cùng nhịp với bài nộp. Tải lại trang thì watch không còn, nên màn điểm phải tự hỏi. since: lúc mở màn. */
+export function useSettledScore(provisional: boolean, since: number): void {
+  useQuery({ ...progressQuery, refetchInterval: provisional && (() => pauseAfter(Date.now() - since)) });
 }

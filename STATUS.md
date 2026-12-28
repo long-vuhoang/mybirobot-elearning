@@ -2,9 +2,9 @@
 
 Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Phiên làm việc đang tạm dừng.** Không còn nhánh nào chờ gộp, mọi thứ nằm ở `dev`.
+**Đang chờ gộp:** nhánh `viec/o2-on-chuong-web`, hai màn ôn chương trên web. Phạm vi đã duyệt, mã đã xong, chờ chủ dự án thử rồi mới gộp vào `dev`.
 
-**Việc tiếp theo: chủ dự án duyệt ticket O1** trên nhánh `viec/o1-on-chuong-may-chu`, rồi xin duyệt phạm vi O2: hai màn ôn chương trên web, theo ảnh đã duyệt ở `test-results/on-chuong` (dựng lại bằng `node test-results/on-chuong/chup.ts`, thư mục này không vào Git).
+**Việc tiếp theo sau khi gộp O2: màn Kiểm định** của giai đoạn 5. Việc này phải xin duyệt ảnh trước, và trả lời câu về đáp án ở mục "Đang chờ chủ dự án".
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -25,7 +25,7 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 | 3. Thực hành 3D, phần 2 | Xong, đã duyệt ảnh. Ghép khối cho robot hai chân (1.2, 1.3, 1.4, 1.5, 2.1, 2.4, 2.5) |
 | 3. Thực hành 3D, phần 3 | Xong, đã duyệt ảnh. Robot tay (T1 tới T5), thanh trượt làm khó robot (1.6, 2.7), tải trước robot. Còn thiếu đo trên máy thật |
 | 4. Máy chủ và chấm lại | Xong mã, đã duyệt. Đủ sáu tiêu chí trên máy này. Chưa triển khai lên máy chủ thật |
-| 5. Ôn chương, kiểm định, giáo viên | Đang làm ôn chương: ảnh đã duyệt, phần máy chủ (O1) xong và chờ duyệt, phần web (O2) chưa làm |
+| 5. Ôn chương, kiểm định, giáo viên | Ôn chương: máy chủ (O1) đã gộp, web (O2) xong mã và chờ duyệt. Kiểm định và phần giáo viên chưa làm |
 | 6 | Chưa làm |
 | Nội dung | 69 trên 74 bài. Chưa có người chuyên môn duyệt |
 
@@ -105,13 +105,23 @@ Lỗi tìm thấy khi review mã, phải xử lý trong lúc dựng máy chủ:
 
 - [ ] Máy chủ tĩnh phải gửi CSP riêng cho `/student/` và `/simulation/`, chép từ `apps/web/vite.config.ts`.
 
-Sau đó làm giai đoạn 5, 6 theo `docs/09`.
+### 4. Giai đoạn 5: ôn chương, kiểm định, giáo viên
 
-### 4. Lỗi tìm thấy khi thử trường hợp ngoại lệ
+| Ticket | Làm gì | Module | Trạng thái |
+|---|---|---|---|
+| O1 | Máy chủ chọn 8 câu, xáo lựa chọn, chấm từng câu, tính điểm chương | `contracts`, `api`, `rules` | Xong, đã duyệt |
+| O2 | Hai màn trên web: làm 8 câu, và điểm chương. Bản dùng thử có dữ liệu giả | `web/player`, `web/data`, `web/screens/lesson`, `api`, `rules` | Xong mã, chờ duyệt |
+
+- Câu ôn ở bản dùng thử mượn từ bài lý thuyết, không phải câu thật. Muốn thử câu thật thì chạy `npm run review:server`, xem [README.md](README.md).
+- **Bản phát hành không còn trống nữa.** Đã có màn ôn chương nên những chương đủ nội dung sẽ hiện ra: 4 chương lớp 5, 3 chương THCS, 3 chương THPT. Nội dung các chương đó chưa có người chuyên môn duyệt, nên chưa triển khai cho học sinh thật.
+
+Phần còn lại của giai đoạn 5 và giai đoạn 6 theo `docs/09`.
+
+### 5. Lỗi tìm thấy khi thử trường hợp ngoại lệ
 
 Đã sửa hết. Lỗi mới mà chưa sửa thì viết kiểm thử tái hiện, đánh dấu `todo`, và ghi vào đây.
 
-### 5. Việc nhỏ, làm khi tiện
+### 6. Việc nhỏ, làm khi tiện
 
 - [ ] Học sinh đã về Lộ trình rồi máy chủ mới chấm ít sao hơn: sao tự đổi nhưng không có lời giải thích ở đó. Cần thiết kế và duyệt `web/screens/path`.
 - [ ] Câu của máy chấm cho bài khối dùng tên lệnh, ví dụ "cần dùng: wave". Web có sẵn bảng đổi sang chữ trên khối, ở `web/lab3d`.
@@ -125,6 +135,7 @@ Sau đó làm giai đoạn 5, 6 theo `docs/09`.
 - [ ] **Sửa ngân hàng câu ôn trước khi cho học sinh thật dùng:** ở 145 trên 240 câu, đáp án đúng là lựa chọn dài nhất, nên cứ chọn câu dài nhất là đúng khoảng 60%. Nặng nhất: `lop5.c5`, `thcs.c5`, `thpt.c3`, `thpt.c4`, `thpt.c5`. Việc của AI bài học. Vị trí đáp án thì máy chủ đã xáo.
 - [ ] Bộ kiểm tra nội dung chưa bắt câu ôn dễ đoán: đáp án đúng luôn dài nhất. Nên thêm vào `content/validate.mjs` sau khi AI bài học sửa xong ngân hàng, cần duyệt `rules`.
 - [ ] Tên thứ trong tuần (CN, T2...) đang nằm ở cả `web/screens/home` và `web/screens/lesson`. Nên đưa vào `web/lang`, cần duyệt module đó.
+- [ ] Điểm chương chỉ thấy ngay sau khi nộp bài ôn. Lộ trình và Trang chủ chưa hiện điểm các chương đã xong. Cần thiết kế, duyệt `web/screens/path`.
 - [ ] Khi trình duyệt chặn bộ nhớ trang thì bản duyệt không đăng nhập được, vì API giả lưu ở đó. Hết khi có máy chủ thật.
 
 ## Những điều dễ mất thời gian
@@ -183,4 +194,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 167, `npm run test:build` đạt 241, `npm run test:server` đạt 17, `npm run test:api` đạt 80, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 177, `npm run test:build` đạt 262, `npm run test:server` đạt 18, `npm run test:api` đạt 80, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

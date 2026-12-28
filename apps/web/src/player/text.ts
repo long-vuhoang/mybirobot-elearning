@@ -13,5 +13,11 @@ export const TEXT = {
   closePad: 'Xóa và cất giấy nháp',
   pad: 'Giấy nháp',
   bonusNote: 'Câu hỏi thêm, bỏ qua cũng được.',
+  reviewProgress: 'Ôn chương',
+  reviewNote: (chapter: number, no: number, count: number) => `Ôn chương ${chapter}, câu ${no} trên ${count}. Mỗi câu chỉ trả lời một lần.`,
+  reviewWrong: 'Chưa đúng',
+  nextQuestion: 'Câu tiếp theo',
+  seeScore: 'Xem điểm',
+  seeResult: 'Xem kết quả',
   guessNote: 'Cứ đoán thử, câu này không tính điểm.',
 } as const;

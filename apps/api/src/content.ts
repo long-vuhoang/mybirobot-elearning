@@ -5,7 +5,7 @@ import type { Course, LessonKind, LessonRef, Level, ReviewLesson, TheoryLesson }
 import { readPublicContent } from '../../../tools/public-content.ts';
 
 /** Loại bài web đã có màn để học. Phải khớp BUILT_KINDS ở apps/web/src/data/course.ts. */
-const BUILT_KINDS: readonly LessonKind[] = ['theory', 'lab2d', 'lab3d'];
+const BUILT_KINDS: readonly LessonKind[] = ['theory', 'lab2d', 'lab3d', 'review'];
 
 export interface Track { course: Course; lessons: LessonRef[]; at: Map<string, number> }
 export interface Content {

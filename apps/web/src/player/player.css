@@ -33,6 +33,8 @@
 .player-foot { flex: none; position: relative; z-index: 4; background: var(--surface); }
 .player-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 8px 20px 26px; }
 .player-actions .check { min-width: 270px; }
+/* Ôn chương không có nút Em chưa biết, nên nút Kiểm tra nằm bên phải, cùng phía với nút ở dải phản hồi. */
+.player-actions .check:only-child { margin-left: auto; }
 /* Rê chuột: nút nhấc lên, nền tối thì sáng hơn, nền sáng thì đậm hơn để chữ luôn dễ đọc. Đang bấm thì để nút lún xuống như cũ. */
 .player-foot .button { transition: transform .12s, box-shadow .12s, background .12s, border-color .12s; }
 @media (hover: hover) {

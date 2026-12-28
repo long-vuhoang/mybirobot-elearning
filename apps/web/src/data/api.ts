@@ -1,5 +1,5 @@
 /** Hợp đồng giữa các màn và máy chủ, theo docs/03. remote.ts gọi máy chủ thật, fake.ts là dữ liệu giả của bản dùng thử. */
-import type { ApiError, ClassRank, LessonFinish, Me, Progress, Settings, StepAttempt, Submission, SubmissionPayload, XpGain } from 'contracts';
+import type { ApiError, ClassRank, LessonFinish, Me, Progress, Review, ReviewAnswer, ReviewFinish, Settings, StepAttempt, Submission, SubmissionPayload, XpGain } from 'contracts';
 
 export interface Api {
   login(input: { schoolCode: string; username: string; password: string }): Promise<Me>;
@@ -19,6 +19,12 @@ export interface Api {
   submitLab(lessonId: string, payload: SubmissionPayload, clientStars: number): Promise<Submission>;
   /** Hỏi lại một bài đã nộp, để biết đã chấm xong chưa. */
   submission(id: string): Promise<Submission>;
+  /** Mở một lần ôn chương mới, hoặc trả về lần đang dở. */
+  startReview(chapterId: string): Promise<Review>;
+  /** Mỗi câu chỉ nhận câu trả lời đầu tiên. Gửi lại thì nhận đúng kết quả cũ. */
+  answerReview(reviewId: string, questionId: string, answer: number): Promise<ReviewAnswer>;
+  /** Nộp khi đã trả lời đủ. Nộp lại cũng ra kết quả cũ. */
+  finishReview(reviewId: string): Promise<ReviewFinish>;
 }
 
 export class ApiFailure extends Error {

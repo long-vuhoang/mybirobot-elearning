@@ -19,7 +19,7 @@ export function Theory({ id, ...rest }: LessonPlayerProps) {
   return lesson ? <TheoryPlayer lesson={lesson} {...rest} /> : null;
 }
 
-function TheoryPlayer({ lesson, picture, kid, again, startAt, skipped }: { lesson: TheoryLesson } & Omit<LessonPlayerProps, 'id' | 'opened'>) {
+function TheoryPlayer({ lesson, picture, kid, again, startAt, skipped }: { lesson: TheoryLesson } & Omit<LessonPlayerProps, 'id' | 'chapter' | 'opened'>) {
   const [, navigate] = useLocation(), complete = useCompleteLesson(), voice = useVoice(), sound = useMe().data?.settings.sound !== 'off', { id } = lesson;
   // Tiến độ đổi trong lúc học, nên chỉ lấy bước mở đầu và trạng thái ôn lại một lần.
   const [opened] = useState({ startAt, again, skipped }), [earned, setEarned] = useState(0);

@@ -133,5 +133,9 @@ export function createRemoteApi({ viewer, lesson, known, shelf, lock, onWaiting,
       return submission;
     },
     submission: (id) => request('GET', `/me/submissions/${encodeURIComponent(id)}`),
+    // Ôn chương không đi qua hàng chờ: đáp án chỉ có ở máy chủ nên mất mạng thì không chấm được.
+    startReview: (chapterId) => request('POST', `/me/chapters/${encodeURIComponent(chapterId)}/reviews`, { user: mustView() }),
+    answerReview: (reviewId, questionId, answer) => request('POST', `/me/reviews/${encodeURIComponent(reviewId)}/answers`, { user: mustView(), body: { questionId, answer } }),
+    finishReview: (reviewId) => request('POST', `/me/reviews/${encodeURIComponent(reviewId)}/finish`, { user: mustView() }),
   };
 }

@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright-core';
-import { before, openStage, pageOf, type Student } from './helpers.ts';
+import { arrived, before, button, openStage, pageOf, type Student } from './helpers.ts';
 
 const REFERENCE = join(import.meta.dirname, '../../../reference/ui/man-hinh'), OUT = process.argv[2] ?? join(import.meta.dirname, '../../../test-results/man-hinh');
 const STUDENT: Record<string, Student> = { lop5: 'minhan.5a', thcs: 'hamy.8a', thpt: 'quanghuy.11b' };
@@ -62,6 +62,19 @@ const runNew = (student: Student, id: string, blocks: object, slider?: string) =
   await page.locator('.bot-foot').getByRole('button', { name: 'Nộp bài' }).waitFor();
   await page.waitForTimeout(2500);
 };
+/** Trả lời các câu ôn bằng lựa chọn đầu tiên. upTo: dừng khi câu này đã có phản hồi. Không có thì nộp luôn để tới màn điểm. */
+const review = (upTo?: number) => async (page: Page): Promise<void> => {
+  for (let no = 1; no <= 8; no++) {
+    await page.getByText(`câu ${no} trên 8`).waitFor();
+    await arrived(page);
+    if (await page.locator('.choice').count()) await page.locator('.choice').first().click(); else { await page.getByRole('slider').focus(); await page.keyboard.press('ArrowRight'); }
+    await button(page, 'Kiểm tra').click();
+    await page.locator('.feedback').waitFor();
+    if (no === upTo) return;
+    await page.locator('.feedback .button').click();
+  }
+  await page.waitForURL('**/ket-qua');
+};
 const LAB = { lop5: 'lop5.c5.b3', thcs: 'thcs.c5.b2', thpt: 'thpt.c4.b3' } as Record<string, string>;
 const SHOTS: { name: string; path: string; student: Student | null; fullPage?: boolean; size?: { width: number; height: number }; learned?: object; act?(page: Page): Promise<void> }[] = [
   ...['trang-chu-thcs-sang', 'trang-chu-thcs-toi', 'trang-chu-lop5-toi', 'trang-chu-thpt-toi'].map((name) => ({ name, path: '/', student: STUDENT[name.split('-')[2]!]!, fullPage: true })),
@@ -87,6 +100,9 @@ const SHOTS: { name: string; path: string; student: Student | null; fullPage?: b
   ]),
   { name: 'con-lac-tren-xe-laptop-thap-sang', path: '/hoc/thpt.c4.b4', student: 'quanghuy.11b', size: { width: 1366, height: 650 }, learned: before('thpt.c4.b4', 0), act: trainCart },
   ...['ket-qua-sang', 'ket-qua-toi'].map((name) => ({ name, path: `/hoc/${LAB.thcs}`, student: 'hamy.8a' as const, learned: before(LAB.thcs!, 0), act: submitTwoStars })),
+  ...['on-chuong-sang', 'on-chuong-toi'].map((name) => ({ name, path: '/hoc/thcs.c2.b6', student: 'hamy.8a' as const, learned: before('thcs.c2.b6', 0), act: review(3) })),
+  ...['diem-chuong-sang', 'diem-chuong-toi'].map((name) => ({ name, path: '/hoc/thcs.c2.b6', student: 'hamy.8a' as const, learned: before('thcs.c2.b6', 0), act: review() })),
+  { name: 'diem-chuong-lop5-sang', path: '/hoc/lop5.c1.b5', student: 'minhan.5a', learned: before('lop5.c1.b5', 0), act: review() },
   ...['tai-khoan-sang', 'tai-khoan-toi'].map((name) => ({ name, path: '/tai-khoan', student: 'hamy.8a' as const, fullPage: true })),
   ...['dang-nhap-sang', 'dang-nhap-toi'].map((name) => ({ name, path: '/dang-nhap', student: null })),
 ];

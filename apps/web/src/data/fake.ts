@@ -1,8 +1,9 @@
 /** API giả của giai đoạn 1: ba học sinh mẫu, tiến độ lưu trong trình duyệt để tải lại trang không mất. */
-import type { Course, LessonRef, Level, Me, Progress, Settings, Step, StepAttempt, Submission, SubmissionPayload, TheoryLesson } from 'contracts';
-import { attemptXps, starXp, stepsToRedo, stepXps } from 'scoring';
+import type { Course, LessonRef, Level, Me, Progress, Review, Settings, Step, StepAttempt, Submission, SubmissionPayload, TheoryLesson } from 'contracts';
+import { attemptXps, chapterScore, REVIEW_QUESTIONS, scoreLabel, starXp, stepsToRedo, stepXps } from 'scoring';
 import { ApiFailure, type Api } from './api.ts';
 import { isLab, lessonsOf, shortName } from './course.ts';
+import { answerFake, correctIn, type FakeQuestion, type FakeReview, lendersOf, lessonOfQuestion, pickFake, questionFake, questionsIn } from './fakeReview.ts';
 import { fakeClassmates, mondayOf, rankRows } from './rank.ts';
 import { dayOf, shiftDay, streakOf } from './streak.ts';
 
@@ -25,6 +26,8 @@ interface Learned {
   attempts: Record<string, Pick<StepAttempt, 'stepId' | 'answer' | 'correct' | 'usedHint'>[]>;
   /** XP kiếm được theo ngày, vì bảng xếp hạng tính theo tuần. */
   xp: Record<string, number>;
+  /** Các lần ôn theo từng chương, cũ trước mới sau. */
+  reviews?: Record<string, FakeReview[]>;
 }
 interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null; /** Mã băm mật khẩu từng học sinh đã tự đặt. Chưa có thì vẫn là mật khẩu nhà trường phát. */ passwords?: Record<string, string> }
 /** Mật khẩu "nhà trường phát" của ba học sinh mẫu. Đổi rồi thì hết dùng được, như máy chủ thật. */
@@ -39,18 +42,22 @@ const isWritten = ({ kind, status }: LessonRef): boolean => kind === 'theory' &&
 const sum = (amounts: Record<string, number>): number => Object.values(amounts).reduce((total, amount) => total + amount, 0);
 
 /** Máy chủ thật sẽ tính như vậy: bài chưa xong đầu tiên là bài đang học, các bài sau khóa. */
-export function progressOf(course: Course, { done, steps, days, xp, attempts }: Learned, stepsOf: (id: string) => Step[], contentVersion: string, today: string): Progress {
-  const lessons = lessonsOf(course), next = lessons.find((lesson) => !(lesson.id in done)), at = next ? steps[next.id] ?? 0 : 0;
+export function progressOf(course: Course, { done, steps, days, xp, attempts, reviews = {} }: Learned, stepsOf: (id: string) => Step[], contentVersion: string, today: string): Progress {
+  const lessons = lessonsOf(course), next = lessons.find((lesson) => !(lesson.id in done)), reviewing = next?.kind === 'review';
+  const open = reviewing ? reviews[course.chapters.find((chapter) => chapter.lessons.includes(next))!.id]?.find((review) => !review.done) : undefined;
+  const at = !next ? 0 : reviewing ? Math.min(Object.keys(open?.answers ?? {}).length, REVIEW_QUESTIONS - 1) : steps[next.id] ?? 0;
   const nextSteps = next ? stepsOf(next.id) : [], best = next ? stepXps(nextSteps, attempts[next.id] ?? []) : {};
   return {
     level: course.level, contentVersion,
-    next: next ? { lessonId: next.id, stepIndex: at, steps: nextSteps.length || 1, skipped: nextSteps.slice(0, at).filter((step) => !best[step.id]).map((step) => step.id) } : null,
+    next: next ? { lessonId: next.id, stepIndex: at, steps: reviewing ? REVIEW_QUESTIONS : nextSteps.length || 1, skipped: nextSteps.slice(0, at).filter((step) => !best[step.id]).map((step) => step.id) } : null,
     streak: streakOf(days, today),
     xp: sum(xp),
     lessons: Object.fromEntries(lessons.map((lesson) => [lesson.id, { status: lesson.id in done ? 'done' : lesson === next ? 'current' : 'locked', stars: done[lesson.id] ?? null }])),
     chapters: Object.fromEntries(course.chapters.map((chapter) => {
       const labs = chapter.lessons.filter(isLab);
-      return [chapter.id, { correct: null, questions: 8, stars: labs.reduce((sum, lab) => sum + (done[lab.id] ?? 0), 0), maxStars: labs.length * 3, score: null, label: 'Chưa có điểm' }];
+      const finished = (reviews[chapter.id] ?? []).filter((review) => review.done), correct = finished.length ? Math.max(...finished.map(correctIn)) : null;
+      const stars = labs.reduce((sum, lab) => sum + (done[lab.id] ?? 0), 0), maxStars = labs.length * 3, score = maxStars ? chapterScore({ correct, questions: REVIEW_QUESTIONS, stars, maxStars }) : null, numbers = course.level !== 'lop5';
+      return [chapter.id, { correct: numbers ? correct : null, questions: REVIEW_QUESTIONS, stars, maxStars, score: numbers ? score : null, label: scoreLabel(course.level, score) }];
     })),
   };
 }
@@ -104,6 +111,12 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
     return progressOf(course, learned, () => steps, content.version, dayOf(new Date()));
   };
   const isPassword = async (username: string, password: string): Promise<boolean> => { const own = read().passwords?.[username]; return own ? own === await hashOf(username, password) : password === HANDED_OUT; };
+  /** Lần ôn của học sinh đang đăng nhập, theo mã. */
+  const reviewAt = ({ reviews = {} }: Learned, id: string): { chapterId: string; review: FakeReview } => {
+    for (const [chapterId, all] of Object.entries(reviews)) { const review = all.find((one) => one.id === id); if (review) return { chapterId, review }; }
+    throw new ApiFailure('NOT_FOUND', 'Không tìm thấy lần ôn này.');
+  };
+  const questionsOf = async (lessonIds: readonly string[]): Promise<FakeQuestion[]> => (await Promise.all(lessonIds.map(async (id) => questionsIn(id, (await content.lesson(id)).steps)))).flat();
   /** Những bài nộp từ lúc mở trang. */
   const submissions = new Map<string, Submission>();
 
@@ -184,6 +197,39 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
       const submission = submissions.get(id);
       if (!submission) throw new ApiFailure('NOT_FOUND', 'Không tìm thấy bài nộp này.');
       return reply({ ...submission, status: 'verified' });
+    },
+    async startReview(chapterId) {
+      const all = await questionsOf(lendersOf(await content.course(student().level), chapterId).map(({ id }) => id)), byId = new Map(all.map((question) => [question.id, question]));
+      let open: FakeReview | undefined;
+      await update((learned) => {
+        const before = learned.reviews?.[chapterId] ?? [];
+        // Bài vừa bỏ một câu của lần ôn dở thì mở lần mới, như máy chủ.
+        open = before.find((review) => !review.done && review.questionIds.every((id) => byId.has(id)));
+        if (open) return;
+        open = { id: crypto.randomUUID(), questionIds: pickFake(all.slice(0, 2 * REVIEW_QUESTIONS), REVIEW_QUESTIONS, before.at(-1)?.questionIds ?? []), answers: {}, done: false };
+        learned.reviews = { ...learned.reviews, [chapterId]: [...before.filter((review) => review.done), open] };
+      });
+      const { id, questionIds, answers } = open!;
+      return reply<Review>({ id, chapterId, questions: questionIds.map((key) => questionFake(byId.get(key)!)), answered: questionIds.flatMap((key) => answers[key] ?? []) });
+    },
+    async answerReview(reviewId, questionId, answer) {
+      const question = (await questionsOf([lessonOfQuestion(questionId)])).find(({ id }) => id === questionId)!, result = answerFake(question, answer);
+      let kept = result;
+      await update((learned) => { kept = reviewAt(learned, reviewId).review.answers[questionId] ??= result; });
+      return reply(kept);
+    },
+    async finishReview(reviewId) {
+      const user = student(), course = await content.course(user.level);
+      let correct = 0, missed = new Set<string>();
+      await update((learned) => {
+        const { chapterId, review } = reviewAt(learned, reviewId);
+        if (Object.keys(review.answers).length < review.questionIds.length) throw new ApiFailure('INVALID', 'Còn câu chưa trả lời.');
+        review.done = true;
+        correct = correctIn(review);
+        missed = new Set(Object.values(review.answers).filter((answer) => !answer.correct).map(({ questionId }) => lessonOfQuestion(questionId)));
+        learned.done[course.chapters.find(({ id }) => id === chapterId)!.lessons.find(({ kind }) => kind === 'review')!.id] ??= null;
+      });
+      return reply({ correct: user.level === 'lop5' ? null : correct, weakLessons: lessonsOf(course).filter(({ id }) => missed.has(id)).map(({ id }) => id), progress: await progress() });
     },
   };
 }

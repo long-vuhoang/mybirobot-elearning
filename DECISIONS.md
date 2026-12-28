@@ -482,3 +482,8 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Bài yếu | Tính cả câu bỏ qua ở lần đầu | `docs/06` chỉ nói sai và xem gợi ý, nhưng bấm Em chưa biết cũng là chưa biết |
 | Ngân hàng vừa bỏ một câu của lần ôn dở | Xóa lần ôn dở, mở lần mới | Không xét được câu đã bỏ. Giữ lại thì học sinh không bao giờ nộp được |
 | "Em nên xem lại" | Có, chủ dự án duyệt ngày 2026-12-29 | Biết điểm mà không biết sửa ở đâu thì điểm không giúp gì |
+| Ôn chương lúc mất mạng | Báo và cho thử lại, không cho làm tiếp | Đáp án chỉ có ở máy chủ. Muốn chấm trong máy thì phải gửi đáp án xuống trước |
+| Câu ôn ở bản dùng thử | Mượn câu của bài lý thuyết, không phải câu trong ngân hàng | Ngân hàng không được có trong bất kỳ bản dựng nào của web. Muốn xem câu thật thì dùng bản `may-chu` |
+| Sau màn điểm chương | Về thẳng Lộ trình, không qua màn XP | Ôn chương chưa có XP. Màn đó sẽ nói "đã có XP cho bài này", là sai |
+| Ôn lại kém hơn lần trước | Ghi cả hai số: lần này và lần tốt nhất | Chỉ hiện lần tốt nhất thì học sinh tưởng bài vừa làm bị mất |
+| Nút "Ôn lần nữa để nâng điểm" | Đổi thành "Ôn chương lần nữa" khi đã đúng cả 8 câu, và với lớp 5 | Phần ôn đã trọn điểm thì ôn nữa không nâng được. Lớp 5 không thấy chữ điểm |

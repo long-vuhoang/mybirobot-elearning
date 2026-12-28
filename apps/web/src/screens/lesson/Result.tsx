@@ -7,6 +7,7 @@ import { type LabResult, Stars } from '../../lab2d/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
 import { LoadFailed } from '../../shell/index.ts';
 import type { FinishState } from './Finish.tsx';
+import { ReviewResult } from './ReviewResult.tsx';
 import { TEXT } from './text.ts';
 import { useOfficial } from './useOfficial.ts';
 import './result.css';
@@ -15,6 +16,11 @@ import './result.css';
 export interface ResultState extends FinishState { result: LabResult; /** Bài nộp, để hỏi xem đã chấm lại xong chưa. */ submission: Submission }
 
 export function Result({ id, level }: { id: string; level: Level }) {
+  const { data } = useCourse(level);
+  return data && findLesson(data.course, id)?.lesson.kind === 'review' ? <ReviewResult id={id} level={level} /> : <LabResultRoom id={id} level={level} />;
+}
+
+function LabResultRoom({ id, level }: { id: string; level: Level }) {
   const state = useHistoryState() as Partial<ResultState> | null, { data, failed, retry } = useCourse(level), result = state?.result, official = useOfficial(state), voice = useVoice();
   if (failed) return <LoadFailed retry={retry} />;
   if (!data) return null;

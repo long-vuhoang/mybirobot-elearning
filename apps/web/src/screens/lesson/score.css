@@ -1,0 +1,22 @@
+.score-number { margin: 0; display: flex; align-items: baseline; gap: 10px; color: var(--text-muted); font-size: 20px; }
+.score-number strong { font-size: 64px; line-height: 1; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.result-body .score-label { font-size: 34px; }
+.score-revisit { width: 100%; text-align: left; }
+.score-revisit > div { margin-top: 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; }
+.score-revisit a { min-height: 56px; padding: 6px 16px 6px 8px; display: flex; align-items: center; gap: 10px; border: 2px solid var(--line); border-radius: var(--radius-panel); color: var(--text); text-decoration: none; }
+.score-revisit a:hover { border-color: var(--brand); }
+.result-body .score-revisit img { width: 40px; height: 40px; padding: 4px; border-radius: 12px; }
+.score-revisit a strong { margin-left: auto; font-weight: 600; color: var(--brand-text); white-space: nowrap; }
+/* Dòng chờ chấm chỉ có khi còn bài đang chấm, không giữ chỗ trống như ở màn Kết quả. */
+.score-page .result-grading:empty { display: none; }
+/* Laptop màn thấp: điểm và những bài nên xem lại quan trọng hơn hình. */
+@media (max-height: 760px) and (min-width: 721px) {
+  .score-page .result-body > img { display: none; }
+  .score-number strong { font-size: 56px; }
+}
+@media (max-width: 720px) {
+  .score-page .result-body { gap: 16px; padding-top: 20px; }
+  .score-page .result-body > img { width: 120px; height: 110px; }
+  .score-number strong { font-size: 54px; }
+  .score-page .result-body h1 { font-size: 22px; }
+}

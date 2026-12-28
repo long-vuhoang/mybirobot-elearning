@@ -114,7 +114,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | Sửa hoặc thêm bài học | `content/<cấp>` | Không |
 | Thêm hình động minh họa cho một bài | Tệp ở `content/demos`, trường `demo` trong `course.<cấp>.json`. Quay từ web bằng `apps/web/tests/demos.ts` | Không |
 | Thêm hay đổi âm thanh | `web/celebrate/sounds.ts`; nơi gọi là `web/screens/lesson` | Không, nếu chỉ sửa một module |
-| Thêm loại bài có màn riêng, ví dụ con lắc 2D | Module mới, một dòng trong `web/screens/lesson/players.tsx`, thêm loại vào `BUILT_KINDS` ở `web/data` | `rules`, `web/data`, `web/screens/lesson` |
+| Thêm loại bài có màn riêng, ví dụ con lắc 2D | Module mới, một dòng trong `web/screens/lesson/players.tsx`, thêm loại vào `BUILT_KINDS` ở `web/data` và ở `apps/api/src/content.ts` | `rules`, `web/data`, `web/screens/lesson`, `api` |
 | Thêm màn mới | Module mới dưới `screens/`, một dòng trong `web/app/App.tsx` | `rules`, `web/app` |
 | Thêm một lệnh API | `apps/api`, `docs/03`; ở web là `api.ts`, `remote.ts` và `fake.ts` của `web/data` | `web/data`, `rules` |
 | Đổi màu, nút, thanh trượt | `ui` | `ui` |
@@ -123,6 +123,7 @@ Quên một mắt xích thì máy báo: thiếu hình trong bảng đăng ký ho
 
 ## Những chỗ dễ sai
 
+- **Ôn chương không đi qua hàng chờ.** Đáp án chỉ có ở máy chủ nên mất mạng thì báo để thử lại. Bản dùng thử không được mang ngân hàng câu theo, nên `fakeReview.ts` mượn câu của bài lý thuyết.
 - **Hai nơi giữ kích thước hình khi màn thấp.** `player.css` đặt biến `--widget-around`, `--widget-min`, `--image-around`. `widgets.css` đọc các biến đó. Thêm biến mới thì có giá trị mặc định ở nơi đọc.
 - **`sin`, `cos`, `exp` trong `lab2d` tự viết có chủ đích.** Thay bằng `Math.sin` thì kết quả học khác nhau giữa các trình duyệt.
 - **Worker chạy code học sinh phải có tên bắt đầu bằng `student-`.** `vite.config.ts` xếp nó vào `/student/`, nơi máy chủ gắn CSP chặn mạng. Đặt tên khác thì code học sinh gọi được mạng.
@@ -135,4 +136,4 @@ Quên một mắt xích thì máy báo: thiếu hình trong bảng đăng ký ho
 - **Âm lượng của Web Audio mặc định mở hết.** Không đặt `gain.value` về gần 0 trước thì mỗi tiếng lẫn một tiếng lách tách.
 - **`three` ghim ở 0.180.0** bằng `overrides` trong `package.json`.
 - **`sdk/packages` và `sdk/node_modules` là liên kết tượng trưng.** Trên Windows cần `git config core.symlinks true`.
-- **Bản phát hành đang trống có chủ đích.** Nó ẩn chương có loại bài chưa dựng màn. Xem giao diện bằng `npm run review`.
+- **Bản phát hành ẩn cả chương còn bài đang soạn hoặc chưa có màn.** Xem giao diện bằng `npm run review`.
