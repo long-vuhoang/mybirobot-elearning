@@ -137,6 +137,17 @@ test('trả lời đúng thì có tiếng và chuỗi ngày học dài thêm, xo
   await button(page, 'Kiểm tra').click();
   assert.deepEqual(await heard(), ['búng', 'bụp'], 'sai: tiếng búng tay rồi tiếng bụp');
   await button(page, 'Thử lại').click();
+  await page.getByRole('slider').fill('15');
+  await button(page, 'Kiểm tra').dispatchEvent('pointerdown');
+  assert.deepEqual(await heard(), ['búng'], 'mới nhấn xuống: chỉ có tiếng búng tay');
+  await button(page, 'Kiểm tra').dispatchEvent('click');
+  assert.deepEqual(await heard(), ['bụp'], 'tiếng kết quả đứng riêng');
+  await button(page, 'Thử lại').click();
+  await page.getByRole('slider').fill('35');
+  await button(page, 'Kiểm tra').focus();
+  await page.keyboard.press('Enter');
+  assert.deepEqual(await heard(), ['búng', 'bụp'], 'bấm bằng bàn phím cũng vậy');
+  await button(page, 'Thử lại').click();
   await page.getByRole('slider').fill('25');
   await button(page, 'Kiểm tra').click();
   assert.deepEqual(await heard(), ['búng', 'chuông'], 'đúng: tiếng búng tay rồi chuông');

@@ -18,12 +18,14 @@ export interface PlayerProps {
   tools: ReactNode;
   /** Vừa chọn một đáp án, chưa kiểm tra. */
   onPick?(): void;
+  /** Vừa nhấn nút Kiểm tra xuống, chưa có kết quả. */
+  onPress?(): void;
   onAttempt(attempt: StepAttempt): void;
   onStep(index: number): void;
   onFinish(): void;
 }
 
-export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onAttempt, onStep, onFinish }: PlayerProps) {
+export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onPress, onAttempt, onStep, onFinish }: PlayerProps) {
   const { steps } = lesson;
   const [state, dispatch] = useReducer((current: PlayerState, action: PlayerAction) => reduce(steps, current, action), openStep(steps, startAt));
   const [pad, setPad] = useState(false);
@@ -86,7 +88,7 @@ export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onAtt
           ) : (
             <div className="player-actions">
               <Button kind="quiet" onClick={() => dispatch({ type: 'hint' })}>{TEXT.dontKnow(voice)}</Button>
-              <Button className="check" disabled={!canCheck(step, state)} onClick={check}>{TEXT.check}</Button>
+              <Button className="check" disabled={!canCheck(step, state)} onPointerDown={onPress} onKeyDown={(event) => { if (!event.repeat && (event.key === 'Enter' || event.key === ' ')) onPress?.(); }} onClick={check}>{TEXT.check}</Button>
             </div>
           )}
         </footer>

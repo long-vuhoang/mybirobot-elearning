@@ -37,23 +37,17 @@ function noise(context: BaseAudioContext, start: number, filter: BiquadFilterTyp
   source.start(start);
 }
 
-/** Phản hồi đúng, sai tới sau tiếng búng tay một chút, để nghe ra hai tiếng riêng. */
-const AFTER_SNAP = 0.14;
-
 export const SOUNDS = {
   /** Chọn đáp án: một tiếng "tạch" khẽ. */
   tap(context, start) {
     noise(context, start, 'bandpass', 2400, 2400, 1.2, 0.22, 0.018);
     tone(context, start, 900, 420, 0.07, 0.035, 'triangle');
   },
-  /** Bấm Kiểm tra: búng tay. Ngón tay trượt rất khẽ, bật "tách" một cái, rồi vang ngắn trong lòng bàn tay. */
+  /** Nhấn nút Kiểm tra: búng tay nhẹ. Bật "tách" một cái, ấm và không chói, rồi vang rất khẽ trong lòng bàn tay. */
   snap(context, start) {
-    const hit = start + 0.016;
-    noise(context, start, 'highpass', 3000, 3000, 0.7, 0.015, 0.02, 0.014);
-    noise(context, hit, 'highpass', 5200, 5200, 0.7, 0.05, 0.008);
-    noise(context, hit, 'bandpass', 2100, 2100, 1.8, 0.9, 0.05);
-    noise(context, hit, 'bandpass', 1300, 1300, 4, 0.8, 0.08);
-    noise(context, hit + 0.006, 'bandpass', 1700, 1700, 0.8, 0.03, 0.17);
+    noise(context, start, 'bandpass', 1650, 1650, 1.6, 0.42, 0.05, 0.002);
+    noise(context, start, 'bandpass', 1050, 1050, 4, 0.5, 0.08, 0.002);
+    noise(context, start + 0.006, 'bandpass', 1300, 1300, 0.8, 0.016, 0.17, 0.004);
   },
   /** Đúng: hai nốt chuông ngắn. */
   chime(context, start) {
@@ -67,16 +61,25 @@ export const SOUNDS = {
 } satisfies Record<string, Draw>;
 
 let audio: AudioContext | undefined;
-function play(sound: keyof typeof SOUNDS, delay = 0): void {
+/** Lúc tiếng búng tay gần nhất bắt đầu. */
+let snapped = Number.NEGATIVE_INFINITY;
+/** Chạm bàn di chuột thì nhấn và nhả gần như cùng lúc. Giãn ra chừng này để tiếng kết quả không chồng lên tiếng búng tay. */
+const APART = 0.13;
+
+function play(sound: keyof typeof SOUNDS): void {
   try {
     audio ??= new AudioContext();
     if (audio.state === 'suspended') void audio.resume();
-    SOUNDS[sound](audio, audio.currentTime + delay);
+    const start = Math.max(audio.currentTime, snapped + APART);
+    if (sound === 'snap') snapped = start;
+    SOUNDS[sound](audio, start);
   } catch { /* Máy không có loa thì thôi, không ảnh hưởng việc học. */ }
 }
 
 export const tapSound = (): void => play('tap');
-/** Tiếng ting ting khi có sao ở phòng thực hành. */
+/** Nhấn nút Kiểm tra xuống. */
+export const snapSound = (): void => play('snap');
+/** Tiếng ting ting: trả lời đúng, hoặc có sao ở phòng thực hành. */
 export const chime = (): void => play('chime');
-/** Bấm Kiểm tra: tiếng búng tay, rồi tiếng đúng hoặc sai. */
-export function checkSound(correct: boolean): void { play('snap'); play(correct ? 'chime' : 'pop', AFTER_SNAP); }
+/** Trả lời sai. */
+export const popSound = (): void => play('pop');
