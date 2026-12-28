@@ -4,13 +4,14 @@ import { spawn } from 'node:child_process';
 import { after, before, beforeEach, test } from 'node:test';
 import { apiErrorSchema, type Me, meSchema, settingsSchema } from 'contracts';
 import { createApp, type LogLine } from './app.ts';
+import { openContent } from './content.ts';
 import { addDemo, DEMO_PASSWORD, DEMO_STUDENTS } from './demo.ts';
 import { openTestDb, type TestDb } from './testDb.ts';
 import { MAX_TRIES } from './tries.ts';
 
 let db: TestDb, app: ReturnType<typeof createApp>;
 const logs: LogLine[] = [];
-before(async () => { db = await openTestDb(); app = createApp(db.sql, (line) => logs.push(line)); });
+before(async () => { db = await openTestDb(); app = createApp(db.sql, openContent({ drafts: false }), (line) => logs.push(line)); });
 after(() => db?.close());
 beforeEach(async () => { await db.sql`truncate schools, login_tries cascade`; await addDemo(db.sql); logs.length = 0; });
 
@@ -63,7 +64,7 @@ test('sai trường, sai tên, sai mật khẩu, tài khoản đã khóa, gửi 
 test('thân yêu cầu không phải object JSON thì báo lỗi khuôn, không phải lỗi máy chủ', async () => {
   for (const body of ['', '{', 'null', '[]', '"x"', '5']) await failed(await call('POST', '/auth/login', body), 400, 'INVALID');
   await failed(await call('POST', '/auth/login', { schoolCode: 'THU', username: 'hamy.8a', password: DEMO_PASSWORD }, { headers: { 'content-type': 'text/plain' } }), 400, 'INVALID');
-  await failed(await call('POST', '/auth/login', { password: 'a'.repeat(100_000) }), 413, 'INVALID');
+  await failed(await call('POST', '/auth/login', { password: 'a'.repeat(300_000) }), 413, 'INVALID');
 });
 test('tên không có thật cũng tốn thời gian băm như tên có thật', async () => {
   const time = async (username: string): Promise<number> => { const spent: number[] = []; for (let i = 0; i < 7; i++) { const began = performance.now(); await signIn(username, 'sai'); spent.push(performance.now() - began); } return spent.sort((a, b) => a - b)[3]!; };

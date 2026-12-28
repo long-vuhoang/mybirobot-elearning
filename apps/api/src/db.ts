@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import postgres from 'postgres';
 
 export type Sql = postgres.Sql;
+/** Đang ở trong một giao dịch. */
+export type Tx = postgres.TransactionSql;
 
 export const connect = (url: string): Sql => postgres(url, { onnotice: () => undefined });
 

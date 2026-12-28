@@ -36,6 +36,7 @@ flowchart TD
   grader[grader] --> sdk[sdk]
   api[api] --> contracts
   api --> scoring
+  api --> rules[rules: đọc nội dung]
 ```
 
 Mũi tên là "được dùng". Không có đường ngược lại, và các màn không dùng lẫn nhau.
@@ -68,7 +69,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/screens/rank` | Riêng | Màn Xếp hạng trong lớp | `contracts`, `web/data`, `web/lang`, `web/rank`, `web/shell` |
 | `web/screens/login` | Riêng | Màn Đăng nhập | `ui`, `web/data`, `web/lang`, `web/pictures` |
 | `web/app` | Riêng | Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn | `ui`, `web/data`, `web/lang`, `web/screens/account`, `web/screens/home`, `web/screens/lesson`, `web/screens/login`, `web/screens/path`, `web/screens/rank`, `web/shell` |
-| `api` | Riêng | Máy chủ API và cơ sở dữ liệu. Mới có đăng nhập, tài khoản và cài đặt | `contracts`, `scoring` |
+| `api` | Riêng | Máy chủ API và cơ sở dữ liệu: đăng nhập, tiến độ, XP, xếp hạng, nhận bài nộp | `contracts`, `rules`, `scoring` |
 | `grader` | Riêng | Máy chấm: chạy lại bài thực hành và tự đo kết quả | `sdk` |
 | `content/lop5` | Riêng | Bài học lớp 5 | Không |
 | `content/thcs` | Riêng | Bài học THCS | Không |

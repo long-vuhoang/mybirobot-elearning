@@ -2,15 +2,18 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { accountRoutes } from './account.ts';
+import type { Content } from './content.ts';
 import type { Sql } from './db.ts';
 import { Failure } from './failure.ts';
+import { learningRoutes } from './learning.ts';
 
 /** Một dòng log. Không có mật khẩu, họ tên, tên đăng nhập hay nội dung gửi lên, theo docs/02. */
 export interface LogLine { id: string; method: string; path: string; status: number; ms: number; error?: string }
 
-const MAX_BODY = 64 * 1024;
+/** Bài ghép vài trăm khối vẫn lọt. */
+const MAX_BODY = 256 * 1024;
 
-export function createApp(sql: Sql, log: (line: LogLine) => void): Hono {
+export function createApp(sql: Sql, content: Content, log: (line: LogLine) => void): Hono {
   const app = new Hono();
   app.use(async (c, next) => {
     const id = crypto.randomUUID(), began = performance.now();
@@ -24,6 +27,7 @@ export function createApp(sql: Sql, log: (line: LogLine) => void): Hono {
   });
   app.use(bodyLimit({ maxSize: MAX_BODY, onError: (c) => c.json(new Failure('INVALID', 'Dữ liệu gửi lên quá lớn.').toBody(), 413) }));
   app.route('/api/v1', accountRoutes(sql));
+  app.route('/api/v1', learningRoutes(sql, content));
   app.notFound((c) => c.json(new Failure('NOT_FOUND', 'Không có đường dẫn này.').toBody(), 404));
   app.onError((error, c) => {
     const failure = error instanceof Failure ? error : new Failure('INTERNAL', 'Máy chủ đang gặp trục trặc. Lát nữa thử lại nhé.');

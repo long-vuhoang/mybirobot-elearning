@@ -4,7 +4,7 @@ Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xo
 
 **Phiên làm việc đang tạm dừng.** Không còn nhánh nào chờ gộp, mọi thứ nằm ở `dev`.
 
-**Việc tiếp theo: chủ dự án duyệt ticket M1** trên nhánh `viec/m1-dang-nhap`, rồi xin duyệt phạm vi M2: tiến độ, lượt trả lời, XP. Cả kế hoạch M1 tới M5 ở mục 3 bên dưới.
+**Việc tiếp theo: chủ dự án duyệt ticket M2** trên nhánh `viec/m2-tien-do`, rồi xin duyệt phạm vi M3: web gọi máy chủ thật. Cả kế hoạch M1 tới M5 ở mục 3 bên dưới.
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -80,14 +80,14 @@ Mã đã xong và đã gộp vào `dev`. Còn lại:
 
 ### 3. Giai đoạn 4: máy chủ và chấm lại
 
-Mỗi ticket một nhánh, duyệt xong mới sang ticket sau. M1 đã làm xong, các ticket sau chờ duyệt phạm vi. Tiêu chí xong ở [docs/09](docs/09-ke-hoach-dung.md).
+Mỗi ticket một nhánh, duyệt xong mới sang ticket sau. M1 và M2 đã làm xong, các ticket sau chờ duyệt phạm vi. Tiêu chí xong ở [docs/09](docs/09-ke-hoach-dung.md).
 
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
-| M1 | PostgreSQL, đăng nhập, đăng xuất, đổi mật khẩu, cài đặt, giới hạn số lần nhập sai mật khẩu | `api`, `rules` | Xong, chờ duyệt. Cách chạy ở [README.md](README.md) |
-| M2 | Tiến độ, lượt trả lời, qua bài, XP, chuỗi ngày, xếp hạng. Bỏ qua lượt gửi trùng, bài đang khóa trả `403` | `api`, `rules` | Sau M1, chờ duyệt phạm vi |
+| M1 | PostgreSQL, đăng nhập, đăng xuất, đổi mật khẩu, cài đặt, giới hạn số lần nhập sai mật khẩu | `api`, `rules` | Xong, đã duyệt. Cách chạy ở [README.md](README.md) |
+| M2 | Tiến độ, lượt trả lời, qua bài, XP, chuỗi ngày, xếp hạng. Nhận bài thực hành với sao tạm. Bỏ qua lượt gửi trùng, bài đang khóa trả `403` | `api`, `rules` | Xong, chờ duyệt |
 | M3 | Web gọi máy chủ thật thay `fake.ts`. Mỗi yêu cầu phải kèm `X-User-Id`, máy chủ đã biết từ chối khi khác người đang đăng nhập. Mất mạng vẫn học tiếp, có mạng thì tự gửi lại | `web/data`, `web/shell`, `rules` | Sau M2, chờ duyệt phạm vi |
-| M4 | Máy chấm tính sao chính thức, chạy code học sinh trong container không có mạng | `grader`, `api`, `rules` | Chờ duyệt phạm vi |
+| M4 | Máy chấm tính sao chính thức, ghi XP của sao vào `xp_awards`, chạy code học sinh trong container không có mạng | `grader`, `api`, `rules` | Chờ duyệt phạm vi |
 | M5 | Web hiện "Đang chấm lại" rồi cập nhật sao chính thức. Thử 40 bài nộp cùng lúc | `web/data`, `web/screens/lesson`, `rules` | Sau M3 và M4, chờ duyệt phạm vi |
 
 Đã nói với chủ dự án:
@@ -101,8 +101,6 @@ Máy của chủ dự án có Docker và Podman, chưa cài PostgreSQL. `fake.ts
 
 Lỗi tìm thấy khi review mã, phải xử lý trong lúc dựng máy chủ:
 
-- [ ] `apps/api/db/schema.sql`: không có cột hay ràng buộc nào để bỏ qua lượt gửi trùng và nhận `Idempotency-Key` như `docs/03` yêu cầu.
-- [ ] `apps/api/db/schema.sql`: `step_attempts` chỉ có giờ máy chủ nhận, không có giờ trả lời thật (`at`). Học lúc mất mạng thì chuỗi ngày học tính sai ngày. XP cũng dựa vào bảng này: lượt gửi trùng hoặc sai thứ tự làm một câu từng sai được tính trọn XP.
 - [ ] `apps/grader`: code học sinh đọc được biến môi trường và gửi được tín hiệu tới tiến trình cha. Phải đặt riêng tiến trình chạy code vào container. Chú thích đầu `regrade.ts` bảo đặt chung là chưa đủ. **Chưa sửa thì không cho học sinh thật dùng máy chấm.**
 - [ ] `regrade` ném lỗi khi chính máy chấm hỏng. Hàng đợi phải bắt lỗi đó và chấm lại, không tính là bài sai.
 - [ ] `apps/grader` mới trả đạt hay chưa đạt, chưa tính sao. Dùng `gradeRun` và `grade` của gói `grading`, không viết lại.
@@ -122,6 +120,7 @@ Mỗi lỗi có kiểm thử tái hiện, đánh dấu `todo` nên chưa làm h�
 
 ### 5. Việc nhỏ, làm khi tiện
 
+- [ ] Vài luật nằm ở cả web và máy chủ: chuỗi ngày, xếp hạng, xét đúng sai một câu, loại bài đã có màn. Đã so 2.916 lần bằng thao tác ngẫu nhiên và trùng khớp, nhưng nên đưa vào một gói chung để sau này không lệch. Cần duyệt gói đó, `web/data` và `web/player`.
 - [ ] Nộp bài thực hành khi đã đăng xuất ở tab khác: web nhắc "Kiểm tra mạng", nên nói rõ là đã đăng xuất. Bài làm không mất. Sửa ở `web/lab2d` và `web/lab3d`.
 - [ ] `policies/walk-default/shapes.json` còn chép lưới robot chân cũ, bị thủng. Chạy lại `verify-policy.ts` trước khi dựng màn Kiểm định ở giai đoạn 5.
 - [ ] Quay hình động cho 71 bài còn lại: `apps/web/tests/demos.ts`. Nên chờ giao diện bài học ổn định.
@@ -189,4 +188,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 145, `npm run test:build` đạt 219, `npm run test:api` đạt 29, `npm run test:grader` đạt 48 và 2 `todo`, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 145, `npm run test:build` đạt 219, `npm run test:api` đạt 57, `npm run test:grader` đạt 48 và 2 `todo`, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

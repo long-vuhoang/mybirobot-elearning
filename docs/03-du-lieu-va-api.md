@@ -13,6 +13,7 @@ Kiểu dữ liệu nằm trong `reference/contracts.ts`, lược đồ bảng tr
 | `step_attempts` | Nhật ký trả lời và bỏ qua câu ở bài lý thuyết. Không vào điểm chương, dùng để tính XP và xét qua bài |
 | `xp_awards` | Sổ XP: mỗi lần được cộng là một dòng, có giờ kiếm được |
 | `submissions` | Bài thực hành đã nộp, đồng thời là hàng đợi của máy chấm |
+| `replies` | Câu trả lời của những yêu cầu ghi đã làm xong, theo `Idempotency-Key`, giữ bảy ngày |
 | `review_attempts` | Mỗi lần ôn chương: 8 câu được chọn, câu trả lời, số câu đúng |
 | `audit_log` | Việc giáo viên và quản trị đã làm |
 
@@ -37,10 +38,10 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `POST /me/password` | Đã đăng nhập | Mật khẩu cũ và mới, tối thiểu 8 ký tự. Hủy các phiên khác |
 | `GET /me/progress` | Học sinh | `Progress`, đủ để vẽ Trang chủ và Lộ trình |
 | `GET /me/rank` | Học sinh | `ClassRank`: XP tuần này của cả lớp. Về bạn khác chỉ có tên gọi và số XP |
-| `PUT /me/lessons/:id/step` | Học sinh | Lưu bước đang dở |
-| `POST /me/lessons/:id/attempts` | Học sinh | Một lô `StepAttempt`, trả `XpGain`. Gửi trùng thì bỏ qua |
+| `PUT /me/lessons/:id/step` | Học sinh | Nhận `{ stepIndex }`, lưu bước đang dở |
+| `POST /me/lessons/:id/attempts` | Học sinh | Nhận `{ attempts }`, một lô tới 500 `StepAttempt`, trả `XpGain`. Gửi trùng thì bỏ qua |
 | `POST /me/lessons/:id/complete` | Học sinh | Học tới cuối bài lý thuyết. Máy chủ xét qua bài bằng `stepsToRedo`, trả `LessonFinish`: đã xong, hoặc danh sách câu phải làm lại |
-| `POST /me/lessons/:id/submissions` | Học sinh | Nộp bài thực hành: `SubmissionPayload` và số sao tạm. Trả 202 và `Submission` |
+| `POST /me/lessons/:id/submissions` | Học sinh | Nộp bài thực hành: `{ payload, stars }` gồm `SubmissionPayload` và số sao tạm. Trả 202 và `Submission` |
 | `GET /me/submissions/:id` | Học sinh | Trạng thái chấm |
 | `POST /me/chapters/:id/reviews` | Học sinh | Bắt đầu ôn hoặc trả về lần ôn đang dở. Trả 8 `ReviewQuestion` |
 | `POST /me/reviews/:id/answers` | Học sinh | Trả lời một câu, chỉ nhận lần đầu. Trả đúng hoặc sai và lời giải thích |
@@ -55,7 +56,9 @@ Ba quy tắc chung:
 
 - Web gửi tiêu đề `X-User-Id` là `Me.id` của người đang hiện trên trang. Khác người đang đăng nhập thì máy chủ trả `401`, vì các tab dùng chung một phiên và bạn khác có thể vừa đăng nhập ở tab kia.
 - Bài đang khóa trả `403 LOCKED`. Máy chủ tự tính bài nào mở, không tin trình duyệt.
-- Mọi lệnh ghi của học sinh nhận tiêu đề `Idempotency-Key`, vì web sẽ gửi lại khi mạng chập chờn.
+- Gửi lượt trả lời và nộp bài nhận tiêu đề `Idempotency-Key`, vì web sẽ gửi lại khi mạng chập chờn. Cùng khóa thì nhận đúng câu trả lời cũ trong bảy ngày. Lưu bước và hoàn thành bài làm lại bao nhiêu lần cũng như nhau nên không cần khóa.
+
+Giờ của lượt trả lời lấy từ `at` do máy học sinh ghi, để học lúc mất mạng vẫn tính đúng ngày. Lệch quá bảy ngày về trước hoặc nằm ở tương lai thì coi là đồng hồ sai, dùng giờ máy chủ.
 
 Nội dung bài học không đi qua API. Web tải từ tệp tĩnh: `/content/<phiên bản>/course.lop5.json`, `/content/<phiên bản>/lessons/<id>.json`, `/content/<phiên bản>/labs/<id>.json`. `phiên bản` là mã băm của thư mục `content`. Bước build phải bỏ `banks/` ra khỏi phần công khai.
 

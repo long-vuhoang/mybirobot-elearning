@@ -40,13 +40,13 @@ Các lệnh này cần `npm run build:review` trước.
 
 ## Chạy máy chủ API
 
-Mới có đăng nhập, tài khoản và cài đặt. Web chưa nối vào, nên phần này chỉ dành cho người viết mã. Cần Docker.
+Đã có đăng nhập, tiến độ, XP, xếp hạng và nhận bài nộp. Web chưa nối vào, nên phần này chỉ dành cho người viết mã. Cần Docker.
 
 ```bash
 docker run --detach --rm --name mybirobot-db --publish 127.0.0.1:5432:5432 --env POSTGRES_HOST_AUTH_METHOD=trust postgres:18-alpine
 export DATABASE_URL=postgres://postgres@127.0.0.1:5432/postgres
 npm run api:setup -- --demo    # tạo bảng và ba học sinh mẫu, in ra mật khẩu
-npm run api                    # http://127.0.0.1:3001/api/v1
+SHOW_DRAFTS=1 npm run api      # http://127.0.0.1:3001/api/v1, hiện cả chương chưa đủ nội dung như bản duyệt
 docker stop mybirobot-db       # tắt là mất hết dữ liệu thử
 ```
 

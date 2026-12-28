@@ -405,3 +405,17 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Mật khẩu mới | Từ 8 tới 200 ký tự, phải khác mật khẩu cũ | Bắt đổi ở lần đầu mà cho đặt lại y cũ thì vô nghĩa |
 | Tài khoản mẫu | Chỉ thêm khi cơ sở dữ liệu chưa có trường nào | Mật khẩu mẫu nằm trong mã nguồn, không được lọt vào nơi có học sinh thật |
 | `api` dùng `scoring` | Lấy cấp học theo khối lớp | M2 cũng cần gói này để tính XP |
+
+## M2: tiến độ và XP trên máy chủ
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Nhận ra lượt gửi trùng | Cùng học sinh, bài, câu và giờ trả lời | Web gửi lại y nguyên lô cũ. Không phụ thuộc vào việc web có nhớ khóa hay không |
+| `Idempotency-Key` | Nhớ cả câu trả lời, giữ bảy ngày | Chỉ bỏ qua lượt trùng thì lần gửi lại nhận về 0 XP, màn kết thúc báo sai |
+| Đồng hồ máy học sinh | Tin trong bảy ngày gần nhất, ngoài khoảng đó dùng giờ máy chủ | Máy trường hay sai giờ. Bảy ngày đủ cho học ở nhà lúc mất mạng |
+| Lượt sai cũ hơn tới muộn | XP đã cộng thì giữ | `docs/03`: không lấy lại XP đã cộng |
+| Bài đã mở | Xong một bài thì ghi luôn một dòng cho bài sau | `docs/06`: bài đã mở không khóa lại, kể cả khi máy chấm đưa bài trước về 0 sao |
+| Nhiều bài cùng mở | Đều có trạng thái `current` | `contracts` chưa có trạng thái riêng. Web chỉ dựa vào `next` để biết bài đang học |
+| Bản duyệt | Biến `SHOW_DRAFTS=1` cho hiện chương chưa đủ nội dung và bỏ qua bài chưa có màn | Giống bản duyệt của web. Mặc định tắt, vì bật lên là tự báo xong được bài thực hành |
+| Nội dung | `api` đọc bằng `tools/public-content.ts` | Phiên bản nội dung phải trùng từng ký tự với web |
+| Nhiều yêu cầu cùng lúc của một học sinh | Làm lần lượt | Hai tab học cùng bài thì XP không bị cộng hai lần |

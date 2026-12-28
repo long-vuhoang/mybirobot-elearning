@@ -54,7 +54,8 @@ create table login_tries (
 create index on login_tries (account, tried_at);
 create index on login_tries (tried_at);
 
--- Một dòng cho mỗi bài học sinh đã mở. Bài chưa có dòng thì chưa bắt đầu.
+-- Một dòng cho mỗi bài đã mở với học sinh này. Xong một bài thì bài kế tiếp có dòng ngay, dù chưa học.
+-- Nhờ vậy bài đã mở không khóa lại, kể cả khi máy chấm đưa bài thực hành trước đó về 0 sao.
 create table lesson_progress (
   user_id uuid not null references users on delete cascade,
   lesson_id text not null,                             -- ví dụ thcs.c2.b2
@@ -75,13 +76,15 @@ create table step_attempts (
   answer double precision,                             -- null: học sinh bỏ qua câu
   correct boolean not null,
   used_hint boolean not null default false,
-  created_at timestamptz not null default now(),
-  check (answer is not null or not correct)
+  client_at timestamptz not null,                      -- giờ trả lời theo đồng hồ của máy học sinh, giữ nguyên để nhận ra lượt gửi lại và để xếp thứ tự
+  answered_at timestamptz not null,                    -- giờ dùng để tính ngày và tuần: bằng client_at, hoặc giờ máy chủ nếu đồng hồ máy học sinh sai quá
+  created_at timestamptz not null default now(),       -- lúc máy chủ nhận, có thể muộn hơn nhiều khi học lúc mất mạng
+  check (answer is not null or not correct),
+  unique (user_id, lesson_id, step_id, client_at)      -- gửi trùng thì on conflict do nothing
 );
-create index on step_attempts (user_id, lesson_id, step_id, created_at);
 
 -- Chuỗi ngày học không có bảng riêng. Ngày đã học (giờ Việt Nam) lấy từ hai bảng:
---   select distinct (created_at at time zone 'Asia/Ho_Chi_Minh')::date from step_attempts where user_id = $1 and correct
+--   select distinct (answered_at at time zone 'Asia/Ho_Chi_Minh')::date from step_attempts where user_id = $1 and correct
 --   union select (created_at at time zone 'Asia/Ho_Chi_Minh')::date from submissions where user_id = $1;
 
 -- Bài thực hành đã nộp. Bảng này cũng là hàng đợi của máy chấm.
@@ -130,6 +133,19 @@ create index on xp_awards (user_id, earned_at);
 --   where u.class_id = (select class_id from users where id = $1) and u.role = 'student' and u.disabled_at is null
 --   group by u.id;
 -- Ai có 0 XP thì hạng là null.
+
+-- Câu trả lời của những yêu cầu ghi đã làm xong, theo Idempotency-Key. Mạng đứt đúng lúc máy chủ đang trả lời thì web gửi lại,
+-- và phải nhận đúng câu trả lời cũ: làm lại từ đầu thì màn kết thúc báo 0 XP. Giữ bảy ngày.
+create table replies (
+  user_id uuid not null references users on delete cascade,
+  key text not null check (length(key) <= 100),
+  request text not null,                               -- lệnh và đường dẫn, để một khóa không dùng cho hai việc
+  status smallint not null,
+  body jsonb not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, key)
+);
+create index on replies (created_at);
 
 create table review_attempts (
   id uuid primary key default gen_random_uuid(),
