@@ -124,6 +124,21 @@ export const meSchema = z.strictObject({
   id, displayName: text, username: text, role: roleSchema, school: z.strictObject({ code: text, name: text }),
   class: z.strictObject({ id, name: text, grade: count, level: levelSchema }).nullable(), settings: settingsSchema, mustChangePassword: z.boolean(), seen: z.array(introSchema),
 });
+// ───────────── Robot của em ─────────────
+/** Đủ cho một robot vẽ kín, mà cả bộ vẫn dưới 150 KB. Web chặn trước, máy chủ kiểm lại. */
+export const ROBOT_LIMITS = { stickers: 60, strokes: 400, points: 4000 } as const;
+export const POINT_NUMBERS = 6;
+const label = z.string().regex(/^[a-z][a-z0-9_]{0,31}$/), paintColor = z.string().regex(/^#[0-9A-Fa-f]{6}$/), near = z.number().min(-3).max(3), triple = z.tuple([near, near, near]);
+export const robotNameSchema = z.enum(['biped', 'arms']);
+export const robotStickerSchema = z.strictObject({ kind: label, part: label, at: triple, normal: triple, size: z.number().min(0.01).max(0.3), spin: z.number().min(-7).max(7) });
+export const robotStrokeSchema = z.strictObject({ part: label, color: paintColor.nullable(), size: z.number().min(0.001).max(0.1), path: z.array(z.number().int().min(-30_000).max(30_000)).min(POINT_NUMBERS).refine((path) => path.length % POINT_NUMBERS === 0) });
+const few = (value: z.ZodType<string>) => z.record(label, value).refine((all) => Object.keys(all).length <= 40);
+export const robotLookSchema = z.strictObject({
+  colors: few(paintColor), wear: few(label), stickers: z.array(robotStickerSchema).max(ROBOT_LIMITS.stickers),
+  strokes: z.array(robotStrokeSchema).max(ROBOT_LIMITS.strokes).refine((all) => all.reduce((sum, { path }) => sum + path.length, 0) <= ROBOT_LIMITS.points * POINT_NUMBERS),
+});
+export const robotLooksSchema = z.strictObject({ biped: robotLookSchema.nullable(), arms: robotLookSchema.nullable() });
+
 export const lessonStatusSchema = z.enum(['locked', 'current', 'done']);
 const starCount = z.number().int().min(0).max(3);
 export const progressSchema = z.strictObject({
@@ -172,6 +187,9 @@ same<typeof policyPackSchema, T.PolicyPack>(true);
 same<typeof policyVerifySchema, T.PolicyVerify>(true);
 same<typeof roleSchema, T.Role>(true);
 same<typeof introSchema, T.Intro>(true);
+same<typeof robotNameSchema, T.RobotName>(true);
+same<typeof robotLookSchema, T.RobotLook>(true);
+same<typeof robotLooksSchema, T.RobotLooks>(true);
 same<typeof meSchema, T.Me>(true);
 same<typeof progressSchema, T.Progress>(true);
 same<typeof stepAttemptSchema, T.StepAttempt>(true);

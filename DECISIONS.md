@@ -529,3 +529,8 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Lưu bộ trang trí | Lưu màu, món đồ, chỗ dán và đường cọ, không lưu ảnh | Vài KB mỗi robot. Màn nào có robot cũng vẽ lại được, kể cả Playground |
 | Chuyển qua lại hai robot | Dựng cả hai một lần rồi giữ trong bộ nhớ, robot kia dựng sẵn lúc máy rảnh, kèm luôn đồ trang trí | Chủ dự án thấy khựng khi chuyển. Trước mất tới 363 ms và tải lại 2 tệp, giờ khoảng 50 ms và không tải gì |
 | Chạm vào khung 3D lúc robot đang diễn | Động tác luôn chạy hết. Vẫn xoay, tô, dán, thay đồ được, riêng cọ vẽ chờ diễn xong | Chủ dự án thấy bấm vào là robot dừng ngang. Cọ vẽ trên robot đang đi thì nét bị lệch |
+| Mô hình robot cho phần trang trí | Đóng gói sẵn từ SDK thành hai tệp nhị phân, 0,5 MB và 1 MB | Không phải tải bộ mô phỏng chỉ để ngắm robot. Có kiểm thử báo khi SDK đổi mô hình |
+| `web/lab3d` có dùng chung phần vẽ mới không | Không, giữ nguyên | Phòng thực hành vẽ theo bộ mô phỏng, phần trang trí vẽ theo động tác mẫu. Tách ra thì phòng thực hành không bị ảnh hưởng |
+| Biểu tượng trong màn Robot của em | Hình vẽ riêng thay cho emoji ở bản mẫu | Emoji mỗi máy một kiểu |
+| Thanh trên ở điện thoại | Bỏ logo từ 480 px trở xuống. Dưới 375 px bỏ thêm nút đổi nền | Thêm mục Robot thì không đủ chỗ. Trang chủ dẫn về cùng chỗ với logo, đổi nền vẫn có trong Tài khoản |
+| Thoát khi chưa lưu | Tự lưu rồi thoát. Mất mạng thì ở lại và báo, bấm lần nữa mới bỏ | Không để học sinh mất công trang trí |

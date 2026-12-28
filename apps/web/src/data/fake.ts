@@ -1,5 +1,5 @@
 /** API giả của giai đoạn 1: ba học sinh mẫu, tiến độ lưu trong trình duyệt để tải lại trang không mất. */
-import type { Course, Intro, LessonRef, Level, Me, Progress, Review, Settings, Step, StepAttempt, Submission, SubmissionPayload, TheoryLesson } from 'contracts';
+import type { Course, Intro, LessonRef, Level, Me, Progress, Review, RobotLooks, Settings, Step, StepAttempt, Submission, SubmissionPayload, TheoryLesson } from 'contracts';
 import { attemptXps, chapterScore, REVIEW_QUESTIONS, scoreLabel, starXp, stepsToRedo, stepXps } from 'scoring';
 import { ApiFailure, type Api } from './api.ts';
 import { isLab, lessonsOf, shortName } from './course.ts';
@@ -30,7 +30,7 @@ interface Learned {
   /** Các lần ôn theo từng chương, cũ trước mới sau. */
   reviews?: Record<string, FakeReview[]>;
 }
-interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null; /** Mã băm mật khẩu từng học sinh đã tự đặt. Chưa có thì vẫn là mật khẩu nhà trường phát. */ passwords?: Record<string, string>; /** Phần làm quen đã xem. Chưa có thì coi như xem hết: học sinh mẫu vào bằng nút lớp mẫu là thấy ngay web. */ seen?: Record<string, Intro[]> }
+interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null; /** Mã băm mật khẩu từng học sinh đã tự đặt. Chưa có thì vẫn là mật khẩu nhà trường phát. */ passwords?: Record<string, string>; /** Phần làm quen đã xem. Chưa có thì coi như xem hết: học sinh mẫu vào bằng nút lớp mẫu là thấy ngay web. */ seen?: Record<string, Intro[]>; /** Bộ trang trí robot của từng học sinh. */ robots?: Record<string, RobotLooks> }
 /** Mật khẩu "nhà trường phát" của ba học sinh mẫu. Đổi rồi thì hết dùng được, như máy chủ thật. */
 export const HANDED_OUT = 'lan-dau';
 /** Ba nút lớp mẫu gửi mật khẩu này: vào thẳng, không phụ thuộc học sinh mẫu đang có mật khẩu gì. */
@@ -147,6 +147,8 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
       write((saved) => { saved.mustChange = null; saved.passwords = { ...saved.passwords, [username]: hash }; });
     },
     async markSeen(intro) { const { username } = student(); write((saved) => { const seen = saved.seen?.[username] ?? ['welcome', 'tour']; if (!seen.includes(intro)) saved.seen = { ...saved.seen, [username]: [...seen, intro] }; }); return reply(undefined); },
+    async robots() { return reply(read().robots?.[student().username] ?? { biped: null, arms: null }); },
+    async saveRobot(name, look) { const { username } = student(); write((saved) => { saved.robots = { ...saved.robots, [username]: { biped: null, arms: null, ...saved.robots?.[username], [name]: look } }; }); return reply(undefined); },
     progress,
     async rank() {
       const user = student(), { learned } = await learnedOf(user), week = mondayOf(dayOf(new Date()));

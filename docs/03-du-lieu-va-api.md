@@ -12,6 +12,7 @@ Kiểu dữ liệu nằm trong `reference/contracts.ts`, lược đồ bảng tr
 | `lesson_progress` | Mỗi học sinh một dòng cho mỗi bài đã mở: bước đang dở, số sao cao nhất, thời điểm xong |
 | `step_attempts` | Nhật ký trả lời và bỏ qua câu ở bài lý thuyết. Không vào điểm chương, dùng để tính XP và xét qua bài |
 | `xp_awards` | Sổ XP: mỗi lần được cộng là một dòng, có giờ kiếm được |
+| `robot_looks` | Bộ trang trí robot của từng học sinh: màu, phụ kiện, sticker, nét vẽ. Chỉ là phần vẽ |
 | `submissions` | Bài thực hành đã nộp, đồng thời là hàng đợi của máy chấm |
 | `replies` | Câu trả lời của những yêu cầu ghi đã làm xong, theo `Idempotency-Key`, giữ bảy ngày |
 | `review_attempts` | Mỗi lần ôn chương: 8 câu được chọn, câu trả lời, số câu đúng |
@@ -37,6 +38,8 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `PATCH /me/settings` | Đã đăng nhập | Nền, cỡ chữ, chuyển động, âm thanh |
 | `POST /me/seen` | Đã đăng nhập | Nhận `{ intro }`: `welcome` là phần chào, `tour` là phần hướng dẫn. Nhớ ở tài khoản, trả lại trong `Me.seen` |
 | `POST /me/password` | Đã đăng nhập | Mật khẩu cũ và mới, tối thiểu 8 ký tự. Hủy các phiên khác |
+| `GET /me/robots` | Học sinh | `RobotLooks`: bộ trang trí của robot chân và robot tay, null là chưa trang trí |
+| `PUT /me/robots/:name` | Học sinh | Nhận `RobotLook`, thay bộ cũ. Giới hạn ở `ROBOT_LIMITS` trong `contracts` |
 | `GET /me/progress` | Học sinh | `Progress`, đủ để vẽ Trang chủ và Lộ trình |
 | `GET /me/rank` | Học sinh | `ClassRank`: XP tuần này của cả lớp. Về bạn khác chỉ có tên gọi và số XP |
 | `PUT /me/lessons/:id/step` | Học sinh | Nhận `{ stepIndex }`, lưu bước đang dở |

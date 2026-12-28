@@ -309,6 +309,26 @@ test('kiểm định policy: máy chủ chấm bằng đáp án thật, đáp á
   await page.context().close();
 });
 
+test('robot của em: lưu trên máy này, sang máy khác vẫn còn; mất mạng lúc lưu thì báo và bấm lại là được; bạn khác vào sau không thấy', async () => {
+  const wear = (page: Page, name: string) => page.getByRole('button', { name, exact: true }), shop = async (page: Page): Promise<void> => { await page.goto(`${origin}/robot`); await page.locator('.deco-hint').waitFor({ timeout: 20_000 }); await page.getByRole('tab', { name: 'Phụ kiện' }).click(); };
+  const page = await signedIn(MY);
+  await shop(page);
+  await wear(page, 'Mũ Noel').click();
+  await page.context().setOffline(true);
+  await button(page, 'Lưu và cho robot đi').click();
+  await page.getByRole('alert').getByText('Chưa lưu được. Kiểm tra mạng rồi bấm Lưu lần nữa.').waitFor();
+  await page.context().setOffline(false);
+  await button(page, 'Lưu và cho robot đi').click();
+  await button(page, 'Đã lưu!').waitFor();
+  const other = await signedIn(MY);
+  await shop(other);
+  assert.equal(await wear(other, 'Mũ Noel').getAttribute('aria-pressed'), 'true');
+  const friend = await signedIn(AN);
+  await shop(friend);
+  assert.equal(await wear(friend, 'Mũ Noel').getAttribute('aria-pressed'), 'false');
+  for (const one of [page, other, friend]) await one.context().close();
+});
+
 test('lần đăng nhập đầu: đặt mật khẩu mới rồi vào học, mật khẩu được phát hết dùng được', async () => {
   all.firstLogin(HUY);
   const page = await (await all.computer()).newPage();

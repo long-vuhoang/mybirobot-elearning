@@ -2,7 +2,7 @@
 
 Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Đang tập trung: học sinh mới vào lần đầu**, xem mục "Ticket: học sinh mới, Robot của em, Playground". Phần chào và hướng dẫn đã xong. R1, bản mẫu Robot của em, chờ duyệt.
+**Đang tập trung: học sinh mới vào lần đầu**, xem mục "Ticket: học sinh mới, Robot của em, Playground". Phần chào và hướng dẫn đã xong. Robot của em (R2 tới R6) chờ duyệt để gộp. Việc tiếp theo là P1, thử kỹ thuật cho Playground.
 
 **Phần giáo viên tạm dừng** theo ý chủ dự án ngày 2026-12-29, để sau. Khi làm lại thì bắt đầu bằng ảnh thiết kế: tiến độ lớp, đặt lại mật khẩu, chấm phần kết luận của bài kiểm định, nhập danh sách lớp. Chưa có phần này thì học sinh chưa lấy được sao thứ ba của bài kiểm định.
 
@@ -81,12 +81,12 @@ Chủ dự án yêu cầu và trả lời phỏng vấn ngày 2026-12-29, câu t
 
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
-| R1 | Ảnh thiết kế: hai tab robot chân và robot tay, bảng màu, sticker, phụ kiện, cọ vẽ | Không sửa mã | Chờ duyệt. Bản mẫu bấm được: `node test-results/robot-cua-em/mo.ts`, mở http://localhost:4176 |
-| R2 | Tách khung 3D khỏi phòng thực hành để nhiều màn dùng chung | `web/scene3d` mới, `web/lab3d`, `rules` | |
-| R3 | Lưu bộ trang trí theo tài khoản | `contracts`, `api`, `web/data`, `rules` | |
-| R4 | Tô màu từng khớp, động cơ, pin | `web/screens/robot` mới, `web/app`, `web/shell`, `rules` | |
-| R5 | Sticker và phụ kiện, mỗi loại 3 tới 5 mẫu: sừng, kính, râu, mũ, tóc | `web/screens/robot`, `web/scene3d` | |
-| R6 | Cọ vẽ. Đã thử được: chiếu mỗi tam giác theo sáu hướng để có tọa độ ảnh, xem `test-results/robot-cua-em/paint.ts` | `web/screens/robot`, `web/scene3d` | |
+| R1 | Ảnh thiết kế: hai tab robot chân và robot tay, bảng màu, sticker, phụ kiện, cọ vẽ | Không sửa mã | Xong, đã duyệt |
+| R2 | Phần vẽ robot kèm đồ trang trí, để nhiều màn dùng chung | `web/scene3d` mới, `rules` | Xong mã, chờ duyệt ở nhánh `viec/robot-cua-em` |
+| R3 | Lưu bộ trang trí theo tài khoản | `contracts`, `api`, `web/data`, `rules` | Như trên |
+| R4 | Tô màu từng khớp, động cơ, pin | `web/screens/robot` mới, `web/app`, `web/shell`, `web/tour`, `rules` | Như trên |
+| R5 | Sticker và phụ kiện, mỗi loại 3 tới 5 mẫu: sừng, kính, râu, mũ, tóc | `web/screens/robot`, `web/scene3d` | Như trên |
+| R6 | Cọ vẽ: chiếu mỗi tam giác theo sáu hướng để có tọa độ ảnh | `web/screens/robot`, `web/scene3d` | Như trên |
 
 Trang trí chỉ là phần vẽ, không đưa vào mô phỏng, nên khối lượng và quán tính bằng 0.
 
@@ -172,6 +172,8 @@ Phần còn lại của giai đoạn 5 và giai đoạn 6 theo `docs/09`.
 
 ### 6. Việc nhỏ, làm khi tiện
 
+- [ ] Trang chủ ở màn 320 px, cỡ chữ Lớn: dòng "Bước 2 trên 4" thò ra 5 px. Sửa ở `web/screens/home`.
+- [ ] Thanh trên đã kín chỗ ở điện thoại. P3 thêm mục Playground thì phải đổi cách bày, ví dụ thanh ở đáy màn.
 - [ ] Học sinh đã về Lộ trình rồi máy chủ mới chấm ít sao hơn: sao tự đổi nhưng không có lời giải thích ở đó. Cần thiết kế và duyệt `web/screens/path`.
 - [ ] Câu của máy chấm cho bài khối dùng tên lệnh, ví dụ "cần dùng: wave". Web có sẵn bảng đổi sang chữ trên khối, ở `web/lab3d`.
 - [ ] Bài chuyển sang `failed` chỉ có một dòng log có `gaveUp`. Cần cách báo người vận hành, và lệnh cho chấm lại những bài đó.
@@ -241,4 +243,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 193, `npm run test:build` đạt 301, `npm run test:server` đạt 19, `npm run test:api` đạt 95, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 200, `npm run test:build` đạt 317, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

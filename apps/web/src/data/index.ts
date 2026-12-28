@@ -3,6 +3,6 @@ export { type BuiltKind, doneIn, findLesson, hueOf, isBuilt, isLab, lessonsOf, t
 export { readDraft, saveDraft } from './drafts.ts';
 export { DEMO_ENTRY, DEMO_SCHOOL, DEMO_USERS } from './fake.ts';
 export type { PolicyReport } from './fakeVerify.ts';
-export { answerReview, DEMO_PASSWORD, getPolicyShapes, getReplay, prefetchLesson, queryClient, saveStep, sendAttempt, SHOW_DRAFTS, useChangePassword, useCompleteLesson, useCourse, useFinishReview, useFirstPassword, useGrading, useLab2d, useLab3d, useLesson, useLogin, useLogout, useMarkSeen, useMe, usePolicies, usePolicyReport, useProgress, useRank, useReview, useSaveSettings, useSettledScore, useSubmitLab, useVerify, useVoice, useWaiting } from './hooks.ts';
+export { answerReview, DEMO_PASSWORD, getPolicyShapes, getReplay, prefetchLesson, queryClient, saveStep, sendAttempt, SHOW_DRAFTS, useChangePassword, useCompleteLesson, useCourse, useFinishReview, useFirstPassword, useGrading, useLab2d, useLab3d, useLesson, useLogin, useLogout, useMarkSeen, useMe, usePolicies, usePolicyReport, useProgress, useRank, useReview, useRobots, useSaveRobots, useSaveSettings, useSettledScore, useSubmitLab, useVerify, useVoice, useWaiting } from './hooks.ts';
 export { dayOf, weekdaysTo } from './streak.ts';
 export { firstStreakToday } from './streakSeen.ts';

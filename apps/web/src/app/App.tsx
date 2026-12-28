@@ -15,6 +15,9 @@ import { TEXT } from './text.ts';
 function NoWelcome({ onDone }: { onDone(): void }) { useEffect(onDone, [onDone]); return null; }
 const Welcome = lazy(() => import('../welcome/index.ts').then(({ Welcome: Slides }) => ({ default: Slides }), () => ({ default: NoWelcome })));
 
+/** Kéo theo three.js nên tải riêng. */
+const RobotRoom = lazy(() => import('../screens/robot/index.ts').then(({ Robot }) => ({ default: Robot }), () => ({ default: () => <LoadFailed retry={() => location.reload()} /> })));
+
 /** Nhớ nền vừa dùng để tải lại trang không chớp tối rồi mới sáng. Lựa chọn thật nằm trong tài khoản.
  *  Máy trường có thể chặn bộ nhớ trang. Khi đó chỉ mất phần nhớ nền, web vẫn phải mở. */
 const LAST_THEME = 'mybirobot.nen';
@@ -41,14 +44,15 @@ export function App() {
       <Route path="/hoc/:id">{({ id }) => <Lesson key={id} id={id} level={level} />}</Route>
       <Route path="/hoc/:id/ket-qua">{({ id }) => <Result key={id} id={id} level={level} />}</Route>
       <Route path="/hoc/:id/xong">{({ id }) => <Finish key={id} id={id} level={level} />}</Route>
+      <Route path="/robot"><Suspense fallback={null}><RobotRoom /></Suspense></Route>
       <Route path="/chao"><Suspense fallback={null}><Welcome me={me} onDone={() => navigate('/huong-dan', { replace: true })} /></Suspense></Route>
       <Route path="/dang-nhap"><Redirect to="/" replace /></Route>
       <Route>
         <TopBar me={me} />
         <Switch>
-          <Route path="/"><Home me={me} level={level} />{!me.seen.includes('tour') && <Tour voice={voice} onDone={() => markSeen('tour')} />}</Route>
+          <Route path="/"><Home me={me} level={level} />{!me.seen.includes('tour') && <Tour voice={voice} onDone={() => markSeen('tour')} onDecorate={() => { markSeen('tour'); navigate('/robot'); }} />}</Route>
           {/* Xem lại, từ mục Lời chào trong Tài khoản. */}
-          <Route path="/huong-dan"><Home me={me} level={level} /><Tour voice={voice} onDone={() => navigate('/', { replace: true })} /></Route>
+          <Route path="/huong-dan"><Home me={me} level={level} /><Tour voice={voice} onDone={() => navigate('/', { replace: true })} onDecorate={() => navigate('/robot', { replace: true })} /></Route>
           <Route path="/lo-trinh"><Path level={level} /></Route>
           <Route path="/xep-hang"><Rank me={me} /></Route>
           <Route path="/tai-khoan"><Account me={me} /></Route>

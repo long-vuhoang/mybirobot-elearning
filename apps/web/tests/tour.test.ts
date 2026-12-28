@@ -13,23 +13,34 @@ async function fresh(theme: 'dark' | 'light' = 'dark', options: BrowserContextOp
   await page.locator('.tour-hole').waitFor();
   return page;
 }
-const TITLES = ['Bấm vào đây để học', 'Các chương ở dưới này', 'Lộ trình', 'Xếp hạng', 'Chuỗi ngày', 'Tài khoản'], TARGETS = ['continue', 'chapters', 'path', 'rank', 'streak', 'account'];
+const TITLES = ['Bấm vào đây để học', 'Các chương ở dưới này', 'Lộ trình', 'Xếp hạng', 'Robot của em', 'Chuỗi ngày', 'Tài khoản'], TARGETS = ['continue', 'chapters', 'path', 'rank', 'robot', 'streak', 'account'];
 const title = (page: Page): Promise<string> => page.locator('.tour-note strong').innerText();
 const settled = (page: Page): Promise<unknown> => page.evaluate(() => Promise.all(document.getAnimations().filter((one) => one instanceof CSSTransition).map((one) => one.finished.catch(() => undefined))));
 
 describe('hướng dẫn học sinh mới', { concurrency: 4 }, () => {
-  test('mũi tên đi qua đủ sáu chỗ, bấm Đã hiểu tới hết thì vào học; lần sau không hiện nữa', async () => {
+  test('mũi tên đi qua đủ bảy chỗ, bấm Đã hiểu tới hết rồi Để sau thì vào học; lần sau không hiện nữa', async () => {
     const page = await fresh();
-    for (const [i, name] of TITLES.entries()) { assert.equal(await title(page), name); await page.locator('.tour-row').getByText(`${i + 1}/6`).waitFor(); await button(page, 'Đã hiểu').click(); }
+    for (const [i, name] of TITLES.entries()) { assert.equal(await title(page), name); await page.locator('.tour-row').getByText(`${i + 1}/7`).waitFor(); await button(page, 'Đã hiểu').click(); }
     await page.getByText('Em rành đường rồi!').waitFor();
-    assert.equal(await page.getByRole('button', { name: /Trang trí robot/ }).isDisabled(), true);
-    await button(page, 'Vào học').click();
+    await button(page, 'Để sau').click();
     await page.locator('.tour').waitFor({ state: 'detached' });
     await page.getByRole('link', { name: 'Học tiếp' }).first().click();
     await page.waitForURL('**/hoc/**');
     await page.goto(new URL(page.url()).origin);
     await page.getByRole('link', { name: 'Học tiếp' }).first().waitFor();
     await page.waitForTimeout(300);
+    assert.equal(await page.locator('.tour').count(), 0);
+    await page.context().close();
+  });
+  test('xem hết rồi bấm Trang trí robot: vào thẳng màn robot, lần sau không hiện hướng dẫn nữa', async () => {
+    const page = await fresh();
+    for (let i = 0; i < 7; i++) await button(page, 'Đã hiểu').click();
+    await button(page, 'Trang trí robot').click();
+    await page.waitForURL('**/robot');
+    await page.getByRole('heading', { name: 'Robot của em' }).waitFor({ state: 'attached' });
+    await page.goto(new URL(page.url()).origin);
+    await page.getByRole('link', { name: 'Học tiếp' }).first().waitFor();
+    await page.waitForTimeout(500);
     assert.equal(await page.locator('.tour').count(), 0);
     await page.context().close();
   });
@@ -52,9 +63,21 @@ describe('hướng dẫn học sinh mới', { concurrency: 4 }, () => {
     await page.reload();
     await page.locator('.tour-hole').waitFor();
     await page.keyboard.press('Enter');
-    await page.locator('.tour-row').getByText('2/6').waitFor();
+    await page.locator('.tour-row').getByText('2/7').waitFor();
     await page.mouse.click(10, 400);
     assert.equal(await page.locator('.tour').count(), 1);
+    await page.context().close();
+  });
+  test('điện thoại: ô chữ đầu tiên hiện đúng chỗ ngay, không trượt từ ngoài màn vào', async () => {
+    const page = await open('/tai-khoan', 'hamy.8a', 'dark', { viewport: { width: 390, height: 844 } });
+    // Ghi mọi chỗ ô chữ từng đứng, ngay từ khung hình đầu tiên nó hiện.
+    await page.context().addInitScript(() => { const seen: number[] = []; (window as unknown as { seen: number[] }).seen = seen; const look = (): void => { const note = document.querySelector<HTMLElement>('.tour-note'); if (note && note.style.visibility !== 'hidden') seen.push(Math.round(note.getBoundingClientRect().right)); requestAnimationFrame(look); }; look(); });
+    await page.evaluate(() => { const key = 'mybirobot.ban-duyet', saved = JSON.parse(localStorage.getItem(key)!); saved.seen = { 'hamy.8a': ['welcome'] }; localStorage.setItem(key, JSON.stringify(saved)); });
+    await page.goto(new URL(page.url()).origin);
+    await page.locator('.tour-hole').waitFor();
+    await page.waitForTimeout(700);
+    const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+    assert.deepEqual([...new Set(seen)], [344]);
     await page.context().close();
   });
   test('đổi cỡ cửa sổ giữa chừng thì khung sáng vẫn nằm đúng chỗ', async () => {
@@ -69,7 +92,7 @@ describe('hướng dẫn học sinh mới', { concurrency: 4 }, () => {
   for (const [name, viewport, large] of [['máy tính', { width: 1280, height: 800 }, false], ['laptop thấp', { width: 1366, height: 650 }, false], ['cỡ chữ lớn', { width: 1280, height: 800 }, true], ['điện thoại', { width: 390, height: 844 }, false], ['điện thoại nhỏ, cỡ chữ lớn', { width: 360, height: 640 }, true]] as const) test(`khung sáng trùm đúng chỗ, ô chữ nằm trong màn và không che, không lỗi tiếp cận: ${name}`, async () => {
     for (const theme of ['dark', 'light'] as const) {
       const page = await fresh(theme, { viewport }, large);
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 7; i++) {
         assert.equal(await title(page), TITLES[i]);
         await settled(page);
         const at = await page.evaluate((key) => {

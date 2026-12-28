@@ -88,6 +88,15 @@ create table step_attempts (
 --   select distinct (answered_at at time zone 'Asia/Ho_Chi_Minh')::date from step_attempts where user_id = $1 and correct
 --   union select (created_at at time zone 'Asia/Ho_Chi_Minh')::date from submissions where user_id = $1;
 
+-- Robot của em: màu, phụ kiện, sticker và nét vẽ. Chỉ để vẽ, không ảnh hưởng tới mô phỏng hay điểm.
+create table robot_looks (
+  user_id uuid not null references users on delete cascade,
+  robot text not null check (robot in ('biped', 'arms')),
+  look jsonb not null,                                 -- RobotLook trong packages/contracts
+  updated_at timestamptz not null default now(),
+  primary key (user_id, robot)
+);
+
 -- Bài thực hành đã nộp. Bảng này cũng là hàng đợi của máy chấm.
 create table submissions (
   id uuid primary key default gen_random_uuid(),

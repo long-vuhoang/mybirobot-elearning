@@ -1,5 +1,5 @@
 /** Dữ liệu cho các màn: nội dung tĩnh và API, đều qua bộ nhớ đệm của React Query. */
-import type { Course, Intro, Lab2dLesson, Lab3dLesson, Level, Me, PolicyPack, Progress, Review, ReviewAnswer, Settings, StepAttempt, Submission, SubmissionPayload, TheoryLesson, VerifyTask, XpGain } from 'contracts';
+import type { Course, Intro, Lab2dLesson, Lab3dLesson, Level, Me, PolicyPack, Progress, Review, ReviewAnswer, RobotLook, RobotLooks, RobotName, Settings, StepAttempt, Submission, SubmissionPayload, TheoryLesson, VerifyTask, XpGain } from 'contracts';
 import { QueryCache, QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { VOICES, type Voice } from '../lang/index.ts';
 import { type Api, ApiFailure, Unreachable } from './api.ts';
@@ -93,7 +93,7 @@ let handedOut: string | null = null;
 const forget = (client: QueryClient): void => {
   handedOut = null;
   watch.stopAll();
-  for (const key of ['progress', 'rank', 'submission', 'review']) client.removeQueries({ queryKey: [key] });
+  for (const key of ['progress', 'rank', 'submission', 'review', 'robots']) client.removeQueries({ queryKey: [key] });
   client.setQueryData(WAITING, false);
 };
 /** Lần trước đóng tab lúc chưa có mạng thì trong máy có thể còn câu trả lời của học sinh này. */
@@ -194,6 +194,15 @@ export function useLogout() {
   return useMutation({ mutationFn: api.logout, onSuccess: () => { forget(client); client.setQueryData<Me | null>(['me'], null); } });
 }
 export const useChangePassword = () => useMutation({ mutationFn: api.changePassword });
+
+export const useRobots = () => useQuery({ queryKey: ['robots'], queryFn: () => api.robots() });
+export function useSaveRobots() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (looks: Partial<Record<RobotName, RobotLook>>) => { for (const [name, look] of Object.entries(looks) as [RobotName, RobotLook][]) await api.saveRobot(name, look); },
+    onSuccess: (_, looks) => client.setQueryData<RobotLooks>(['robots'], (now) => now && { ...now, ...looks }),
+  });
+}
 
 /** Đổi ngay trên màn rồi mới gửi, để bấm là thấy. */
 export function useSaveSettings() {

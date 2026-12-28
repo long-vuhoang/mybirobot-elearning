@@ -11,7 +11,8 @@ const SETTLE_MS = 250;
 type Step = (typeof TEXT.steps)[number];
 const find = (at: string): HTMLElement | null => [...document.querySelectorAll<HTMLElement>(`[data-tour="${at}"]`)].find((one) => one.getClientRects().length > 0) ?? null;
 
-export function Tour({ voice, onDone }: { voice: Voice; /** Xem hết hoặc bấm Bỏ qua. */ onDone(): void }) {
+interface TourProps { voice: Voice; /** Xem hết hoặc bấm Bỏ qua. */ onDone(): void; /** Xem hết rồi chọn đi trang trí robot. */ onDecorate(): void }
+export function Tour({ voice, onDone, onDecorate }: TourProps) {
   const [steps, setSteps] = useState<Step[] | null>(null);
   // Trang chủ còn đang tải thì chờ. Trang báo lỗi thì không có gì để chỉ, nên cũng không hiện.
   useEffect(() => {
@@ -23,14 +24,15 @@ export function Tour({ voice, onDone }: { voice: Voice; /** Xem hết hoặc b�
     look();
     return () => { clearTimeout(timer); watch.disconnect(); };
   }, [steps]);
-  return steps && <Guide steps={steps} voice={voice} onDone={onDone} />;
+  return steps && <Guide steps={steps} voice={voice} onDone={onDone} onDecorate={onDecorate} />;
 }
 
-function Guide({ steps, voice, onDone }: { steps: Step[]; voice: Voice; onDone(): void }) {
+function Guide({ steps, voice, onDone, onDecorate }: { steps: Step[] } & TourProps) {
   const [at, setAt] = useState(0), [placing, setPlacing] = useState<Placing | null>(null), dialog = useRef<HTMLDialogElement>(null), note = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null), id = useId();
   const step = steps[at];
   // Hộp thoại của trình duyệt giữ con trỏ bàn phím ở trong và khóa phần phía sau.
-  useEffect(() => { const box = dialog.current!; box.showModal(); return () => box.close(); }, []);
+  // Phải mở trước khi đo ô chữ ở dưới: hộp còn đóng thì ô chữ đo ra bằng 0, trên điện thoại nó hiện lệch ra ngoài màn.
+  useLayoutEffect(() => { const box = dialog.current!; box.showModal(); return () => box.close(); }, []);
   const settle = useCallback((): void => {
     const target = step && find(step.at);
     if (!target) return;
@@ -55,7 +57,7 @@ function Guide({ steps, voice, onDone }: { steps: Step[]; voice: Voice; onDone()
       {step ? <>
         {placing && <div className="tour-hole" style={placing.hole} />}
         <div ref={note} className="tour-note" style={placing ? { left: placing.note.x, top: placing.note.y } : { visibility: 'hidden' }}>{/* Cỡ chữ lớn phóng cả tọa độ, nên chỉ đặt ở lớp bên trong. */}<div className="scalable">
-          <strong id={`${id}-title`}>{step.title()}</strong>
+          <strong id={`${id}-title`}>{step.title(voice)}</strong>
           <p id={`${id}-text`} className="muted">{step.text(voice)}</p>
           <div className="tour-row"><span><span aria-hidden="true">{TEXT.count(at + 1, steps.length)}</span><span className="sr-only">{TEXT.countLabel(at + 1, steps.length)}</span></span><Button kind="quiet" onClick={onDone}>{TEXT.skip}</Button><Button ref={go} onClick={() => setAt(at + 1)}>{TEXT.understood}</Button></div>
         </div></div>
@@ -65,7 +67,7 @@ function Guide({ steps, voice, onDone }: { steps: Step[]; voice: Voice; onDone()
           <Arrow />
           <strong id={`${id}-title`}>{TEXT.doneTitle(voice)}</strong>
           <p id={`${id}-text`} className="muted">{TEXT.doneText(voice)}</p>
-          <div className="tour-row"><Button kind="quiet" disabled>{TEXT.decorate} <span className="tour-soon">{TEXT.soon}</span></Button><Button ref={go} onClick={onDone}>{TEXT.start}</Button></div>
+          <div className="tour-row"><Button kind="quiet" onClick={onDone}>{TEXT.start}</Button><Button ref={go} onClick={onDecorate}>{TEXT.decorate}</Button></div>
         </div></div>
       )}
     </dialog>

@@ -148,6 +148,18 @@ export interface Me { id: string; displayName: string; username: string; role: R
 export type Intro = 'welcome' | 'tour';
 export interface Settings { theme: 'dark' | 'light'; textSize: 'normal' | 'large'; motion: 'full' | 'reduced'; sound: 'on' | 'off' }
 
+// ───────────── Robot của em ─────────────
+/** Trang trí robot. Chỉ là phần vẽ, không bao giờ đưa vào mô phỏng. Tên bộ phận, sticker và phụ kiện là chữ tự do: web gặp tên lạ thì bỏ qua, nên thêm món mới không phải sửa ở đây. */
+export type RobotName = 'biped' | 'arms';
+type Triple = [number, number, number];
+/** at và normal tính theo hệ tọa độ của chính bộ phận đó, đơn vị mét. */
+export interface RobotSticker { kind: string; part: string; at: Triple; normal: Triple; size: number; spin: number }
+/** Một nét cọ trên một bộ phận. path: mỗi điểm sáu số nguyên, gồm vị trí theo phần mười mm rồi hướng mặt theo phần trăm. color null là cục tẩy. */
+export interface RobotStroke { part: string; color: string | null; size: number; path: number[] }
+export interface RobotLook { /** Màu #RRGGBB theo tên bộ phận. */ colors: Record<string, string>; /** Mỗi chỗ đeo một món, ví dụ hat: santa. */ wear: Record<string, string>; stickers: RobotSticker[]; strokes: RobotStroke[] }
+/** null: chưa trang trí. */
+export type RobotLooks = Record<RobotName, RobotLook | null>;
+
 export type LessonStatus = 'locked' | 'current' | 'done';
 export interface Progress {
   level: Level; contentVersion: string;

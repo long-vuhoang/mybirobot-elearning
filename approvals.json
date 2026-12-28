@@ -420,5 +420,23 @@
     "reason": "N5: mũi tên hoạt hình hướng dẫn điều hướng cho học sinh mới, hiện sau phần chào",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/robot-cua-em",
+    "modules": [
+      "web/scene3d",
+      "web/screens/robot",
+      "web/lab3d",
+      "contracts",
+      "api",
+      "web/data",
+      "web/app",
+      "web/shell",
+      "web/tour",
+      "rules"
+    ],
+    "reason": "R2 tới R6: Robot của em. Tách phần vẽ robot 3D, màn trang trí, lưu theo tài khoản, đường vào từ thanh trên và từ phần hướng dẫn",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]

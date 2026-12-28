@@ -231,7 +231,8 @@ test('phần làm quen: học sinh mới chưa xem gì; xem xong thì nhớ ở 
 });
 test('cơ sở dữ liệu tạo từ bản trước: chạy lại api:setup thì có thêm cột, dữ liệu cũ còn nguyên', async () => {
   await db.sql`alter table users drop column seen`;
+  await db.sql`drop table robot_looks`;
   await upgrade(db.sql); await upgrade(db.sql);
   const me = meSchema.parse(await (await signIn()).json());
-  assert.deepEqual([me.displayName, me.seen], ['Nguyễn Hà My', []]);
+  assert.deepEqual([me.displayName, me.seen, (await db.sql`select 1 from robot_looks`).length], ['Nguyễn Hà My', [], 0]);
 });

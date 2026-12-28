@@ -7,6 +7,7 @@ export const TEXT = {
   home: 'Trang chủ',
   path: 'Lộ trình',
   rank: 'Xếp hạng',
+  robot: 'Robot',
   account: 'Tài khoản',
   toLight: 'Đổi sang nền sáng',
   toDark: 'Đổi sang nền tối',

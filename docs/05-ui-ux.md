@@ -53,7 +53,7 @@ Khoảng cách theo bội số của 4. Bo góc: ô nhập 8, bảng nhỏ 12, l
 | Nút chính | Cao 48, bo 54, nền `--brand`, bóng dưới 4 px `--brand-deep`. Bấm: lún 3 px, mất bóng. Khóa: nền `--track`, chữ `--text-faint` |
 | Nút phụ | Cao 48, viền 2 px `--line-strong`, bóng dưới 3 px |
 | Nút tròn | 44 × 44, chỉ có biểu tượng, luôn có `aria-label` |
-| Thanh trên | Cao 64, dính trên cùng. Trái: logo, Trang chủ, Lộ trình, Xếp hạng. Phải: ngọn lửa chuỗi ngày học, lớp, Tài khoản, nút sáng/tối, theo đúng thứ tự này. Mục đang mở có gạch dưới 3 px |
+| Thanh trên | Cao 64, dính trên cùng. Trái: logo, Trang chủ, Lộ trình, Xếp hạng, Robot. Phải: ngọn lửa chuỗi ngày học, lớp, Tài khoản, nút sáng/tối, theo đúng thứ tự này. Mục đang mở có gạch dưới 3 px |
 | Thẻ chương | Viền 2 px, bo 24. Bấm cả dòng để mở hoặc đóng. Mỗi lúc mở một chương |
 | Dòng bài | Cao tối thiểu 74, bo 22, nền `--hue-tint`. Đã xong có dấu tích và nút Ôn lại, đang học có nút Học tiếp, chưa mở thì hình mờ một nửa |
 | Rê chuột vào bài | Ở mọi nơi có bài học: chữ chuyển vàng (`--star`, nền sáng dùng vàng sẫm), viền vàng tỏa hào quang nhạt dần. Ở Lộ trình thì tỏa theo hình ngôi sao. Chọn bằng bàn phím cũng vậy |
@@ -87,10 +87,20 @@ Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện một lần, ngay sa
 ### Hướng dẫn học sinh mới
 Hiện một lần trên Trang chủ, ngay sau phần chào. Xem lại lời chào từ Tài khoản thì cũng đi qua phần này, ở địa chỉ `/huong-dan`.
 
-- Mũi tên vàng có mắt chạy tới sáu chỗ: nút học, các chương, Lộ trình, Xếp hạng, chuỗi ngày, Tài khoản. Chỗ được chỉ sáng lên, phần còn lại tối đi và không bấm được.
+- Mũi tên vàng có mắt chạy tới bảy chỗ: nút học, các chương, Lộ trình, Xếp hạng, Robot, chuỗi ngày, Tài khoản. Chỗ được chỉ sáng lên, phần còn lại tối đi và không bấm được.
 - Mỗi chỗ một tiêu đề, một câu, hai nút Đã hiểu và Bỏ qua. Phím Esc là Bỏ qua.
 - Muốn chỉ vào chỗ khác thì đặt `data-tour` lên phần tử đó và thêm một dòng trong `web/tour/text.ts`.
-- Cuối cùng có nút Trang trí robot, ghi "Sắp mở" cho tới khi có Robot của em.
+- Cuối cùng có nút Trang trí robot, dẫn sang màn Robot của em.
+
+### Robot của em
+Chủ dự án duyệt bản mẫu ngày 2026-12-29. Vào từ mục Robot ở thanh trên, hoặc từ cuối phần hướng dẫn. Chỉ là phần vẽ: không đưa vào mô phỏng, không ảnh hưởng tới policy hay điểm.
+
+- **Trái:** robot trên bục, kéo để xoay. Trên đầu có một dòng gợi ý theo mục đang chọn, dưới đáy có Hoàn tác, Làm lại từ đầu và hai nút xoay.
+- **Phải:** bốn mục. Màu: 16 màu, ô chọn màu bất kỳ, danh sách bộ phận, bốn bộ phối sẵn. Phụ kiện: mắt kính, sừng, mũ, tóc, râu, mỗi loại 3 tới 5 món, mỗi loại đeo một món. Sticker: 5 hình, 3 cỡ. Cọ vẽ: 3 cỡ nét, cục tẩy.
+- **Hai robot:** chuyển qua lại là thấy ngay, mỗi robot giữ đồ và lịch sử hoàn tác riêng. Lưu một lần cho cả hai.
+- **Lưu:** robot diễn một động tác mẫu và luôn diễn hết. Trong lúc đó vẫn xoay, tô, dán, thay đồ được, riêng cọ vẽ phải chờ.
+- **Thoát** khi chưa lưu thì tự lưu. Mất mạng thì ở lại và báo.
+- Máy tính bảng và điện thoại: robot ở trên, bảng đồ ở dưới.
 
 ### Trang chủ
 Một cột rộng 696 px ở giữa.
@@ -221,9 +231,10 @@ Template là bản mẫu để duyệt hình, nên có những chỗ giả. Bả
 |---|---|
 | Trên 1000 px | Như ảnh |
 | 721 đến 1000 px | Phòng thực hành và kiểm định xếp dọc, trang cuộn. Các màn khác giữ nguyên |
-| Từ 900 px trở xuống | Thanh trên ẩn chữ MyBiRobot, tên lớp và chữ Tài khoản, giữ biểu tượng |
+| Từ 1010 px trở xuống | Thanh trên ẩn chữ MyBiRobot, tên lớp và chữ Tài khoản, giữ biểu tượng |
 | Từ 720 px trở xuống | Lộ trình xếp dọc |
-| Từ 640 px trở xuống | Ba mục bên trái thanh trên chỉ còn biểu tượng |
+| Từ 720 px trở xuống | Bốn mục bên trái thanh trên chỉ còn biểu tượng |
+| Từ 480 px trở xuống | Thanh trên bỏ logo. Dưới 375 px bỏ thêm nút sáng/tối |
 
 Không màn nào được tràn ngang ở bề rộng 390 px.
 
