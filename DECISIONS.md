@@ -87,3 +87,10 @@ Sáu bài chưa có nội dung vì cần công cụ chưa có:
 | Mã hóa tin | `node:v8`, không dùng JSON | JSON đổi `NaN` thành `null`, khi đó SDK lấy giá trị mặc định và bài sai có thể thành đạt |
 | Lệnh gọi liền nhau | Gửi chung một lần | Trước đó cùng một bài quên `await` được chấm lúc báo lỗi, lúc không |
 | Máy chấm hỏng | `regrade` ném lỗi, không trả kết quả | Không mở được tiến trình con là lỗi của máy, không tính cho học sinh. Nơi gọi để bài đó chấm lại |
+
+## Sửa sau lần review mã
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Để web mở qua nửa đêm | Tiến độ tải từ hôm trước coi là cũ. Tải lại khi mở màn khác, khi quay lại trang, hoặc khi có câu đúng đầu tiên của ngày | Không cần hẹn giờ lúc nửa đêm. Trước đó web vẫn ghi "Hôm nay đã học" và không tăng chuỗi |
+| Tải lại tiến độ bị lỗi | Dùng tiếp bản đang có | Mạng trường chập chờn không được đẩy học sinh ra khỏi bài đang học |

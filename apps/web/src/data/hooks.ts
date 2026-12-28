@@ -4,6 +4,7 @@ import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/re
 import { VOICES, type Voice } from '../lang/index.ts';
 import { visibleCourse } from './course.ts';
 import { createFakeApi } from './fake.ts';
+import { dayOf } from './streak.ts';
 
 /** Bản phát hành (`vite build`) ẩn chương chưa đủ nội dung và phần dành cho người duyệt. */
 export const SHOW_DRAFTS = import.meta.env.MODE !== 'production';
@@ -25,7 +26,12 @@ const api = createFakeApi({
 });
 
 const meQuery = { queryKey: ['me'], queryFn: () => api.me() };
-const progressQuery = { queryKey: ['progress'], queryFn: () => api.progress() };
+const isFromToday = (updatedAt: number): boolean => dayOf(new Date(updatedAt)) === dayOf(new Date());
+/** Chuỗi ngày học tính theo hôm nay, nên tiến độ tải từ hôm trước là đã cũ: tải lại khi mở màn khác hoặc quay lại trang. */
+const progressQuery = {
+  queryKey: ['progress'], queryFn: () => api.progress(), refetchOnWindowFocus: true,
+  staleTime: ({ state }: { state: { dataUpdatedAt: number } }) => (isFromToday(state.dataUpdatedAt) ? Infinity : 0),
+};
 
 export const useMe = () => useQuery(meQuery);
 /** Cách xưng hô theo cấp học của học sinh đang đăng nhập. */
@@ -40,7 +46,8 @@ export function useCourse(level: Level) {
   const course = useQuery(courseQuery(level)), progress = useQuery(progressQuery);
   return {
     data: course.data && progress.data ? { course: course.data, progress: progress.data } : null,
-    failed: course.isError || progress.isError,
+    // Tải lại hỏng thì vẫn dùng bản đang có, không đẩy học sinh ra khỏi bài đang học.
+    failed: (course.isError && !course.data) || (progress.isError && !progress.data),
     retry: () => { void course.refetch(); void progress.refetch(); },
   };
 }
@@ -71,11 +78,13 @@ export function useSaveSettings() {
 export async function sendAttempt(lessonId: string, attempt: StepAttempt): Promise<void> {
   await api.sendAttempts(lessonId, [attempt]);
   // Câu đúng đầu tiên trong ngày làm chuỗi ngày học dài thêm.
-  if (attempt.correct && !queryClient.getQueryData<Progress>(progressQuery.queryKey)?.streak.today) await queryClient.invalidateQueries(progressQuery);
+  const known = queryClient.getQueryState<Progress>(progressQuery.queryKey);
+  if (attempt.correct && !(known?.data?.streak.today && isFromToday(known.dataUpdatedAt))) await queryClient.invalidateQueries(progressQuery);
 }
 export function saveStep(lessonId: string, stepIndex: number): void {
+  // Chỉ sửa bước đang dở, nên giữ nguyên thời điểm tải để chuỗi ngày học của hôm trước không bị coi là mới.
   queryClient.setQueryData<Progress>(['progress'], (progress) =>
-    progress?.next?.lessonId === lessonId ? { ...progress, next: { ...progress.next, stepIndex } } : progress);
+    progress?.next?.lessonId === lessonId ? { ...progress, next: { ...progress.next, stepIndex } } : progress, { updatedAt: queryClient.getQueryState(['progress'])?.dataUpdatedAt });
   void api.saveStep(lessonId, stepIndex);
 }
 export const useCompleteLesson = () => {

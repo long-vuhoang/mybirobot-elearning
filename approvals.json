@@ -7,5 +7,14 @@
     "reason": "Thêm REVIEW.md, chỉ dẫn riêng cho việc review, và khai báo tệp này trong modules.json",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/chuoi-ngay-qua-dem",
+    "modules": [
+      "web/data"
+    ],
+    "reason": "Chuỗi ngày học đứng yên khi để web mở qua nửa đêm",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]

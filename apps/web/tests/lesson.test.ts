@@ -146,6 +146,32 @@ test('trả lời đúng thì có tiếng và chuỗi ngày học dài thêm, xo
   await page.context().close();
 });
 
+test('để web mở qua nửa đêm thì chuỗi ngày học vẫn theo ngày mới', async () => {
+  const page = await pageOf(stage(), 'hamy.8a'), at = (time: string) => page.clock.setFixedTime(new Date(`${time}+07:00`));
+  await at('2027-03-01T23:50:00');
+  await page.goto(stage().origin);
+  await page.getByRole('link', { name: 'Học tiếp' }).first().click();
+  await page.getByRole('slider').fill('25');
+  await button(page, 'Kiểm tra').click();
+  await page.getByText('Đúng rồi').waitFor();
+  // Chờ lượt trả lời ngày cũ lưu xong đã, API giả trả lời chậm 120 ms.
+  await page.waitForTimeout(400);
+  // Sang ngày mới giữa bài. Lưu bước đang dở không được làm tiến độ cũ trông như mới.
+  await at('2027-03-02T00:10:00');
+  await button(page, 'Tiếp tục').click();
+  await button(page, '4 N·m').click(); await button(page, 'Kiểm tra').click();
+  await page.getByText('Đúng rồi').waitFor();
+  await page.getByRole('link', { name: 'Thoát, tiến độ đã được lưu' }).click();
+  await page.getByRole('link', { name: 'Chuỗi 4 ngày' }).click();
+  await page.getByText('Hôm nay đã học').waitFor();
+  // Sáng hôm sau mở lại máy, trang vẫn đứng ở Trang chủ.
+  await at('2027-03-03T07:00:00');
+  await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')));
+  await page.getByText('Hôm nay đã học').waitFor({ state: 'detached' });
+  await page.getByRole('link', { name: 'Chuỗi 4 ngày' }).waitFor();
+  await page.context().close();
+});
+
 test('tắt âm thanh thì không kêu, bật Bớt chuyển động thì không có pháo giấy', async () => {
   const page = await open('/tai-khoan', 'hamy.8a');
   await page.getByRole('tab', { name: 'Màn hình học' }).click();
