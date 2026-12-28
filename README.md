@@ -9,6 +9,7 @@ Web học robot humanoid cho học sinh lớp 5, THCS và THPT. Phạm vi và lu
 | Cách làm việc, xin duyệt, kiểm tra | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Vì sao chọn như vậy | [DECISIONS.md](DECISIONS.md) |
 | Kiểm tra, dựng, review bài học | [docs/10-soan-bai-hoc.md](docs/10-soan-bai-hoc.md) |
+| Kiểm định phần việc của AI khác | [docs/11-kiem-dinh.md](docs/11-kiem-dinh.md) |
 
 ## Chạy
 

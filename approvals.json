@@ -59,5 +59,14 @@
     "reason": "Ghi thiết kế mạng nơ-ron cho phòng 2D vào docs/07 và quyết định vào docs/01. Chỉ sửa tài liệu, không sửa mã",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/ai-kiem-dinh",
+    "modules": [
+      "rules"
+    ],
+    "reason": "Tạo tệp hướng dẫn cho AI kiểm định: docs/11-kiem-dinh.md",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]

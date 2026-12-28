@@ -6,6 +6,7 @@ Cập nhật: 2026-12-28. **Chủ dự án đang tạm dừng công việc.** T�
 |---|---|
 | AI viết mã | Mục "Việc tiếp theo cho AI viết mã" bên dưới |
 | AI kiểm tra, dựng, review bài học | [docs/10-soan-bai-hoc.md](docs/10-soan-bai-hoc.md) |
+| AI kiểm định phần việc của AI khác | [docs/11-kiem-dinh.md](docs/11-kiem-dinh.md) |
 
 ## Đã xong
 
@@ -85,6 +86,13 @@ AI phụ trách bài học ghi vào bảng này. Chuẩn và mẫu phiếu ở [
 Tạm để lại `thpt.c3.b2`, `thpt.c3.b3`, `thpt.c3.b4`, `thpt.c3.b5`: phần nhắc tới bảng Q sẽ phải viết lại khi phòng 2D chuyển sang mạng nơ-ron.
 
 | Bài | Ngày | Kết luận | Người review | Còn lại |
+|---|---|---|---|---|
+
+## Kiểm định
+
+AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đang chờ ở [docs/11](docs/11-kiem-dinh.md).
+
+| Phần | Nhánh hoặc commit | Ngày | Kết luận | Lỗi còn lại |
 |---|---|---|---|---|
 
 ## Đang chờ chủ dự án
