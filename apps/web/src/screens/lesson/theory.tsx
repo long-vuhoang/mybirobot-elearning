@@ -27,12 +27,31 @@ function TheoryPlayer({ lesson, picture, kid, again, startAt, skipped }: { lesso
   const [redo, setRedo] = useState<{ ids: string[]; round: number; ready: boolean } | null>(null);
   const steps = useMemo(() => (redo ? lesson.steps.filter((step) => redo.ids.includes(step.id)) : lesson.steps), [lesson, redo]);
   /** XP thật được cộng từ lúc mở bài, để màn kết thúc báo lại. */
-  const real = useRef(0), sent = useRef<Promise<unknown>>(Promise.resolve());
+  const real = useRef(0);
+  /** Những lượt trả lời máy chủ chưa nhận. Gửi hỏng thì giữ lại, và gửi lần lượt vì XP tính theo thứ tự các lượt. */
+  const unsent = useRef<StepAttempt[]>([]), sending = useRef<Promise<void> | null>(null);
+  const send = useCallback((): Promise<void> => {
+    if (!unsent.current.length) return Promise.resolve();
+    sending.current ??= (async () => {
+      try {
+        for (let next = unsent.current[0]; next; next = unsent.current[0]) {
+          const { worth, gained } = await sendAttempt(id, next);
+          unsent.current.shift();
+          real.current += gained;
+          setEarned((now) => now + worth);
+        }
+      } finally { sending.current = null; }
+    })();
+    return sending.current;
+  }, [id]);
+  /** Vì sao chưa hoàn thành được bài. */
+  const [trouble, setTrouble] = useState<'unsaved' | 'signedOut' | null>(null);
   const onAttempt = useCallback((attempt: StepAttempt) => {
     if (sound && attempt.answer !== null) (attempt.correct ? chime : popSound)();
-    const sending = sendAttempt(id, attempt).then(({ worth, gained }) => { real.current += gained; setEarned((now) => now + worth); });
-    sent.current = Promise.allSettled([sent.current, sending]);
-  }, [id, sound]);
+    unsent.current.push(attempt);
+    // Hỏng giữa bài thì chưa báo, học sinh vẫn học tiếp được. Câu sau hoặc lúc hoàn thành sẽ gửi lại.
+    send().catch(() => undefined);
+  }, [send, sound]);
   const onPick = useCallback(() => { if (sound) tapSound(); }, [sound]);
   const onStep = useCallback((index: number) => {
     if (sound) snapSound();
@@ -42,15 +61,23 @@ function TheoryPlayer({ lesson, picture, kid, again, startAt, skipped }: { lesso
   const onFinish = async (): Promise<void> => {
     if (finishing.current) return;
     finishing.current = true;
+    const fail = (error: unknown): void => { finishing.current = false; setTrouble((error as { code?: string }).code === 'UNAUTHENTICATED' ? 'signedOut' : 'unsaved'); };
     // Máy chủ phải nhận đủ các lượt trả lời rồi mới xét được đã qua bài chưa.
-    await sent.current;
+    try { await send(); } catch (error) { fail(error); return; }
     complete.mutate(id, {
-      onSuccess: ({ redo: ids }) => { if (ids.length) setRedo({ ids, round: (redo?.round ?? 0) + 1, ready: false }); else navigate(`/hoc/${id}/xong`, { state: { gained: real.current, first: !opened.again } satisfies FinishState }); },
+      onError: fail,
+      onSuccess: ({ redo: ids }) => { setTrouble(null); if (ids.length) setRedo({ ids, round: (redo?.round ?? 0) + 1, ready: false }); else navigate(`/hoc/${id}/xong`, { state: { gained: real.current, first: !opened.again } satisfies FinishState }); },
       onSettled: () => { finishing.current = false; },
     });
   };
   return <>
-    {redo && !redo.ready
+    {trouble
+      ? <FinishFrame picture={picture} title={trouble === 'signedOut' ? TEXT.signedOut(voice) : TEXT.unsaved} kid={kid}
+          // Đã đăng xuất thì phải đăng nhập trước, nên nút đó đứng trên và nổi bật hơn.
+          actions={<>{trouble === 'signedOut' && <a href="/dang-nhap" target="_blank" rel="noreferrer" className="button primary">{TEXT.signIn}</a>}<Button autoFocus kind={trouble === 'signedOut' ? 'quiet' : 'primary'} onClick={() => void onFinish()}>{TEXT.tryAgain}</Button></>}>
+          <p className="muted" role="alert">{trouble === 'signedOut' ? TEXT.signedOutNote(voice) : TEXT.unsavedNote(voice)}</p>
+        </FinishFrame>
+      : redo && !redo.ready
       ? <FinishFrame picture={picture} title={TEXT.redoTitle(redo.ids.length)} kid={kid}
           actions={<><Button autoFocus onClick={() => setRedo({ ...redo, ready: true })}>{TEXT.redo}</Button><Link href="/lo-trinh" className="button quiet">{TEXT.backPath}</Link></>}>
           <p className="muted">{TEXT.redoNote(voice)}</p>

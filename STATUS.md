@@ -118,9 +118,7 @@ Mỗi lỗi có kiểm thử tái hiện, đánh dấu `todo` nên chưa làm h�
 | Mức | Lỗi | Sửa ở |
 |---|---|---|
 | Chặn M4 | Code học sinh đọc được biến môi trường và gửi được tín hiệu tới máy chấm (đã biết, xem mục 3) | `grader` |
-| Cần sửa, trước M3 | Đăng xuất ở tab khác hoặc không lưu được tiến độ: bấm Hoàn thành bài không có gì xảy ra, cũng không báo | `web/screens/lesson`, `theory.tsx` |
 | Cần sửa, trước M3 | Đổi học sinh ở tab khác: câu trả lời và XP của bài đang mở ghi vào tài khoản của bạn kia | `web/data` |
-| Cần sửa | Hai cú bấm Nộp bài dồn sát nhau: XP thật đủ, nhưng màn kết thúc báo đã có XP từ trước | `web/screens/lesson`, `useLabWiring.tsx` |
 
 ### 5. Việc nhỏ, làm khi tiện
 
@@ -189,4 +187,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 144, `npm run test:build` đạt 212 và 4 `todo`, `npm run test:grader` đạt 48 và 2 `todo`, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 144, `npm run test:build` đạt 216 và 1 `todo`, `npm run test:grader` đạt 48 và 2 `todo`, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

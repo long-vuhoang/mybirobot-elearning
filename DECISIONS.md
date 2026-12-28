@@ -385,3 +385,6 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Tin hỏng từ Worker phòng 2D | Dừng huấn luyện và báo "Code gửi ra dữ liệu lạ" | Bỏ qua thì học sinh không biết vì sao kết quả lạ. Vẽ ra thì cả màn trắng |
 | Tin giả nhưng đúng khuôn | Cho qua | Sao ở trình duyệt chỉ là sao tạm, máy chủ chấm lại |
 | Promise hỏng bị bỏ quên trong bài nộp | Máy chấm bỏ qua, như trình duyệt | Trình duyệt cho 3 sao mà máy chấm đánh trượt thì học sinh mất sao không hiểu vì sao. Kết quả vẫn đo trong mô phỏng nên không ai lợi dụng được |
+| Không hoàn thành được bài | Màn "Chưa lưu được bài" ghép từ khung màn kết thúc, có nút Thử lại | Trước đây bấm Hoàn thành bài mà không có gì xảy ra |
+| Đã đăng xuất ở tab khác | Mở Đăng nhập ở tab mới, tab đang học giữ nguyên | Chuyển ngay tab này thì mất câu trả lời chưa lưu |
+| Lượt trả lời gửi hỏng | Giữ lại, gửi lần lượt ở lần sau. Giữa bài thì không báo | XP tính theo thứ tự các lượt. Báo giữa bài làm học sinh phân tâm mà không làm gì được |

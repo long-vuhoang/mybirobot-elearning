@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import type { Page } from 'playwright-core';
-import { arrived, before, button, entered, pageOf, stepsOf, withStage, type Student } from './helpers.ts';
+import { arrived, before, button, entered, pageOf, seriousIssues, stepsOf, withStage, type Student } from './helpers.ts';
 import { robotLab } from './robot-lab.ts';
 
 const { stage, open, checkQuiet } = withStage();
@@ -130,7 +130,7 @@ describe('bấm dồn và nhiều tab', { concurrency: 5 }, () => {
     assert.equal(await page.evaluate(() => history.length) - pages, 1);
     await page.context().close();
   });
-  test('nhấp đúp Nộp bài: màn kết thúc báo đủ XP', () => submitTwice(60));
+  for (const held of [0, 60]) test(`nhấp đúp Nộp bài, mỗi cú giữ ${held} ms: màn kết thúc báo đủ XP`, () => submitTwice(held));
   test('học cùng một bài ở hai tab: XP không cộng hai lần, tiến độ của tab kia không mất', async () => {
     const one = await open(`/hoc/${LESSON}`, 'hamy.8a', 'dark', {}, before(LESSON, LAST - 1)), two = await one.context().newPage();
     await two.goto(`${stage().origin}/hoc/${LESSON}`);
@@ -210,30 +210,73 @@ describe('phòng 3D', { concurrency: 2 }, () => {
   });
 });
 
-/** Lỗi đã tìm thấy mà chưa sửa. todo: vẫn chạy và hiện trong báo cáo, nhưng chưa làm hỏng CI. Sửa xong thì bỏ todo. */
-describe('lỗi chưa sửa', { concurrency: 4 }, () => {
-  test('hai cú bấm Nộp bài dồn sát nhau: màn kết thúc vẫn báo đủ XP', { todo: 'web/screens/lesson: useLabWiring.tsx nộp hai lần, lần sau báo 0 XP đè lên lần đầu. Dễ gặp khi máy yếu bị khựng' }, () => submitTwice(0));
-  /** Học tới câu cuối, làm hỏng một thứ, rồi hoàn thành bài. */
-  const finishAfter = async (harm: (page: Page) => Promise<void>): Promise<Page> => {
-    const page = await openLoose(`/hoc/${LESSON}`, 'hamy.8a', 'dark', {}, before(LESSON, LAST));
-    await entered(page);
-    await harm(page);
-    await answer(page, LAST, 'Hoàn thành bài');
-    return page;
-  };
-  const switchTo = (user: Student | null) => (page: Page): Promise<void> => page.evaluate(([key, name]) => { const saved = JSON.parse(localStorage.getItem(key!)!); saved.user = name; localStorage.setItem(key!, JSON.stringify(saved)); }, [KEY, user]);
-  const fillStorage = (page: Page): Promise<void> => page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('Hết chỗ', 'QuotaExceededError'); }; });
-  for (const [name, harm] of [['đã đăng xuất ở tab khác', switchTo(null)], ['không lưu được tiến độ', fillStorage]] as const) test(`${name}: bấm Hoàn thành bài thì phải báo, không đứng im`, { todo: 'web/screens/lesson: theory.tsx không xử lý khi complete hỏng, bấm mãi không có gì xảy ra' }, async () => {
-    const page = await finishAfter(harm);
-    try { await page.locator('[role=alert], .notice, form').or(page.getByText(/thử lại|đăng nhập lại/i)).first().waitFor({ timeout: 4000 }); } finally { await page.context().close(); }
-  });
-  test('đổi học sinh ở tab khác: câu trả lời không ghi vào tài khoản của bạn kia', { todo: 'web/data: lượt trả lời ghi cho người đang đăng nhập lúc gửi, không phải người mở bài' }, async () => {
-    const page = await finishAfter(switchTo('minhan.5a'));
-    await page.waitForTimeout(1500);
-    const other = await learnedBy(page, 'minhan.5a');
+/** Học tới câu cuối, làm hỏng một thứ, rồi hoàn thành bài. */
+async function finishAfter(harm: (page: Page) => Promise<void>): Promise<Page> {
+  const page = await openLoose(`/hoc/${LESSON}`, 'hamy.8a', 'dark', {}, before(LESSON, LAST));
+  await entered(page);
+  await harm(page);
+  await answer(page, LAST, 'Hoàn thành bài');
+  return page;
+}
+const switchTo = (user: Student | null) => (page: Page): Promise<void> => page.evaluate(([key, name]) => { const saved = JSON.parse(localStorage.getItem(key!)!); saved.user = name; localStorage.setItem(key!, JSON.stringify(saved)); }, [KEY, user]);
+const fillStorage = (page: Page): Promise<void> => page.evaluate(() => { const real = Storage.prototype.setItem; (globalThis as any).freeStorage = () => { Storage.prototype.setItem = real; }; Storage.prototype.setItem = () => { throw new DOMException('Hết chỗ', 'QuotaExceededError'); }; });
+
+describe('không hoàn thành được bài thì báo rõ, giữ câu trả lời, thử lại được', { concurrency: 3 }, () => {
+  /** Hết trục trặc thì câu trả lời lúc nãy vẫn được tính trọn, đúng một lần. */
+  const recovers = async (page: Page): Promise<void> => {
+    await button(page, 'Thử lại').click();
+    await page.waitForURL('**/xong');
+    await page.getByRole('status').getByText('Được cộng 10 XP.').waitFor({ state: 'attached' });
+    assert.equal(await totalXp(page), 10);
+    assert.equal((await learnedBy(page, 'hamy.8a')).attempts[LESSON].length, LAST + 1);
     await page.context().close();
-    assert.equal(other?.attempts[LESSON], undefined, 'Minh An nhận câu trả lời và XP của Hà My');
+  };
+  test('không lưu được tiến độ', async () => {
+    const page = await finishAfter(fillStorage);
+    await page.getByRole('heading', { name: 'Chưa lưu được bài' }).waitFor();
+    await button(page, 'Thử lại').click();
+    await page.getByRole('heading', { name: 'Chưa lưu được bài' }).waitFor();
+    assert.deepEqual(await seriousIssues(page), []);
+    await page.evaluate(() => (globalThis as any).freeStorage());
+    await recovers(page);
   });
+  test('đã đăng xuất ở tab khác: đăng nhập lại ở tab mới rồi về thử lại', async () => {
+    const page = await finishAfter(switchTo(null));
+    await page.getByRole('heading', { name: 'Em đã đăng xuất' }).waitFor();
+    const [login] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: 'Đăng nhập lại' }).click()]);
+    await login.getByLabel('Mã trường').fill('THU');
+    await login.getByLabel('Tên đăng nhập').fill('hamy.8a');
+    await login.getByLabel('Mật khẩu').fill('x');
+    await button(login, 'Đăng nhập').click();
+    await login.getByRole('heading', { name: 'Chào Hà My' }).waitFor();
+    await page.bringToFront();
+    await recovers(page);
+  });
+  test('trục trặc giữa bài rồi hết: học tiếp được, các lượt gửi bù đúng thứ tự nên câu từng sai chỉ được một nửa', async () => {
+    const page = await openLoose(`/hoc/${LESSON}`, 'hamy.8a', 'dark', {}, before(LESSON, LAST - 1)), step = steps[LAST - 1]!, { choice } = step.answer as { choice: number };
+    await entered(page);
+    await arrived(page);
+    await fillStorage(page);
+    await button(page, step.options![(choice + 1) % step.options!.length]!).click();
+    await button(page, 'Kiểm tra').click();
+    await button(page, 'Thử lại').click();
+    await page.evaluate(() => (globalThis as any).freeStorage());
+    await answer(page, LAST - 1, 'Tiếp tục');
+    await answer(page, LAST, 'Hoàn thành bài');
+    await page.waitForURL('**/xong');
+    await page.getByRole('status').getByText('Được cộng 15 XP.').waitFor({ state: 'attached' });
+    assert.deepEqual((await learnedBy(page, 'hamy.8a')).attempts[LESSON].slice(LAST - 1).map(({ correct }: { correct: boolean }) => correct), [false, true, true]);
+    await page.context().close();
+  });
+});
+
+/** Lỗi đã tìm thấy mà chưa sửa. todo: vẫn chạy và hiện trong báo cáo, nhưng chưa làm hỏng CI. Sửa xong thì bỏ todo. */
+test('đổi học sinh ở tab khác: câu trả lời không ghi vào tài khoản của bạn kia', { todo: 'web/data: lượt trả lời ghi cho người đang đăng nhập lúc gửi, không phải người mở bài' }, async () => {
+  const page = await finishAfter(switchTo('minhan.5a'));
+  await page.waitForTimeout(1500);
+  const other = await learnedBy(page, 'minhan.5a');
+  await page.context().close();
+  assert.equal(other?.attempts[LESSON], undefined, 'Minh An nhận câu trả lời và XP của Hà My');
 });
 
 checkQuiet();
