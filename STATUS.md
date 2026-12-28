@@ -2,9 +2,9 @@
 
 Cập nhật: 2026-12-28, cuối phiên. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Đang chờ: chủ dự án thử T4 và F7** trên nhánh `viec/t4-xp-nhay-so`, và duyệt phạm vi module cho F8, F9, T5. Duyệt xong thì gộp vào `dev`.
+**Đang chờ: chủ dự án thử F8, F9, T5.** Ba nhánh nối tiếp nhau: `viec/f8-nguong-qua-bai`, `viec/f9-on-lai`, `viec/t5-ket-thuc`. Phạm vi module đã duyệt chung một lượt. Duyệt xong thì gộp vào `dev`.
 
-**Việc tiếp theo: F8, F9, rồi T5.** Số XP của cả bài đang nằm trong `TheoryPlayer` (`earned`), bài thực hành thì `useSubmitLab` trả về `gained`.
+Số XP của cả bài đang nằm trong `TheoryPlayer` (`earned`), bài thực hành thì `useSubmitLab` trả về `gained`.
 
 | Bạn là | Đọc tiếp |
 |---|---|
@@ -50,9 +50,9 @@ Chủ dự án yêu cầu ngày 2026-12-28, theo mẫu Brilliant. Làm lần lư
 | F5. Phần 3D tải sau câu hỏi | Màn câu hỏi hiện trọn rồi mới tải phần nặng. Phần 1: tải trước robot ở bài lý thuyết. Phần 2: khung 3D và robot trong chính bài 3D | Phần 1 `web/screens/lesson`, phần 2 thêm `web/lab3d` | Xong, đã duyệt |
 | F6. Rê chuột vào bài | Chữ chuyển vàng, viền có hào quang nhạt dần. Áp dụng ở Trang chủ và Lộ trình | `web/screens/home`, `web/screens/path` | Xong, đã duyệt |
 | T3. Tính XP | Công thức XP, chỗ lưu, API giả. Chưa có giao diện | `contracts`, `scoring`, `web/data`, `api`, `rules` | Xong, đã duyệt |
-| T4. XP nhảy số trong bài | Góc phải, tăng từng 1 kèm tiếng domino. Lớp riêng, sang câu mới vẫn chạy tiếp | `web/celebrate`, `web/screens/lesson` | Xong mã, chờ duyệt. Nhánh `viec/t4-xp-nhay-so`. `docs/01`, `docs/05`, `docs/06`, `AGENTS.md` và `REVIEW.md` còn ghi là chưa dựng, sửa khi được duyệt `rules` |
-| F7. Bóng đèn gợi ý | Gợi ý mở bằng bóng đèn vàng ở góc phải màn hỏi. Nút Em chưa biết thành bỏ qua câu, không có XP | `web/player` | Xong mã, chờ duyệt. Cùng nhánh với T4. Lượt bỏ qua chưa được ghi lại, xem F8 |
-| F8. Ôn lại không cộng XP thật | Bài lý thuyết đã xong mà làm lại: số XP vẫn nhảy cho vui nhưng không cộng vào XP thật. Màn kết thúc báo đã có XP cho bài này rồi. Ghi lại câu bỏ qua để máy chủ và ôn chương biết | `contracts`, `scoring`, `web/data`, `web/player`, `web/screens/lesson`, `rules` | Chờ duyệt phạm vi |
+| T4. XP nhảy số trong bài | Góc phải, tăng từng 1 kèm tiếng domino. Lớp riêng, sang câu mới vẫn chạy tiếp | `web/celebrate`, `web/screens/lesson` | Xong, đã duyệt |
+| F7. Bóng đèn gợi ý | Gợi ý mở bằng bóng đèn vàng ở góc phải màn hỏi. Nút Em chưa biết thành bỏ qua câu, không có XP | `web/player` | Xong, đã duyệt |
+| F8. Ngưỡng qua bài, ôn lại không cộng XP thật | Đủ 50% điểm câu bắt buộc mới mở bài sau, người soạn đặt được ngưỡng riêng và câu hỏi thêm. Chưa đủ thì làm lại câu còn thiếu. Câu bỏ qua được ghi lại và không sáng vạch. Ôn lại bài đã xong: số vẫn nhảy, XP thật không đổi. Biểu tượng XP là ngôi sao bốn cánh màu xanh lá | `contracts`, `scoring`, `ui`, `rules`, `web/data`, `web/player`, `web/screens/lesson` | Xong mã, chờ duyệt. Nhánh `viec/f8-nguong-qua-bai`. Chưa bài nào dùng `bonus` hay `passPercent` |
 | F9. Học lại thành Ôn lại | Đổi chữ ở mọi nút và câu nhắc | `web/screens/home`, `web/screens/path`, `web/screens/lesson` | Chờ duyệt phạm vi |
 | T5. Màn kết thúc bài | XP chạy lên, rồi một câu cổ vũ ngẫu nhiên. Dùng cho cả bài lý thuyết và thực hành. Bố cục theo ảnh "Practice complete" chủ dự án gửi: hình ở trên, lời khen, một dòng về XP, một nút Tiếp tục | `web/screens/lesson`, `web/app` | Sau T4 |
 | T6. Màn chuỗi ngày | Bài đầu tiên trong ngày: hiện chuỗi tăng 1 và các ngày trong tuần | `web/screens/lesson`, `web/data` | Sau T5 |
@@ -140,6 +140,7 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 - Ba việc còn lại trong [SDK-CHANGES.md](SDK-CHANGES.md).
 - Đáp án câu "Policy này yếu nhất ở điểm nào?" đang nằm trong tệp gửi xuống trình duyệt. Muốn giấu thì phải đổi `contracts`, quyết trước giai đoạn 5.
 - `Progress` của lớp 5 không có điểm, nhưng vẫn có số câu đúng và số sao, đủ để tính ra điểm. Cần quyết như vậy có trái `docs/06` không, trước giai đoạn 5.
+- Bài ôn chương có cần đủ điểm mới mở chương sau không. `docs/06` đang ghi nộp đủ 8 câu là xong. Quyết trước giai đoạn 5.
 - Các màn chưa có thiết kế ở cuối `docs/05`.
 - Đưa kho lên GitHub, để CI chạy và `/code-review` tự đọc [REVIEW.md](REVIEW.md).
 

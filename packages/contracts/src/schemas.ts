@@ -53,11 +53,11 @@ export const widgetSchema = z.discriminatedUnion('type', [
   }),
 ]);
 export const stepSchema = z.strictObject({
-  id, title: text, guess: z.boolean().optional(), widget: widgetSchema, options: z.array(text).optional(),
+  id, title: text, guess: z.boolean().optional(), bonus: z.boolean().optional(), widget: widgetSchema, options: z.array(text).optional(),
   answer: z.union([z.strictObject({ choice: count }), z.strictObject({ min: z.number(), max: z.number() })]),
   feedback: z.strictObject({ correct: text, wrong: text, tooLow: text.optional(), tooHigh: text.optional() }),
 });
-export const theoryLessonSchema = z.strictObject({ ...lessonBase, kind: z.literal('theory'), steps: z.array(stepSchema) });
+export const theoryLessonSchema = z.strictObject({ ...lessonBase, kind: z.literal('theory'), steps: z.array(stepSchema), passPercent: z.number().int().min(1).max(100).optional() });
 
 // ───────────── Bài thực hành ─────────────
 const weightsSchema = z.strictObject({ up: z.number().min(0).max(1), spin: z.number().min(-1).max(1), force: z.number().min(0).max(1) });
@@ -124,14 +124,15 @@ export const lessonStatusSchema = z.enum(['locked', 'current', 'done']);
 const starCount = z.number().int().min(0).max(3);
 export const progressSchema = z.strictObject({
   level: levelSchema, contentVersion: text,
-  next: z.strictObject({ lessonId: id, stepIndex: count, steps: count }).nullable(),
+  next: z.strictObject({ lessonId: id, stepIndex: count, steps: count, skipped: z.array(id) }).nullable(),
   lessons: z.record(z.string(), z.strictObject({ status: lessonStatusSchema, stars: starCount.nullable() })),
   streak: z.strictObject({ days: count, today: z.boolean(), week: z.array(z.boolean()) }),
   xp: count,
   chapters: z.record(z.string(), z.strictObject({ correct: count.nullable(), questions: count, stars: count, maxStars: count, score: z.number().nullable(), label: text })),
 });
-export const stepAttemptSchema = z.strictObject({ stepId: id, answer: z.number(), correct: z.boolean(), usedHint: z.boolean(), at: text });
-export const xpGainSchema = z.strictObject({ gained: count, xp: count });
+export const stepAttemptSchema = z.strictObject({ stepId: id, answer: z.number().nullable(), correct: z.boolean(), usedHint: z.boolean(), at: text });
+export const xpGainSchema = z.strictObject({ worth: count, gained: count, xp: count });
+export const lessonFinishSchema = z.strictObject({ redo: z.array(id), progress: progressSchema });
 export const submissionPayloadSchema = z.union([
   z.strictObject({ kind: z.literal('lab2d'), mode: z.literal('cards'), card: text }),
   z.strictObject({ kind: z.literal('lab2d'), mode: z.literal('sliders'), weights: weightsSchema }),
@@ -161,6 +162,7 @@ same<typeof meSchema, T.Me>(true);
 same<typeof progressSchema, T.Progress>(true);
 same<typeof stepAttemptSchema, T.StepAttempt>(true);
 same<typeof xpGainSchema, T.XpGain>(true);
+same<typeof lessonFinishSchema, T.LessonFinish>(true);
 same<typeof submissionPayloadSchema, T.SubmissionPayload>(true);
 same<typeof submissionSchema, T.Submission>(true);
 same<typeof apiErrorSchema, T.ApiError>(true);

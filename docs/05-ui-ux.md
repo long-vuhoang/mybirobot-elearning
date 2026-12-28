@@ -111,7 +111,11 @@ Mọi đường vào bài đều qua màn tải: tên chương, tên bài, thanh
 ### Bài lý thuyết
 Toàn màn hình. Trên cùng: nút thoát, vạch bước, nút sáng/tối. Khung chính bo 24, cột nội dung 728 px, căn giữa theo chiều dọc.
 - Nút bút chì ở góc trái khung bật giấy nháp trong suốt phủ lên bài. Bấm lần nữa thì xóa và cất.
-- Đáy khung: **Em chưa biết** (THPT: **Mình chưa biết**) và **Kiểm tra**. Nút Kiểm tra khóa tới khi học sinh có câu trả lời.
+- Bóng đèn vàng ở góc phải khung mở gợi ý. Đã trả lời thì đèn mờ đi.
+- Bên trái bóng đèn là số XP của các câu vừa làm, kèm biểu tượng ngôi sao bốn cánh màu `--xp`. Trả lời đúng thì số tăng từng 1 mỗi 0,07 giây, sang câu mới vẫn chạy tiếp. Chưa có XP thì không hiện.
+- Đáy khung: **Em chưa biết** (THPT: **Mình chưa biết**) và **Kiểm tra**. Nút Kiểm tra khóa tới khi học sinh có câu trả lời. Em chưa biết là bỏ qua, sang câu sau ngay.
+- Vạch bước: câu đã trả lời thì sáng, câu bỏ qua thì không sáng, trông như câu chưa tới.
+- Câu hỏi thêm có dòng "Câu hỏi thêm, bỏ qua cũng được." dưới đề.
 - Trả lời đúng: viền xanh lá bao quanh khung và tỏa nhẹ ra mép màn. Sai thì khung giữ nguyên.
 - Bấm Tiếp tục: câu cũ mờ đi trong 0,28 giây, rồi câu mới trượt từ mép phải vào trong 0,55 giây.
 - Bấm thoát, Quay lại hoặc tải lại trang thì hỏi lại. Đồng ý thì về Lộ trình, giữ bước đang dở.
@@ -121,10 +125,11 @@ Toàn màn hình. Trên cùng: nút thoát, vạch bước, nút sáng/tối. Kh
 | Thao tác | Tiếng |
 |---|---|
 | Chọn đáp án | "Tạch" khẽ |
-| Em chưa biết, Kiểm tra | Nút không có tiếng |
+| Bóng đèn, Kiểm tra | Nút không có tiếng |
 | Đúng | Hai nốt chuông |
 | Sai | "Bụp" mềm và trầm |
-| Tiếp tục, vào bài | Búng tay nhẹ và trầm |
+| Tiếp tục, Em chưa biết, vào bài | Búng tay nhẹ và trầm |
+| XP tăng thêm 1 | Một quân domino, bắt đầu sau khi chuông kêu xong |
 
 ### Thực hành 2D
 Trái: hình con lắc hoặc xe đẩy như Gymnasium, dòng ghi đích, 10 vòng tròn nhỏ cho 10 lần thử. Phải: phần thưởng, ba núm của mạng nơ-ron (chỉ THPT), nút Huấn luyện, đường cong học, đường sai số (chỉ THPT). Đáy: ba sao, nhận xét, nút Nộp bài khi có ít nhất một sao. Ba cách đặt phần thưởng:
@@ -192,6 +197,6 @@ Ghép từ thành phần ở trên, gửi ảnh để duyệt trước khi làm 
 - Kết quả ôn chương: điểm chương. Lớp 5 chỉ thấy nhận xét.
 - Phần nhập ngưỡng và phần viết kết luận của bài kiểm định, cho sao 2 và sao 3.
 - Con lắc điều khiển bằng tay, viết PD cho con lắc.
-- Số XP nhảy ở góc màn, màn kết thúc bài, màn chuỗi ngày, bảng xếp hạng và hiệu ứng lên hạng: ticket T4 tới T8 trong `STATUS.md`, theo mẫu Brilliant chủ dự án gửi.
+- Màn kết thúc bài, màn chuỗi ngày, bảng xếp hạng và hiệu ứng lên hạng: ticket T5 tới T8 trong `STATUS.md`, theo mẫu Brilliant chủ dự án gửi.
 - Đổi mật khẩu lần đầu, lỗi tải trang, trình duyệt không hỗ trợ.
 - Toàn bộ phần giáo viên và quản trị.

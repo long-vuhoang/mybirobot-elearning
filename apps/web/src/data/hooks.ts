@@ -83,11 +83,14 @@ const patchProgress = (change: (progress: Progress) => Progress): void => {
   queryClient.setQueryData<Progress>(progressQuery.queryKey, (progress) => progress && change(progress), { updatedAt: queryClient.getQueryState(progressQuery.queryKey)?.dataUpdatedAt });
 };
 
-/** Gửi một lượt trả lời. Trả về XP vừa cộng thêm, do máy chủ tính. */
+/** Gửi một lượt trả lời hoặc bỏ qua. Trả về XP do máy chủ tính. */
 export async function sendAttempt(lessonId: string, attempt: StepAttempt): Promise<XpGain> {
   const gain = await api.sendAttempts(lessonId, [attempt]);
   // XP không bao giờ giảm, nên câu trả lời về muộn không được kéo số xuống.
-  patchProgress((progress) => ({ ...progress, xp: Math.max(progress.xp, gain.xp) }));
+  patchProgress((progress) => {
+    const { next } = progress, skipped = next?.skipped.filter((id) => id !== attempt.stepId) ?? [];
+    return { ...progress, xp: Math.max(progress.xp, gain.xp), next: next?.lessonId === lessonId ? { ...next, skipped: attempt.answer === null ? [...skipped, attempt.stepId] : skipped } : next };
+  });
   // Câu đúng đầu tiên trong ngày làm chuỗi ngày học dài thêm. Tải lại phía sau, không giữ số XP phải chờ.
   const known = queryClient.getQueryState<Progress>(progressQuery.queryKey);
   if (attempt.correct && !(known?.data?.streak.today && isFromToday(known.dataUpdatedAt))) void queryClient.invalidateQueries(progressQuery);
@@ -99,7 +102,7 @@ export function saveStep(lessonId: string, stepIndex: number): void {
 }
 export const useCompleteLesson = () => {
   const client = useQueryClient();
-  return useMutation({ mutationFn: api.completeLesson, onSuccess: (progress) => client.setQueryData(['progress'], progress) });
+  return useMutation({ mutationFn: api.completeLesson, onSuccess: ({ progress }) => client.setQueryData(['progress'], progress) });
 };
 
 /** Nộp bài thực hành. Chờ tiến độ mới rồi mới xong, để màn sau thấy ngay bài kế tiếp đã mở. */

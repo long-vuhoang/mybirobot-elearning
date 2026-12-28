@@ -290,7 +290,7 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 
 | Việc | Đã chọn | Vì sao |
 |---|---|---|
-| Số nào | XP kiếm được từ lúc mở bài, bắt đầu từ 0 | Học sinh thấy ngay câu vừa rồi được bao nhiêu |
+| Số nào | XP của các câu vừa làm, bắt đầu từ 0 | Học sinh thấy ngay câu vừa rồi được bao nhiêu |
 | Lúc chưa có XP | Không hiện gì | Màn học không có gì thừa. Học lại mà không hơn lần trước thì cũng không hiện số 0 |
 | Chỗ đặt | Góc phải khung bài, bên trái bóng đèn gợi ý | Ở mọi cỡ màn đã thử đều không đè lên câu hỏi |
 | Nhịp | Chờ hai nốt chuông xong rồi tăng 1 mỗi 0,07 giây, câu 15 XP mất khoảng 1 giây | Đếm ngay thì tiếng domino lẫn vào chuông |
@@ -306,4 +306,17 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Lúc nào bấm được | Khi chưa trả lời. Đã đúng hoặc đang sai thì đèn mờ đi | Lúc đó dải phản hồi đã nói cùng nội dung |
 | Em chưa biết | Sang câu sau ngay, không hiện đáp án. Câu cuối thì xong bài | Chủ dự án bảo bỏ qua |
 | Tiếng | Bỏ qua thì có tiếng búng tay, gợi ý thì không | Búng tay là tiếng của việc sang câu |
-| Bỏ qua cả bài | Bài vẫn tính là xong và mở bài sau, 0 XP | Làm theo đúng yêu cầu, đang hỏi lại chủ dự án |
+| Bỏ qua cả bài | Chưa qua bài, xem F8 | Chủ dự án chốt: 0 điểm thì không được |
+
+## F8: ngưỡng qua bài, ôn lại
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Đo bằng gì | Phần trăm XP của các câu bắt buộc | Đã có sẵn, và phân biệt được đúng ngay với đúng sau khi thử lại |
+| Ngưỡng mặc định | 50% | Chủ dự án chọn mức trung bình. Ở mức này, trả lời đúng hết là luôn qua |
+| Câu đoán mở bài | Không tính vào ngưỡng | Trên màn đã ghi "câu này không tính điểm" |
+| Chưa đủ thì sao | Chỉ làm lại những câu còn thiếu, không làm lại cả bài | Đỡ nản. Câu chưa trả lời được làm trước |
+| Câu hỏi thêm | Tối đa 2 câu mỗi bài | Bài lý thuyết cần giữ ngắn |
+| Câu bỏ qua | Ghi một lượt trả lời có `answer` là null | Máy chủ và ôn chương biết câu nào học sinh chưa biết |
+| Số XP khi ôn lại | Máy chủ trả riêng `worth` để hiện và `gained` là phần cộng thật | Số trên màn vẫn vui mà XP thật không sai |
+| Màu XP | Thêm `--xp` vào `ui`: xanh lá tươi ở nền tối, đậm hơn ở nền sáng | Theo biểu tượng chủ dự án gửi. Nền sáng phải đậm thì số mới đủ tương phản |

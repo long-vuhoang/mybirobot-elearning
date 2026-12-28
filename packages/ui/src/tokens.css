@@ -24,6 +24,7 @@
   --on-brand: #06181C;                        /* chữ trên nút chính */
   /* Phản hồi */
   --ok-text: #66D6A8;                         /* chữ Đúng rồi, Đạt */
+  --xp: #35DE6C;                              /* biểu tượng và số XP */
   --ok-bg: #10291F;                           /* nền dải đúng */
   --retry-text: #FFB478;                      /* chữ Thử lại, Chưa tới */
   --retry-bg: #32200F;                        /* nền dải thử lại */
@@ -90,6 +91,7 @@
   --on-brand: #FFFFFF;                        /* chữ trên nút chính */
   /* Phản hồi */
   --ok-text: #0B6B4B;                         /* chữ Đúng rồi, Đạt */
+  --xp: #137F3B;                              /* biểu tượng và số XP */
   --ok-bg: #DCF2E8;                           /* nền dải đúng */
   --retry-text: #8F4400;                      /* chữ Thử lại, Chưa tới */
   --retry-bg: #FCEBD9;                        /* nền dải thử lại */

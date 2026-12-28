@@ -16,6 +16,17 @@ const json = (path: string): any => JSON.parse(readFileSync(path, 'utf8'));
 const copy = (name: string): string => { const dir = join(temp, name); cpSync(CONTENT, dir, { recursive: true }); return dir; };
 const validate = (dir: string) => spawnSync(process.execPath, [join(CONTENT, 'validate.mjs'), dir], { encoding: 'utf8' });
 
+test('câu hỏi thêm và ngưỡng qua bài: đúng khuôn thì nhận, sai thì báo', () => {
+  const dir = copy('cau-hoi-them'), file = join(dir, 'lessons/thcs.c2.b2.json');
+  const errors = (change: (lesson: any) => void): string => { const lesson = json(join(CONTENT, 'lessons/thcs.c2.b2.json')); change(lesson); writeFileSync(file, JSON.stringify(lesson)); return validate(dir).stderr; };
+  const more = (lesson: any, n: number): void => { for (let i = 0; i < n; i++) lesson.steps.push({ ...lesson.steps[3], id: `them${i}`, bonus: true }); };
+  assert.equal(errors((lesson) => { more(lesson, 2); lesson.passPercent = 65; }), '');
+  assert.equal(lessonSchema.safeParse(json(file)).success, true);
+  assert.match(errors((lesson) => more(lesson, 3)), /có 3 câu hỏi thêm, tối đa 2/);
+  assert.match(errors((lesson) => { lesson.steps[1].bonus = true; lesson.steps[2].bonus = true; }), /có 3 bước, cần 4 hoặc 5, không kể câu hỏi thêm/);
+  assert.match(errors((lesson) => { lesson.steps[0].bonus = true; }), /câu đoán không được là câu hỏi thêm/);
+  assert.match(errors((lesson) => { lesson.passPercent = 0; }), /passPercent phải là số nguyên từ 1 đến 100/);
+});
 test('nội dung hiện tại không có lỗi', () => { const r = validate(CONTENT); assert.equal(r.status, 0, r.stderr); });
 
 test('nội dung sai thì bộ kiểm tra thoát mã 1, nhờ vậy CI từ chối', () => {

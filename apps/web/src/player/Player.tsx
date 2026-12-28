@@ -15,6 +15,8 @@ const LEAVE_MS = 280;
 export interface PlayerProps {
   lesson: TheoryLesson;
   startAt: number;
+  /** Những câu đã bỏ qua từ lần học trước, để vạch của chúng không sáng. */
+  skipped?: readonly string[];
   kid: boolean;
   voice: Voice;
   /** Nút thoát và nút đổi nền do màn chứa trình phát đưa vào. */
@@ -22,16 +24,17 @@ export interface PlayerProps {
   tools: ReactNode;
   /** Vừa chọn một đáp án, chưa kiểm tra. */
   onPick?(): void;
+  /** Vừa kiểm tra một câu trả lời, hoặc vừa bỏ qua câu (answer là null). */
   onAttempt(attempt: StepAttempt): void;
   /** Vừa bấm Tiếp tục hoặc bỏ qua để sang bước index. Gọi ngay lúc bấm, trước khi câu mới hiện ra. */
   onStep(index: number): void;
   onFinish(): void;
 }
 
-export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onAttempt, onStep, onFinish }: PlayerProps) {
+export function Player({ lesson, startAt, skipped: before = [], kid, voice, exit, tools, onPick, onAttempt, onStep, onFinish }: PlayerProps) {
   const { steps } = lesson;
   const [state, dispatch] = useReducer((current: PlayerState, action: PlayerAction) => reduce(steps, current, action), openStep(steps, startAt));
-  const [pad, setPad] = useState(false), [leaving, setLeaving] = useState(false), [first] = useState(state.index);
+  const [pad, setPad] = useState(false), [leaving, setLeaving] = useState(false), [skipped, setSkipped] = useState(before), [first] = useState(state.index);
   const title = useRef<HTMLHeadingElement>(null), action = useRef<HTMLButtonElement>(null), scroller = useRef<HTMLElement>(null), opened = useRef(state.index), turning = useRef<ReturnType<typeof setTimeout>>(undefined);
   const step = steps[state.index]!, feedback = feedbackOf(steps, state);
   const verdict: Verdict = state.status === 'correct' ? 'ok' : state.status === 'wrong' ? 'retry' : null;
@@ -54,7 +57,12 @@ export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onAtt
     onStep(state.index + 1);
     turning.current = setTimeout(() => { turning.current = undefined; dispatch({ type }); setLeaving(false); }, LEAVE_MS);
   };
-  const skip = (): void => { if (state.index === steps.length - 1) onFinish(); else go('skip'); };
+  const skip = (): void => {
+    if (turning.current) return;
+    onAttempt({ stepId: step.id, answer: null, correct: false, usedHint: state.usedHint, at: new Date().toISOString() });
+    setSkipped([...skipped, step.id]);
+    if (state.index === steps.length - 1) onFinish(); else go('skip');
+  };
   const pick = (choice: number): void => {
     if (leaving) return;
     const action = { type: 'pick', choice } as const;
@@ -75,7 +83,7 @@ export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onAtt
     <div className="player" data-kid={kid || undefined} data-correct={verdict === 'ok' || undefined}>
       <header className="player-top">
         {exit}
-        <StepDots label={TEXT.lessonProgress} count={steps.length} index={state.index} done={canAdvance(step, state)} />
+        <StepDots label={TEXT.lessonProgress} count={steps.length} index={state.index} done={canAdvance(step, state)} skipped={steps.flatMap(({ id }, i) => (skipped.includes(id) ? [i] : []))} />
         {tools}
       </header>
       <div className="player-frame">
@@ -84,7 +92,7 @@ export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onAtt
         <HintButton lit={state.status === 'hint'} disabled={state.status !== 'idle' || leaving} onClick={() => dispatch({ type: 'hint' })} />
         <main ref={scroller} className="player-scroll">
           <div key={state.index} className="player-step scalable" data-options={step.options ? '' : undefined} data-slides={state.index !== first || undefined} data-leaving={leaving || undefined}>
-            <div><h1 ref={title} tabIndex={-1}>{step.title}</h1><p className="muted">{step.guess ? TEXT.guessNote : noteFor(step)}</p></div>
+            <div><h1 ref={title} tabIndex={-1}>{step.title}</h1><p className="muted">{step.guess ? TEXT.guessNote : step.bonus ? `${TEXT.bonusNote} ${noteFor(step)}` : noteFor(step)}</p></div>
             <StepWidget widget={step.widget} value={state.value} options={step.options ?? []} choice={state.choice} verdict={verdict}
               onChange={(value) => dispatch({ type: 'drag', value })} onPick={pick} />
             {step.options && !drawsOptions(step.widget) && (

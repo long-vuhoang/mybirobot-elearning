@@ -25,10 +25,12 @@ export function CourseBar({ label, segments }: { label: string; segments: { hue:
 }
 
 /** Vạch bước ở đầu bài: mỗi bước một viên. */
-export function StepDots({ label, count, index, done }: { label: string; count: number; index: number; done: boolean }) {
+/** skipped: vị trí những câu bị bỏ qua, vạch của chúng không sáng. */
+export function StepDots({ label, count, index, done, skipped = [] }: { label: string; count: number; index: number; done: boolean; skipped?: readonly number[] }) {
+  const stateOf = (i: number): string => (i > index ? 'later' : i === index ? (done ? 'done' : 'current') : skipped.includes(i) ? 'skipped' : 'done');
   return (
-    <div className="step-dots" role="progressbar" aria-label={label} aria-valuenow={index + (done ? 1 : 0)} aria-valuemin={0} aria-valuemax={count}>
-      {Array.from({ length: count }, (_, i) => <span key={i} data-state={i < index || (i === index && done) ? 'done' : i === index ? 'current' : 'later'} />)}
+    <div className="step-dots" role="progressbar" aria-label={label} aria-valuenow={index + (done ? 1 : 0) - skipped.filter((i) => i < index).length} aria-valuemin={0} aria-valuemax={count}>
+      {Array.from({ length: count }, (_, i) => <span key={i} data-state={stateOf(i)} />)}
     </div>
   );
 }

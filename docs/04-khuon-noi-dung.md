@@ -67,7 +67,18 @@ Ví dụ một bước, lấy từ `reference/content/lessons/thcs.c2.b2.json`:
 }
 ```
 
-`feedback.wrong` cũng là câu hiện khi học sinh bấm nút xin gợi ý. Vì vậy nó phải gợi hướng nghĩ, không nói ra đáp án.
+`feedback.wrong` cũng là câu hiện khi học sinh bấm bóng đèn gợi ý. Vì vậy nó phải gợi hướng nghĩ, không nói ra đáp án.
+
+### Câu hỏi thêm và ngưỡng qua bài
+
+Học sinh phải đủ điểm ở các câu bắt buộc mới mở được bài sau, cách tính ở `docs/06`. Người soạn có hai chỗ điều chỉnh:
+
+| Trường | Đặt ở | Ý nghĩa |
+|---|---|---|
+| `"bonus": true` | Một bước | Câu hỏi thêm, để phân loại hoặc cho học sinh thêm điểm. Có XP, nhưng làm hay bỏ qua đều không ảnh hưởng tới việc mở bài. Tối đa 2 câu mỗi bài, không kể vào 4 đến 5 bước, nên đặt ở cuối |
+| `"passPercent": 65` | Cả bài, cạnh `steps` | Ngưỡng qua bài, số nguyên từ 1 đến 100. Không ghi thì là 50, mức trung bình. Mức khá là 65 |
+
+Ngưỡng trên 50 thì học sinh trả lời đúng hết nhưng câu nào cũng phải thử lại sẽ chưa qua, và phải làm lại một số câu. Chỉ đặt cao khi bài sau thật sự cần nắm chắc bài này.
 
 ## Danh mục hình tương tác
 

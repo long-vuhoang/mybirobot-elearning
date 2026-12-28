@@ -162,5 +162,59 @@
     "reason": "T4: số XP nhảy từng 1 ở góc phải màn học, kèm tiếng domino",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/f8-nguong-qua-bai",
+    "modules": [
+      "contracts",
+      "scoring",
+      "ui",
+      "rules",
+      "web/data",
+      "web/player",
+      "web/app",
+      "web/screens/lesson",
+      "web/screens/home",
+      "web/screens/path"
+    ],
+    "reason": "F8: ngưỡng qua bài và câu hỏi thêm, ôn lại không cộng XP thật, câu bỏ qua không sáng vạch, biểu tượng XP. Duyệt chung một lượt cho F8, F9, T5",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/f9-on-lai",
+    "modules": [
+      "contracts",
+      "scoring",
+      "ui",
+      "rules",
+      "web/data",
+      "web/player",
+      "web/app",
+      "web/screens/lesson",
+      "web/screens/home",
+      "web/screens/path"
+    ],
+    "reason": "F9: đổi Học lại thành Ôn lại. Nối tiếp nhánh F8, duyệt chung một lượt",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/t5-ket-thuc",
+    "modules": [
+      "contracts",
+      "scoring",
+      "ui",
+      "rules",
+      "web/data",
+      "web/player",
+      "web/app",
+      "web/screens/lesson",
+      "web/screens/home",
+      "web/screens/path"
+    ],
+    "reason": "T5: màn kết thúc bài. Nối tiếp nhánh F8 và F9, duyệt chung một lượt",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]

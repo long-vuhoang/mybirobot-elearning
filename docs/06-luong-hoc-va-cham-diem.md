@@ -14,6 +14,8 @@ stateDiagram-v2
   Sai --> ChuaTraLoi: Thử lại
   Sai --> BuocSau: câu đoán, Tiếp tục
   Dung --> BuocSau: Tiếp tục
+  ChuaTraLoi --> BuocSau: Em chưa biết
+  DaChon --> BuocSau: Em chưa biết
   BuocSau --> [*]
 ```
 
@@ -31,14 +33,34 @@ Chi tiết dễ sai:
 - Đổi lựa chọn khi đang ở trạng thái Sai thì dải phản hồi mất ngay.
 - Đã Đúng thì không đổi lựa chọn được nữa.
 - Mỗi lần bấm Kiểm tra ghi một `StepAttempt`. `usedHint` là đúng nếu đã xem gợi ý ở bước đó.
+- Em chưa biết là bỏ qua câu: không hiện đáp án, không có XP, ghi một `StepAttempt` có `answer` là null. Ở câu cuối thì coi như học tới cuối bài.
 
 ## Hoàn thành và mở bài
 
 | Loại bài | Xong khi |
 |---|---|
-| `theory` | Qua hết các bước |
+| `theory` | Học tới câu cuối và đủ điểm, xem mục dưới |
 | `lab2d`, `lab3d`, `verify` | Có ít nhất 1 sao, kể cả sao tạm |
 | `review` | Nộp đủ 8 câu |
+
+### Đủ điểm ở bài lý thuyết
+
+Chủ dự án chốt ngày 2026-12-28: bỏ qua hết thì không được mở bài sau, đạt mức trung bình hoặc khá là được.
+
+```text
+phần trăm = tổng XP tốt nhất của các câu bắt buộc ÷ tổng XP tối đa của các câu đó
+```
+
+- Câu bắt buộc là mọi câu trừ câu đoán mở bài và câu hỏi thêm (`bonus`). Hai loại đó có XP nhưng không kéo phần trăm lên hay xuống.
+- Ngưỡng mặc định là 50%. Người soạn đặt riêng cho từng bài bằng `passPercent`, xem `docs/04`.
+- Đúng ngay được trọn điểm, đúng sau khi sai hoặc xem gợi ý được một nửa, bỏ qua được 0. Vì vậy ở mức 50%, ai trả lời đúng hết các câu bắt buộc thì luôn qua, dù phải thử lại bao nhiêu lần.
+- Chưa đủ thì bài chưa xong. Học sinh làm lại những câu chưa trả lời được. Câu nào cũng trả lời được rồi mà vẫn thiếu thì làm lại những câu mới được một nửa.
+- Thoát ra lúc chưa đủ thì lần sau vào lại ở câu đầu tiên phải làm lại.
+- Không hiện phần trăm cho học sinh, chỉ nói còn mấy câu cần làm lại.
+
+Cách tính nằm ở `stepsToRedo` trong `packages/scoring`.
+
+### Mở bài
 
 Bài kế tiếp mở khi bài trước xong. Bài đã mở thì không bao giờ khóa lại. Nếu máy chủ chấm lại và bài thực hành còn 0 sao, bài đó về trạng thái chưa xong, còn các bài phía sau vẫn mở.
 
@@ -50,7 +72,7 @@ Một ngày được tính khi có ít nhất một câu lý thuyết trả lờ
 
 ## XP
 
-Chủ dự án chốt ngày 2026-12-28. Đã tính và lưu, chưa có chỗ nào hiện ra, xem ticket T4 trong `STATUS.md`. XP không phải điểm học tập và không ảnh hưởng tới điểm chương. Công thức ở `packages/scoring`.
+Chủ dự án chốt ngày 2026-12-28. XP không phải điểm học tập và không ảnh hưởng tới điểm chương. Công thức ở `packages/scoring`.
 
 | Việc | XP |
 |---|---|
@@ -59,14 +81,16 @@ Chủ dự án chốt ngày 2026-12-28. Đã tính và lưu, chưa có chỗ nà
 | Câu kéo thanh trượt | 15 |
 | Đã trả lời sai hoặc xem gợi ý ở câu đó | Một nửa |
 | Mỗi sao mới ở bài thực hành | 20 |
-| Làm lại | Chỉ cộng phần hơn lần tốt nhất trước đó |
+| Bỏ qua bằng nút Em chưa biết | 0 |
+| Làm lại câu của bài chưa xong, hoặc làm lại bài thực hành | Chỉ cộng phần hơn lần tốt nhất trước đó |
+| Ôn lại bài lý thuyết đã xong | 0. Số trên màn vẫn nhảy như lần đầu |
 
 Chi tiết dễ sai:
 
 - Một nửa thì làm tròn lên: 3, 5, 8.
 - Câu đoán trả lời sai vẫn đi tiếp, nên vẫn được một nửa. Chọn lại ngay cho đúng thì vẫn là một nửa.
 - Thoát ra rồi vào lại câu đang sai thì câu đó vẫn tính là đã sai.
-- Học lại cả bài thì mỗi câu tính lại từ đầu, giữ lần tốt nhất.
+- Bỏ qua một câu rồi quay lại làm thì câu đó tính lại từ đầu.
 - Ôn chương chưa có XP, vì bảng trên không nói tới.
 
 Máy chủ tính XP chính thức, như điểm. Số trình duyệt tính chỉ để hiện tạm.

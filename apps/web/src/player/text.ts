@@ -12,5 +12,6 @@ export const TEXT = {
   openPad: 'Mở giấy nháp',
   closePad: 'Xóa và cất giấy nháp',
   pad: 'Giấy nháp',
+  bonusNote: 'Câu hỏi thêm, bỏ qua cũng được.',
   guessNote: 'Cứ đoán thử, câu này không tính điểm.',
 } as const;

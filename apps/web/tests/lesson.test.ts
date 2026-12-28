@@ -97,7 +97,7 @@ test('sai thì được thử lại, thoát ra vào lại đúng bước đang d
   await page.context().close();
 });
 
-test('bóng đèn mở gợi ý; Em chưa biết thì sang câu sau, không có XP, câu cuối thì xong bài', async () => {
+test('bóng đèn mở gợi ý; Em chưa biết thì sang câu sau, không có XP', async () => {
   const page = await open('/hoc/thcs.c2.b2', 'hamy.8a'), steps = stepsOf('thcs.c2.b2'), bulb = button(page, 'Xem gợi ý'), skip = button(page, 'Em chưa biết');
   await bulb.click();
   await page.getByText('Gợi ý', { exact: true }).waitFor();
@@ -114,9 +114,42 @@ test('bóng đèn mở gợi ý; Em chưa biết thì sang câu sau, không có 
   await page.getByRole('heading', { name: steps[4]!.title }).waitFor();
   await arrived(page);
   await skip.click();
-  await page.waitForURL('**/lo-trinh');
+  // Bỏ hai câu, còn hai câu bắt buộc trả lời đúng: 20 trên 45, chưa tới một nửa.
+  await page.getByRole('heading', { name: 'Còn 2 câu cần làm lại' }).waitFor();
   const { xp, attempts } = await page.evaluate(() => JSON.parse(localStorage.getItem('mybirobot.ban-duyet')!).learned['hamy.8a']);
-  assert.deepEqual([Object.values(xp), attempts['thcs.c2.b2'].map(({ stepId }: { stepId: string }) => stepId)], [[10], [steps[3]!.id]], 'chỉ câu trả lời đúng có XP, câu bỏ qua không ghi lượt nào');
+  const skipped = attempts['thcs.c2.b2'].filter(({ answer }: { answer: number | null }) => answer === null).map(({ stepId }: { stepId: string }) => stepId);
+  assert.deepEqual([Object.values(xp), skipped], [[10], [steps[2]!.id, steps[4]!.id]], 'chỉ câu trả lời đúng có XP, câu bỏ qua được ghi lại');
+  await page.context().close();
+});
+
+test('câu bỏ qua không sáng vạch, tải lại vẫn vậy; chưa đủ điểm thì làm lại đúng những câu còn thiếu rồi mới mở bài sau', async () => {
+  const page = await open('/hoc/thcs.c2.b2', 'hamy.8a', 'dark', {}, before('thcs.c2.b2', 0)), steps = stepsOf('thcs.c2.b2'), skip = button(page, 'Em chưa biết');
+  const dots = (): Promise<(string | null)[]> => page.locator('.step-dots span').evaluateAll((all) => all.map((dot) => dot.getAttribute('data-state')));
+  const at = async (i: number): Promise<void> => { await page.getByRole('heading', { level: 1, name: steps[i]!.title }).waitFor(); await arrived(page); };
+  const solve = async (i: number): Promise<void> => { const step = steps[i]!; await at(i); if ('min' in step.answer) await page.getByRole('slider').fill(String(step.answer.min)); else await button(page, step.options![step.answer.choice]!).click(); await button(page, 'Kiểm tra').click(); await page.getByText('Đúng rồi').waitFor(); };
+  await solve(0); await button(page, 'Tiếp tục').click();
+  await at(1); await skip.click(); await at(2);
+  assert.deepEqual(await dots(), ['done', 'skipped', 'current', 'later', 'later']);
+  assert.equal(await page.locator('.step-dots').getAttribute('aria-valuenow'), '1');
+  const color = (i: number): Promise<string> => page.locator('.step-dots span').nth(i).evaluate((dot) => getComputedStyle(dot).backgroundColor);
+  assert.equal(await color(1), await color(4), 'câu bỏ qua trông như câu chưa tới');
+  page.on('dialog', (box) => void box.accept());
+  await page.reload(); await entered(page); await at(2);
+  assert.deepEqual(await dots(), ['done', 'skipped', 'current', 'later', 'later']);
+  await skip.click(); await at(3); await skip.click(); await solve(4); await button(page, 'Hoàn thành bài').click();
+  await page.getByRole('heading', { name: 'Còn 3 câu cần làm lại' }).waitFor();
+  assert.deepEqual(await seriousIssues(page), []);
+  await button(page, 'Làm lại').click();
+  for (const i of [1, 2, 3]) { await solve(i); await button(page, i === 3 ? 'Hoàn thành bài' : 'Tiếp tục').click(); }
+  await page.waitForURL('**/lo-trinh');
+  assert.match((await page.locator('[data-just-done]').textContent())!, /đã xong/);
+  await page.context().close();
+});
+test('ôn lại bài đã xong thì số vẫn nhảy nhưng XP thật không đổi', async () => {
+  const page = await open('/hoc/thcs.c2.b1', 'hamy.8a', 'dark', {}, before('thcs.c2.b2', 0)), [first] = stepsOf('thcs.c2.b1');
+  await button(page, first!.options![(first!.answer as { choice: number }).choice]!).click(); await button(page, 'Kiểm tra').click();
+  await page.locator('.xp-count:not([data-counting])', { hasText: '5' }).waitFor();
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('mybirobot.ban-duyet')!).learned['hamy.8a'].xp), {});
   await page.context().close();
 });
 

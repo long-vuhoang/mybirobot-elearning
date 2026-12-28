@@ -1,5 +1,6 @@
-/** Số XP kiếm được từ lúc mở bài, nhảy từng 1 ở góc phải. Nằm ngoài trình phát, nên sang câu mới số vẫn chạy tiếp. */
+/** Số XP của các câu vừa làm, nhảy từng 1 ở góc phải. Ôn lại bài cũ thì số vẫn nhảy, dù XP thật không đổi. Nằm ngoài trình phát, nên sang câu mới số vẫn chạy tiếp. */
 import { useEffect, useRef, useState } from 'react';
+import { Icon } from 'ui';
 import { dominoSound } from '../../celebrate/index.ts';
 import { lessMotion } from './motion.ts';
 import { TEXT } from './text.ts';
@@ -24,7 +25,7 @@ export function XpCounter({ earned, sound }: { earned: number; sound: boolean })
     <>
       {/* Máy đọc màn hình chỉ đọc số cuối, không đọc từng số đang nhảy. */}
       <p className="sr-only" role="status">{earned > 0 && TEXT.xpEarned(earned)}</p>
-      {shown > 0 && <div className="xp-count" data-counting={left > 0 || undefined} aria-hidden="true"><span className="scalable"><b key={shown}>{shown}</b> XP</span></div>}
+      {shown > 0 && <div className="xp-count" data-counting={left > 0 || undefined} aria-hidden="true"><span className="scalable"><b key={shown}>{shown}</b><Icon name="xp" size={22} /></span></div>}
     </>
   );
 }

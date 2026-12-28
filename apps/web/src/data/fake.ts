@@ -1,6 +1,6 @@
 /** API giả của giai đoạn 1: ba học sinh mẫu, tiến độ lưu trong trình duyệt để tải lại trang không mất. */
-import type { Course, Level, Me, Progress, Settings, StepAttempt, SubmissionPayload, TheoryLesson } from 'contracts';
-import { starXp, stepXps } from 'scoring';
+import type { Course, LessonRef, Level, Me, Progress, Settings, Step, StepAttempt, SubmissionPayload, TheoryLesson } from 'contracts';
+import { attemptXps, starXp, stepsToRedo, stepXps } from 'scoring';
 import { ApiFailure, type Api } from './api.ts';
 import { isLab, lessonsOf } from './course.ts';
 import { dayOf, shiftDay, streakOf } from './streak.ts';
@@ -21,21 +21,23 @@ interface Learned {
   /** Những ngày đã học. */
   days: string[];
   /** Mọi lượt trả lời theo từng bài, cũ trước mới sau. XP tính lại từ đây. */
-  attempts: Record<string, Pick<StepAttempt, 'stepId' | 'correct' | 'usedHint'>[]>;
+  attempts: Record<string, Pick<StepAttempt, 'stepId' | 'answer' | 'correct' | 'usedHint'>[]>;
   /** XP kiếm được theo ngày, vì bảng xếp hạng tính theo tuần. */
   xp: Record<string, number>;
 }
 interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned> }
 interface Content { version: string; course(level: Level): Promise<Course>; lesson(id: string): Promise<TheoryLesson> }
 
+const isWritten = ({ kind, status }: LessonRef): boolean => kind === 'theory' && status === 'ready';
 const sum = (amounts: Record<string, number>): number => Object.values(amounts).reduce((total, amount) => total + amount, 0);
 
 /** Máy chủ thật sẽ tính như vậy: bài chưa xong đầu tiên là bài đang học, các bài sau khóa. */
-export function progressOf(course: Course, { done, steps, days, xp, stepCount }: Omit<Learned, 'attempts'> & { stepCount(id: string): number }, contentVersion: string, today: string): Progress {
-  const lessons = lessonsOf(course), next = lessons.find((lesson) => !(lesson.id in done));
+export function progressOf(course: Course, { done, steps, days, xp, attempts }: Learned, stepsOf: (id: string) => Step[], contentVersion: string, today: string): Progress {
+  const lessons = lessonsOf(course), next = lessons.find((lesson) => !(lesson.id in done)), at = next ? steps[next.id] ?? 0 : 0;
+  const nextSteps = next ? stepsOf(next.id) : [], best = next ? stepXps(nextSteps, attempts[next.id] ?? []) : {};
   return {
     level: course.level, contentVersion,
-    next: next ? { lessonId: next.id, stepIndex: steps[next.id] ?? 0, steps: stepCount(next.id) } : null,
+    next: next ? { lessonId: next.id, stepIndex: at, steps: nextSteps.length || 1, skipped: nextSteps.slice(0, at).filter((step) => !best[step.id]).map((step) => step.id) } : null,
     streak: streakOf(days, today),
     xp: sum(xp),
     lessons: Object.fromEntries(lessons.map((lesson) => [lesson.id, { status: lesson.id in done ? 'done' : lesson === next ? 'current' : 'locked', stars: done[lesson.id] ?? null }])),
@@ -69,20 +71,28 @@ export function createFakeApi(content: Content): Api {
     // Học sinh mẫu đã học hai ngày trước, nên trả lời đúng một câu là thấy chuỗi lên 3.
     const today = dayOf(new Date()), days = [shiftDay(today, -2), shiftDay(today, -1)];
     const lessons = lessonsOf(course), before = lessons.slice(0, Math.max(0, lessons.findIndex((l) => l.id === user.next)));
-    return { course, learned: { done: Object.fromEntries(before.map((l) => [l.id, isLab(l) ? 2 : null])), steps: { [user.next]: user.step }, days, attempts: {}, xp: {} } };
+    // Những câu phía trước câu đang dở coi như đã trả lời đúng, nếu không học hết bài lại bị bảo làm lại chúng.
+    const attempts = user.step ? { [user.next]: (await content.lesson(user.next)).steps.slice(0, user.step).map(({ id }) => ({ stepId: id, answer: 0, correct: true, usedHint: false })) } : {};
+    return { course, learned: { done: Object.fromEntries(before.map((l) => [l.id, isLab(l) ? 2 : null])), steps: { [user.next]: user.step }, days, attempts, xp: {} } };
   };
-  const update = async (change: (learned: Learned) => void): Promise<void> => {
-    const user = student(), { learned } = await learnedOf(user);
-    change(learned);
-    write((saved) => { saved.learned[user.username] = learned; });
+  // Đọc, sửa, ghi lần lượt từng việc. Bỏ qua một câu gửi lượt trả lời và bước mới cùng lúc, chạy chen nhau thì mất một trong hai.
+  let queue: Promise<void> = Promise.resolve();
+  const update = (change: (learned: Learned) => void): Promise<void> => {
+    const turn = queue.then(async () => {
+      const user = student(), { learned } = await learnedOf(user);
+      change(learned);
+      write((saved) => { saved.learned[user.username] = learned; });
+    });
+    queue = turn.catch(() => undefined);
+    return turn;
   };
   const studyToday = (learned: Learned): void => { const today = dayOf(new Date()); if (!learned.days.includes(today)) learned.days.push(today); };
   const earn = (learned: Learned, amount: number): void => { const today = dayOf(new Date()); if (amount > 0) learned.xp[today] = (learned.xp[today] ?? 0) + amount; };
   const progress = async (): Promise<Progress> => {
     const { course, learned } = await learnedOf(student());
     const next = lessonsOf(course).find((lesson) => !(lesson.id in learned.done));
-    const steps = next?.kind === 'theory' && next.status === 'ready' ? (await content.lesson(next.id)).steps.length : 1;
-    return progressOf(course, { ...learned, stepCount: () => steps }, content.version, dayOf(new Date()));
+    const steps = next && isWritten(next) ? (await content.lesson(next.id)).steps : [];
+    return progressOf(course, learned, () => steps, content.version, dayOf(new Date()));
   };
 
   return {
@@ -105,18 +115,29 @@ export function createFakeApi(content: Content): Api {
     async saveStep(lessonId, stepIndex) { await update((learned) => { if (!(lessonId in learned.done)) learned.steps[lessonId] = stepIndex; }); return reply(undefined); },
     async sendAttempts(lessonId: string, attempts: StepAttempt[]) {
       const { steps } = await content.lesson(lessonId);
-      let gained = 0, xp = 0;
+      let worth = 0, gained = 0, xp = 0;
       await update((learned) => {
-        const before = learned.attempts[lessonId] ?? [], after = [...before, ...attempts.map(({ stepId, correct, usedHint }) => ({ stepId, correct, usedHint }))];
+        const before = learned.attempts[lessonId] ?? [], after = [...before, ...attempts.map(({ stepId, answer, correct, usedHint }) => ({ stepId, answer, correct, usedHint }))];
         learned.attempts[lessonId] = after;
-        gained = sum(stepXps(steps, after)) - sum(stepXps(steps, before));
+        worth = attemptXps(steps, after).slice(before.length).reduce((total, amount) => total + amount, 0);
+        // Bài đã xong thì chỉ là ôn lại, không cộng XP thật.
+        gained = lessonId in learned.done ? 0 : sum(stepXps(steps, after)) - sum(stepXps(steps, before));
         earn(learned, gained);
         xp = sum(learned.xp);
         if (attempts.some((attempt) => attempt.correct)) studyToday(learned);
       });
-      return reply({ gained, xp });
+      return reply({ worth, gained, xp });
     },
-    async completeLesson(lessonId) { await update((learned) => { learned.done[lessonId] ??= null; }); return reply(await progress()); },
+    async completeLesson(lessonId) {
+      const written = lessonsOf(await content.course(student().level)).some((ref) => ref.id === lessonId && isWritten(ref)), lesson = written ? await content.lesson(lessonId) : null;
+      let redo: string[] = [];
+      await update((learned) => {
+        redo = lesson && !(lessonId in learned.done) ? stepsToRedo(lesson, learned.attempts[lessonId] ?? []) : [];
+        // Chưa qua mà thoát ra thì lần sau vào lại ở câu đầu tiên phải làm lại.
+        if (lesson && redo.length) learned.steps[lessonId] = lesson.steps.findIndex((step) => step.id === redo[0]); else learned.done[lessonId] ??= null;
+      });
+      return reply({ redo, progress: await progress() });
+    },
     // API giả không chấm lại, nên sao mãi là sao tạm. Bài xong khi có ít nhất một sao, giữ lần cao nhất.
     async submitLab(lessonId: string, _payload: SubmissionPayload, clientStars: number) {
       let gained = 0;

@@ -28,7 +28,7 @@
 | Đã tự bắt | Phải tự đọc và nghĩ |
 |---|---|
 | Thiếu trường, sai tên hình, sai mã bài | Đáp án có đúng không, có lựa chọn thứ hai cũng đúng không |
-| Bài lý thuyết không có 4 hoặc 5 bước, bước đầu không phải câu đoán | Các bước có dẫn học sinh tới ý chính không |
+| Bài lý thuyết không có 4 hoặc 5 bước bắt buộc, quá 2 câu hỏi thêm, bước đầu không phải câu đoán | Các bước có dẫn học sinh tới ý chính không |
 | Đáp án kéo nằm ngoài thanh trượt hoặc lệch nấc | Con số trong câu chữ có khớp với hình không |
 | Không ghi nguồn | Nguồn có thật sự nói điều đó không |
 | THPT gọi là "em", ghi "em/bạn" | Câu có dễ hiểu với lứa tuổi đó không |
@@ -42,7 +42,7 @@
 1. **Đúng kiến thức.** Đáp án, công thức, đơn vị, chiều và dấu đều đúng. Mọi con số tính lại được từ tham số của hình, theo bảng ở dưới.
 2. **Chỉ một đáp án đúng.** Các lựa chọn khác phải sai rõ ràng, và sai vì một lỗi hiểu nhầm học sinh hay mắc.
 3. **Có nguồn thật.** Mỗi ý chính tìm được trong `sources`. Đã tự mở và đọc nguồn. Không chép chữ, hình hay mô phỏng của nguồn.
-4. **`feedback.wrong` không nói ra đáp án.** Câu này cũng hiện khi học sinh xin gợi ý. Nó phải chỉ hướng nghĩ hoặc việc cần thử.
+4. **`feedback.wrong` không nói ra đáp án.** Câu này cũng hiện khi học sinh bấm bóng đèn gợi ý. Nó phải chỉ hướng nghĩ hoặc việc cần thử.
 5. **`tooLow` và `tooHigh` chỉ đúng chiều.** `tooLow` hiện khi giá trị kéo nhỏ hơn đáp án, nên phải bảo tăng.
 6. **Đúng cấp học.** Lớp 5 không công thức, không N·m. THCS dùng công thức một phép nhân. THPT mới có sin, đạo hàm, học tăng cường.
 7. **Đúng xưng hô.** Lớp 5 và THCS là "em". THPT là "bạn", học sinh tự xưng "mình".
@@ -55,6 +55,8 @@
 4. `feedback.correct` nói vì sao đúng, không chỉ khen.
 5. Câu ngắn, từ thường dùng. Số thập phân dùng dấu phẩy. Đơn vị có dấu cách trước. Không dùng dấu chấm than.
 6. Hình `image` có `alt` mô tả đúng nội dung hình mà không lộ đáp án.
+
+**Câu hỏi thêm và ngưỡng.** Câu khó để phân loại học sinh thì đánh dấu `"bonus": true`, để em nào chưa làm được vẫn học tiếp. Các câu bắt buộc phải là phần cốt lõi mà bài sau dựa vào. Bài cần nắm chắc hơn mức trung bình thì đặt `passPercent`. Khuôn ở [docs/04](04-khuon-noi-dung.md).
 
 ## Chuẩn của ngân hàng ôn chương
 

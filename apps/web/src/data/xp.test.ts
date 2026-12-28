@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
-import { type Course, progressSchema, submissionSchema, type StepAttempt, type TheoryLesson, xpGainSchema } from 'contracts';
+import { type Course, lessonFinishSchema, progressSchema, submissionSchema, type StepAttempt, type TheoryLesson, xpGainSchema } from 'contracts';
 import { createFakeApi } from './fake.ts';
 import { dayOf } from './streak.ts';
 
@@ -14,14 +14,14 @@ Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
 const open = () => createFakeApi({ version: 'v1', course: async (level) => load<Course>(`course.${level}`), lesson: async (id) => load<TheoryLesson>(`lessons/${id}`) });
 const { steps } = load<TheoryLesson>(`lessons/${LESSON}`), guess = steps.find((step) => step.guess)!, choice = steps.find((step) => !step.guess && 'choice' in step.answer)!;
 const answer = (stepId: string, correct = true, usedHint = false): StepAttempt => ({ stepId, answer: 0, correct, usedHint, at: new Date().toISOString() });
-const start = (learned: object = {}): void => { store.set(KEY, JSON.stringify({ user: 'hamy.8a', settings: {}, learned })); };
+const start = (learned: object = { 'hamy.8a': { done: {}, steps: {} } }): void => { store.set(KEY, JSON.stringify({ user: 'hamy.8a', settings: {}, learned })); };
 beforeEach(() => start());
 
 test('học sinh mới có 0 XP, trả lời đúng thì cộng và tải lại trang vẫn còn', async () => {
   const api = open();
   assert.equal((await api.progress()).xp, 0);
-  assert.deepEqual(xpGainSchema.parse(await api.sendAttempts(LESSON, [answer(guess.id)])), { gained: 5, xp: 5 });
-  assert.deepEqual(await api.sendAttempts(LESSON, [answer(choice.id)]), { gained: 10, xp: 15 });
+  assert.deepEqual(xpGainSchema.parse(await api.sendAttempts(LESSON, [answer(guess.id)])), { worth: 5, gained: 5, xp: 5 });
+  assert.deepEqual(await api.sendAttempts(LESSON, [answer(choice.id)]), { worth: 10, gained: 10, xp: 15 });
   assert.equal(progressSchema.parse(await open().progress()).xp, 15);
 });
 test('sai thì chưa có XP, đúng sau đó còn một nửa, học lại chỉ cộng phần hơn', async () => {
@@ -30,7 +30,7 @@ test('sai thì chưa có XP, đúng sau đó còn một nửa, học lại chỉ
   assert.deepEqual(gains, [0, 5, 5, 0]);
 });
 test('gửi dồn một lô cho cùng kết quả như gửi từng lượt', async () => {
-  assert.deepEqual(await open().sendAttempts(LESSON, [answer(guess.id, false), answer(choice.id, false), answer(choice.id)]), { gained: 8, xp: 8 });
+  assert.deepEqual(await open().sendAttempts(LESSON, [answer(guess.id, false), answer(choice.id, false), answer(choice.id)]), { worth: 8, gained: 8, xp: 8 });
 });
 test('bài thực hành: mỗi sao mới 20 XP, nộp lại kém hơn thì không cộng cũng không trừ', async () => {
   const api = open(), payload = { kind: 'lab2d', mode: 'sliders', weights: { up: 1, spin: 0, force: 0 } } as const, gains: number[] = [];
@@ -48,4 +48,30 @@ test('tiến độ lưu từ bản web cũ, chưa có XP, vẫn dùng được',
   const api = open();
   assert.equal((await api.progress()).xp, 0);
   assert.equal((await api.sendAttempts(LESSON, [answer(choice.id)])).xp, 10);
+});
+
+const skip = (stepId: string): StepAttempt => ({ ...answer(stepId, false), answer: null }), required = steps.filter((step) => !step.guess);
+/** Lộ trình tới ngay trước bài LESSON. */
+const upTo = (): object => { const ids = load<Course>('course.thcs').chapters.flatMap(({ lessons }) => lessons.map(({ id }) => id)); return { 'hamy.8a': { done: Object.fromEntries(ids.slice(0, ids.indexOf(LESSON)).map((id) => [id, null])), steps: {} } }; };
+test('ôn lại bài đã xong: số trên màn vẫn có, XP thật không đổi', async () => {
+  start({ 'hamy.8a': { done: { [LESSON]: null }, steps: {} } });
+  assert.deepEqual(await open().sendAttempts(LESSON, [answer(choice.id)]), { worth: 10, gained: 0, xp: 0 });
+});
+test('bỏ qua hết thì chưa qua bài, làm lại đủ điểm thì qua và mở bài sau', async () => {
+  start(upTo());
+  const api = open();
+  assert.deepEqual(await api.sendAttempts(LESSON, steps.map(({ id }) => skip(id))), { worth: 0, gained: 0, xp: 0 });
+  const failed = lessonFinishSchema.parse(await api.completeLesson(LESSON));
+  assert.deepEqual(failed.redo, required.map(({ id }) => id));
+  assert.deepEqual([failed.progress.next?.lessonId, failed.progress.next?.stepIndex], [LESSON, 1], 'vào lại thì ở câu đầu tiên phải làm lại');
+  await api.sendAttempts(LESSON, required.map(({ id }) => answer(id)));
+  const passed = await api.completeLesson(LESSON);
+  assert.deepEqual([passed.redo, passed.progress.lessons[LESSON]?.status], [[], 'done']);
+  assert.notEqual(passed.progress.next?.lessonId, LESSON);
+});
+test('bỏ qua câu rồi sang câu sau cùng lúc: giữ được cả lượt bỏ qua lẫn bước đang dở', async () => {
+  start(upTo());
+  const api = open();
+  await Promise.all([api.sendAttempts(LESSON, [skip(steps[0]!.id)]), api.saveStep(LESSON, 1)]);
+  assert.deepEqual((await api.progress()).next, { lessonId: LESSON, stepIndex: 1, steps: steps.length, skipped: [steps[0]!.id] });
 });

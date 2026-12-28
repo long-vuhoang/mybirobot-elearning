@@ -1,5 +1,5 @@
 /** Hợp đồng giữa các màn và máy chủ, theo docs/03. Giai đoạn 4 thay bản giả bằng bản gọi /api/v1. */
-import type { ApiError, Me, Progress, Settings, StepAttempt, Submission, SubmissionPayload, XpGain } from 'contracts';
+import type { ApiError, LessonFinish, Me, Progress, Settings, StepAttempt, Submission, SubmissionPayload, XpGain } from 'contracts';
 
 export interface Api {
   login(input: { schoolCode: string; username: string; password: string }): Promise<Me>;
@@ -12,7 +12,8 @@ export interface Api {
   saveStep(lessonId: string, stepIndex: number): Promise<void>;
   /** Máy chủ tính XP từ các lượt trả lời rồi báo lại. */
   sendAttempts(lessonId: string, attempts: StepAttempt[]): Promise<XpGain>;
-  completeLesson(lessonId: string): Promise<Progress>;
+  /** Học tới cuối bài lý thuyết. Máy chủ xét đã qua bài chưa. */
+  completeLesson(lessonId: string): Promise<LessonFinish>;
   /** Sao gửi kèm chỉ là sao tạm. Máy chủ chấm lại rồi mới thành sao chính thức. */
   submitLab(lessonId: string, payload: SubmissionPayload, clientStars: number): Promise<Submission>;
 }

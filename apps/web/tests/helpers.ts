@@ -31,11 +31,11 @@ export async function pageOf(stage: Stage, student: Student | null, theme: 'dark
   return context.newPage();
 }
 
-/** Tiến độ của học sinh đang đứng ở bài id, bước step: mọi bài phía trước đã xong. */
+/** Tiến độ của học sinh đang đứng ở bài id, bước step: mọi bài và mọi câu phía trước đã xong. */
 export function before(id: string, step: number): object {
   const course = JSON.parse(readFileSync(join(import.meta.dirname, `../../../content/course.${id.split('.')[0]}.json`), 'utf8')) as Course;
   const ids = course.chapters.flatMap((chapter) => chapter.lessons.map((lesson) => lesson.id));
-  return { done: Object.fromEntries(ids.slice(0, ids.indexOf(id)).map((done) => [done, null])), steps: { [id]: step } };
+  return { done: Object.fromEntries(ids.slice(0, ids.indexOf(id)).map((done) => [done, null])), steps: { [id]: step }, attempts: step ? { [id]: stepsOf(id).slice(0, step).map((done) => ({ stepId: done.id, answer: 0, correct: true, usedHint: false })) } : {} };
 }
 
 export const THEORY: [string, Student][] = [['lop5.c2.b2', 'minhan.5a'], ['thcs.c2.b2', 'hamy.8a'], ['thpt.c1.b1', 'quanghuy.11b']];

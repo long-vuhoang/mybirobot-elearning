@@ -33,23 +33,44 @@ export const GUESS_XP = 5, CHOICE_XP = 10, DRAG_XP = 15, STAR_XP = 20;
 const fullXp = (step) => step.guess ? GUESS_XP : 'min' in step.answer ? DRAG_XP : CHOICE_XP;
 
 /**
- * XP cao nhất từng đạt ở mỗi câu của một bài, chỉ gồm những câu đã có XP.
- * attempts là mọi lượt trả lời của bài đó, cũ trước mới sau, kể cả những lần học lại.
- * Sai hoặc xem gợi ý thì còn một nửa, làm tròn lên. Trả lời đúng, hoặc đã sang câu khác, là hết một lần làm: lần sau tính lại từ đầu.
+ * XP của từng lượt trả lời, tính như thể câu đó làm lần đầu. attempts là các lượt của một bài, cũ trước mới sau. answer là null khi học sinh bỏ qua câu.
+ * Sai hoặc xem gợi ý thì còn một nửa, làm tròn lên. Trả lời đúng, bỏ qua, hoặc đã sang câu khác là hết một lần làm: lần sau tính lại từ đầu.
  */
-export function stepXps(steps, attempts) {
-  const best = {}, byId = new Map(steps.map((step) => [step.id, step]));
-  let current = null, missed = false;
-  for (const { stepId, correct, usedHint } of attempts) {
-    if (stepId !== current) { current = stepId; missed = false; }
+export function attemptXps(steps, attempts) {
+  const byId = new Map(steps.map((step) => [step.id, step]));
+  let current = null, missed = false, paid = false;
+  return attempts.map(({ stepId, answer, correct, usedHint }) => {
+    if (stepId !== current) { current = stepId; missed = false; paid = false; }
+    if (answer === null) { current = null; return 0; }
     missed ||= usedHint || !correct;
-    const step = byId.get(stepId);
-    // Câu đoán trả lời sai vẫn đi tiếp nên vẫn có XP. Câu đã bị bỏ khỏi bài thì không tính.
-    if (step && (correct || step.guess)) best[stepId] = Math.max(best[stepId] ?? 0, missed ? Math.ceil(fullXp(step) / 2) : fullXp(step));
-    if (correct) current = null;
-  }
+    // Câu đoán trả lời sai vẫn đi tiếp nên vẫn có XP, nhưng chọn lại ngay thì không được thêm. Câu đã bị bỏ khỏi bài thì không tính.
+    const step = byId.get(stepId), pays = step && !paid && (correct || step.guess);
+    if (correct) current = null; else if (pays) paid = true;
+    return pays ? (missed ? Math.ceil(fullXp(step) / 2) : fullXp(step)) : 0;
+  });
+}
+
+/** XP cao nhất từng đạt ở mỗi câu của một bài, chỉ gồm những câu đã có XP. */
+export function stepXps(steps, attempts) {
+  const best = {};
+  attemptXps(steps, attempts).forEach((xp, i) => { const { stepId } = attempts[i]; if (xp > (best[stepId] ?? 0)) best[stepId] = xp; });
   return best;
 }
 
 /** XP cho phần sao hơn lần tốt nhất trước đó. */
 export const starXp = (before, after) => STAR_XP * Math.max(0, after - before);
+
+// ───────────── Qua bài lý thuyết ─────────────
+/** Ngưỡng qua bài khi người soạn không đặt riêng: mức trung bình. */
+export const PASS_PERCENT = 50;
+
+/**
+ * Những câu phải làm lại mới qua bài. Trống là đã qua.
+ * Chỉ xét câu bắt buộc, tức là bỏ câu đoán và câu hỏi thêm. Làm lại những câu chưa có gì trước; câu nào cũng trả lời được rồi mà vẫn thiếu thì tới những câu mới được một nửa.
+ */
+export function stepsToRedo({ steps, passPercent = PASS_PERCENT }, attempts) {
+  const best = stepXps(steps, attempts), required = steps.filter((step) => !step.guess && !step.bonus), total = (of) => required.reduce((sum, step) => sum + of(step), 0);
+  if (total((step) => best[step.id] ?? 0) * 100 >= passPercent * total(fullXp)) return [];
+  const empty = required.filter((step) => !best[step.id]);
+  return (empty.length ? empty : required.filter((step) => best[step.id] < fullXp(step))).map((step) => step.id);
+}

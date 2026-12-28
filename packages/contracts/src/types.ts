@@ -26,13 +26,19 @@ interface LessonBase { id: string; title: string; sources: Source[] }
 export interface Source { title: string; url: string }
 
 // ───────────── Bài lý thuyết ─────────────
-export interface TheoryLesson extends LessonBase { kind: 'theory'; steps: Step[] }
+export interface TheoryLesson extends LessonBase {
+  kind: 'theory'; steps: Step[];
+  /** Ngưỡng qua bài, phần trăm điểm của các câu bắt buộc, từ 1 đến 100. Không ghi thì là 50. */
+  passPercent?: number;
+}
 export interface Step {
   id: string;
   /** Câu hỏi hoặc việc cần làm. Tối đa 2 dòng ở khổ 728 px. */
   title: string;
   /** true: câu đoán mở bài, trả lời sai vẫn đi tiếp. */
   guess?: boolean;
+  /** Câu hỏi thêm: có XP nhưng không tính vào ngưỡng qua bài. */
+  bonus?: boolean;
   widget: Widget;
   /** Có khi học sinh trả lời bằng cách chọn. */
   options?: string[];
@@ -137,7 +143,7 @@ export type LessonStatus = 'locked' | 'current' | 'done';
 export interface Progress {
   level: Level; contentVersion: string;
   /** Bài mà nút Học tiếp mở ra. null khi đã học hết. */
-  next: { lessonId: string; stepIndex: number; steps: number } | null;
+  next: { lessonId: string; stepIndex: number; steps: number; /** Mã những câu đã đi qua mà chưa trả lời được. */ skipped: string[] } | null;
   lessons: Record<string, { status: LessonStatus; stars: number | null }>;
   streak: Streak;
   /** Tổng XP từ trước tới nay. Không phải điểm học tập nên lớp 5 cũng thấy. */
@@ -149,9 +155,19 @@ export interface Progress {
 /** Chuỗi ngày học. Một ngày được tính khi có ít nhất một câu trả lời đúng hoặc một bài thực hành đã nộp, theo giờ Việt Nam. */
 export interface Streak { days: number; today: boolean; /** Bảy ngày gần nhất, ngày cuối là hôm nay. */ week: boolean[] }
 
-export interface StepAttempt { stepId: string; answer: number; correct: boolean; usedHint: boolean; at: string }
-/** Trả về sau khi gửi lượt trả lời. gained là phần vừa cộng thêm, xp là tổng sau khi cộng. */
-export interface XpGain { gained: number; xp: number }
+/** answer là null khi học sinh bỏ qua câu, lúc đó correct là false. */
+export interface StepAttempt { stepId: string; answer: number | null; correct: boolean; usedHint: boolean; at: string }
+/** Trả về sau khi gửi lượt trả lời. */
+export interface XpGain {
+  /** XP của các lượt vừa gửi, tính như làm lần đầu. Chỉ để số nhảy trên màn, ôn lại bài cũ cũng có. */
+  worth: number;
+  /** Phần thật sự được cộng. Bài đã xong thì luôn là 0. */
+  gained: number;
+  /** Tổng XP sau khi cộng. */
+  xp: number;
+}
+/** Trả về khi học tới cuối bài lý thuyết. redo trống là đã qua bài, không thì là mã những câu phải làm lại. */
+export interface LessonFinish { redo: string[]; progress: Progress }
 
 export type SubmissionPayload =
   | { kind: 'lab2d'; mode: 'cards'; card: string }

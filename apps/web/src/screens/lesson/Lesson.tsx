@@ -31,5 +31,5 @@ export function Lesson({ id, level }: { id: string; level: Level }) {
   if (lesson.status === 'needs-content') return <Notice title={TEXT.notReady} note={TEXT.notReadyNote}><SkipLab id={id} show={status === 'current'} /><BackToPath /></Notice>;
   if (!isBuilt(lesson.kind)) return <NotBuilt id={id} kind={lesson.kind} current={status === 'current'} />;
   const Play = PLAYERS[lesson.kind];
-  return <Entry key={id} lesson={lesson} chapter={TEXT.chapterLine(chapterIndex + 1, chapter.title)} hue={hueOf(chapterIndex)} onOpen={onOpen}><Suspense fallback={null}><Play id={id} kid={level === 'lop5'} again={status === 'done'} startAt={data.progress.next?.lessonId === id ? data.progress.next.stepIndex : 0} opened={opened} /></Suspense></Entry>;
+  return <Entry key={id} lesson={lesson} chapter={TEXT.chapterLine(chapterIndex + 1, chapter.title)} hue={hueOf(chapterIndex)} onOpen={onOpen}><Suspense fallback={null}><Play id={id} kid={level === 'lop5'} again={status === 'done'} startAt={data.progress.next?.lessonId === id ? data.progress.next.stepIndex : 0} skipped={data.progress.next?.lessonId === id ? data.progress.next.skipped : []} opened={opened} /></Suspense></Entry>;
 }

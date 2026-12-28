@@ -15,7 +15,7 @@ const RULES = {
 };
 /** Con lắc chấm bằng số lần đứng vững và mô-men, xe đẩy chấm bằng số bước. */
 const ENV_RULES = { pendulum: ['winsAtLeast', 'meanTorqueAtMost'], cartpole: ['meanStepsAtLeast'] };
-const MIN_BANK = 16;
+const MIN_BANK = 16, MAX_BONUS = 2;
 
 /** Khung mô tả ở Trang chủ: hai câu ngắn, và hình động nếu có. */
 const MAX_BRIEF = 120, MAX_DEMO_KB = 1500, usedDemos = new Set();
@@ -63,12 +63,18 @@ function checkLesson(ref, siblings) {
   const lesson = read(file), fail = (message) => errors.push(`${ref.id}: ${message}`);
   if (lesson.id !== ref.id || lesson.kind !== ref.kind) fail('id hoặc kind không khớp course.json.');
   if (ref.kind === 'theory') {
-    if (lesson.steps.length < 4 || lesson.steps.length > 5) fail(`có ${lesson.steps.length} bước, cần 4 hoặc 5.`);
+    const extra = lesson.steps.filter((s) => s.bonus).length, core = lesson.steps.length - extra;
+    if (core < 4 || core > 5) fail(`có ${core} bước, cần 4 hoặc 5${extra ? ', không kể câu hỏi thêm' : ''}.`);
+    if (extra > MAX_BONUS) fail(`có ${extra} câu hỏi thêm, tối đa ${MAX_BONUS}.`);
+    if (lesson.steps.some((s) => s.guess && s.bonus)) fail('câu đoán không được là câu hỏi thêm.');
+    const { passPercent } = lesson;
+    if (passPercent !== undefined && !(Number.isInteger(passPercent) && passPercent >= 1 && passPercent <= 100)) fail('passPercent phải là số nguyên từ 1 đến 100.');
     if (!lesson.steps[0]?.guess) fail('bước đầu phải là câu đoán (guess: true).');
     if (lesson.steps.slice(1).some((s) => s.guess)) fail('chỉ bước đầu được là câu đoán.');
     if (!lesson.sources?.length) fail('bài lý thuyết phải ghi nguồn.');
     lesson.steps.forEach((s, i) => { checkStep(s, `bước ${i + 1}`, fail); checkVoice(ref.id.split('.')[0], s, `bước ${i + 1}`, fail); });
   } else if (ref.kind === 'review') {
+    if (lesson.bank.some((s) => s.bonus)) fail('ngân hàng ôn chương không có câu hỏi thêm.');
     if (lesson.bank.length < MIN_BANK) fail(`ngân hàng có ${lesson.bank.length} câu, cần ít nhất ${MIN_BANK}.`);
     lesson.bank.forEach((s, i) => { checkStep(s, `câu ${i + 1}`, fail); checkVoice(ref.id.split('.')[0], s, `câu ${i + 1}`, fail); });
     if (new Set(lesson.bank.map((s) => s.id)).size !== lesson.bank.length || new Set(lesson.bank.map((s) => s.title)).size !== lesson.bank.length) fail('có câu trùng mã hoặc trùng đề.');

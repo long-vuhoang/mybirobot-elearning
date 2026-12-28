@@ -9,7 +9,7 @@ Kiểu dữ liệu nằm trong `reference/contracts.ts`, lược đồ bảng tr
 | `schools`, `classes`, `users`, `teacher_classes` | Trường, lớp, tài khoản, giáo viên phụ trách lớp nào |
 | `sessions` | Phiên đăng nhập, chỉ lưu mã băm của token |
 | `lesson_progress` | Mỗi học sinh một dòng cho mỗi bài đã mở: bước đang dở, số sao cao nhất, thời điểm xong |
-| `step_attempts` | Nhật ký trả lời bài lý thuyết. Không tính điểm, chỉ dùng để tính XP |
+| `step_attempts` | Nhật ký trả lời và bỏ qua câu ở bài lý thuyết. Không vào điểm chương, dùng để tính XP và xét qua bài |
 | `xp_awards` | Sổ XP: mỗi lần được cộng là một dòng, có giờ kiếm được |
 | `submissions` | Bài thực hành đã nộp, đồng thời là hàng đợi của máy chấm |
 | `review_attempts` | Mỗi lần ôn chương: 8 câu được chọn, câu trả lời, số câu đúng |
@@ -37,7 +37,7 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `GET /me/progress` | Học sinh | `Progress`, đủ để vẽ Trang chủ và Lộ trình |
 | `PUT /me/lessons/:id/step` | Học sinh | Lưu bước đang dở |
 | `POST /me/lessons/:id/attempts` | Học sinh | Một lô `StepAttempt`, trả `XpGain`. Gửi trùng thì bỏ qua |
-| `POST /me/lessons/:id/complete` | Học sinh | Xong bài lý thuyết. Máy chủ kiểm tra mọi bước đã có lượt đúng, riêng câu đoán chỉ cần có lượt trả lời |
+| `POST /me/lessons/:id/complete` | Học sinh | Học tới cuối bài lý thuyết. Máy chủ xét qua bài bằng `stepsToRedo`, trả `LessonFinish`: đã xong, hoặc danh sách câu phải làm lại |
 | `POST /me/lessons/:id/submissions` | Học sinh | Nộp bài thực hành: `SubmissionPayload` và số sao tạm. Trả 202 và `Submission` |
 | `GET /me/submissions/:id` | Học sinh | Trạng thái chấm |
 | `POST /me/chapters/:id/reviews` | Học sinh | Bắt đầu ôn hoặc trả về lần ôn đang dở. Trả 8 `ReviewQuestion` |

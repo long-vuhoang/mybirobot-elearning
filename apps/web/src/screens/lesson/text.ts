@@ -11,6 +11,9 @@ export const TEXT = {
   notReadyNote: 'Nội dung sẽ do người soạn bài cung cấp.',
   notBuilt: 'Màn này chưa dựng',
   notBuiltNote: { lab2d: 'Phòng thực hành 2D nằm ở giai đoạn 2.', lab3d: 'Phần này của phòng 3D đang được dựng.', verify: 'Màn kiểm định nằm ở giai đoạn 5.', review: 'Ôn chương nằm ở giai đoạn 5.', theory: '' } satisfies Record<LessonKind, string>,
+  redoTitle: (n: number) => `Còn ${n} câu cần làm lại`,
+  redoNote: (v: Voice) => `${v.You} làm lại những câu này để mở bài tiếp theo.`,
+  redo: 'Làm lại',
   xpEarned: (n: number) => `Được ${n} XP từ lúc mở bài`,
   leave: {
     open: 'Thoát khỏi bài',

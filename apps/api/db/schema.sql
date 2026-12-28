@@ -55,17 +55,18 @@ create table lesson_progress (
   primary key (user_id, lesson_id)
 );
 
--- Nhật ký trả lời bài lý thuyết: không tính điểm, dùng để chọn câu ôn và cho giáo viên biết chỗ khó.
+-- Nhật ký trả lời bài lý thuyết: không vào điểm chương. Dùng để tính XP, xét qua bài, chọn câu ôn và cho giáo viên biết chỗ khó.
 create table step_attempts (
   id bigint generated always as identity primary key,
   user_id uuid not null references users on delete cascade,
   lesson_id text not null,
   step_id text not null,
   content_version text not null,
-  answer double precision not null,
+  answer double precision,                             -- null: học sinh bỏ qua câu
   correct boolean not null,
   used_hint boolean not null default false,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  check (answer is not null or not correct)
 );
 create index on step_attempts (user_id, lesson_id, step_id, created_at);
 
@@ -97,6 +98,7 @@ create index on submissions (user_id, lesson_id, created_at desc);
 
 -- Sổ XP: mỗi lần được cộng là một dòng, không sửa, không xóa. XP không phải điểm học tập.
 -- Số XP tính bằng packages/scoring: stepXps từ step_attempts của cả bài, starXp khi máy chấm đã ghi stars.
+-- Bài lý thuyết đã có completed_at thì chỉ là ôn lại: vẫn ghi step_attempts, không ghi thêm dòng nào ở đây.
 -- Có sổ riêng thay vì tính lại mỗi lần, vì xếp hạng cần biết XP kiếm được lúc nào, và đổi công thức không được lấy lại XP đã cộng.
 create table xp_awards (
   user_id uuid not null references users on delete cascade,
