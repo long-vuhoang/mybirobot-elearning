@@ -94,19 +94,21 @@ Trang trí chỉ là phần vẽ, không đưa vào mô phỏng, nên khối lư
 
 **P. MyBiRobot Playground**
 
+Là một trò chơi tách hẳn khỏi phần học: bộ mô phỏng riêng, không dùng SDK bài học, không có ghép khối hay viết code, không dính tới tiến độ, sao hay XP. Module đặt dưới `game/`.
+
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
-| P1 | Thử kỹ thuật: chạy `hop`, `gap_jump`, `skate` của `mybipedal_rl_lab3` trên trình duyệt, so với số đo của `eval_policy.py`. SDK chỉ có một robot, một policy và sàn phẳng, nên dựng gói mô phỏng riêng, không sửa SDK | `playground` mới, `policies`, `rules` | |
+| P1 | Thử kỹ thuật: chạy `hop`, `gap_jump`, `skate` của `mybipedal_rl_lab3` trên trình duyệt, so với số đo của `eval_policy.py`. SDK bài học chỉ có một robot, một policy và sàn phẳng, nên dựng bộ mô phỏng mới từ đầu trên MuJoCo, để sẵn chỗ cho nhiều robot và nhiều policy | `game/sim` mới, `rules` | |
 | P2 | Ảnh thiết kế: chọn robot, chọn cảnh, màn chơi, bảng xếp hạng | Không sửa mã | |
-| P3 | Màn chọn robot (MyBimanual ghi Sắp mở) và cảnh thi chạy | `web/screens/playground` mới, `web/app`, `web/shell`, `rules` | |
-| P4 | Nhảy cao, nhảy qua khe, trượt patin | `playground`, `web/screens/playground` | |
-| P5 | Leo dốc, địa hình, sân bóng. Chưa có policy riêng: thử bằng policy đi bộ, cảnh nào ngã suốt thì ghi Sắp mở | `playground`, `web/screens/playground` | |
-| P6 | Bảng xếp hạng trong lớp bằng dữ liệu mẫu, ghi rõ là mẫu, chỉ có ở bản dùng thử. Nút So sánh bị khóa | `web/data`, `web/screens/playground` | |
+| P3 | Màn chọn robot (MyBimanual ghi Sắp mở) và cảnh thi chạy | `game/play` mới, `web/app`, `web/shell`, `rules` | |
+| P4 | Nhảy cao, nhảy qua khe, trượt patin | `game/sim`, `game/play` | |
+| P5 | Leo dốc, địa hình, sân bóng. Chưa có policy riêng: thử bằng policy đi bộ, cảnh nào ngã suốt thì ghi Sắp mở | `game/sim`, `game/play` | |
+| P6 | Bảng xếp hạng trong lớp bằng dữ liệu mẫu, ghi rõ là mẫu, chỉ có ở bản dùng thử. Nút So sánh bị khóa | `game/play` | |
 
 **Để sau, chờ điều kiện:**
 
 - Mở khóa so sánh: chủ dự án train hai policy, một tốt một kém hơn. Khi đó làm cảnh có hai robot, trọng tài ảo, bảng kết quả, và máy chủ chấm lại để xếp hạng thật.
-- Trước khi bạn cùng lớp thấy robot của nhau: phải có cách báo cáo và gỡ nét vẽ bậy.
+- Nét vẽ của học sinh: giáo viên thấy robot của em khi xem bài nộp, vẽ bậy thì nhắc nhở. Làm cùng phần giáo viên.
 - Học sinh tự train policy trên máy chủ do ban tổ chức cấp. Thi đấu online, 10 bạn đá bóng, xếp hạng theo trường và tỉnh, MyBimanual.
 - Trước khi phát hành cho trường: xin phép hoặc thay mọi clip báo chí.
 

@@ -517,5 +517,8 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | So sánh hai policy | Khóa, chờ hai policy khác nhau | Cùng một policy thì kết quả giống hệt nhau |
 | Xếp hạng | Trong một lớp. Đợt đầu là dữ liệu mẫu | Bảng mẫu phải ghi rõ là mẫu, để học sinh không tưởng là bạn thật |
 | Lớp 5 | Thấy số đo của robot và hạng | Là số đo của robot, không phải điểm học tập |
-| Trang trí robot | Bạn cùng lớp thấy hết, kể cả nét vẽ | Vì vậy phải có cách báo cáo và gỡ trước khi mở |
+| Playground và phần học | Tách hẳn: trò chơi riêng, bộ mô phỏng riêng, không ghép khối, không viết code | Nằm ngoài phạm vi học tập. Sửa SDK bài học thì bài học dễ hỏng theo |
+| Clip báo chí trong bản demo | Cứ dùng, sửa sau | Chủ dự án tự chịu rủi ro. Danh sách nguồn vẫn phải có để thay về sau |
+| Phim MyBimanual | Dùng phim mô phỏng | Chưa có phim robot thật |
+| Trang trí robot | Bạn cùng lớp thấy hết, kể cả nét vẽ | Giáo viên thấy robot khi xem bài nộp và nhắc nhở. Để sau, làm cùng phần giáo viên |
 | Xưng hô trong phần chào | Lớp 5 và THCS là "em", THPT là "bạn" | Theo quy tắc xưng hô đã chốt, không dùng "bé" |
