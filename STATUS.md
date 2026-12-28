@@ -2,7 +2,7 @@
 
 Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Đang tập trung: học sinh mới vào lần đầu**, xem mục "Ticket: học sinh mới, Robot của em, Playground". Phần chào và hướng dẫn đã xong. Robot của em (R2 tới R6) đã xong. P1, thử kỹ thuật cho Playground, chờ duyệt. Việc tiếp theo là P2, ảnh thiết kế Playground.
+**Đang tập trung: học sinh mới vào lần đầu**, xem mục "Ticket: học sinh mới, Robot của em, Playground". Phần chào và hướng dẫn đã xong. Robot của em (R2 tới R6) đã xong. P1, bộ mô phỏng của Playground, đã xong. P2, bản mẫu Playground, chờ duyệt.
 
 **Phần giáo viên tạm dừng** theo ý chủ dự án ngày 2026-12-29, để sau. Khi làm lại thì bắt đầu bằng ảnh thiết kế: tiến độ lớp, đặt lại mật khẩu, chấm phần kết luận của bài kiểm định, nhập danh sách lớp. Chưa có phần này thì học sinh chưa lấy được sao thứ ba của bài kiểm định.
 
@@ -96,8 +96,8 @@ Là một trò chơi tách hẳn khỏi phần học: bộ mô phỏng riêng, k
 
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
-| P1 | Thử kỹ thuật: chạy `hop`, `gap_jump`, `skate` của `mybipedal_rl_lab3` trên trình duyệt bằng bộ mô phỏng mới trên MuJoCo, so với `eval_policy.py` | `game/sim` mới, `rules` | Xong mã, chờ duyệt ở nhánh `viec/playground-p1`. Kết quả ở ngay dưới bảng |
-| P2 | Ảnh thiết kế: chọn robot, chọn cảnh, màn chơi, bảng xếp hạng | Không sửa mã | |
+| P1 | Thử kỹ thuật: chạy `hop`, `gap_jump`, `skate` của `mybipedal_rl_lab3` trên trình duyệt bằng bộ mô phỏng mới trên MuJoCo, so với `eval_policy.py` | `game/sim` mới, `rules` | Xong, đã duyệt. Kết quả ở ngay dưới bảng |
+| P2 | Ảnh thiết kế: chọn robot, chọn cảnh, màn chơi, bảng xếp hạng | Không sửa mã | Chờ duyệt. Bản mẫu chơi được: `node test-results/playground-mau/mo.ts`, mở http://localhost:4178/playground |
 | P3 | Màn chọn robot (MyBimanual ghi Sắp mở) và cảnh thi chạy. Vào lần đầu thì qua màn trang trí robot trước, các lần sau vào thẳng, có nút đổi trang trí | `game/play` mới, `web/app`, `web/shell`, `rules` | |
 | P4 | Nhảy cao, nhảy qua khe, trượt patin | `game/sim`, `game/play` | |
 | P5 | Leo dốc, địa hình, sân bóng. Chưa có policy riêng: thử bằng policy đi bộ, cảnh nào ngã suốt thì ghi Sắp mở | `game/sim`, `game/play` | |
@@ -108,9 +108,18 @@ Là một trò chơi tách hẳn khỏi phần học: bộ mô phỏng riêng, k
 - **Đúng:** cùng chỗ bắt đầu, chạy liền ba giây thì góc khớp và vị trí lệch bản gốc dưới 0,0001 (rad hoặc mét) ở mọi bước, đo thử thì chỉ cỡ 0,000005, dù bản gốc dùng MuJoCo 3.12 còn web dùng 4.2. Trung bình 100 lượt của mỗi trường hợp cũng trùng bảng gốc.
 - **Nhanh:** mỗi giây mô phỏng tốn 13 tới 33 ms trên máy này, Chrome và Firefox như nhau. Mở xong trong khoảng 0,3 giây khi tệp có sẵn trong máy.
 - **Tải lần đầu:** khoảng 7 MB: MuJoCo 1,8 MB, máy chạy policy 3,8 MB, mỗi policy 1,4 MB. Học sinh đã mở phòng 3D thì có sẵn hai tệp đầu.
-- **Policy trượt patin yếu ở hai mức:** đặt 0,3 m/s thì chỉ đi 0,14, đặt 1,0 thì chỉ đi 0,77. Bản gốc cũng vậy. Khi thiết kế trò chơi nên cho chọn từ 0,6 m/s, hoặc train lại.
+- **Policy trượt patin yếu ở hai mức:** đặt 0,3 m/s thì chỉ đi 0,14, đặt 1,0 thì chỉ đi 0,77. Bản gốc cũng vậy. Trò chơi dùng ba mức 0,6, 0,8 và 1,05.
 - **Nhảy qua khe:** robot tự chạy đà và nhảy, không biết đứng chờ. Người chơi chỉ chọn được bề rộng khe và chỗ xuất phát.
 - **Chưa đo:** máy yếu thật và Safari.
+
+**Luật chơi trong bản mẫu P2, chờ duyệt:**
+
+| Trò | Người chơi làm gì | Tính gì | Vì sao đặt vậy |
+|---|---|---|---|
+| Thi chạy | Giữ nút Chạy, bẻ lái | Giây để đi 4 m | Policy đi bộ chỉ tới 0,5 m/s, nên khoảng 10 giây một ván. Bản mẫu mượn policy của phòng 3D, P3 phải đưa policy đó vào `game/sim` |
+| Nhảy cao | Bấm đúng lúc kim lực, ba lượt | cm, lượt cao nhất | Lệnh từ 4 tới 25 cm. Từ 20 cm trở lên bắt đầu có lượt ngã |
+| Nhảy qua khe | Chọn khe từ 10 tới 50 cm, ba lượt | cm, khe rộng nhất qua được | Chạy 20 lượt mỗi mức: 33 cm qua hết, 36 cm được 19, 40 cm được 12, 45 cm được 2 |
+| Trượt patin | Chọn tốc độ, bẻ lái qua 5 cổng | Giây, trượt mỗi cổng cộng 2 | Cổng cách nhau 1,8 m. Để 1,2 m thì người có phản xạ bình thường chỉ qua một hai cổng ở mức Nhanh |
 
 Trang thử vẽ bằng khối đơn giản, không nằm trong kho: `node test-results/playground-thu/mo.ts`, mở http://localhost:4177.
 
