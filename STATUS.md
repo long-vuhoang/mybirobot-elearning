@@ -29,9 +29,9 @@ Chủ dự án yêu cầu ngày 2026-12-28, theo mẫu Brilliant. Làm lần lư
 
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
-| T1. Viền xanh và rê chuột | Đúng thì viền xanh lá bao quanh bài. Nút ở đáy đổi khi rê chuột | `web/player` | Xong trên nhánh `viec/t1-vien-xanh-re-chuot`, chờ duyệt |
-| T2. Âm thanh trong bài | Chọn đáp án: "tạch" nhẹ. Bấm Kiểm tra: tiếng gạt công tắc, đanh hơn. Sai: tiếng xì trầm, êm. Đúng: giữ ting ting | `web/celebrate`, `web/player`, `web/screens/lesson`, `rules` | Chờ duyệt phạm vi |
-| T3. Tính XP | Công thức XP, chỗ lưu, API giả. Chưa có giao diện | `contracts`, `scoring`, `web/data`, `api`, `rules` | Chờ chốt công thức |
+| T1. Viền xanh và rê chuột | Đúng thì viền xanh lá bao quanh bài. Nút ở đáy đổi khi rê chuột | `web/player` | Xong, đã duyệt |
+| T2. Âm thanh trong bài | Chọn đáp án: "tạch" nhẹ. Bấm Kiểm tra: tiếng gạt công tắc, đanh hơn. Sai: tiếng xì trầm, êm. Đúng: giữ ting ting | `web/celebrate`, `web/player`, `web/screens/lesson`, `rules` | Xong trên nhánh `viec/t2-am-thanh`, chờ nghe và duyệt |
+| T3. Tính XP | Công thức XP, chỗ lưu, API giả. Chưa có giao diện | `contracts`, `scoring`, `web/data`, `api`, `rules` | Đã chốt công thức, chờ duyệt phạm vi |
 | T4. XP nhảy số trong bài | Góc phải, tăng từng 1 kèm tiếng domino. Lớp riêng, sang câu mới vẫn chạy tiếp | `web/celebrate`, `web/screens/lesson` | Sau T3 |
 | T5. Màn kết thúc bài | XP chạy lên, rồi một câu cổ vũ ngẫu nhiên. Dùng cho cả bài lý thuyết và thực hành | `web/screens/lesson`, `web/app` | Sau T4 |
 | T6. Màn chuỗi ngày | Bài đầu tiên trong ngày: hiện chuỗi tăng 1 và các ngày trong tuần | `web/screens/lesson`, `web/data` | Sau T5 |
@@ -39,7 +39,15 @@ Chủ dự án yêu cầu ngày 2026-12-28, theo mẫu Brilliant. Làm lần lư
 | T8. Hiệu ứng lên hạng | Sau màn kết thúc bài, nếu lên hạng: khung nhìn lia theo tên học sinh đi lên | `web/screens/rank`, `web/screens/lesson` | Sau T7 |
 | T9. Tài khoản admin | Tài khoản riêng, mở khóa mọi bài | `contracts`, `web/data`, `web/screens/login`, `api` | Chủ dự án bảo để sau |
 
-Các luật phải sửa cùng ticket tương ứng: `docs/01` và `AGENTS.md` ghi không XP, không bảng xếp hạng; `docs/01` và `docs/05` ghi trả lời sai không có tiếng; luật 9 của `AGENTS.md` về màn học.
+Công thức XP chủ dự án chốt ngày 2026-12-28:
+
+- Bài lý thuyết: câu đoán 5, câu chọn đáp án 10, câu kéo thanh trượt 15. Đã trả lời sai hoặc xem gợi ý thì được một nửa.
+- Bài thực hành: 20 XP cho mỗi sao mới.
+- Làm lại: chỉ cộng phần hơn lần tốt nhất trước đó.
+- Xếp hạng (T7): trong lớp, theo XP của tuần, đầu tuần tính lại từ 0, tên bạn khác chỉ hiện dạng "Hà My".
+- Lớp 5 vẫn thấy XP và bảng xếp hạng. XP không phải điểm học tập.
+
+Các luật phải sửa cùng ticket tương ứng: `docs/01` và `AGENTS.md` ghi không XP, không bảng xếp hạng; luật 8, 9 của `AGENTS.md`.
 
 ## Việc tiếp theo cho AI viết mã
 

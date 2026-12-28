@@ -122,20 +122,31 @@ describe('mọi bài lý thuyết: học hết được, laptop 1366 × 650 khô
 
 test('trả lời đúng thì có tiếng và chuỗi ngày học dài thêm, xong bài có pháo giấy một lần', async () => {
   const page = await pageOf(stage(), 'hamy.8a');
-  await page.addInitScript(() => { (globalThis as any).notes = 0; const start = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...args) { (globalThis as any).notes++; return start.apply(this, args); }; });
-  const notes = (): Promise<number> => page.evaluate(() => (globalThis as any).notes as number);
+  // Ghi lại từng tiếng được phát: nốt của chuông, hoặc độ dài của tiếng ồn. Tiếng xì là tiếng ồn dài nhất.
+  await page.addInitScript(() => {
+    const heard: string[] = [], tone = OscillatorNode.prototype.start, noise = AudioBufferSourceNode.prototype.start;
+    (globalThis as any).heard = heard;
+    OscillatorNode.prototype.start = function (...args) { if (this.frequency.value === 1318.5) heard.push('chuông'); return tone.apply(this, args); };
+    AudioBufferSourceNode.prototype.start = function (...args) { heard.push(this.buffer!.duration > 0.5 ? 'xì' : 'cạch'); return noise.apply(this, args); };
+  });
+  const heard = (): Promise<string[]> => page.evaluate(() => (globalThis as any).heard.splice(0) as string[]);
   await page.goto(stage().origin);
   await page.getByText('Chuỗi 2 ngày').waitFor();
   await page.getByRole('link', { name: 'Học tiếp' }).first().click();
   await page.getByRole('slider').fill('35');
   await button(page, 'Kiểm tra').click();
-  assert.equal(await notes(), 0, 'trả lời sai thì không kêu');
+  assert.deepEqual(await heard(), ['cạch', 'cạch', 'xì'], 'sai: tiếng công tắc rồi tiếng xì');
   await button(page, 'Thử lại').click();
   await page.getByRole('slider').fill('25');
   await button(page, 'Kiểm tra').click();
-  assert.ok(await notes() > 0);
+  assert.deepEqual((await heard()).filter((sound) => sound !== 'cạch'), ['chuông'], 'đúng: có chuông, không có tiếng xì');
   await button(page, 'Tiếp tục').click();
-  await button(page, '4 N·m').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Tiếp tục').click();
+  await button(page, '4 N·m').click();
+  assert.deepEqual(await heard(), ['cạch'], 'chọn đáp án: một tiếng tạch');
+  await button(page, 'Kiểm tra').click(); await heard();
+  await button(page, '4 N·m').click();
+  assert.deepEqual(await heard(), [], 'đã đúng rồi thì bấm lại lựa chọn không kêu');
+  await button(page, 'Tiếp tục').click();
   await button(page, 'Hông, đá chân trước sau').click(); await button(page, 'Kiểm tra').click(); await button(page, 'Hoàn thành bài').click();
   await page.locator('.confetti').waitFor({ state: 'attached' });
   await page.getByRole('link', { name: 'Chuỗi 3 ngày' }).waitFor();

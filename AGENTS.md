@@ -59,7 +59,7 @@ Khung web: đăng nhập, trang chủ, lộ trình, trình phát bài lý thuy�
 6. Đáp án của bài ôn chương không được gửi xuống trình duyệt.
 7. Không chấm điểm bằng phần thưởng do học sinh viết. Chấm bằng thước đo riêng.
 8. Lớp 5 không bao giờ thấy điểm số.
-9. Màn học không có gì ngoài bài học: không thông báo, không quảng bá, không số đếm người học, không chuỗi ngày học. Tiếng ting ting khi đúng là phản hồi của bài nên được phép.
+9. Màn học không có gì ngoài bài học: không thông báo, không quảng bá, không số đếm người học, không chuỗi ngày học. Âm thanh phản hồi khi chọn, kiểm tra, đúng, sai thuộc về bài nên được phép.
 10. Mỗi việc chỉ sửa trong một module. Lan sang module khác, sửa module dùng chung hoặc sửa cổng vào thì phải được chủ dự án duyệt trước, cách làm ở `CONTRIBUTING.md`.
 11. Màn nào ghi "chưa có thiết kế" thì ghép từ thành phần có sẵn, gửi ảnh cho người duyệt, được duyệt mới làm tiếp.
 

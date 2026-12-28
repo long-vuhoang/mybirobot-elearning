@@ -16,12 +16,14 @@ export interface PlayerProps {
   /** Nút thoát và nút đổi nền do màn chứa trình phát đưa vào. */
   exit: ReactNode;
   tools: ReactNode;
+  /** Vừa chọn một đáp án, chưa kiểm tra. */
+  onPick?(): void;
   onAttempt(attempt: StepAttempt): void;
   onStep(index: number): void;
   onFinish(): void;
 }
 
-export function Player({ lesson, startAt, kid, voice, exit, tools, onAttempt, onStep, onFinish }: PlayerProps) {
+export function Player({ lesson, startAt, kid, voice, exit, tools, onPick, onAttempt, onStep, onFinish }: PlayerProps) {
   const { steps } = lesson;
   const [state, dispatch] = useReducer((current: PlayerState, action: PlayerAction) => reduce(steps, current, action), openStep(steps, startAt));
   const [pad, setPad] = useState(false);
@@ -38,6 +40,12 @@ export function Player({ lesson, startAt, kid, voice, exit, tools, onAttempt, on
   }, [state.index, onStep]);
   useEffect(() => { if (state.status !== 'idle') action.current?.focus({ preventScroll: true }); }, [state.status]);
 
+  const pick = (choice: number): void => {
+    const action = { type: 'pick', choice } as const;
+    // Đã đúng, hoặc câu trả lời bằng cách kéo, thì bấm vào lựa chọn không có tác dụng gì.
+    if (reduce(steps, state, action) !== state) onPick?.();
+    dispatch(action);
+  };
   const check = (): void => {
     const answer = answerOf(step, state);
     if (answer === null) return;
@@ -60,10 +68,10 @@ export function Player({ lesson, startAt, kid, voice, exit, tools, onAttempt, on
           <div key={state.index} className="player-step scalable" data-options={step.options ? '' : undefined}>
             <div><h1 ref={title} tabIndex={-1}>{step.title}</h1><p className="muted">{step.guess ? TEXT.guessNote : noteFor(step)}</p></div>
             <StepWidget widget={step.widget} value={state.value} options={step.options ?? []} choice={state.choice} verdict={verdict}
-              onChange={(value) => dispatch({ type: 'drag', value })} onPick={(choice) => dispatch({ type: 'pick', choice })} />
+              onChange={(value) => dispatch({ type: 'drag', value })} onPick={pick} />
             {step.options && !drawsOptions(step.widget) && (
               <div className="options" data-count={Math.min(4, step.options.length)}>
-                {step.options.map((option, i) => <Choice key={i} picked={state.choice === i} verdict={verdict} onClick={() => dispatch({ type: 'pick', choice: i })}>{option}</Choice>)}
+                {step.options.map((option, i) => <Choice key={i} picked={state.choice === i} verdict={verdict} onClick={() => pick(i)}>{option}</Choice>)}
               </div>
             )}
           </div>

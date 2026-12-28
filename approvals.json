@@ -94,5 +94,17 @@
     "reason": "Vá lưới bị thủng của robot chân và robot tay: đổi cách giảm tam giác trong import_robots.py, dựng lại biped.xml, arms.xml, cập nhật dung lượng cho thanh tải",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/t2-am-thanh",
+    "modules": [
+      "web/celebrate",
+      "web/player",
+      "web/screens/lesson",
+      "rules"
+    ],
+    "reason": "T2: tiếng tạch khi chọn đáp án, tiếng gạt công tắc khi Kiểm tra, tiếng xì trầm khi sai; sửa luật trả lời sai không có tiếng",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]

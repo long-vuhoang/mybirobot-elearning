@@ -46,7 +46,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/lang` | Chung | Xưng hô theo cấp, cách viết số, câu dùng ở nhiều phần | `contracts` |
 | `web/data` | Chung | Dữ liệu cho các màn: API, bộ nhớ đệm, lộ trình, chuỗi ngày học | `contracts`, `web/lang` |
 | `web/pictures` | Riêng | Hình minh họa tra theo tên | Không |
-| `web/celebrate` | Riêng | Tiếng ting ting và pháo giấy | Không |
+| `web/celebrate` | Riêng | Âm thanh phản hồi trong bài và pháo giấy | Không |
 | `web/shell` | Riêng | Thanh trên, nút đổi nền, màn báo tin | `contracts`, `ui`, `web/data`, `web/lang` |
 | `web/widgets` | Riêng | Hình tương tác trong bài lý thuyết, mỗi loại một tệp | `contracts`, `ui`, `web/lang`, `web/pictures` |
 | `web/player` | Riêng | Trình phát bài lý thuyết: máy trạng thái, dải phản hồi, giấy nháp | `contracts`, `ui`, `web/lang`, `web/widgets` |

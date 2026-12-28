@@ -10,7 +10,7 @@
     { "id": "web/lang", "what": "Xưng hô theo cấp, cách viết số, câu dùng ở nhiều phần", "shared": true, "paths": ["apps/web/src/lang/**"], "entry": ["apps/web/src/lang/index.ts"], "uses": ["contracts"], "npm": [] },
     { "id": "web/data", "what": "Dữ liệu cho các màn: API, bộ nhớ đệm, lộ trình, chuỗi ngày học", "shared": true, "paths": ["apps/web/src/data/**"], "entry": ["apps/web/src/data/index.ts"], "uses": ["contracts", "web/lang"], "npm": ["@tanstack/react-query"] },
     { "id": "web/pictures", "what": "Hình minh họa tra theo tên", "paths": ["apps/web/src/pictures/**"], "entry": ["apps/web/src/pictures/index.ts"], "uses": [], "npm": [] },
-    { "id": "web/celebrate", "what": "Tiếng ting ting và pháo giấy", "paths": ["apps/web/src/celebrate/**"], "entry": ["apps/web/src/celebrate/index.ts"], "uses": [], "npm": [] },
+    { "id": "web/celebrate", "what": "Âm thanh phản hồi trong bài và pháo giấy", "paths": ["apps/web/src/celebrate/**"], "entry": ["apps/web/src/celebrate/index.ts"], "uses": [], "npm": [] },
     { "id": "web/shell", "what": "Thanh trên, nút đổi nền, màn báo tin", "paths": ["apps/web/src/shell/**"], "entry": ["apps/web/src/shell/index.ts"], "uses": ["contracts", "ui", "web/data", "web/lang"], "npm": ["react", "wouter"] },
     { "id": "web/widgets", "what": "Hình tương tác trong bài lý thuyết, mỗi loại một tệp", "paths": ["apps/web/src/widgets/**"], "entry": ["apps/web/src/widgets/index.ts"], "uses": ["contracts", "ui", "web/lang", "web/pictures"], "npm": ["react"] },
     { "id": "web/player", "what": "Trình phát bài lý thuyết: máy trạng thái, dải phản hồi, giấy nháp", "paths": ["apps/web/src/player/**"], "entry": ["apps/web/src/player/index.ts"], "uses": ["contracts", "ui", "web/lang", "web/widgets"], "npm": ["react"] },

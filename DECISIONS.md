@@ -208,3 +208,14 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Trả lời sai | Khung giữ nguyên | Chủ dự án chỉ muốn tiếng trầm nhẹ, không gây khó chịu |
 | Rê chuột vào nút chính | Trộn với màu chữ của nền: nền tối sáng lên, nền sáng đậm lên | Làm nhạt ở nền sáng thì chữ trắng khó đọc |
 | Phạm vi | Chỉ các nút ở đáy trình phát bài | Áp dụng cho mọi nút phải sửa `ui` |
+
+## Trải nghiệm bài học, T2: âm thanh
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Cách làm | Tạo bằng Web Audio, không dùng tệp | Không phải tải thêm, không vướng bản quyền |
+| Bấm Kiểm tra | Tiếng công tắc kêu ngay, tiếng đúng hoặc sai tới sau 0,12 giây | Kêu cùng lúc thì hai tiếng lẫn vào nhau |
+| Tiếng sai | Tiếng gió trầm dần trong khoảng nửa giây, vào từ từ | Chủ dự án muốn nghe như lốp xì, không gây khó chịu |
+| Câu đoán trả lời sai | Cũng có tiếng xì | Cùng một thao tác thì cùng một phản hồi |
+| Kéo thanh trượt | Không có tiếng | Kéo liên tục mà kêu thì ồn |
+| Phòng 2D, 3D | Giữ như cũ, chỉ có chuông khi được sao | Yêu cầu nói về màn học có đáp án |
