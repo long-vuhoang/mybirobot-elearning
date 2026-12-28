@@ -527,3 +527,4 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Phim của slide chương | Quay từ chính bài học, mỗi chương hai bản tối và sáng | Đúng thứ học sinh sẽ gặp. Đổi giao diện bài học thì chạy lại `welcome-films.ts` |
 | Cách vẽ lên robot | Chiếu từng tam giác theo sáu hướng, mỗi hướng một ô trong ảnh | Lưới robot không có tọa độ ảnh. Cách này không phải dựng lại mô hình, và dùng được khi đổi robot |
 | Lưu bộ trang trí | Lưu màu, món đồ, chỗ dán và đường cọ, không lưu ảnh | Vài KB mỗi robot. Màn nào có robot cũng vẽ lại được, kể cả Playground |
+| Chuyển qua lại hai robot | Dựng cả hai một lần rồi giữ trong bộ nhớ, robot kia dựng sẵn lúc máy rảnh, kèm luôn đồ trang trí | Chủ dự án thấy khựng khi chuyển. Trước mất tới 363 ms và tải lại 2 tệp, giờ khoảng 50 ms và không tải gì |
