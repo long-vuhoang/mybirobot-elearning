@@ -11,6 +11,7 @@ import type { Theme } from './palette.ts';
 import { type LabResult, type Remark, remarkOn, remarkOnFaults, resultOf } from './remark.ts';
 import { Scene3d } from './scene3d.ts';
 import { TEXT } from './text.ts';
+import { useCalmMoment } from './useCalmMoment.ts';
 import { type Play, type Screen, useRobot } from './useRobot.ts';
 import { VelocityChart } from './VelocityChart.tsx';
 import './lab3d.css';
@@ -21,6 +22,8 @@ const SPEEDS = [1, 2, 4], NO_BLOCKS: string[] = [];
 export type Lab3dPayload = Extract<SubmissionPayload, { kind: 'lab3d' }>;
 export interface Lab3dProps {
   lesson: Lab3dLesson;
+  /** Màn tải lúc vào bài đã đi hẳn, học sinh thấy trọn đề bài. */
+  opened: boolean;
   kid: boolean;
   theme: Theme;
   /** Chương trình đang làm dở, lấy từ lần trước. */
@@ -48,19 +51,22 @@ function startProgram({ mode, starterCode = '' }: Play, draft: unknown): Program
   return { payload: { kind: 'lab3d', mode, code }, code, count: null };
 }
 
-export function Lab3d({ lesson, kid, theme, draft, exit, tools, stars, submission, showFps, onDraft, onGraded, onSubmit }: Lab3dProps) {
+export function Lab3d({ lesson, opened: entered, kid, theme, draft, exit, tools, stars, submission, showFps, onDraft, onGraded, onSubmit }: Lab3dProps) {
   const play = useMemo(() => playOf(lesson)!, [lesson]), { scene, checks, faultControls } = play;
   const [program, setProgram] = useState(() => startProgram(play, draft)), { payload, code, count } = program, usesBlocks = play.mode === 'blocks', [opened] = useState(payload);
   const holder = useRef<HTMLDivElement>(null), clock = useRef<HTMLSpanElement>(null), rate = useRef<HTMLSpanElement>(null), screen = useRef<Screen | null>(null), scene3d = useRef<Scene3d | null>(null);
+  // Đề bài và khung soạn chương trình phải hiện trọn đã, rồi mới dựng khung 3D và nạp robot.
+  const [editorShown, setEditorShown] = useState(false), onShown = useCallback(() => setEditorShown(true), []), start = useCalmMoment(entered && editorShown);
   const [noWebgl, setNoWebgl] = useState(false), [faults, setFaults] = useState<FaultValues>({});
 
   // Phải là layout effect: nó được dọn khi khung vẽ còn nằm trong trang. Muộn hơn thì OrbitControls không gỡ được bộ nghe phím và giữ lại cả màn cũ.
   useLayoutEffect(() => {
+    if (!start) return;
     let view: Scene3d;
     try { view = new Scene3d(holder.current!, showFps ? (fps) => { if (rate.current) rate.current.textContent = TEXT.fps(fps); } : undefined); } catch { setNoWebgl(true); return; }
     scene3d.current = view;
     return () => { scene3d.current = null; view.dispose(); };
-  }, [showFps]);
+  }, [start, showFps]);
   useEffect(() => {
     // Đồng hồ và robot đổi 60 lần mỗi giây nên sửa thẳng vào trang, không vẽ lại cả màn.
     screen.current = {
@@ -70,7 +76,7 @@ export function Lab3d({ lesson, kid, theme, draft, exit, tools, stars, submissio
     };
   }, []);
 
-  const { engine, work, messages, speed, setSpeed, run, reset, retry } = useRobot(lesson, play, screen, useCallback((graded: Graded) => onGraded(graded.stars), [onGraded]));
+  const { engine, work, messages, speed, setSpeed, run, reset, retry } = useRobot(lesson, play, start, screen, useCallback((graded: Graded) => onGraded(graded.stars), [onGraded]));
   const busy = work.status === 'running' || work.status === 'checking', first = work.status === 'done' || work.status === 'checking' ? work.first : null;
   // Sửa chương trình rồi thì kết quả cũ không còn là của chương trình đang thấy, nên không cho nộp nữa.
   const changed = work.status === 'done' && work.first.code !== code, done = work.status === 'done' && !changed ? work : null;
@@ -92,8 +98,8 @@ export function Lab3d({ lesson, kid, theme, draft, exit, tools, stars, submissio
         <section className="bot-frame bot-editor" aria-label={TEXT.editor}>
           <h2 className="scalable">{lesson.task}</h2>
           <Suspense fallback={<p className="bot-wait muted" role="status">{usesBlocks ? TEXT.loadingBlocks : TEXT.loadingEditor}</p>}>
-            {opened.mode === 'blocks' ? <BlockEditor blocks={play.blocks ?? NO_BLOCKS} object={scene.objects?.[0]?.name} start={opened.workspace} code={code} onChange={editBlocks} />
-              : <CodeEditor code={code} robot={scene.robot} badLine={done?.first.report.error?.line ?? null} onChange={editCode} />}
+            {opened.mode === 'blocks' ? <BlockEditor blocks={play.blocks ?? NO_BLOCKS} object={scene.objects?.[0]?.name} start={opened.workspace} code={code} onChange={editBlocks} onShown={onShown} />
+              : <CodeEditor code={code} robot={scene.robot} badLine={done?.first.report.error?.line ?? null} onChange={editCode} onShown={onShown} />}
           </Suspense>
           {messages.length > 0 && <ol className="bot-messages" aria-label={TEXT.messages}>{messages.map(({ kind, text, count }, i) => <li key={i} data-kind={kind}>{text}{count > 1 && <span>{TEXT.times(count)}</span>}</li>)}</ol>}
         </section>

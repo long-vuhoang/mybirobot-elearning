@@ -142,4 +142,26 @@ test('đang ở bài ngay trước bài 3D thì robot được tải trước, v
   await page.context().close();
 });
 
+for (const [id, name, editorOf] of [['lop5.c4.b2', 'ghép khối', '.blocklyFlyout .blocklyDraggable'], ['thpt.c2.b3', 'viết code', '.cm-content']] as const) test(`bài 3D ${name}: đề bài và khung soạn hiện trọn rồi mới dựng khung 3D và nạp robot`, async () => {
+  const page = await open('/lo-trinh', id.startsWith('lop5') ? 'minhan.5a' : 'quanghuy.11b', 'dark', {}, before(id, 0));
+  page.setDefaultTimeout(30_000);
+  await page.evaluate((editor) => {
+    const seen: Record<string, number> = {}, note = (what: string, there: unknown): void => { if (there) seen[what] ??= performance.now(); };
+    (globalThis as any).seen = seen;
+    const look = (): void => {
+      note('mở', document.querySelector('.entry-room:not([inert])'));
+      note('đề', document.querySelector('.bot-editor h2'));
+      note('khung soạn', document.querySelector(editor));
+      note('khung 3D', document.querySelector('.bot-canvas canvas'));
+      if (seen['khung 3D'] === undefined) requestAnimationFrame(look);
+    };
+    look();
+  }, editorOf);
+  await page.getByRole('link', { name: 'Học tiếp' }).click();
+  await ready(page);
+  const seen = await page.evaluate(() => ({ ...(globalThis as any).seen, robot: performance.getEntriesByType('resource').find(({ name }) => name.includes('simulation'))!.startTime }) as Record<string, number>);
+  for (const first of ['mở', 'đề', 'khung soạn']) for (const later of ['khung 3D', 'robot']) assert.ok(seen[first]! < seen[later]!, `${first} (${seen[first]}) phải trước ${later} (${seen[later]})`);
+  await page.context().close();
+});
+
 checkQuiet();

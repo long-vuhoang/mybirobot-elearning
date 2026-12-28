@@ -120,5 +120,15 @@
     "reason": "F2: học và học lại ngay từ Trang chủ, khung mô tả bài khi rê chuột, chỗ đặt GIF demo cho từng bài",
     "approvedBy": "chủ dự án",
     "date": "2026-12-28"
+  },
+  {
+    "branch": "viec/f5-lab-3d",
+    "modules": [
+      "web/lab3d",
+      "web/screens/lesson"
+    ],
+    "reason": "F5 phần 2: trong bài 3D, đề bài và khung soạn chương trình hiện trọn rồi mới dựng khung 3D và nạp robot",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-28"
   }
 ]

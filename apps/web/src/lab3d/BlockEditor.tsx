@@ -14,8 +14,8 @@ const ROOM = 300;
 /** Phông phải có trước, vì Blockly đo bề rộng chữ đúng một lần khi vẽ khối. */
 const FONT = document.fonts.load('600 16px "Be Vietnam Pro"').catch(() => undefined);
 
-export default function BlockEditor({ blocks, object, start, code, onChange }: { blocks: readonly string[]; object: string | undefined; start: unknown; code: string; onChange(program: BlockProgram): void }) {
-  const holder = useRef<HTMLDivElement>(null), changed = useRef(onChange), initial = useRef(start);
+export default function BlockEditor({ blocks, object, start, code, onChange, onShown }: { blocks: readonly string[]; object: string | undefined; start: unknown; code: string; onChange(program: BlockProgram): void; /** Khung ghép khối đã có đủ khối. */ onShown(): void }) {
+  const holder = useRef<HTMLDivElement>(null), changed = useRef(onChange), shown = useRef(onShown), initial = useRef(start);
   useEffect(() => { changed.current = onChange; }, [onChange]);
   useLayoutEffect(() => {
     let left = false, close = (): void => undefined;
@@ -36,6 +36,7 @@ export default function BlockEditor({ blocks, object, start, code, onChange }: {
       const report = (): void => changed.current({ workspace: Blockly.serialization.workspaces.save(workspace), code: generateCode(workspace), count: countOf(workspace) });
       workspace.addChangeListener((event) => { if (!event.isUiEvent) report(); });
       report();
+      shown.current();
       const size = new ResizeObserver(() => Blockly.svgResize(workspace)), theme = new MutationObserver(() => workspace.setTheme(blocklyTheme()));
       size.observe(area);
       theme.observe(document.documentElement, { attributeFilter: ['data-theme'] });

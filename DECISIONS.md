@@ -271,4 +271,5 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Việc | Đã chọn | Vì sao |
 |---|---|---|
 | Tải trước robot | Bắt đầu khi màn tải đã đi hẳn và máy rảnh | Trước đó bắt đầu ngay lúc bấm vào bài, tranh máy với màn câu hỏi |
+| Bài 3D | Đề bài và khung soạn chương trình hiện trọn, máy rảnh, rồi mới dựng khung 3D và nạp robot | CPU chậm 4 lần: lúc thanh tải chạy, khựng lâu nhất giảm từ 0,27 xuống 0,07 tới 0,13 giây. Đổi lại, robot sẵn sàng sau khi màn mở khoảng 1 giây thay vì có sẵn |
 | Phòng 2D | Không đổi | Đo trên CPU chậm 4 lần: không tải gì nặng, không khựng |

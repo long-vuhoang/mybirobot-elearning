@@ -52,8 +52,8 @@ function suggest(robot: RobotKind): (context: CompletionContext) => { from: numb
   };
 }
 
-export default function CodeEditor({ code, robot, badLine, onChange }: { code: string; robot: RobotKind; badLine: number | null; onChange(code: string): void }) {
-  const holder = useRef<HTMLDivElement>(null), editor = useRef<EditorView>(null), changed = useRef(onChange), initial = useRef(code);
+export default function CodeEditor({ code, robot, badLine, onChange, onShown }: { code: string; robot: RobotKind; badLine: number | null; onChange(code: string): void; /** Trình soạn code đã hiện. */ onShown(): void }) {
+  const holder = useRef<HTMLDivElement>(null), editor = useRef<EditorView>(null), changed = useRef(onChange), shown = useRef(onShown), initial = useRef(code);
   useEffect(() => { changed.current = onChange; }, [onChange]);
   useEffect(() => {
     const view = new EditorView({
@@ -71,6 +71,7 @@ export default function CodeEditor({ code, robot, badLine, onChange }: { code: s
       }),
     });
     editor.current = view;
+    shown.current();
     return () => view.destroy();
   }, [robot]);
   useEffect(() => {

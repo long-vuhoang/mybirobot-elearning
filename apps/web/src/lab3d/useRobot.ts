@@ -24,8 +24,8 @@ const SEED = 0;
 const CHECK_SPEED = 20;
 class Stopped extends Error {}
 
-/** Nối SDK với màn: nạp robot, chạy chương trình, chấm sao. screen là khung 3D, null khi máy không có WebGL. */
-export function useRobot(lesson: Lab3dLesson, { scene, checks }: Play, screen: { current: Screen | null }, onDone: (graded: Graded) => void) {
+/** Nối SDK với màn: nạp robot, chạy chương trình, chấm sao. screen là khung 3D, null khi máy không có WebGL. start: đã tới lúc nạp robot chưa. */
+export function useRobot(lesson: Lab3dLesson, { scene, checks }: Play, start: boolean, screen: { current: Screen | null }, onDone: (graded: Graded) => void) {
   const [engine, setEngine] = useState<Engine>({ status: 'loading', share: 0 }), [work, setWork] = useState<Work>({ status: 'idle' });
   const [messages, setMessages] = useState<Message[]>([]), [speed, setSpeed] = useState(2), [attempt, setAttempt] = useState(0);
   const link = useRef<RobotLink | null>(null);
@@ -34,6 +34,7 @@ export function useRobot(lesson: Lab3dLesson, { scene, checks }: Play, screen: {
   const say = useCallback((kind: Message['kind'], text: string) => { if (!current.current?.hidden) setMessages((before) => addMessage(before, kind, text)); }, []);
 
   useEffect(() => {
+    if (!start) return;
     void attempt; // Bấm Thử lại thì mở lại từ đầu.
     let left = false;
     const robot = openRobot({
@@ -54,7 +55,7 @@ export function useRobot(lesson: Lab3dLesson, { scene, checks }: Play, screen: {
       setEngine({ status: 'ready' });
     })().catch(() => { if (!left) setEngine({ status: 'failed' }); });
     return () => { left = true; if (current.current) current.current.stopped = true; robot.release(); };
-  }, [scene, screen, say, attempt]);
+  }, [start, scene, screen, say, attempt]);
 
   useEffect(() => { if (engine.status === 'ready') void link.current?.client.setSpeed(speed).catch(() => undefined); }, [engine.status, speed]);
 
