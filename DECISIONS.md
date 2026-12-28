@@ -239,3 +239,11 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Định dạng | GIF, WebP, MP4, WebM, tối đa 1.500 KB | Chủ dự án yêu cầu GIF. Bài 3D quay bằng GIF nặng 3,9 MB, MP4 chỉ 0,1 MB |
 | Địa chỉ hình động | Gắn phiên bản nội dung lúc phát ra trình duyệt | Đổi hình là thấy ngay |
 | Bài chưa có demo | Dùng hình của bài | 71 bài chưa có vẫn hiện đủ khung |
+
+## F6: rê chuột vào bài học
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Màu chữ | Nền tối: vàng của ngôi sao. Nền sáng: vàng sẫm | Vàng tươi trên nền sáng không đủ tương phản để đọc |
+| Hào quang | Viền vàng, tỏa hai lớp nhạt dần. Ở Lộ trình thì tỏa theo hình ngôi sao | Chủ dự án yêu cầu |
+| Chọn bằng bàn phím | Cũng như rê chuột | Người không dùng chuột vẫn thấy mình đang ở bài nào |

@@ -9,7 +9,7 @@
 .home { max-width: 744px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 40px; }
 .home > section { display: flex; flex-direction: column; gap: 16px; }
 .home > section:first-child { gap: 20px; }
-.current { padding: 28px 28px 30px 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; border-color: var(--hue-border); background: var(--hue-card); }
+.current { position: relative; padding: 28px 28px 30px 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; border-color: var(--hue-border); background: var(--hue-card); }
 .current-text { flex: 1 1 330px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .current-chapter { font-size: 14px; font-weight: 500; color: var(--hue-text); }
 .current h2 { font-size: 26px; line-height: 1.25; text-wrap: balance; }
@@ -44,7 +44,19 @@
 .lesson-row > [role="img"] { height: 24px; color: var(--hue-text); }
 .lesson-row .button { min-height: 44px; padding: 8px 22px; }
 .lesson-row[data-status="locked"] > img { opacity: .5; }
-.lesson-row[data-status="locked"] .lesson-about > span { color: var(--text-muted); }
+.lesson-row[data-status="locked"]:not(:hover) .lesson-about:not(:focus-visible) > span { color: var(--text-muted); }
+
+/* Rê chuột vào một bài: chữ chuyển vàng, viền có hào quang nhạt dần ra ngoài. Vàng tươi trên nền sáng rất khó đọc nên chữ ở đó dùng vàng sẫm. */
+.home { --glow-text: var(--star); }
+:root[data-theme="light"] .home { --glow-text: color-mix(in srgb, var(--star-deep) 68%, black); }
+.lesson-row, .current { transition: box-shadow .18s, border-color .18s; }
+.lesson-about > *, .current h2 { transition: color .18s; }
+@media (hover: hover) {
+  .lesson-row:hover, .current:hover { z-index: 1; box-shadow: 0 0 0 2px var(--star), 0 0 10px 2px color-mix(in srgb, var(--star) 55%, transparent), 0 0 30px 8px color-mix(in srgb, var(--star) 26%, transparent); }
+  .lesson-row:hover .lesson-about > *, .current:hover h2 { color: var(--glow-text); }
+}
+.lesson-row:has(.lesson-about:focus-visible) { box-shadow: 0 0 0 2px var(--star), 0 0 30px 8px color-mix(in srgb, var(--star) 26%, transparent); }
+.lesson-row:has(.lesson-about:focus-visible) .lesson-about > * { color: var(--glow-text); }
 
 /* Khung mô tả. Màn rộng thì nằm cạnh ngăn xếp. Màn hẹp thì nằm đè lên bài bên dưới, nên không được chắn chuột. */
 .brief { position: absolute; z-index: 5; top: calc(100% + 8px); left: 12px; width: min(340px, calc(100% - 24px)); padding: 12px; display: flex; flex-direction: column; gap: 12px; border: 2px solid var(--line-strong); border-radius: var(--radius-row); background: var(--surface-raised); box-shadow: 0 10px 30px rgb(0 0 0 / .28); font-size: 14px; line-height: 1.5; pointer-events: none; animation: brief .16s ease-out; }

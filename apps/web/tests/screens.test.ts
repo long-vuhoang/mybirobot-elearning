@@ -127,6 +127,23 @@ describe('Trang chủ: học ngay từ ngăn xếp chương', { concurrency: 3 }
     await calm.locator('.brief-media[data-still]').waitFor();
     await calm.context().close();
   });
+  for (const theme of ['dark', 'light'] as const) test(`rê chuột vào bài: chữ vàng, viền có hào quang, chữ vẫn đọc được, nền ${theme}`, async () => {
+    const page = await open('/', 'hamy.8a', theme, { reducedMotion: 'reduce', viewport: { width: 1366, height: 860 } }, before('thcs.c2.b4', 0));
+    const look = (selector: string): Promise<{ color: number[]; glow: string }> => page.locator(selector).first().evaluate((el) => { const pen = document.createElement('canvas').getContext('2d')!; pen.fillStyle = getComputedStyle(el.querySelector('.lesson-about > span, h2')!).color; pen.fillRect(0, 0, 1, 1); return { color: [...pen.getImageData(0, 0, 1, 1).data.slice(0, 3)], glow: getComputedStyle(el).boxShadow }; });
+    for (const [selector, target] of [['.current', '.current h2'], ['[data-status="done"]', '[data-status="done"] .lesson-about'], ['.lesson-row[data-status="locked"]', '.lesson-row[data-status="locked"] .lesson-about']] as const) {
+      await page.mouse.move(3, 300);
+      await page.waitForTimeout(260);
+      const plain = await look(selector);
+      assert.equal(plain.glow, 'none');
+      await page.locator(target).first().hover();
+      await page.waitForTimeout(500);
+      const { color: [red, green, blue], glow } = await look(selector);
+      assert.notEqual(glow, 'none', selector);
+      assert.ok(red! > green! && green! > blue! * 1.8, `${selector}: màu chữ ${[red, green, blue]} phải là vàng`);
+      assert.deepEqual(await seriousIssues(page), [], selector);
+    }
+    await page.context().close();
+  });
   for (const theme of ['dark', 'light'] as const) test(`khung mô tả đọc được ở cả năm màu chương, nền ${theme}`, async () => {
     const page = await open('/', 'hamy.8a', theme, { reducedMotion: 'reduce', viewport: { width: 1366, height: 860 } }, before('thcs.c5.b5', 0));
     for (const title of ['Đếm bậc tự do', 'Lực làm quay', 'Lò xo và giảm chấn', 'Con lắc ngược', 'Chấm điểm cho robot']) {
