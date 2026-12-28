@@ -1,5 +1,5 @@
 import type { Level } from 'contracts';
-import { Suspense, useEffect } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { findLesson, hueOf, isBuilt, lessonsOf, useCourse } from '../../data/index.ts';
 import { LoadFailed, Notice } from '../../shell/index.ts';
 import { Entry } from './Entry.tsx';
@@ -7,7 +7,7 @@ import { BackToPath, NotBuilt, SkipLab } from './NotBuilt.tsx';
 import { PLAYERS, warmRobot } from './players.tsx';
 import { TEXT } from './text.ts';
 
-/** Bài sau là bài 3D thì tải trước robot khi máy rảnh, theo docs/02. Safari chưa có requestIdleCallback nên chờ vài giây. */
+/** Bài sau là bài 3D thì tải trước robot, nhưng chỉ sau khi câu hỏi đã hiện trọn trên màn và máy rảnh, theo docs/02. Safari chưa có requestIdleCallback nên chờ vài giây. */
 function useWarmRobot(soon: boolean): void {
   useEffect(() => {
     if (!soon) return;
@@ -21,7 +21,8 @@ function useWarmRobot(soon: boolean): void {
 export function Lesson({ id, level }: { id: string; level: Level }) {
   const { data, failed, retry } = useCourse(level), found = data && findLesson(data.course, id);
   const lessons = data ? lessonsOf(data.course) : [], at = lessons.findIndex((lesson) => lesson.id === id), next = lessons[at + 1];
-  useWarmRobot(lessons[at]?.kind !== 'lab3d' && next?.kind === 'lab3d' && next.status === 'ready');
+  const [opened, setOpened] = useState(false), onOpen = useCallback(() => setOpened(true), []);
+  useWarmRobot(opened && lessons[at]?.kind !== 'lab3d' && next?.kind === 'lab3d' && next.status === 'ready');
   if (failed) return <LoadFailed retry={retry} />;
   if (!data) return null;
   if (!found) return <Notice title={TEXT.notFound}><BackToPath /></Notice>;
@@ -30,5 +31,5 @@ export function Lesson({ id, level }: { id: string; level: Level }) {
   if (lesson.status === 'needs-content') return <Notice title={TEXT.notReady} note={TEXT.notReadyNote}><SkipLab id={id} show={status === 'current'} /><BackToPath /></Notice>;
   if (!isBuilt(lesson.kind)) return <NotBuilt id={id} kind={lesson.kind} current={status === 'current'} />;
   const Play = PLAYERS[lesson.kind];
-  return <Entry key={id} lesson={lesson} chapter={TEXT.chapterLine(chapterIndex + 1, chapter.title)} hue={hueOf(chapterIndex)}><Suspense fallback={null}><Play id={id} kid={level === 'lop5'} again={status === 'done'} startAt={data.progress.next?.lessonId === id ? data.progress.next.stepIndex : 0} /></Suspense></Entry>;
+  return <Entry key={id} lesson={lesson} chapter={TEXT.chapterLine(chapterIndex + 1, chapter.title)} hue={hueOf(chapterIndex)} onOpen={onOpen}><Suspense fallback={null}><Play id={id} kid={level === 'lop5'} again={status === 'done'} startAt={data.progress.next?.lessonId === id ? data.progress.next.stepIndex : 0} /></Suspense></Entry>;
 }

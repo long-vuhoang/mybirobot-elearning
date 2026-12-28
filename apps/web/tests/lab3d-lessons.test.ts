@@ -127,14 +127,18 @@ test('đang ở bài ngay trước bài 3D thì robot được tải trước, v
   const page = await open('/lo-trinh', 'minhan.5a', 'dark', {}, before('lop5.c1.b3', 0)), loads: string[] = [];
   page.setDefaultTimeout(30_000);
   page.on('request', (request) => { if (/\.(wasm|onnx)$/.test(request.url())) loads.push(request.url()); });
+  // Ghi lại lúc màn tải đi hẳn, để so với lúc bắt đầu tải phần 3D.
+  await page.evaluate(() => { const watch = new MutationObserver(() => { if (document.querySelector('.entry-room:not([inert])')) { (globalThis as any).openedAt ??= performance.now(); watch.disconnect(); } }); watch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['inert'] }); });
   await page.getByRole('button', { name: /Khớp là gì\?/ }).click();
   await Promise.all([page.waitForRequest(/\.onnx$/), page.getByRole('link', { name: 'Học lại' }).click()]);
-  await page.waitForLoadState('networkidle');
-  const warmed = loads.length;
+  // Robot gồm bốn tệp nặng: hai tệp wasm và hai mạng của policy.
+  for (let i = 0; i < 100 && loads.length < 4; i++) await page.waitForTimeout(100);
+  const early = await page.evaluate(() => performance.getEntriesByType('resource').filter(({ name, startTime }) => /lab3d|simulation/.test(name) && startTime < (globalThis as any).openedAt).map(({ name }) => name));
+  assert.deepEqual(early, [], 'câu hỏi hiện trọn rồi mới tải phần 3D');
   await leave(page);
   await page.getByRole('link', { name: 'Học tiếp' }).click();
   await ready(page);
-  assert.equal(loads.length, warmed, 'robot đã nạp sẵn thì không tải lần nữa');
+  assert.equal(loads.length, 4, 'robot đã nạp sẵn thì không tải lần nữa');
   await page.context().close();
 });
 

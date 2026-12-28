@@ -265,3 +265,10 @@ Chủ dự án yêu cầu ngày 2026-12-28.
 | Nút chọn sẵn | Học tiếp. Phím Esc và bấm ra ngoài cũng là ở lại | Lỡ tay thì không mất gì |
 | Tải lại, đóng trang | Hộp hỏi của trình duyệt | Trình duyệt không cho web tự vẽ hộp này hay đổi câu chữ. Nó chỉ hiện khi đã có thao tác trên trang |
 | Nút Quay lại của trình duyệt | Hỏi bằng hộp của web. Vào bài thì đặt thêm một mốc cùng địa chỉ trong lịch sử | Bấm Quay lại chỉ lùi khỏi mốc đó, bài còn nguyên trên màn để hỏi. Chưa bấm gì trong bài thì Chrome bỏ qua mốc và lùi hẳn ra |
+
+## F5: phần 3D tải sau câu hỏi
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Tải trước robot | Bắt đầu khi màn tải đã đi hẳn và máy rảnh | Trước đó bắt đầu ngay lúc bấm vào bài, tranh máy với màn câu hỏi |
+| Phòng 2D | Không đổi | Đo trên CPU chậm 4 lần: không tải gì nặng, không khựng |

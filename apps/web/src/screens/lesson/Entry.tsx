@@ -13,7 +13,7 @@ const LEAST_MS = 1100;
 const FINISH_MS = 420;
 const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function Entry({ lesson, chapter, hue, children }: { lesson: LessonRef; chapter: string; hue: number; children: ReactNode }) {
+export function Entry({ lesson, chapter, hue, onOpen, children }: { lesson: LessonRef; chapter: string; hue: number; /** Màn tải đã đi hẳn, học sinh thấy trọn câu hỏi. */ onOpen(): void; children: ReactNode }) {
   const [phase, setPhase] = useState<'loading' | 'finishing' | 'open'>('loading'), room = useRef<HTMLDivElement>(null);
   const sound = useMe().data?.settings.sound !== 'off', snapped = useRef(false);
 
@@ -44,6 +44,8 @@ export function Entry({ lesson, chapter, hue, children }: { lesson: LessonRef; c
     const timer = setTimeout(() => setPhase('open'), FINISH_MS);
     return () => clearTimeout(timer);
   }, [phase]);
+
+  useEffect(() => { if (phase === 'open') onOpen(); }, [phase, onOpen]);
 
   return (
     <>
