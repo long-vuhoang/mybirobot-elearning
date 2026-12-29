@@ -95,6 +95,8 @@ export function withStage(): { stage(): Stage; open(path: string, ...options: Pa
       if (/^\/hoc\/[^/]+$/.test(path)) await entered(page);
       // Màn có khung 3D thì trang chính bận dựng hình trước, máy kiểm thử vẽ bằng CPU nên lâu hơn hẳn.
       await page.locator('h1').first().waitFor({ timeout: path.startsWith('/playground') ? 30_000 : 8000 });
+      // Màn chờ có robot bước đi còn phủ bên trên thì chưa bấm được gì.
+      if (path.startsWith('/playground')) await page.locator('.walk').waitFor({ state: 'detached', timeout: 30_000 });
       return page;
     },
     checkQuiet: () => { test('không có lỗi trong console và không gọi ra ngoài', () => { assert.deepEqual(errors, []); assert.deepEqual(outside, []); }); },

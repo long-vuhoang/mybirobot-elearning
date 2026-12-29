@@ -1,0 +1,23 @@
+/* Mọi chuyển động ở đây chỉ dùng transform, để card đồ họa tự chạy: trang chính bận dựng màn mới thì robot vẫn bước đều. */
+.walk { position: fixed; inset: 0; z-index: 60; padding: 24px; display: grid; place-items: center; background: radial-gradient(70% 60% at 50% 45%, var(--brand-tint), var(--bg)); transition: opacity .4s .25s ease-out; }
+.walk[data-fade] { animation: walk-cover .3s ease-out; }
+.walk[data-phase="finishing"] { opacity: 0; }
+.walk > div { width: min(560px, 100%); display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.walk strong { font-size: 25px; font-weight: 800; line-height: 1.3; text-wrap: balance; }
+.walk > div > span { font-size: 17px; color: var(--text-muted); }
+.walk-road { position: relative; width: 100%; height: 16px; margin-top: 184px; }
+.walk-road > p { height: 100%; border-radius: 9px; background: var(--track); overflow: hidden; }
+.walk-road i { display: block; height: 100%; }
+.walk-road p > i { border-radius: 9px; background: linear-gradient(90deg, var(--brand), var(--star-now)); transform: translateX(-96%); }
+.walk-road > span { position: absolute; inset: auto 0 calc(100% - 7px); transform: translateX(4%); }
+/* Thanh chậm dần ở gần cuối để chờ màn mới, rồi đi nốt khi màn mới đã sẵn sàng. */
+.walk-road p > i, .walk-road > span { transition: transform 2.9s cubic-bezier(.3, .45, .4, 1); will-change: transform; }
+[data-phase="walking"] .walk-road p > i { transform: translateX(-12%); }
+[data-phase="walking"] .walk-road > span { transform: translateX(88%); }
+[data-phase="finishing"] .walk-road p > i { transform: none; transition: transform .3s ease-in; }
+[data-phase="finishing"] .walk-road > span { transform: translateX(100%); transition: transform .3s ease-in; }
+.walk-robot { position: relative; display: block; width: 176px; height: 176px; overflow: hidden; }
+.walk-road .walk-robot { margin-left: -88px; }
+.walk-robot > i { display: block; width: 2400%; height: 100%; background-size: 100% 100%; animation: walk-step 1.13s steps(24) infinite; }
+@keyframes walk-cover { from { opacity: 0; } }
+@keyframes walk-step { to { transform: translateX(-100%); } }

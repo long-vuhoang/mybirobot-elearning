@@ -106,7 +106,7 @@ function Workshop({ saved, onExit, onPlay }: Ways & { saved: RobotLooks }) {
       <main className="deco-main">
         <section className="deco-stage">
           <div ref={box} className="deco-canvas" role="img" aria-label={TEXT.stage} hidden={trouble === 'noWebgl'} />
-          {trouble && <div className="deco-cover" role={trouble === 'loading' ? 'status' : 'alert'}><p>{trouble === 'loading' ? TEXT.loading : trouble === 'failed' ? TEXT.loadFailed : TEXT.noWebgl}</p>{trouble === 'failed' && <Button kind="quiet" onClick={() => { setTrouble('loading'); setTries(tries + 1); }}>{TEXT.tryAgain}</Button>}</div>}
+          {trouble && <div className="deco-cover" data-loading={trouble === 'loading' || undefined} role={trouble === 'loading' ? 'status' : 'alert'}><p>{trouble === 'loading' ? TEXT.loading : trouble === 'failed' ? TEXT.loadFailed : TEXT.noWebgl}</p>{trouble === 'failed' && <Button kind="quiet" onClick={() => { setTrouble('loading'); setTries(tries + 1); }}>{TEXT.tryAgain}</Button>}</div>}
           {idle && <>
             <p className="deco-hint" data-full={full || undefined}>{hint}</p>
             <div className="deco-undo"><Button kind="quiet" disabled={!canUndo} onClick={() => { setFull(false); undo(); }}>{TEXT.undo}</Button><Button kind="quiet" disabled={look === BARE} onClick={() => put(BARE)}>{TEXT.restart}</Button></div>

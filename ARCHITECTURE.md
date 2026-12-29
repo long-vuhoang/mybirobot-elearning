@@ -58,7 +58,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/pictures` | Riêng | Hình minh họa tra theo tên | Không |
 | `web/celebrate` | Riêng | Âm thanh phản hồi trong bài và pháo giấy | Không |
 | `web/rank` | Riêng | Bảng xếp hạng và hiệu ứng lên hạng, chỉ phần vẽ | `contracts`, `ui` |
-| `web/shell` | Riêng | Thanh trên, nút đổi nền, màn báo tin | `contracts`, `ui`, `web/data`, `web/lang` |
+| `web/shell` | Riêng | Thanh trên, nút đổi nền, màn báo tin, màn chờ có robot bước đi | `contracts`, `ui`, `web/data`, `web/lang` |
 | `web/widgets` | Riêng | Hình tương tác trong bài lý thuyết, mỗi loại một tệp | `contracts`, `ui`, `web/lang`, `web/pictures` |
 | `web/player` | Riêng | Trình phát bài lý thuyết: máy trạng thái, dải phản hồi, giấy nháp | `contracts`, `ui`, `web/lang`, `web/widgets` |
 | `web/lab2d` | Riêng | Phòng thực hành 2D: con lắc và xe đẩy học bằng phần thưởng, huấn luyện trong Worker | `contracts`, `grading`, `lab2d`, `ui`, `web/lang` |

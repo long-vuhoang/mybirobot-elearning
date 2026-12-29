@@ -1,14 +1,14 @@
-/** Chụp robot bước đi thành một dải hình, cho màn chuyển từ lắp ráp sang trang trí. Lấy từ mô hình và động tác mẫu trong web/scene3d.
- *  Chạy lại khi mô hình hay động tác đổi: node apps/web/tests/walk-picture.ts. Ra game/play/pictures/walk.webp, các hình xếp ngang. */
+/** Chụp robot bước đi thành một dải hình, cho màn chờ của Playground. Lấy từ mô hình và động tác mẫu trong web/scene3d.
+ *  Chạy lại khi mô hình hay động tác đổi: node apps/web/tests/walk-picture.ts. Ra apps/web/src/shell/walk.webp, các hình xếp ngang. */
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 import { CHROME } from './helpers.ts';
 
-/** Phải khớp với .pg-walker trong game/play/src/play.css. */
+/** Phải khớp với .walk-robot trong apps/web/src/shell/walk.css. */
 const FRAMES = 24, SIZE = 176;
-const ROOT = join(import.meta.dirname, '..'), OUT = join(ROOT, '../../game/play/pictures/walk.webp');
+const ROOT = join(import.meta.dirname, '..'), OUT = join(ROOT, 'src/shell/walk.webp');
 const server = await createServer({ root: ROOT, logLevel: 'error', server: { port: 0 } });
 await server.listen();
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), page = await browser.newPage();

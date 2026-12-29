@@ -7,7 +7,7 @@ import { answerFake, correctIn, type FakeQuestion, type FakeReview, lendersOf, l
 import { gradeFake, type VerifyFile } from './fakeVerify.ts';
 import { fakeClassmates, mondayOf, rankRows } from './rank.ts';
 import { dayOf, shiftDay, streakOf } from './streak.ts';
-import { type DemoUser, doneOnTour, isTour, nextOnTour, TOUR_USERS } from './tours.ts';
+import { type DemoUser, doneOnTour, isTour, openOnTour, TOUR_USERS } from './tours.ts';
 
 interface Sample extends DemoUser { next: string; step: number }
 export const DEMO_USERS: Sample[] = [
@@ -47,8 +47,8 @@ const isWritten = ({ kind, status }: LessonRef): boolean => kind === 'theory' &&
 const sum = (amounts: Record<string, number>): number => Object.values(amounts).reduce((total, amount) => total + amount, 0);
 
 /** Máy chủ thật sẽ tính như vậy: bài chưa xong đầu tiên là bài đang học, các bài sau khóa. */
-export function progressOf(course: Course, { done, steps, days, xp, attempts, reviews = {} }: Learned, stepsOf: (id: string) => Step[], contentVersion: string, today: string, next = lessonsOf(course).find((lesson) => !(lesson.id in done))): Progress {
-  const lessons = lessonsOf(course), reviewing = next?.kind === 'review';
+export function progressOf(course: Course, { done, steps, days, xp, attempts, reviews = {} }: Learned, stepsOf: (id: string) => Step[], contentVersion: string, today: string, /** Những bài đang mở. Bài đầu là bài đang học. */ opened = lessonsOf(course).filter((lesson) => !(lesson.id in done)).slice(0, 1)): Progress {
+  const next = opened[0], lessons = lessonsOf(course), reviewing = next?.kind === 'review';
   const open = reviewing ? reviews[course.chapters.find((chapter) => chapter.lessons.includes(next))!.id]?.find((review) => !review.done) : undefined;
   const at = !next ? 0 : reviewing ? Math.min(Object.keys(open?.answers ?? {}).length, REVIEW_QUESTIONS - 1) : steps[next.id] ?? 0;
   const nextSteps = next ? stepsOf(next.id) : [], best = next ? stepXps(nextSteps, attempts[next.id] ?? []) : {};
@@ -57,7 +57,7 @@ export function progressOf(course: Course, { done, steps, days, xp, attempts, re
     next: next ? { lessonId: next.id, stepIndex: at, steps: reviewing ? REVIEW_QUESTIONS : nextSteps.length || 1, skipped: nextSteps.slice(0, at).filter((step) => !best[step.id]).map((step) => step.id) } : null,
     streak: streakOf(days, today),
     xp: sum(xp),
-    lessons: Object.fromEntries(lessons.map((lesson) => [lesson.id, { status: lesson.id in done ? 'done' : lesson === next ? 'current' : 'locked', stars: done[lesson.id] ?? null }])),
+    lessons: Object.fromEntries(lessons.map((lesson) => [lesson.id, { status: lesson.id in done ? 'done' : opened.includes(lesson) ? 'current' : 'locked', stars: done[lesson.id] ?? null }])),
     chapters: Object.fromEntries(course.chapters.map((chapter) => {
       const labs = chapter.lessons.filter(isLab);
       const finished = (reviews[chapter.id] ?? []).filter((review) => review.done), correct = finished.length ? Math.max(...finished.map(correctIn)) : null;
@@ -116,9 +116,9 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
   const studyToday = (learned: Learned): void => { const today = dayOf(new Date()); if (!learned.days.includes(today)) learned.days.push(today); };
   const earn = (learned: Learned, amount: number): void => { const today = dayOf(new Date()); if (amount > 0) learned.xp[today] = (learned.xp[today] ?? 0) + amount; };
   const progress = async (): Promise<Progress> => {
-    const user = student(), { course, learned } = await learnedOf(user), tour = isTour(user.username), next = tour ? nextOnTour(course, learned.done) : lessonsOf(course).find((lesson) => !(lesson.id in learned.done));
+    const user = student(), { course, learned } = await learnedOf(user), tour = isTour(user.username), opened = tour ? openOnTour(course, learned.done) : undefined, next = opened ? opened[0] : lessonsOf(course).find((lesson) => !(lesson.id in learned.done));
     const steps = next && isWritten(next) ? (await content.lesson(next.id)).steps : [];
-    return progressOf(course, tour ? { ...learned, done: doneOnTour(course, learned.done) } : learned, () => steps, content.version, dayOf(new Date()), next);
+    return progressOf(course, tour ? { ...learned, done: doneOnTour(course, learned.done) } : learned, () => steps, content.version, dayOf(new Date()), opened);
   };
   const isPassword = async (username: string, password: string): Promise<boolean> => { const own = read().passwords?.[username]; return own ? own === await hashOf(username, password) : password === HANDED_OUT; };
   /** Lần ôn của học sinh đang đăng nhập, theo mã. */

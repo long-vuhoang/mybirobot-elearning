@@ -572,6 +572,7 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Khi nào Playground mở | Xong mọi bài đang hiện trong lộ trình, kể cả bài ôn và kiểm định. Chương bị ẩn thì không tính | Chủ dự án yêu cầu ngày 2026-12-29: học hết trước đã. Số sao không xét, xong bài là được |
 | Khóa Playground ở đâu | Chỉ ở web | Playground không có điểm hay dữ liệu gì ở máy chủ để bảo vệ |
 | Nhớ đã mời vào chơi | Dùng chung cột `users.seen` với giá trị `playground` | Máy trường dùng chung. Không phải thêm cột |
-| Bốn bài của tài khoản demo | Mỗi cấp một bài lý thuyết chương 1, một bài ghép khối hoặc viết code, một bài huấn luyện con lắc 2D, một bài thử độ bền robot 3D. Xong bốn bài thì các bài khác được tính là xong | Buổi giới thiệu ngắn. Chỉ có ở bản dùng thử, máy chủ thật không biết các tài khoản này |
+| Bài học của tài khoản demo | Ba bài: lý thuyết chương 1, ghép khối hoặc viết code, rồi chọn huấn luyện 2D hoặc thử robot 3D. Xong thì các bài khác được tính là xong | Chủ dự án yêu cầu ngày 2026-12-29 rút từ bốn còn ba cho buổi giới thiệu ngắn. Chỉ có ở bản dùng thử, máy chủ thật không biết các tài khoản này |
 | Bấm nút demo | Xóa tiến độ, robot và phần lắp dở của đúng học sinh demo đó | Buổi sau luôn bắt đầu như nhau. Học sinh mẫu khác không bị đụng tới |
 | Chủ đề của bài nằm ở đâu | Bảng riêng trong `web/screens/home` | Chỉ Trang chủ dùng. Đưa vào nội dung thì phải sửa khuôn bài học và cả ba bộ nội dung |
+| Chuyển động của màn chờ Playground | Chỉ dùng transform | Trang chính bận dựng 3D thì card đồ họa vẫn tự chạy, robot không khựng. Trước đây dùng background-position và biến CSS nên đứng hình theo |

@@ -1,9 +1,10 @@
 import type { Me } from 'contracts';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { Icon, IconButton, Logo } from 'ui';
 import { Link, useRoute } from 'wouter';
 import { useMe, usePlaygroundLock, useProgress, useSaveSettings, useVoice, useWaiting } from '../data/index.ts';
 import { TEXT } from './text.ts';
+import { warmWalker } from './Walk.tsx';
 import './shell.css';
 
 export function ThemeButton() {
@@ -44,6 +45,7 @@ function WaitingChip() {
 
 export function TopBar({ me }: { me: Me }) {
   const locked = usePlaygroundLock(me.class?.level ?? 'thcs')?.open === false;
+  useEffect(warmWalker, []);
   return (
     <header className="topbar">
       <div className="topbar-inner">

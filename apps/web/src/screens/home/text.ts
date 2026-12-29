@@ -6,6 +6,7 @@ export const TEXT = {
   hello: (name: string) => `Chào ${name}`,
   chapterLine: (no: number, title: string) => `Chương ${no}: ${title}`,
   chapterNo: (no: number) => `Chương ${no}`,
+  orLearn: (title: string) => `Hoặc học: ${title}`,
   browse: 'Lướt xem các chương',
   previousChapter: 'Chương trước',
   nextChapter: 'Chương sau',

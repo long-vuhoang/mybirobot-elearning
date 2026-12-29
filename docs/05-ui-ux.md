@@ -75,7 +75,7 @@ Hình robot bên trái, biểu mẫu bên phải: Mã trường, Tên đăng nh�
 
 Chỉ ở bản dùng thử, bên dưới có thêm hai khung:
 
-- **Demo trọn vẹn, đi giới thiệu:** ba nút Tiểu học, THCS, THPT. Mỗi lần bấm là một học sinh mới tinh: phần chào, hướng dẫn, bốn bài ngắn, rồi mọi bài và Playground cùng mở. Bốn bài gồm một bài lý thuyết, một bài ghép khối hoặc viết code, một bài huấn luyện 2D, một bài thực hành 3D. Danh sách ở `web/data/tours.ts`.
+- **Demo trọn vẹn, đi giới thiệu:** ba nút Tiểu học, THCS, THPT. Mỗi lần bấm là một học sinh mới tinh: phần chào, hướng dẫn, ba bài ngắn, rồi mọi bài và Playground cùng mở. Ba bài gồm một bài lý thuyết, một bài ghép khối hoặc viết code, và một bài chọn trong hai: huấn luyện 2D hoặc thực hành 3D. Lúc đó thẻ bài đang học ở Trang chủ có thêm nút "Hoặc học: …". Danh sách ở `web/data/tours.ts`.
 - **Học sinh mẫu:** ba lớp, vào thẳng chỗ đang học dở.
 
 ### Đặt mật khẩu lần đầu
@@ -100,6 +100,9 @@ Hiện một lần trên Trang chủ, ngay sau phần chào. Xem lại lời ch�
 
 ### Mời vào chơi
 Hiện một lần, trên Trang chủ hoặc Lộ trình, khi học sinh vừa xong hết lộ trình: "Em học xong hết rồi! Playground vừa mở. Em có muốn vào chơi với robot không?" Hai nút Vào chơi luôn và Để sau, phím Esc là Để sau. Không hiện trong màn học.
+
+### Màn chờ vào Playground
+Bấm vào Playground từ trang nào thì robot bước đi trên đầu thanh tải cũng hiện ngay: "Robot đang ra đón em". Playground tải và dựng bên dưới, xong mới hé ra, ít nhất 0,7 giây. Quá 8 giây thì mở ra để thấy tiến độ tải của chính màn đó. Dùng chung với màn chuyển từ lắp ráp sang trang trí, mã ở `web/shell/Walk.tsx`. Màn nào còn đang tải thì đặt `data-loading`.
 
 ### Playground còn khóa
 Học sinh phải xong mọi bài đang hiện trong lộ trình thì Playground mới mở. Chưa mở thì mọi địa chỉ trong Playground đều ra màn này: hình robot mờ có ổ khóa, thanh số bài đã xong, "Còn 19 bài nữa" và nút Về học tiếp.
@@ -147,7 +150,7 @@ Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện ra khi học sinh v�
 ### Playground
 Chủ dự án duyệt bản mẫu ngày 2026-12-29. Là trò chơi, tách hẳn phần học: không sao, không XP, không ảnh hưởng tiến độ. Mã ở `game/play`, luật ở `game/play/src/rules`.
 
-- **Chọn robot:** MyBipedal mang đồ của học sinh, xoay chậm. MyBimanual ghi Sắp mở.
+- **Chọn robot:** MyBipedal mang đồ của học sinh, xoay chậm. Ba nút: Chơi với robot này, Trang trí, Tháo ra lắp lại từ đầu. MyBimanual ghi Sắp mở.
 - **Chọn trò:** bốn trò chơi được, mỗi thẻ có hình, một câu, kỷ lục và hạng. Leo dốc, Vượt địa hình, Sân bóng ghi Sắp mở.
 - **Màn chơi:** sân 3D chiếm hết màn, không có thanh trên. Bảng cách chơi, đếm ngược 3 2 1, chơi, rồi bảng kết quả. Chữ và nút luôn có nền riêng vì sân có nhiều màu. Bảng nổi hiện ra thì sân dời sang bên để robot không bị che.
 - **Máy tính:** mũi tên hoặc WASD để lái, phím cách để chạy, nhảy, bắt đầu và chơi lại. Nút trên màn có ghi phím và sáng viền vàng theo phím đang bấm.

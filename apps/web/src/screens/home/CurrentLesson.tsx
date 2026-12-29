@@ -2,7 +2,7 @@
 import type { Course, Progress } from 'contracts';
 import { useEffect } from 'react';
 import { Link } from 'wouter';
-import { findLesson, hueOf, prefetchLesson, useVoice } from '../../data/index.ts';
+import { findLesson, hueOf, lessonsOf, prefetchLesson, useVoice } from '../../data/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
 import { TEXT } from './text.ts';
 
@@ -14,7 +14,8 @@ export function CurrentLesson({ course, progress, kid }: { course: Course; progr
   const ready = found?.lesson.kind === 'theory' && found.lesson.status === 'ready' ? found.lesson.id : null;
   useEffect(() => { if (ready) void prefetchLesson(ready); }, [ready]);
   if (!found || !next) return null;
-  const { chapter, chapterIndex, lesson } = found;
+  // Đường học ngắn của tài khoản demo có lúc mở hai bài để chọn. Học sinh thường thì chỉ có một.
+  const { chapter, chapterIndex, lesson } = found, others = lessonsOf(course).filter(({ id }) => id !== lesson.id && progress.lessons[id]?.status === 'current');
   return (
     <div className="card current" data-hue={hueOf(chapterIndex)} data-kid={kid || undefined}>
       <div className="current-text">
@@ -28,6 +29,7 @@ export function CurrentLesson({ course, progress, kid }: { course: Course; progr
           </div>
         )}
         <Link href={`/hoc/${lesson.id}`} className="button primary" data-tour="continue">{TEXT.continue}</Link>
+        {others.map(({ id, title }) => <Link key={id} href={`/hoc/${id}`} className="button quiet current-other">{TEXT.orLearn(title)}</Link>)}
       </div>
       <img src={pictureUrl(lesson.picture)} alt="" width={190} height={190} />
     </div>
