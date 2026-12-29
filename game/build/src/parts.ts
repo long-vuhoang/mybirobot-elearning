@@ -23,5 +23,7 @@ export const BOARDS = ['switch', 'buck', 'brain', 'imu', 'can', 'radio'] as cons
 export type BoardId = (typeof BOARDS)[number];
 export const VOLTS = [12, 36, 72] as const;
 export type Volts = (typeof VOLTS)[number];
+/** Mỗi loại pin một màu và một cỡ, để đổi pin là thấy ngay cục khác. size: so với khoang pin thật, dài theo chiều trước sau, rộng, cao. Pin 72 V dài quá nên thò ra sau lưng. */
+export const PACKS: Record<Volts, { color: string; size: readonly [number, number, number] }> = { 12: { color: 'seagreen', size: [0.62, 0.8, 0.72] }, 36: { color: 'crimson', size: [1, 1, 1] }, 72: { color: 'darkorange', size: [1.55, 1, 1] } };
 /** Dưới mức này động cơ không chạy, trên mức này thì cháy. Lấy khoảng mà cả ba loại động cơ cùng chịu được. */
 export const SAFE_VOLTS = [Math.max(...Object.values(MOTORS).map(({ volts }) => volts[0])), Math.min(...Object.values(MOTORS).map(({ volts }) => volts[1]))] as const;

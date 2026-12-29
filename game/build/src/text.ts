@@ -134,7 +134,7 @@ export const TEXT = {
   off: 'Đang tắt',
   lights: { off: 'Chưa có điện', start: 'Đang khởi động', good: 'Có điện, đang chạy', bad: 'Có lỗi' },
   pad: 'Tay cầm',
-  padUse: 'Kéo cần gạt, hoặc bấm W A S D',
+  keyboard: 'Bàn phím',
   boom: 'BÙM!',
   backToBoards: 'Quay lại lắp mạch',
   otherBattery: 'Chọn pin khác',

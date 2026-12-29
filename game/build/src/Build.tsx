@@ -108,7 +108,7 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
     if (!await rise() || !next) return;
     const mine = ++turn.current;
     setBusy('sliding');
-    await bench!.loadBattery();
+    await bench!.loadBattery(next);
     if (turn.current !== mine) return;
     snapSound();
     setBusy('idle');

@@ -112,13 +112,13 @@ button.lap-print[data-open] { visibility: hidden; }
 .lap-switch[aria-checked="true"] i::after { left: 45px; }
 .lap-switch:disabled { color: var(--text-muted); }
 .lap-switch:disabled:not([aria-checked="true"]) i { opacity: .5; }
-.lap-driver { display: grid; grid-template-columns: 1fr 1.25fr; align-items: center; gap: 12px; opacity: .5; }
-.lap-driver[data-live] { opacity: 1; }
-.lap-pad { width: 100%; touch-action: none; }
+.lap-driver { display: flex; flex-direction: column; gap: 10px; }
+.lap-driver:not([data-live]) > :not(h3) { opacity: .5; }
+.lap-pad { width: 190px; align-self: center; touch-action: none; }
 .lap-driver[data-live] .lap-pad { cursor: grab; }
 .lap-knob { fill: turquoise; }
 /* Cụm phím WASD như trên bàn phím thật: W ở giữa hàng trên, A S D ở hàng dưới. */
-.lap-keys { display: grid; grid-template: "x w y" "a s d" / 1fr 1fr 1fr; gap: 5px; }
+.lap-keys { width: 100%; max-width: 252px; align-self: center; display: grid; grid-template: "x w y" "a s d" / 1fr 1fr 1fr; gap: 6px; }
 .lap-keys button { min-width: 0; min-height: 46px; padding: 3px 0 5px; display: grid; place-items: center; align-content: center; border: 2px solid var(--line-strong); border-bottom-width: 5px; border-radius: 10px; background: var(--surface-raised); color: var(--text); touch-action: none; }
 .lap-keys [data-key="w"] { grid-area: w; } .lap-keys [data-key="a"] { grid-area: a; } .lap-keys [data-key="s"] { grid-area: s; } .lap-keys [data-key="d"] { grid-area: d; }
 .lap-keys kbd { font: inherit; font-size: 17px; font-weight: 800; line-height: 1.1; }
@@ -193,6 +193,8 @@ button.lap-print[data-open] { visibility: hidden; }
   .lap-place { padding: 0; font-size: 11px; line-height: 1.1; }
   .lap-word { font-size: 19px; }
   .lap-legend, .lap-foot > span { display: none; }
+  /* Máy cảm ứng không có bàn phím thì chỉ cần tay cầm. */
+  @media (pointer: coarse) { .lap-keys, .lap-keys-title { display: none; } }
   .lap-foot { padding: 0 10px 10px; }
   .lap-foot .button, .lap-back .button { padding-inline: 16px; }
   .lap-back { left: 10px; bottom: 10px; }

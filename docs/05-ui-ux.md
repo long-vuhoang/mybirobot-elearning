@@ -99,10 +99,10 @@ Chủ dự án duyệt ảnh mẫu ngày 2026-12-29. Hiện ra khi học sinh v�
 - **Lắp vỏ:** thân robot treo trên giá, chân duỗi thẳng vì chưa có điện. Khay có hình 3D năm khối của chân trái. Học sinh tự tìm chỗ: không hiện viền gợi ý, gắn vào chỗ nào cũng được, kể cả sai hay sang chân bên kia, thả gần một chỗ gắn thì khối tự hút vào. Khối đã thả nắm kéo tiếp được, kéo ra ngoài khung là về khay. Đủ năm khối thì bấm **Kiểm tra**. Sai thì chặn, tô đỏ khối sai và gợi ý, không chỉ thẳng chỗ đúng. Đúng thì chân phải tự lắp theo.
 - **Bản vẽ:** bấm vào thì phóng to ra giữa màn, bấm ra ngoài hoặc phím Esc thì thu về chỗ cũ.
 - **Lắp mạch:** khay nằm ngay dưới bàn lắp, trong cùng một khung. Mỗi chỗ trống ghi việc cần làm chứ không ghi tên khối. Đủ hai đầu thì dây tự hiện ra: đỏ là nguồn, xanh là USB, vàng là CAN. Kéo khối ra khỏi chỗ thì về khay. Thiếu khối vẫn bỏ vào robot được. Khối bay vào thân, nhỏ dần rồi biến mất.
-- **Pin:** chọn pin thì máy quay vòng ra sau lưng, pin trượt từ từ vào khoang, rồi máy quay trở lại góc đầu.
+- **Pin:** chọn pin thì máy quay vòng ra sau lưng, pin từ ngoài màn trượt từ từ vào khoang, rồi máy quay trở lại góc đầu. Đổi pin thì pin cũ ra khỏi màn và biến mất hẳn, pin mới mới vào. Ba loại khác nhau về cỡ, màu và số vôn in trên thân: 12 V nhỏ xanh, 36 V vừa đỏ, 72 V dài cam.
 - **Bật thử:** có điện thì chân khuỵu xuống, giá lùi về sau nhanh dần và mờ đi, rồi robot rơi xuống sàn. Tắt điện thì giá từ xa trở lại, chậm dần, nhấc robot lên và chân duỗi thẳng. Rơi, ngã, đứng và bước đi đều là mô phỏng thật. Sàn là một tấm duy nhất ở mọi cảnh.
 - **Bảng lỗi** lớn dần ra giữa màn: mã lỗi, vì sao, hình khối còn thiếu, và nút đi sửa. Quay lại bàn mạch thì chỗ còn thiếu sáng cam.
-- **Lái:** cần gạt vẽ, hoặc cụm phím W A S D trên màn, phím sáng theo phím thật.
+- **Lái:** hai phần riêng, mỗi phần một hàng: tay cầm có cần gạt kéo được, và cụm phím W A S D sáng theo phím thật. Điện thoại chỉ có tay cầm.
 - **Bước trước:** có ở bước hai và bước ba, bấm lúc nào cũng được.
 - **Lớp 5** không thấy các dòng số kỹ thuật như N·m. Bàn phím làm được mọi việc: mỗi lần Enter thì khối sang chỗ gắn kế tiếp.
 - Điện thoại: khung ở trên, khay và thẻ ở dưới.

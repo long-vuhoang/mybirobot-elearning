@@ -159,6 +159,7 @@ Chủ dự án yêu cầu ngày 2026-12-29. Ảnh mẫu và phạm vi module c�
 | L5 | Bước 3, pin và bật thử: đứng vững, ngã, nổ, tay cầm. Ngã và bước đi dùng mô phỏng thật | `game/build`, `game/sim`, `web/celebrate` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
 | L6 | Nhớ ở tài khoản là đã lắp xong, khóa phần trang trí và Playground cho tới lúc đó | `contracts`, `api`, `web/data`, `game/play`, `rules` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
 | L7 | Góp ý ngày 2026-12-29 sau khi thử: tải trước một lần, khay hình 3D, tự tìm chỗ và được lắp sai, bản vẽ phóng to, khay mạch trong khung, pin vào từ sau lưng, nút Bước trước, bảng lỗi giữa màn, sàn hết nhấp nháy, cảnh giá đỡ, phím WASD. Mục 1.5 chủ dự án viết dở, đang chờ nói rõ | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
+| L8 | Đổi pin: pin cũ ra khỏi màn, pin mới là cục khác hẳn. Tách tay cầm và bàn phím thành hai phần | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
 
 ## Việc tiếp theo cho AI viết mã
 

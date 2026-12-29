@@ -33,11 +33,13 @@ export function Driver({ live, heard, onStick }: { /** Robot đang đứng, gạ
   }, [live]);
   return (
     <div className="lap-driver" data-live={live || undefined}>
+      <h3>{TEXT.pad}</h3>
       <svg viewBox="0 0 200 106" className="lap-pad" aria-hidden="true" onPointerDown={(event) => { if (!live || finger.current !== null) return; finger.current = event.pointerId; event.currentTarget.setPointerCapture(event.pointerId); follow(event); }} onPointerMove={follow} onPointerUp={drop} onPointerCancel={drop}>
         <path d="M44 12h112c30 0 44 40 40 68-3 20-22 20-34 4l-12-16H50L38 84C26 100 7 100 4 80 0 52 14 12 44 12z" fill="rgb(33 39 44)" stroke="dimgray" strokeWidth={2} />
         <circle ref={base} cx={60} cy={44} r={22} fill="rgb(66 78 87)" /><circle ref={knob} cx={60} cy={44} r={14} className="lap-knob" />
         <circle cx={140} cy={44} r={18} fill="rgb(66 78 87)" /><circle cx={140} cy={44} r={11} fill="slategray" /><circle cx={100} cy={26} r={5} fill={heard ? 'limegreen' : 'crimson'} />
       </svg>
+      <h3 className="lap-keys-title">{TEXT.keyboard}</h3>
       <div className="lap-keys" role="group" aria-label={TEXT.keysLabel}>{ORDER.map((key) => <button key={key} type="button" data-key={key} data-down={down[key] || undefined} disabled={!live} onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); press.current(key, true); }} onPointerUp={() => press.current(key, false)} onPointerCancel={() => press.current(key, false)} onContextMenu={(event) => event.preventDefault()}><kbd>{key.toUpperCase()}</kbd><small>{TEXT.keys[key]}</small></button>)}</div>
     </div>
   );

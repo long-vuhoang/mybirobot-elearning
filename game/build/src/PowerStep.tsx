@@ -5,7 +5,7 @@ import { BoardPicture } from './boards.tsx';
 import { Card } from './Card.tsx';
 import { Driver, type Stick } from './Driver.tsx';
 import { Pack } from './icons.tsx';
-import { VOLTS, type Volts } from './parts.ts';
+import { PACKS, VOLTS, type Volts } from './parts.ts';
 import { Popup } from './Popup.tsx';
 import { codeOf, type Verdict } from './rules.ts';
 import { TEXT } from './text.ts';
@@ -27,12 +27,10 @@ export function PowerCard({ volts, on, busy, verdict, onVolts, onPower, onStick,
         {verdict && still && verdict.missing.length > 0 && <Button kind="quiet" onClick={onBoards}>{TEXT.backToBoards}</Button>}
       </div>
       <h3>{TEXT.battery}</h3>
-      <div className="lap-packs" role="group" aria-label={TEXT.battery}>{VOLTS.map((one) => <button key={one} type="button" aria-pressed={volts === one} disabled={on || !still} onClick={() => { if (one !== volts) onVolts(one); }}><Pack label={TEXT.volts(one)} /><small aria-hidden="true">{TEXT.batteries[one]}</small><span className="sr-only">{TEXT.battery} {TEXT.volts(one)}</span></button>)}</div>
+      <div className="lap-packs" role="group" aria-label={TEXT.battery}>{VOLTS.map((one) => <button key={one} type="button" aria-pressed={volts === one} disabled={on || !still} onClick={() => { if (one !== volts) onVolts(one); }}><Pack label={TEXT.volts(one)} color={PACKS[one].color} /><small aria-hidden="true">{TEXT.batteries[one]}</small><span className="sr-only">{TEXT.battery} {TEXT.volts(one)}</span></button>)}</div>
       <h3 id="lap-power">{TEXT.power}</h3>
       <button type="button" className="lap-switch" role="switch" aria-checked={on} aria-labelledby="lap-power" disabled={!volts || !still} onClick={() => onPower(!on)}><i /><span>{on ? TEXT.on : TEXT.off}</span></button>
-      <h3>{TEXT.pad}</h3>
       <Driver live={standing && on && still} heard={verdict?.ending === 'good' && on} onStick={onStick} />
-      {standing && on && <p className="muted small">{TEXT.padUse}</p>}
     </Card>
   );
 }
@@ -46,7 +44,7 @@ export function PowerReport({ verdict, volts, from, onVolts, onBoards, onClose }
         <span className="lap-code">{TEXT.code(codeOf(verdict))}</span>
         <h2>{title}</h2>
         <p>{text}</p>
-        {(verdict.missing.length > 0 || wrongPack) && <div className="lap-missing" aria-hidden="true">{wrongPack && <Pack label={TEXT.volts(volts)} />}{verdict.missing.map((id) => <BoardPicture key={id} id={id} scale={id === 'brain' ? 0.5 : 0.72} />)}</div>}
+        {(verdict.missing.length > 0 || wrongPack) && <div className="lap-missing" aria-hidden="true">{wrongPack && <Pack label={TEXT.volts(volts)} color={PACKS[volts].color} />}{verdict.missing.map((id) => <BoardPicture key={id} id={id} scale={id === 'brain' ? 0.5 : 0.72} />)}</div>}
         <div className="lap-choices">
           {wrongPack && <Button autoFocus onClick={() => close(() => onVolts(null))}>{TEXT.otherBattery}</Button>}
           {verdict.missing.length > 0 && <Button autoFocus={!wrongPack} kind={wrongPack ? 'quiet' : 'primary'} onClick={() => close(onBoards)}>{TEXT.backToBoards}</Button>}

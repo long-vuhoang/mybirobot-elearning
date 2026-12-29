@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Bench, BARE } from '../../../apps/web/src/scene3d/index.ts';
 import { blueprint, type Face } from './blueprint.ts';
-import { belongs, type Link, LINKS, type Side } from './parts.ts';
+import { belongs, type Link, LINKS, PACKS, type Side, VOLTS, type Volts } from './parts.ts';
 import { freeSlots, type Slot, SLOTS, type Spot, type Spots } from './rules.ts';
 
 export interface Hands {
@@ -34,6 +34,23 @@ const lessMotion = (): boolean => document.documentElement.dataset.motion === 'r
 const breathe = (): Promise<void> => new Promise((resolve) => { setTimeout(resolve); });
 const smooth = (share: number): number => share * share * (3 - 2 * share), speedUp = (share: number): number => share ** 2.4, slowDown = (share: number): number => 1 - (1 - share) ** 2.4;
 
+/** Nhãn trên thân pin: dải màu và số vôn. */
+function packLabel(text: string, color: string, ratio: number): THREE.CanvasTexture {
+  const paper = document.createElement('canvas'), pen = paper.getContext('2d')!;
+  paper.height = 128;
+  paper.width = Math.round(128 * ratio);
+  pen.fillStyle = color;
+  pen.fillRect(0, 0, paper.width, 128);
+  pen.fillStyle = 'white';
+  pen.font = `800 ${Math.min(96, paper.width / 3)}px "Be Vietnam Pro", sans-serif`;
+  pen.textAlign = 'center';
+  pen.textBaseline = 'middle';
+  pen.fillText(text, paper.width / 2, 68);
+  const map = new THREE.CanvasTexture(paper);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return map;
+}
+
 export class Workbench {
   /** Hình từng khối cho khay, và bản vẽ hai mặt. Có sau khi load xong. */
   readonly pictures = {} as Record<Link, string>;
@@ -61,6 +78,8 @@ export class Workbench {
   #spots: Spots = {};
   #wrong: readonly Link[] = [];
   #held: { link: Link; group: Group; grip: THREE.Vector3; slot: Slot | null; from: { x: number; y: number }; moved: boolean } | null = null;
+  /** Mỗi loại pin một lưới và các nhãn riêng, dựng sẵn lúc tải. */
+  readonly #packs = new Map<Volts, { shape: THREE.BufferGeometry; labels: THREE.Mesh[] }>();
   #puffs: Puff[] = [];
   #sim: { from: Float32Array; to: Float32Array; came: number } | null = null;
   #walked = new THREE.Vector2();
@@ -117,6 +136,7 @@ export class Workbench {
     for (const slot of SLOTS) { const [side, link] = [slot.startsWith('left') ? 'left' : 'right', slot.replace(/^(left|right)_/, '')] as [Side, Link]; this.#groups.set(slot, this.#gather((name) => belongs(name, side, link))); }
     this.#groups.set('battery', this.#gather((name) => name === 'battery'));
     this.#buildRack();
+    this.#buildPacks();
     await breathe();
     for (const face of ['front', 'side'] as const) { if (this.#disposed) return false; this.prints[face] = blueprint(bench.meshes, face, 760, 1000); await breathe(); }
     progress('print');
@@ -182,13 +202,18 @@ export class Workbench {
 
   // ───────────── Pin và giá đỡ ─────────────
   get #battery(): Group { return this.#groups.get('battery')!; }
-  /** Quay ra sau lưng, đẩy pin vào thân từ từ, rồi quay về góc nhìn đầu. Đang có pin khác thì rút ra trước. */
-  async loadBattery(): Promise<void> {
-    const battery = this.#battery, outside = new THREE.Vector3(-0.42, 0, 0), inside = new THREE.Vector3(), had = battery.meshes[0]!.visible;
+  /** Quay ra sau lưng, kéo pin cũ ra khỏi màn cho biến mất hẳn, đưa pin mới từ ngoài màn vào, rồi quay về góc nhìn đầu. */
+  async loadBattery(volts: Volts): Promise<void> {
+    const battery = this.#battery, inside = new THREE.Vector3();
     await this.#look(BACK, 850);
-    if (had) await this.#slide(battery, 'battery', inside, outside, 600);
+    if (battery.meshes[0]!.visible) {
+      await this.#slide(battery, 'battery', inside, this.#beyond(battery), 900, speedUp);
+      this.#show(battery, false);
+      await this.#wait(350);
+    }
+    this.#wearPack(volts);
     this.#show(battery, true);
-    await this.#slide(battery, 'battery', outside, inside, 1500);
+    await this.#slide(battery, 'battery', this.#beyond(battery), inside, 1700, slowDown);
     await this.#wait(250);
     await this.#look(FRONT, 850);
   }
@@ -253,6 +278,7 @@ export class Workbench {
     this.#themeWatch.disconnect();
     this.#controls.dispose();
     for (const puff of this.#puffs) this.#sweep(puff);
+    for (const { shape, labels } of this.#packs.values()) { shape.dispose(); for (const label of labels) (label.material as THREE.MeshStandardMaterial).map?.dispose(); }
     this.#bench?.dispose();
     this.#floor.material.map?.dispose();
     this.#floor.material.alphaMap?.dispose();
@@ -278,7 +304,7 @@ export class Workbench {
     return new Promise((done) => { this.#tweens.set(key, { began: performance.now(), ms: lessMotion() ? 1 : ms, run, done }); });
   }
   #wait(ms: number): Promise<void> { return this.#tween('wait', ms, () => undefined); }
-  #slide(group: Group, key: string, from: THREE.Vector3, to: THREE.Vector3, ms: number): Promise<void> { group.shift.copy(from); this.#place(group); return this.#tween(key, ms, (share) => { group.shift.lerpVectors(from, to, smooth(share)); this.#place(group); }); }
+  #slide(group: Group, key: string, from: THREE.Vector3, to: THREE.Vector3, ms: number, pace = smooth): Promise<void> { group.shift.copy(from); this.#place(group); return this.#tween(key, ms, (share) => { group.shift.lerpVectors(from, to, pace(share)); this.#place(group); }); }
   /** Quay máy quanh robot tới hướng mới, theo đường ngắn hơn, giữ nguyên độ cao dần đều. */
   #look(toward: THREE.Vector3, ms: number): Promise<void> {
     const target = this.#controls.target.clone(), start = new THREE.Spherical().setFromVector3(this.#camera.position.clone().sub(target).applyAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2)), end = new THREE.Spherical().setFromVector3(toward.clone().multiplyScalar(this.#far).applyAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2));
@@ -311,6 +337,42 @@ export class Workbench {
     bar([back, 0, top], [middle, 0, top]);
     bar([middle, 0, top + 0.004], [middle, 0, body.max.z - 0.02], 0.007);
   }
+
+  /** Lùi thẳng ra sau lưng bao xa thì khối ra khỏi hẳn khung nhìn. Màn rộng hẹp khác nhau nên phải đo, không ghi số cứng. */
+  #beyond(group: Group): THREE.Vector3 {
+    this.#camera.updateMatrixWorld();
+    const box = new THREE.Box3(), corner = new THREE.Vector3(), eye = this.#camera.matrixWorldInverse;
+    for (const mesh of group.meshes) { mesh.geometry.computeBoundingBox(); box.union(mesh.geometry.boundingBox!.clone().applyMatrix4(new THREE.Matrix4().compose(group.homes[0]!, mesh.quaternion, mesh.scale))); }
+    for (let away = 0.4; away < 6; away += 0.1) {
+      const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { corner.set((i & 1 ? box.max.x : box.min.x) - away, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z); const behind = corner.clone().applyMatrix4(eye).z > -this.#camera.near; return { behind, x: corner.project(this.#camera).x, y: corner.y }; });
+      if (corners.every(({ behind }) => behind) || [(c: { x: number }) => c.x < -1, (c: { x: number }) => c.x > 1].some((out) => corners.every((c) => c.behind || out(c)))) return new THREE.Vector3(-away, 0, 0);
+    }
+    return new THREE.Vector3(-6, 0, 0);
+  }
+  /** Ba cục pin từ một lưới gốc: co theo cỡ, giữ mặt trước chạm đáy khoang, dán nhãn số vôn ở mặt sau và hai bên. */
+  #buildPacks(): void {
+    const [mesh] = this.#battery.meshes as [Bench['meshes'][number]], turn = new THREE.Matrix4().makeRotationFromQuaternion(mesh.quaternion), back = turn.clone().invert(), whole = mesh.geometry.clone().applyMatrix4(turn), { min, max } = new THREE.Box3().setFromBufferAttribute(whole.getAttribute('position') as THREE.BufferAttribute), size = max.clone().sub(min);
+    for (const volts of VOLTS) {
+      const { color, size: [long, wide, high] } = PACKS[volts], shape = whole.clone().translate(-max.x, -(min.y + max.y) / 2, -min.z).scale(long, wide, high).translate(max.x, (min.y + max.y) / 2, min.z), box = new THREE.Box3().setFromBufferAttribute(shape.getAttribute('position') as THREE.BufferAttribute), middle = box.getCenter(new THREE.Vector3()), across = size.y * wide, tall = size.z * high, deep = size.x * long, labels: THREE.Mesh[] = [];
+      const stick = (breadth: number, at: THREE.Vector3, facing: THREE.Vector3): void => {
+        const label = new THREE.Mesh(new THREE.PlaneGeometry(breadth, tall * 0.5), new THREE.MeshStandardMaterial({ map: packLabel(`${volts} V`, color, breadth / (tall * 0.5)), roughness: 0.6 }));
+        label.up.copy(Z);
+        label.position.copy(at).addScaledVector(facing, 0.0012);
+        label.lookAt(label.position.clone().add(facing));
+        label.applyMatrix4(back);
+        label.visible = false;
+        mesh.add(label);
+        labels.push(label);
+      };
+      stick(across * 0.86, new THREE.Vector3(box.min.x, middle.y, middle.z), new THREE.Vector3(-1, 0, 0));
+      for (const side of [-1, 1]) stick(deep * 0.86, new THREE.Vector3(middle.x, side < 0 ? box.min.y : box.max.y, middle.z), new THREE.Vector3(0, side, 0));
+      this.#packs.set(volts, { shape: shape.applyMatrix4(back), labels });
+    }
+    whole.dispose();
+    mesh.geometry.dispose();
+    this.#wearPack(36);
+  }
+  #wearPack(volts: Volts): void { this.#battery.meshes[0]!.geometry = this.#packs.get(volts)!.shape; for (const [one, { labels }] of this.#packs) for (const label of labels) label.visible = one === volts; }
 
   /** Chụp riêng một khối trên nền trong suốt cho khay. */
   #photograph(link: Link): string {
