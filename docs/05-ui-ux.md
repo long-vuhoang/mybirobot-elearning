@@ -82,7 +82,7 @@ Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện một lần, ngay sa
 - Mỗi slide một tới ba phim ngắn tự lặp, một tiêu đề, nhiều nhất một câu. Slide chương mang màu của chương, phim quay từ chính bài học bằng `apps/web/tests/welcome-films.ts`.
 - Phim của người khác thì ghi nguồn ngay dưới slide. Danh sách nguồn và tình trạng xin phép ở `apps/web/src/welcome/films/sources.json`.
 - Nút Bỏ qua luôn ở góc phải trên. Bớt chuyển động thì phim đứng yên, bấm mới chạy.
-- Slide Playground ghi "Sắp mở" cho tới khi có thật.
+- Slide Playground chạy ba phim quay từ chính trò Thi chạy, Sân bóng, Trượt patin. Đổi giao diện trò chơi thì quay lại bằng `apps/web/tests/playground-films.ts`.
 
 ### Hướng dẫn học sinh mới
 Hiện một lần trên Trang chủ, ngay sau phần chào. Xem lại lời chào từ Tài khoản thì cũng đi qua phần này, ở địa chỉ `/huong-dan`.
@@ -108,7 +108,9 @@ Chủ dự án duyệt bản mẫu ngày 2026-12-29. Là trò chơi, tách hẳn
 - **Chọn robot:** MyBipedal mang đồ của học sinh, xoay chậm. MyBimanual ghi Sắp mở.
 - **Chọn trò:** bốn trò chơi được, mỗi thẻ có hình, một câu, kỷ lục và hạng. Leo dốc, Vượt địa hình, Sân bóng ghi Sắp mở.
 - **Màn chơi:** sân 3D chiếm hết màn, không có thanh trên. Bảng cách chơi, đếm ngược 3 2 1, chơi, rồi bảng kết quả. Chữ và nút luôn có nền riêng vì sân có nhiều màu. Bảng nổi hiện ra thì sân dời sang bên để robot không bị che.
-- **Phím:** mũi tên để lái, phím cách để chạy, nhảy, bắt đầu và chơi lại. Trên màn có đủ nút cho người dùng cảm ứng.
+- **Máy tính:** mũi tên hoặc WASD để lái, phím cách để chạy, nhảy, bắt đầu và chơi lại. Nút trên màn có ghi phím và sáng viền vàng theo phím đang bấm.
+- **Cảm ứng:** cần gạt ảo 148 px ở góc trái, nút Chạy tròn 112 px ở góc phải. Đẩy nhẹ rẽ ít, đẩy hết cỡ rẽ nhiều, đẩy lên là chạy. Laptop cảm ứng thì theo thứ vừa dùng.
+- Bảng cách chơi có một dòng chỉ cách điều khiển, đúng với thứ học sinh đang cầm.
 
 | Trò | Người chơi làm gì | Kết quả |
 |---|---|---|
@@ -123,7 +125,7 @@ Chủ dự án duyệt bản mẫu ngày 2026-12-29. Là trò chơi, tách hẳn
 ### Trang chủ
 Một cột rộng 696 px ở giữa.
 1. "Chào Hà My". Bên dưới là khung chuỗi ngày học: số ngày và bảy ngọn lửa cho bảy ngày gần nhất.
-2. Thẻ bài đang học: tên chương, tên bài, câu hỏi gợi mở (`ask`), thanh bước, nút **Học tiếp**, hình 190 px.
+2. Thẻ bài đang học: tên chương, tên bài, câu hỏi gợi mở (`ask`), thanh bước, nút **Học tiếp**, hình 190 px. Hai mũi tên hai bên lướt qua thẻ của từng chương: tên, học gì, xong bao nhiêu bài, nút **Xem các bài** mở chương đó ở danh sách bên dưới. Lướt được cả bằng hàng chấm, phím mũi tên và vuốt ngang. Chấm viền cam là chương đang học. Màn dưới 1080 px thì mũi tên và chấm nằm trên thẻ.
 3. "Lộ trình của em": nút lọc Tất cả, Lý thuyết, 2D, 3D. Thanh tiến độ và "Đã xong 6 trên 25 bài". Danh sách chương, chương đang học mở sẵn. Bài đã mở có nút Học tiếp hoặc Ôn lại ngay tại chỗ. Rê chuột, chạm hoặc chọn bằng bàn phím thì hiện khung mô tả: hình động, bài để làm gì, học xong làm được gì. Khi lọc, chỉ hiện chương có bài thuộc loại đó.
 
 ### Lộ trình
