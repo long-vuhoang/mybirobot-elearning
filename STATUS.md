@@ -143,6 +143,14 @@ Luật chơi và số đo đứng sau từng luật: `game/play/src/rules`, mụ
 - Học sinh tự train policy trên máy chủ do ban tổ chức cấp. Thi đấu online, 10 bạn đá bóng, xếp hạng theo trường và tỉnh, MyBimanual.
 - Trước khi phát hành cho trường: xin phép hoặc thay mọi clip báo chí.
 
+## Ticket: lướt chương, joystick, lắp ráp robot
+
+Chủ dự án yêu cầu ngày 2026-12-29. Mỗi ticket một nhánh, chưa gộp cái nào. Cột Module là phạm vi dự kiến, chưa phải phê duyệt.
+
+| Ticket | Làm gì | Module | Trạng thái |
+|---|---|---|---|
+| P7 | Playground: phím mũi tên và WASD, nút trên màn có ghi phím và sáng theo phím. Máy cảm ứng thì hiện cần gạt ảo và nút Chạy. Đẩy nhẹ rẽ ít, đẩy mạnh rẽ nhiều | `game/play` | Xong mã ở nhánh `viec/joystick`, chờ duyệt |
+
 ## Việc tiếp theo cho AI viết mã
 
 Làm theo thứ tự. Mỗi phần có giao diện thì chụp ảnh gửi chủ dự án duyệt trước khi gộp vào `dev`.
