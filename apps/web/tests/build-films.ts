@@ -7,7 +7,9 @@ import { film } from './film.ts';
 import { button, CHROME, openStage, pageOf } from './helpers.ts';
 
 type Point = readonly [number, number];
-const OUT = process.env.OUT ?? join(import.meta.dirname, '../src/welcome/films'), LINKS = ['hip_pitch', 'hip_roll', 'hip_yaw', 'knee', 'ankle'], WHOLE = Object.fromEntries(LINKS.map((link) => [link, { slot: `left_${link}`, at: [0, 0, 0] }])), ALL = ['switch', 'buck', 'brain', 'imu', 'can', 'radio'], SHELL = [1880, 860] as const;
+const OUT = process.env.OUT ?? join(import.meta.dirname, '../src/welcome/films'), LINKS = ['hip_pitch', 'hip_roll', 'hip_yaw', 'knee', 'ankle'], JOINTS = { rs02a: 'hip_pitch', rs02b: 'hip_roll', rs05a: 'hip_yaw', rs00a: 'knee', rs00b: 'ankle' }, WHOLE = Object.fromEntries([...Object.entries(JOINTS), ...LINKS.map((link) => [link, link])].map(([piece, joint]) => [piece, { slot: `left_${joint}`, at: [0, 0, 0] }])), ALL = ['switch', 'buck', 'brain', 'imu', 'can', 'radio'], SHELL = [1880, 860] as const;
+/** Lắp từ hông xuống, mỗi khớp động cơ trước rồi tới vỏ. from: ô trong khay. */
+const PLAN = Object.entries(JOINTS).flatMap(([motor, joint], i) => [{ joint, from: `.lap-motors [data-kind="${motor.slice(0, 4)}"]`, pieces: Object.keys(JOINTS).filter((one) => one.slice(0, 4) === motor.slice(0, 4)) }, { joint, from: `.lap-tray ul:not(.lap-motors) li:nth-child(${i + 1}) .lap-item`, pieces: [joint] }]);
 const stage = await openStage('dist-duyet');
 // Vẽ bằng card đồ họa, nếu không thì phim giật.
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=vulkan', '--enable-features=Vulkan'] });
@@ -31,46 +33,31 @@ async function visit(half: object, width: number, height: number, with3d = true)
   await page.goto(`${stage.origin}/playground`);
   return page;
 }
-/** Chỗ đúng của từng khối trên màn: lắp bằng bàn phím rồi xem điểm ảnh nào vừa đổi. */
+/** Chỗ đúng của từng mảnh trên màn: lắp bằng bàn phím, đọc tâm 3D mà màn lắp ráp đã lưu, rồi chiếu qua máy quay ở góc nhìn đầu.
+ *  Các số của máy quay chép từ FRONT, TARGET và #fit trong game/build/src/workbench.ts. */
 async function places(): Promise<Point[]> {
-  const page = await visit({ step: 'shell', spots: {}, have: [] }, ...SHELL), found: Point[] = [], item = page.locator('.lap-tray li .lap-item');
-  const look = (): Promise<number[]> => page.evaluate(async () => { const from = document.querySelector<HTMLCanvasElement>('.lap-canvas canvas')!, paper = document.createElement('canvas'), pen = paper.getContext('2d')!; paper.width = 160; paper.height = 120; await new Promise(requestAnimationFrame); pen.drawImage(from, 0, 0, 160, 120); return [...pen.getImageData(0, 0, 160, 120).data]; });
-  await item.first().waitFor();
-  await page.waitForTimeout(300);
-  const box = (await page.locator('.lap-canvas').boundingBox())!;
-  for (let nth = 0; nth < LINKS.length; nth++) {
-    const before = await look();
-    await item.nth(nth).focus();
+  const page = await visit({ step: 'shell', spots: {}, have: [] }, ...SHELL), found: Point[] = [];
+  await page.locator('.lap-motors .lap-item').first().waitFor();
+  const box = (await page.locator('.lap-canvas').boundingBox())!, half = Math.tan((14 * Math.PI) / 180), aspect = box.width / box.height, far = Math.max(0.46 / half, 0.42 / (half * aspect));
+  const dot = (a: number[], b: number[]): number => a.reduce((sum, one, k) => sum + one * b[k]!, 0), long = Math.hypot(1, 0.22), back = [Math.cos(-0.62) / long, Math.sin(-0.62) / long, 0.22 / long], side = [-Math.sin(-0.62), Math.cos(-0.62), 0], up = [-back[2]! * side[1]!, back[2]! * side[0]!, back[0]! * side[1]! - back[1]! * side[0]!];
+  for (const { from, joint, pieces } of PLAN) {
+    await page.locator(from).focus();
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(120);
-    const after = await look(), xs: number[] = [], ys: number[] = [];
-    // Chỉ xét phần sáng hơn hẳn hoặc tối hơn hẳn: bóng trên sàn đổi rất ít.
-    for (let k = 0; k < after.length; k += 4) if (Math.abs(after[k]! - before[k]!) > 34) { xs.push((k / 4) % 160); ys.push(Math.floor(k / 640)); }
-    const mean = (all: number[]): number => all.reduce((sum, one) => sum + one, 0) / all.length;
-    found.push([box.x + (mean(xs) / 160) * box.width, box.y + (mean(ys) / 120) * box.height]);
+    const at = await page.waitForFunction(([wanted, mine]) => Object.entries(JSON.parse(localStorage.getItem('mybirobot.lap-robot.hamy.8a')!).spots as Record<string, { slot: string | null; at: number[] }>).find(([piece, { slot }]) => mine!.includes(piece) && slot === `left_${wanted}`)?.[1].at, [joint, pieces] as const).then((one) => one.jsonValue() as Promise<number[]>);
+    const seen = [at[0]! - back[0]! * far, at[1]! - back[1]! * far, at[2]! - 0.31 - back[2]! * far], deep = -dot(seen, back);
+    found.push([box.x + (box.width / 2) * (1 + dot(seen, side) / (deep * half * aspect)), box.y + (box.height / 2) * (1 - dot(seen, up) / (deep * half))]);
   }
   await page.context().close();
-  // Khối bị thân che một phần thì điểm giữa lệch ra ngoài. Thử thả, chưa đúng chỗ thì nhích dần về phía thân.
-  const trial = await visit({ step: 'shell', spots: {}, have: [] }, ...SHELL);
-  await trial.locator('.lap-tray li .lap-item').first().waitFor();
-  for (const [nth, link] of LINKS.entries()) for (let tries = 0; tries < 8; tries++) {
-    await carry(trial, await middle(trial, '.lap-tray li .lap-item', nth), found[nth]!, 6);
-    const slot = await trial.evaluate((one) => JSON.parse(localStorage.getItem('mybirobot.lap-robot.hamy.8a')!).spots[one]?.slot as string | undefined, link);
-    if (slot === `left_${link}`) break;
-    if (tries === 7) throw new Error(`Không tìm được chỗ của ${link}`);
-    found[nth] = [found[nth]![0] - 9, found[nth]![1]];
-  }
-  await trial.context().close();
   return found;
 }
 
 const SCENES: Record<string, () => Promise<void>> = {
   'lap-vo': async () => {
     const spots = await places(), page = await visit({ step: 'shell', spots: {}, have: [] }, ...SHELL);
-    await page.locator('.lap-tray li .lap-item').first().waitFor();
+    await page.locator('.lap-motors .lap-item').first().waitFor();
     await page.addStyleTag({ content: '.lap-say, .lap-check { visibility: hidden; }' });
     await page.waitForTimeout(300);
-    await record(page, 'lap-vo', '.lap-stage', async () => { for (const [nth, to] of spots.entries()) await carry(page, await middle(page, '.lap-tray li .lap-item', nth), to, 40); await page.waitForTimeout(150); await page.locator('.lap-check button').evaluate((one: HTMLElement) => one.click()); await page.waitForTimeout(3300); });
+    await record(page, 'lap-vo', '.lap-stage', async () => { for (const [nth, to] of spots.entries()) await carry(page, await middle(page, PLAN[nth]!.from), to, 27); await page.waitForTimeout(150); await page.locator('.lap-check button').evaluate((one: HTMLElement) => one.click()); await page.locator('.lap-card .button.primary').waitFor(); await page.waitForTimeout(900); });
   },
   'lap-mach': async () => {
     const page = await visit({ step: 'boards', spots: WHOLE, have: [] }, 1440, 760, false);
