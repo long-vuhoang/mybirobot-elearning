@@ -2,7 +2,21 @@
 
 Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Đang tập trung: học sinh mới vào lần đầu**, xem mục "Ticket: học sinh mới, Robot của em, Playground". Phần chào và hướng dẫn đã xong. Robot của em (R2 tới R6) đã xong. P1, bộ mô phỏng của Playground, đã xong. Playground có bảy trò: bốn trò đã gộp, ba trò của P5 chờ duyệt.
+**Đang tạm dừng** theo ý chủ dự án ngày 2026-12-29. Mọi việc đã làm đều nằm ở `dev`, không có gì dở dang. Phần học sinh mới, Robot của em và Playground bảy trò đã xong.
+
+## Bắt đầu phiên sau từ đây
+
+1. Chạy `npm ci`, rồi `npm run review` và mở http://localhost:4173.
+2. Hỏi chủ dự án muốn làm việc nào. Hai việc đầu bảng đã đề xuất nhưng **chưa được duyệt**, đừng tự làm.
+
+| Thứ tự đề xuất | Việc | Cần duyệt module | Ghi chú |
+|---|---|---|---|
+| 1 | Ghi ba trò mới vào `docs/05` | `rules` | Vài dòng. Bản soạn sẵn ở `test-results/docs-p5.patch`, chỉ có trên máy này, áp bằng `git apply`. Mất tệp thì viết lại từ `game/play/src/rules`. Sửa kèm câu "bốn trò chơi" của `game/play` trong `modules.json` thành bảy |
+| 2 | Sửa ngân hàng câu ôn | `content/lop5`, `content/thcs`, `content/thpt` | Ở 145 trên 240 câu, đáp án đúng là câu dài nhất nên dễ đoán. Phải xong trước khi học sinh thật dùng. Xem thêm mục "Việc nhỏ" |
+| 3 | Phần giáo viên | Chưa chia ticket | Chủ dự án bảo để sau. Bắt đầu bằng ảnh thiết kế |
+| 4 | Giai đoạn 6 trong [docs/09](docs/09-ke-hoach-dung.md) | Chưa chia ticket | |
+
+Việc chỉ chủ dự án làm được, như chơi thử trên máy yếu hay train policy thứ hai, ở mục "Đang chờ chủ dự án".
 
 **Phần giáo viên tạm dừng** theo ý chủ dự án ngày 2026-12-29, để sau. Khi làm lại thì bắt đầu bằng ảnh thiết kế: tiến độ lớp, đặt lại mật khẩu, chấm phần kết luận của bài kiểm định, nhập danh sách lớp. Chưa có phần này thì học sinh chưa lấy được sao thứ ba của bài kiểm định.
 
@@ -28,6 +42,14 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 | 5. Ôn chương, kiểm định, giáo viên | Ôn chương: máy chủ (O1) đã gộp, web (O2) đã gộp. Kiểm định: ảnh đã duyệt, máy chủ (K1) đã gộp, web (K2) đã gộp. Phần giáo viên tạm dừng |
 | 6 | Chưa làm |
 | Nội dung | 69 trên 74 bài. Chưa có người chuyên môn duyệt |
+
+## Phiên 2026-12-29 đã làm gì
+
+- **Ôn chương và kiểm định:** xong cả máy chủ lẫn web (O1, O2, K1, K2).
+- **Học sinh mới:** 12 slide chào, mũi tên hướng dẫn bảy chỗ (N1 tới N5).
+- **Robot của em:** tô màu, phụ kiện, sticker, cọ vẽ, lưu theo tài khoản (R1 tới R6). Chỉ vào từ Playground.
+- **Playground:** bộ mô phỏng riêng ở `game/sim`, bảy trò ở `game/play` (P1 tới P6). Policy đi bộ có sẵn đi được tới 1,6 m/s, nhanh gấp ba mức phòng 3D đang cho.
+- **Thanh trên:** thêm mục Playground và đo lại các mốc thu gọn, vừa từ 320 px.
 
 ## Phiên 2026-12-28 đã làm gì
 
@@ -71,7 +93,7 @@ Chủ dự án yêu cầu và trả lời phỏng vấn ngày 2026-12-29, câu t
 
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
-| N1 | Ảnh thiết kế khoảng 12 slide chào và lớp hướng dẫn có mũi tên hoạt hình | Không sửa mã | Xong, đã duyệt. Bản mẫu của phần hướng dẫn: `node test-results/chao-moi/mo.ts`, mở http://localhost:4175/?huong-dan |
+| N1 | Ảnh thiết kế khoảng 12 slide chào và lớp hướng dẫn có mũi tên hoạt hình | Không sửa mã | Xong, đã duyệt |
 | N2 | Phim cho slide. MyBipedal thật: `~/LongVH34/Mybipedal-deploy/doc/gifs`. MyBimanual mới có phim mô phỏng: `mybimanual_isaac_lab/doc/gifs`. Kỹ năng mới: `mybipedal_rl_lab3/videos`. Chuyển sang MP4 nhỏ, bản mẫu ở `test-results/chao-moi/phim`, cả bộ 2,5 MB. Phim đại hội robot Bắc Kinh 2025 cắt từ [China Daily](https://www.chinadaily.com.cn/a/202508/18/WS68a29582a310b236346f227a.html), kỷ lục 100 m năm 2026 theo [beijing.gov.cn](https://english.beijing.gov.cn/beijinginfo/sci/latesttrends/202608/t20260828_4840947.html). Clip báo chí: mỗi clip ghi nguồn, đường dẫn và tình trạng xin phép vào một tệp | `web/welcome` mới, `rules` | Xong, đã duyệt |
 | N3 | Máy chủ nhớ học sinh đã xem phần nào, vì máy trường dùng chung | `contracts`, `api`, `web/data`, `rules` | Xong, đã duyệt |
 | N4 | Các slide, hiện sau lần đăng nhập đầu. Bỏ qua được, xem lại từ Tài khoản | `web/welcome`, `web/app`, `web/screens/account`, `rules` | Xong, đã duyệt |
@@ -100,7 +122,7 @@ Là một trò chơi tách hẳn khỏi phần học: bộ mô phỏng riêng, k
 | P2 | Ảnh thiết kế: chọn robot, chọn cảnh, màn chơi, bảng xếp hạng | Không sửa mã | Xong, đã duyệt |
 | P3 | Màn chọn robot (MyBimanual ghi Sắp mở) và cảnh thi chạy. Vào lần đầu thì qua màn trang trí robot trước, các lần sau vào thẳng, có nút đổi trang trí | `game/play` mới, `game/sim`, `web/scene3d`, `web/screens/robot`, `web/app`, `rules` | Xong, đã duyệt |
 | P4 | Nhảy cao, nhảy qua khe, trượt patin | `game/play`, `game/sim` | Xong, đã duyệt |
-| P5 | Leo dốc, vượt địa hình, sân bóng bằng policy đi bộ. Cả ba chơi được nên đều mở. Mục Playground trên thanh trên sáng ở cả các màn con | `game/sim`, `game/play`, `web/shell` | Xong mã, chờ duyệt ở nhánh `viec/playground-p5` |
+| P5 | Leo dốc, vượt địa hình, sân bóng bằng policy đi bộ. Cả ba chơi được nên đều mở. Mục Playground trên thanh trên sáng ở cả các màn con | `game/sim`, `game/play`, `web/shell` | Xong, đã duyệt |
 | P6 | Bảng xếp hạng trong lớp bằng dữ liệu mẫu, ghi rõ là mẫu, chỉ có ở bản dùng thử. Nút thi đấu bị khóa. Kỷ lục nằm trong máy | `game/play` | Xong, đã duyệt |
 
 **Kết quả P1, đo ngày 2026-12-29:**
@@ -183,7 +205,6 @@ Phần còn lại của giai đoạn 5 và giai đoạn 6 theo `docs/09`.
 
 ### 6. Việc nhỏ, làm khi tiện
 
-- [ ] `docs/05` chưa ghi ba trò của P5, vì tài liệu thuộc `rules` và cần duyệt.
 - [ ] Trang chủ ở màn 320 px, cỡ chữ Lớn: dòng "Bước 2 trên 4" thò ra 5 px. Sửa ở `web/screens/home`.
 - [ ] Học sinh đã về Lộ trình rồi máy chủ mới chấm ít sao hơn: sao tự đổi nhưng không có lời giải thích ở đó. Cần thiết kế và duyệt `web/screens/path`.
 - [ ] Câu của máy chấm cho bài khối dùng tên lệnh, ví dụ "cần dùng: wave". Web có sẵn bảng đổi sang chữ trên khối, ở `web/lab3d`.
@@ -208,6 +229,9 @@ Phần còn lại của giai đoạn 5 và giai đoạn 6 theo `docs/09`.
 - **Đừng chạy `test:api`, `test:server` hay `test:grader` cùng lúc với kiểm thử trình duyệt khác.** Docker mở hay tắt container thì mạng của máy đổi, Chrome ngắt các tải đang dở và báo `ERR_NETWORK_CHANGED`.
 - **Kiểm thử trình duyệt đọc bản build,** nên sửa mã xong phải chạy `npm run build:review` trước, nếu không là thử mã cũ.
 - **Vẽ 3D trong máy kiểm thử rất chậm** vì chạy bằng CPU. Kiểm thử về luồng học nên tắt WebGL, xem `apps/web/tests/robot-lab.ts`.
+- **Đừng chạy việc nặng khác trong lúc chạy `test:build`,** kể cả `npm test`. Các trang 3D mở quá giờ và báo lỗi oan. Bài nào chỉ đo chữ và nút ở màn 3D thì tắt phần tô hình, xem `withoutDrawing` trong `apps/web/tests/game.test.ts`.
+- **Làm trò chơi thì đo trước, đặt luật sau.** Cho người chơi giả lái chậm tay chừng 0,2 giây, và thử cả cách lười nhất. Cách đó đã bắt được trò bóng cứ giữ nút là ghi bàn, và cổng patin đặt gần quá không ai qua nổi.
+- **`docs/**` và `modules.json` thuộc `rules`.** Việc nào có sửa tài liệu thì xin duyệt `rules` luôn từ đầu.
 - **Xem ảnh cả lúc chưa bấm gì.** Lỗi robot vẽ dồn một chỗ từng lọt qua vì chỉ xem ảnh sau khi chạy.
 - **Đo chuyển động thì bấm và ghi ngay trong trang** bằng `page.evaluate`. Gọi từ ngoài vào thì lúc máy bận, chuyển động đã xong trước khi lệnh tới nơi.
 - **Học xong một bài thì có thể qua thêm hai màn:** chuỗi ngày và lên hạng. Kiểm thử dùng `onward(page)` để về Lộ trình.
@@ -234,6 +258,8 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 
 - **Thử phòng 3D trên một laptop yếu và một máy tính bảng thật.** Bấm Chạy rồi ghi lại số hình mỗi giây ở góc khung 3D. Thử luôn kéo khối bằng tay. Đây là tiêu chí còn thiếu của giai đoạn 3.
 - **Đo phòng 2D trên cùng hai máy đó:** mở `thpt.c4.b3`, chọn 64 nơ-ron và 300 ván, bấm Huấn luyện rồi bấm giờ. Cần dưới 30 giây.
+- **Chơi thử Playground trên cùng hai máy đó,** xem có giật không. Hai máy cùng mạng Wi-Fi thì mở `http://<IP máy chạy web>:4173`.
+- **Train thêm một policy khác hẳn** cho cùng một trò, một tốt một kém hơn, để mở khóa thi đấu hai robot.
 - **Cài thư viện cho WebKit** để kiểm trên Safari: `sudo npx playwright-core install-deps webkit`.
 - Người có chuyên môn đọc lại bài học: `npm run content:print`, và mô tả của 74 bài trong `content/course.<cấp>.json`.
 - Ba việc còn lại trong [SDK-CHANGES.md](SDK-CHANGES.md).
@@ -244,7 +270,7 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 
 Cần Node từ 22.18 và Git.
 
-Kho cũ kéo bản mới về cũng phải chạy lại `npm ci`, vì có thêm gói `packages/grading`.
+Kho cũ kéo bản mới về cũng phải chạy lại `npm ci`, vì có thêm gói `packages/grading`, `game/sim` và `game/play`.
 
 ```bash
 npm ci
