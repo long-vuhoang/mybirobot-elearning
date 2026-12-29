@@ -101,6 +101,8 @@ describe('luồng học', { concurrency: 7 }, () => {
 
   test('không tải được robot thì báo và thử lại được, code vẫn còn', async () => {
     const page = await open('/lo-trinh', 'quanghuy.11b', 'dark', {}, before(SQUARE, 0));
+    // Bài này có vẽ 3D bằng CPU, chờ lâu như các bài khác trong phòng 3D.
+    page.setDefaultTimeout(30_000);
     await page.route('**/*.onnx', (route) => route.abort());
     await page.getByRole('link', { name: 'Học tiếp' }).click();
     await page.getByRole('alert').getByText('Không tải được robot').waitFor({ timeout: 20_000 });
