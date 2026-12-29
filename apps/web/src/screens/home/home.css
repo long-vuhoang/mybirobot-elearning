@@ -9,23 +9,50 @@
 .home { max-width: 744px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 40px; }
 .home > section { display: flex; flex-direction: column; gap: 16px; }
 .home > section:first-child { gap: 20px; }
-.current { position: relative; padding: 28px 28px 30px 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; border-color: var(--hue-border); background: var(--hue-card); }
+:is(.current, .glance) { position: relative; height: 100%; padding: 28px 28px 30px 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; border-color: var(--hue-border); background: var(--hue-card); }
 .current-text { flex: 1 1 330px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .current-chapter { font-size: 14px; font-weight: 500; color: var(--hue-text); }
-.current h2 { font-size: 26px; line-height: 1.25; text-wrap: balance; }
-.current[data-kid] h2 { font-size: 30px; }
-.current .button { min-width: 200px; margin-top: 18px; }
+:is(.current, .glance) h2 { font-size: 26px; line-height: 1.25; text-wrap: balance; }
+:is(.current, .glance)[data-kid] h2 { font-size: 30px; }
+:is(.current, .glance) .button { min-width: 200px; margin-top: 18px; }
 .current-steps { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
 .current-steps > div { width: 192px; height: 6px; border-radius: 3px; background: var(--line-strong); overflow: hidden; }
 .current-steps i { display: block; height: 100%; border-radius: 3px; background: var(--hue); }
-.current > img { flex: none; margin: 0 auto; object-fit: contain; }
+:is(.current, .glance) > img { flex: none; margin: 0 auto; object-fit: contain; }
+.glance > [data-later] { opacity: .55; }
+/* Chồng thẻ. Màn rộng thì hai mũi tên nằm ngoài hai mép thẻ. Màn hẹp thì cùng hàng với các chấm, ở trên thẻ, vì thẻ cao gần hết màn điện thoại. */
+.deck { position: relative; display: grid; grid-template-columns: minmax(48px, 1fr) auto minmax(48px, 1fr); align-items: center; gap: 12px; }
+.deck-cards { order: 1; grid-column: 1 / -1; display: grid; touch-action: pan-y; }
+.deck-slot { grid-area: 1 / 1; min-width: 0; transition: opacity .2s, transform .24s ease-out, visibility .24s; }
+.deck-slot[data-side] { visibility: hidden; opacity: 0; transform: translateX(20px); }
+.deck-slot[data-side="before"] { transform: translateX(-20px); }
+.deck-arrow { width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border: 2px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: var(--text); transition: border-color .12s, transform .12s; }
+.deck-arrow[data-by="-1"] { justify-self: end; }
+.deck-arrow svg { transform: rotate(-90deg); }
+.deck-arrow[data-by="-1"] svg { transform: rotate(90deg); }
+.deck-arrow:hover { border-color: var(--brand); }
+.deck-arrow:active { transform: scale(.94); }
+.deck-arrow[aria-disabled] { opacity: .35; border-color: var(--line-strong); cursor: default; transform: none; }
+.deck-dots { display: flex; justify-content: center; }
+.deck-dots button { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; }
+.deck-dots i { width: 10px; height: 10px; border-radius: 5px; background: var(--line-strong); transition: width .18s, background .18s; }
+/* Chấm viền vàng là chương đang học, để lướt đi xa vẫn biết đường về. */
+.deck-dots [data-home] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--star-now); }
+.deck-dots [aria-current] i { width: 22px; background: var(--hue); }
+/* Cỡ chữ Lớn phóng to cả trang, nên mốc này phải đủ rộng cho cả lúc đó. */
+@media (min-width: 1080px) {
+  .deck { grid-template-columns: 1fr; }
+  .deck-cards { order: 0; }
+  .deck-arrow { position: absolute; top: calc(50% - 46px); left: -68px; }
+  .deck-arrow[data-by="1"] { left: auto; right: -68px; }
+}
 .chapters-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; }
 .filters { display: flex; flex-wrap: wrap; gap: 10px; }
 .filters button { min-height: 44px; padding: 0 16px; border: 2px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--hue-chip-bg); color: var(--hue-chip-text); font-weight: 500; transition: background .12s, border-color .12s; }
 :root[data-theme="light"] .filters button[aria-pressed="false"] { border-color: transparent; }
 .filters button[aria-pressed="true"] { border-color: var(--hue); background: var(--hue-tint); color: var(--text); font-weight: 600; }
 .filters button:hover { border-color: var(--hue); }
-.chapter-head { width: 100%; padding: 24px 20px 24px 34px; display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 28px; border: 0; border-radius: 22px; background: transparent; text-align: left; }
+.chapter-head { scroll-margin-top: 80px; width: 100%; padding: 24px 20px 24px 34px; display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 28px; border: 0; border-radius: 22px; background: transparent; text-align: left; }
 .chapter:hover { border-color: var(--line-strong); }
 .chapter-picture { width: 72px; height: 72px; margin: -4px; padding: 6px; border-radius: 20px; background: var(--hue-icon-bg); }
 .chapter-picture img { width: 100%; height: 100%; display: block; object-fit: contain; }
@@ -49,11 +76,11 @@
 /* Rê chuột vào một bài: chữ chuyển vàng, viền có hào quang nhạt dần ra ngoài. Vàng tươi trên nền sáng rất khó đọc nên chữ ở đó dùng vàng sẫm. */
 .home { --glow-text: var(--star); }
 :root[data-theme="light"] .home { --glow-text: color-mix(in srgb, var(--star-deep) 68%, black); }
-.lesson-row, .current { transition: box-shadow .18s, border-color .18s; }
-.lesson-about > *, .current h2 { transition: color .18s; }
+.lesson-row, .current, .glance { transition: box-shadow .18s, border-color .18s; }
+.lesson-about > *, .current h2, .glance h2 { transition: color .18s; }
 @media (hover: hover) {
-  .lesson-row:hover, .current:hover { z-index: 1; box-shadow: 0 0 0 2px var(--star), 0 0 10px 2px color-mix(in srgb, var(--star) 55%, transparent), 0 0 30px 8px color-mix(in srgb, var(--star) 26%, transparent); }
-  .lesson-row:hover .lesson-about > *, .current:hover h2 { color: var(--glow-text); }
+  .lesson-row:hover, .current:hover, .glance:hover { z-index: 1; box-shadow: 0 0 0 2px var(--star), 0 0 10px 2px color-mix(in srgb, var(--star) 55%, transparent), 0 0 30px 8px color-mix(in srgb, var(--star) 26%, transparent); }
+  .lesson-row:hover .lesson-about > *, .current:hover h2, .glance:hover h2 { color: var(--glow-text); }
 }
 .lesson-row:has(.lesson-about:focus-visible) { box-shadow: 0 0 0 2px var(--star), 0 0 30px 8px color-mix(in srgb, var(--star) 26%, transparent); }
 .lesson-row:has(.lesson-about:focus-visible) .lesson-about > * { color: var(--glow-text); }
@@ -76,7 +103,8 @@
 }
 @media (max-width: 720px) {
   .streak-week ol { width: 100%; justify-content: space-between; }
-  .current { padding: 24px 20px 28px; }
+  :is(.current, .glance) { padding: 24px 20px 28px; }
+  .deck-dots button { width: 26px; }
   .filters { gap: 8px; }
   .filters button { padding: 0 13px; }
   .chapter-head { padding: 20px 16px 20px 20px; gap: 18px; }

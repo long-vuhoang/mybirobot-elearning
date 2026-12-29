@@ -1,11 +1,12 @@
 import type { Chapter, Course, Level, LessonRef, Me, Progress, Streak } from 'contracts';
-import { type PointerEvent, useEffect, useId, useRef, useState } from 'react';
+import { type PointerEvent, type Ref, useEffect, useId, useRef, useState } from 'react';
 import { CourseBar, Icon } from 'ui';
 import { Link } from 'wouter';
-import { dayOf, doneIn, findLesson, hueOf, lessonsOf, prefetchLesson, shortName, useCourse, useVoice, weekdaysTo } from '../../data/index.ts';
+import { dayOf, doneIn, findLesson, hueOf, lessonsOf, shortName, useCourse, useVoice, weekdaysTo } from '../../data/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
 import { LoadFailed, Notice } from '../../shell/index.ts';
-import { Brief } from './Brief.tsx';
+import { Brief, lessMotion } from './Brief.tsx';
+import { Deck } from './Deck.tsx';
 import { TEXT } from './text.ts';
 import './home.css';
 
@@ -18,10 +19,24 @@ export function Home({ me, level }: { me: Me; level: Level }) {
   if (failed) return <LoadFailed retry={retry} />;
   if (!data) return null;
   if (!data.course.chapters.length) return <Notice title={TEXT.noCourse} note={TEXT.noCourseNote} />;
+  return <Learn {...data} name={shortName(me.displayName)} kid={level === 'lop5'} />;
+}
+
+function Learn({ course, progress, name, kid }: { course: Course; progress: Progress; name: string; kid: boolean }) {
+  const [open, setOpen] = useState(findLesson(course, progress.next?.lessonId)?.chapterIndex ?? -1), [filter, setFilter] = useState<Filter>('all'), list = useRef<HTMLElement>(null);
+  // Bấm cùng một chương lần nữa vẫn phải cuộn xuống, nên mỗi lần bấm là một đối tượng mới.
+  const [wanted, setWanted] = useState<{ chapter: number } | null>(null);
+  useEffect(() => {
+    const head = wanted && list.current?.querySelectorAll<HTMLElement>('.chapter-head')[wanted.chapter];
+    if (!head) return;
+    head.scrollIntoView({ block: 'start', behavior: lessMotion() ? 'auto' : 'smooth' });
+    head.focus({ preventScroll: true });
+  }, [wanted]);
+  const show = (chapter: number): void => { setFilter('all'); setOpen(chapter); setWanted({ chapter }); };
   return (
     <main className="home scalable">
-      <section><div className="hello"><h1>{TEXT.hello(shortName(me.displayName))}</h1><StreakWeek streak={data.progress.streak} /></div><CurrentLesson {...data} kid={level === 'lop5'} /></section>
-      <Chapters {...data} />
+      <section><div className="hello"><h1>{TEXT.hello(name)}</h1><StreakWeek streak={progress.streak} /></div><Deck course={course} progress={progress} kid={kid} onOpen={show} /></section>
+      <Chapters course={course} progress={progress} list={list} open={open} onOpen={setOpen} filter={filter} onFilter={setFilter} />
     </main>
   );
 }
@@ -36,49 +51,24 @@ function StreakWeek({ streak: { days, today, week } }: { streak: Streak }) {
   );
 }
 
-function CurrentLesson({ course, progress, kid }: { course: Course; progress: Progress; kid: boolean }) {
-  const voice = useVoice(), { next } = progress, found = findLesson(course, next?.lessonId);
-  const ready = found?.lesson.kind === 'theory' && found.lesson.status === 'ready' ? found.lesson.id : null;
-  useEffect(() => { if (ready) void prefetchLesson(ready); }, [ready]);
-  if (!found || !next) return <div className="card current" data-hue="1"><h2>{TEXT.allDone(voice)}</h2></div>;
-  const { chapter, chapterIndex, lesson } = found;
-  return (
-    <div className="card current" data-hue={hueOf(chapterIndex)} data-kid={kid || undefined}>
-      <div className="current-text">
-        <span className="current-chapter">{TEXT.chapterLine(chapterIndex + 1, chapter.title)}</span>
-        <h2>{lesson.title}</h2>
-        {lesson.ask && <p className="muted">{lesson.ask}</p>}
-        {next.steps > 1 && (
-          <div className="current-steps">
-            <div role="progressbar" aria-label={TEXT.lessonProgress} aria-valuenow={next.stepIndex} aria-valuemin={0} aria-valuemax={next.steps}><i style={{ width: `${(next.stepIndex / next.steps) * 100}%` }} /></div>
-            <span className="muted small">{TEXT.stepOf(next.stepIndex + 1, next.steps)}</span>
-          </div>
-        )}
-        <Link href={`/hoc/${lesson.id}`} className="button primary" data-tour="continue">{TEXT.continue}</Link>
-      </div>
-      <img src={pictureUrl(lesson.picture)} alt="" width={190} height={190} />
-    </div>
-  );
-}
-
-function Chapters({ course, progress }: { course: Course; progress: Progress }) {
+function Chapters({ course, progress, list, open, onOpen, filter, onFilter }: { course: Course; progress: Progress; list: Ref<HTMLElement>; /** Chương đang mở, -1 là đóng hết. */ open: number; onOpen(chapter: number): void; filter: Filter; onFilter(filter: Filter): void }) {
   const currentIndex = findLesson(course, progress.next?.lessonId)?.chapterIndex ?? -1;
-  const voice = useVoice(), [filter, setFilter] = useState<Filter>('all'), [open, setOpen] = useState(currentIndex);
+  const voice = useVoice();
   const all = lessonsOf(course), done = all.filter((lesson) => progress.lessons[lesson.id]?.status === 'done').length;
   const titleBefore = (id: string): string | null => all[all.findIndex((lesson) => lesson.id === id) - 1]?.title ?? null;
   return (
-    <section>
+    <section ref={list}>
       <div className="chapters-head" data-tour="chapters">
         <h2>{TEXT.yourPath(voice)}</h2>
         <div role="group" aria-label={TEXT.filterLabel} className="filters">
-          {FILTERS.map((id) => <button key={id} type="button" data-kind={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>{TEXT.filters[id]}</button>)}
+          {FILTERS.map((id) => <button key={id} type="button" data-kind={id} aria-pressed={filter === id} onClick={() => onFilter(id)}>{TEXT.filters[id]}</button>)}
         </div>
       </div>
       <div className="course-progress"><CourseBar label={TEXT.courseProgress} segments={course.chapters.map((chapter, i) => ({ hue: hueOf(i), done: doneIn(chapter, progress), all: chapter.lessons.length }))} /><span>{TEXT.doneOf(done, all.length)}</span></div>
       {course.chapters.map((chapter, i) => {
         const lessons = chapter.lessons.filter((lesson) => fits(lesson, filter));
         if (!lessons.length) return null;
-        const toggle = (): void => { setOpen(filter === 'all' && open === i ? -1 : i); setFilter('all'); };
+        const toggle = (): void => { onOpen(filter === 'all' && open === i ? -1 : i); onFilter('all'); };
         return <ChapterCard key={chapter.id} chapter={chapter} lessons={lessons} progress={progress} hue={hueOf(i)} titleBefore={titleBefore} later={currentIndex >= 0 && i > currentIndex} filtered={filter !== 'all'} open={filter !== 'all' || open === i} onToggle={toggle} />;
       })}
     </section>

@@ -7,7 +7,7 @@ import { TEXT } from './text.ts';
 
 /** Chiều cao thanh trên cùng. */
 const TOPBAR = 65;
-const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Chỉ tải hình động khi khung mở ra. GIF không dừng được, nên ai chọn Bớt chuyển động thì xem hình tĩnh. */
 function Demo({ lesson: { demo, picture } }: { lesson: LessonRef }) {
