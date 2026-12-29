@@ -70,6 +70,17 @@ Khoảng cách theo bội số của 4. Bo góc: ô nhập 8, bảng nhỏ 12, l
 | Nút Qua bài | Chỉ tài khoản demo ở bản dùng thử, trong bài 2D, 3D và kiểm định. Viền đứt, nằm cạnh bóng đèn. Điện thoại thì còn hình mũi tên |
 | Khung phòng thực hành | Viền 2 px `--line-strong`, bo 24, cách nhau 10 px |
 
+## Lùi và tiến
+
+Nút Quay lại và Tiến của trình duyệt phải dùng được ở mọi màn. Kiểm thử ở `apps/web/tests/back.test.ts`, mã ở `web/shell/travel.tsx`.
+
+- **Đóng một màn thì màn đó không nằm lại trong lịch sử.** Nút X, mũi tên lùi và Về Lộ trình dùng `UpLink` hoặc `leaveTo`, không dùng `navigate` hay `Link` thường. Bên dưới đã là nơi cần về thì lùi về đó, không thêm trang trùng.
+- **Học xong hoặc thoát bài** thì về Lộ trình. Quay lại từ đó là về màn trước khi vào bài, không mở lại bài. Làm lại bao nhiêu lần, lịch sử cũng chỉ có một trang cho bài đó.
+- **Đang học** mà bấm Quay lại thì hỏi, bấm bao nhiêu lần cũng chỉ một hộp hỏi và bài còn nguyên.
+- **Đổi thẻ trong cùng một màn,** như thẻ xếp hạng của từng trò, hay bấm lại đúng mục đang mở trên thanh trên thì không thêm trang.
+- **Bấm dồn dập** thì mỗi lúc nhiều nhất một màn chờ. Lùi, tiến về màn đã mở thì không tải lại mã hay nội dung. Rời bài hoặc trò chơi thì mọi Worker phải tắt, trừ robot mô phỏng của phòng 3D: nó được giữ năm phút để vào lại khỏi tải.
+- **Màn trang trí:** rời đi bằng nút Quay lại cũng tự lưu như bấm X.
+
 ## Từng màn
 
 ### Đăng nhập

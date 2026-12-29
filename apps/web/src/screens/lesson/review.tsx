@@ -5,7 +5,7 @@ import { useLocation } from 'wouter';
 import { chime, popSound, snapSound, tapSound } from '../../celebrate/index.ts';
 import { answerReview, useFinishReview, useMe, useReview, useVoice } from '../../data/index.ts';
 import { type Problem, ReviewPlayer } from '../../player/index.ts';
-import { LoadFailed, ThemeButton } from '../../shell/index.ts';
+import { leaveTo, LoadFailed, ThemeButton } from '../../shell/index.ts';
 import { ExitButton } from './ExitButton.tsx';
 import type { LessonPlayerProps } from './players.tsx';
 import type { ReviewResultState } from './ReviewResult.tsx';
@@ -35,7 +35,7 @@ export function ReviewRoom({ id, chapter, kid, again }: LessonPlayerProps) {
   const onFinish = async (): Promise<Problem | null> => {
     try {
       const { correct, weakLessons } = await finish.mutateAsync(review.id);
-      navigate(`/hoc/${id}/ket-qua`, { state: { review: { correct, weakLessons }, first } satisfies ReviewResultState });
+      leaveTo(navigate, `/hoc/${id}/ket-qua`, { review: { correct, weakLessons }, first } satisfies ReviewResultState);
       return null;
     } catch (error) { return problemOf(error, TEXT.unsentReview); }
   };

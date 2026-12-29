@@ -1,8 +1,7 @@
 /** Playground còn khóa: nói rõ còn bao nhiêu bài, và chỉ đường về học. */
 import type { Me } from 'contracts';
-import { Link } from 'wouter';
 import { type Unlocking, useVoice } from '../../../../apps/web/src/data/index.ts';
-import { TopBar, Walker } from '../../../../apps/web/src/shell/index.ts';
+import { TopBar, UpLink, Walker } from '../../../../apps/web/src/shell/index.ts';
 import { TEXT } from '../text.ts';
 
 export function Locked({ me, lock: { done, all } }: { me: Me; lock: Unlocking }) {
@@ -15,7 +14,7 @@ export function Locked({ me, lock: { done, all } }: { me: Me; lock: Unlocking })
         <h1>{TEXT.lockedTitle}</h1>
         <p>{TEXT.lockedNote(voice)}</p>
         <div className="pg-togo"><div role="progressbar" aria-label={TEXT.lockedBar} aria-valuenow={done} aria-valuemin={0} aria-valuemax={all}><i style={{ width: `${(done / all) * 100}%` }} /></div><span>{TEXT.lockedLeft(all - done)}</span></div>
-        <Link href="/" className="button primary">{TEXT.goLearn}</Link>
+        <UpLink href="/" className="button primary">{TEXT.goLearn}</UpLink>
       </main>
     </>
   );

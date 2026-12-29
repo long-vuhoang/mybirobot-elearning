@@ -1,10 +1,8 @@
 # Đang ở đâu
 
-Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
+Cập nhật: 2026-12-30. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn chờ có robot và bàn tay làm mẫu (V1 tới V7) đã duyệt và gộp vào `dev` ngày 2026-12-29. Phần lắp robot, lướt chương, cần gạt ảo và slide mới trong phần chào đã gộp vào `dev` ngày 2026-12-29.
-
-Đang chờ chủ dự án thử và duyệt gộp hai nhánh: `viec/goi-y-thuc-hanh` (V8, V9) và `viec/so-lieu-vo-pin` (V10).
+Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn chờ có robot và bàn tay làm mẫu (V1 tới V7) đã duyệt và gộp vào `dev` ngày 2026-12-29. Phần lắp robot, lướt chương, cần gạt ảo và slide mới trong phần chào đã gộp vào `dev` ngày 2026-12-29. Nút Qua bài, gợi ý trong phòng thực hành, số liệu vỏ và pin (V8 tới V10) đã gộp cùng ngày.
 
 ## Bắt đầu phiên sau từ đây
 
@@ -184,9 +182,10 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 | V5 | Màn chờ có robot bước đi mỗi lần vào Playground, nút Tháo ra lắp lại từ đầu | `web/shell`, `web/app`, `game/play`, `web/screens/robot` | Xong, đã duyệt |
 | V6 | Lắp pin thì kêu tách đúng lúc pin vào khớp | `game/build` | Xong, đã duyệt |
 | V7 | Bàn tay làm mẫu kéo thả ở bàn lắp vỏ và bàn lắp mạch, lặp tới khi học sinh bấm vào màn hình. | `game/build`, `rules` | Xong, đã duyệt |
-| V8 | Nút Qua bài trong bài 2D, 3D và kiểm định, chỉ cho tài khoản demo | `web/screens/lesson`, `web/data` | Xong mã, chờ chủ dự án thử |
-| V9 | Bóng đèn gợi ý hai nấc cho 22 bài thực hành, không trừ sao hay XP | `contracts`, `web/screens/lesson`, `web/player`, ba bộ nội dung, `rules` | Xong mã, chờ chủ dự án thử. Câu gợi ý chưa có người chuyên môn đọc lại |
-| V10 | Ghi vật liệu vỏ (nhựa ABS, in 3D) và pin (lithium-ion 36 V, 5 Ah) | `game/build` | Xong mã, chờ chủ dự án thử |
+| V8 | Nút Qua bài trong bài 2D, 3D và kiểm định, chỉ cho tài khoản demo | `web/screens/lesson`, `web/data` | Xong, đã duyệt |
+| V9 | Bóng đèn gợi ý hai nấc cho 22 bài thực hành, không trừ sao hay XP | `contracts`, `web/screens/lesson`, `web/player`, ba bộ nội dung, `rules` | Xong, đã duyệt. Câu gợi ý chưa có người chuyên môn đọc lại |
+| V10 | Ghi vật liệu vỏ (nhựa ABS, in 3D) và pin (lithium-ion 36 V, 5 Ah) | `game/build` | Xong, đã duyệt |
+| V11 | Bộ kiểm thử lùi, tiến cho mọi màn, và sửa các lỗi nó tìm ra | `web/shell`, `web/screens/lesson`, `game/play`, `web/screens/robot`, `rules` | Xong, đã duyệt |
 
 ## Triển khai
 
@@ -295,6 +294,8 @@ Phần còn lại của giai đoạn 5 và giai đoạn 6 theo `docs/09`.
 - **Kiểm thử trình duyệt đọc bản build,** nên sửa mã xong phải chạy `npm run build:review` trước, nếu không là thử mã cũ.
 - **Vẽ 3D trong máy kiểm thử rất chậm** vì chạy bằng CPU. Kiểm thử về luồng học nên tắt WebGL, xem `apps/web/tests/robot-lab.ts`.
 - **Đừng chạy việc nặng khác trong lúc chạy `test:build`,** kể cả `npm test`. Các trang 3D mở quá giờ và báo lỗi oan. Bài nào chỉ đo chữ và nút ở màn 3D thì tắt phần tô hình, xem `withoutDrawing` trong `apps/web/tests/game.test.ts`.
+- **Bài "kéo thanh trượt vẫn mượt" trong `lab2d.test.ts` đo thời gian thật** nên thỉnh thoảng trượt vài mili giây khi cả bộ chạy cùng lúc. Chạy riêng mà đạt thì không phải lỗi.
+- **Đóng một màn thì dùng `UpLink` hoặc `leaveTo` của `web/shell`,** đừng dùng `navigate` hay `Link` thường, nếu không bấm Quay lại sẽ mở lại màn vừa đóng. `back.test.ts` bắt lỗi này.
 - **Làm trò chơi thì đo trước, đặt luật sau.** Cho người chơi giả lái chậm tay chừng 0,2 giây, và thử cả cách lười nhất. Cách đó đã bắt được trò bóng cứ giữ nút là ghi bàn, và cổng patin đặt gần quá không ai qua nổi.
 - **`docs/**` và `modules.json` thuộc `rules`.** Việc nào có sửa tài liệu thì xin duyệt `rules` luôn từ đầu.
 - **Xem ảnh cả lúc chưa bấm gì.** Lỗi robot vẽ dồn một chỗ từng lọt qua vì chỉ xem ảnh sau khi chạy.
@@ -346,4 +347,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 248, `npm run test:build` đạt 374, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 248, `npm run test:build` đạt 400, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

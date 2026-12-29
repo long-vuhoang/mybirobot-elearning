@@ -5,7 +5,7 @@ import { Button, Icon, IconButton } from 'ui';
 import { useLocation } from 'wouter';
 import { isTour, SHOW_DRAFTS, useCompleteLesson } from '../../data/index.ts';
 import { HintButton } from '../../player/index.ts';
-import { ThemeButton } from '../../shell/index.ts';
+import { leaveTo, ThemeButton } from '../../shell/index.ts';
 import { TEXT } from './text.ts';
 import './labTools.css';
 
@@ -20,7 +20,7 @@ export function LabTools({ lesson, username, again }: { lesson: LabLesson; usern
 /** Chỉ tài khoản demo ở bản dùng thử: đi giới thiệu mà không muốn làm hết bài. Học sinh thật không có nút này. */
 function PassLab({ id }: { id: string }) {
   const [, navigate] = useLocation(), complete = useCompleteLesson();
-  return <button type="button" className="lab-pass" disabled={complete.isPending} onClick={() => complete.mutate(id, { onSuccess: () => navigate('/lo-trinh') })}><span>{TEXT.passLab}</span><svg width={18} height={18} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z" /></svg></button>;
+  return <button type="button" className="lab-pass" disabled={complete.isPending} onClick={() => complete.mutate(id, { onSuccess: () => leaveTo(navigate, '/lo-trinh') })}><span>{TEXT.passLab}</span><svg width={18} height={18} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z" /></svg></button>;
 }
 
 /** Hai nấc: bấm bóng đèn ra câu chỉ hướng, bấm tiếp ra câu cụ thể hơn. Không che cả màn, để vừa đọc vừa làm. */

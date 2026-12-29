@@ -5,7 +5,7 @@ import { useHistoryState } from 'wouter/use-browser-location';
 import { findLesson, useCourse, useVoice } from '../../data/index.ts';
 import { type LabResult, Stars } from '../../lab2d/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
-import { LoadFailed } from '../../shell/index.ts';
+import { LoadFailed, UpLink } from '../../shell/index.ts';
 import type { FinishState } from './Finish.tsx';
 import { ReviewResult } from './ReviewResult.tsx';
 import { TEXT } from './text.ts';
@@ -53,8 +53,8 @@ function LabResultRoom({ id, level }: { id: string; level: Level }) {
           {(stars > 0 || state?.submission?.verify) && <p className="muted">{result.closing}</p>}
         </div>
         <div className="result-actions scalable">
-          {undone ? <Link href="/lo-trinh" className="button quiet">{TEXT.backPath}</Link> : <Link href={`/hoc/${id}`} state={carried} className="button quiet">{state?.submission?.verify?.note === 'waiting' ? TEXT.again[0] : TEXT.again[stars]}</Link>}
-          {undone ? <Link href={`/hoc/${id}`} state={carried} className="button primary">{TEXT.again[0]}</Link> : <Link href={`/hoc/${id}/xong`} state={state} className="button primary">{TEXT.onward}</Link>}
+          {undone ? <UpLink href="/lo-trinh" className="button quiet">{TEXT.backPath}</UpLink> : <Link href={`/hoc/${id}`} replace state={carried} className="button quiet">{state?.submission?.verify?.note === 'waiting' ? TEXT.again[0] : TEXT.again[stars]}</Link>}
+          {undone ? <Link href={`/hoc/${id}`} replace state={carried} className="button primary">{TEXT.again[0]}</Link> : <Link href={`/hoc/${id}/xong`} replace state={state} className="button primary">{TEXT.onward}</Link>}
         </div>
       </main>
     </div>

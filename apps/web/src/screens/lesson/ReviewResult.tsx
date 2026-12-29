@@ -5,7 +5,7 @@ import { Link, Redirect } from 'wouter';
 import { useHistoryState } from 'wouter/use-browser-location';
 import { findLesson, scoreParts, useCourse, useSettledScore, useVoice } from '../../data/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
-import { LoadFailed } from '../../shell/index.ts';
+import { LoadFailed, UpLink } from '../../shell/index.ts';
 import { TEXT } from './text.ts';
 import './result.css';
 import './score.css';
@@ -41,8 +41,8 @@ export function ReviewResult({ id, level }: { id: string; level: Level }) {
           </section>}
         </div>
         <div className="result-actions scalable">
-          <Link href={`/hoc/${id}`} className="button quiet">{!kid && best < score.questions ? TEXT.reviewForMore : TEXT.reviewAgain}</Link>
-          <Link href="/lo-trinh" replace state={{ finished: id, first: !!state.first }} className="button primary">{TEXT.onward}</Link>
+          <Link href={`/hoc/${id}`} replace className="button quiet">{!kid && best < score.questions ? TEXT.reviewForMore : TEXT.reviewAgain}</Link>
+          <UpLink href="/lo-trinh" state={{ finished: id, first: !!state.first }} className="button primary">{TEXT.onward}</UpLink>
         </div>
       </main>
     </div>

@@ -3,6 +3,7 @@ import type { Me, RobotLook } from 'contracts';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Icon, Slider } from 'ui';
 import { Link } from 'wouter';
+import { UpLink } from '../../../../apps/web/src/shell/index.ts';
 import { confetti } from '../../../../apps/web/src/celebrate/index.ts';
 import { SHOW_DRAFTS, useVoice } from '../../../../apps/web/src/data/index.ts';
 import { rankOf } from '../classmates.ts';
@@ -93,7 +94,7 @@ export function Play({ me, game, look }: { me: Me; game: Game; look: RobotLook }
   return (
     <main className="pg-play" data-stage={stage} data-game={id}>
       <div ref={box} className="pg-canvas" role="img" aria-label={TEXT.stage(text.name)} />
-      <header><Link href="/playground/tro-choi" className="pg-round" aria-label={TEXT.exit}><Icon name="close" size={22} /></Link><h1>{text.name}</h1>
+      <header><UpLink href="/playground/tro-choi" className="pg-round" aria-label={TEXT.exit}><Icon name="close" size={22} /></UpLink><h1>{text.name}</h1>
         {(stage === 'play' || stage === 'count') && <div className="pg-hud">
           {(id === 'hop' || tuned) && <span className="pg-tries" role="img" aria-label={TEXT.tries(match.tries.length)}>{Array.from({ length: TRIES }, (_, i) => { const one = match.tries[i]; return <i key={i} data-now={i === match.tries.length || undefined} data-fell={(one && !one.value) || undefined}>{!one ? i + 1 : one.fell ? TEXT.fell : one.value ? TEXT.number(one.value, unit).replace(',0', '') : TEXT.late}</i>; })}</span>}
           {id === 'skate' && <span className="pg-gates" role="img" aria-label={TEXT.gates(match.gates.filter(Boolean).length, GATES.length)}>{GATES.map((_, i) => <i key={i} data-hit={match.gates[i]} />)}</span>}
@@ -119,7 +120,7 @@ export function Play({ me, game, look }: { me: Me; game: Game; look: RobotLook }
         {tuned && (id === 'gap' || !busy) && <Tuner id={tuned} match={match} unit={TEXT.unit[unit]} onGo={jump} />}
       </footer>}
       {stage === 'result' && match.outcome && <section ref={card} tabIndex={-1} className="pg-card" data-result aria-label={TEXT.result}><div className="scalable"><Outcome me={me} game={game} match={match} />
-        <Button onClick={match.again}>{TEXT.again}</Button><div className="pg-row">{SHOW_DRAFTS && <Link href={`/playground/xep-hang/${id}`} className="button quiet">{TEXT.ranking}</Link>}<Link href="/playground/tro-choi" className="button quiet">{TEXT.other}</Link></div>
+        <Button onClick={match.again}>{TEXT.again}</Button><div className="pg-row">{SHOW_DRAFTS && <Link href={`/playground/xep-hang/${id}`} replace className="button quiet">{TEXT.ranking}</Link>}<UpLink href="/playground/tro-choi" className="button quiet">{TEXT.other}</UpLink></div>
       </div></section>}
     </main>
   );

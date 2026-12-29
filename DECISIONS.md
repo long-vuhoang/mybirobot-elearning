@@ -583,3 +583,6 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Gợi ý nằm ở đâu | Trường `hints` trong tệp bài, bắt buộc đúng hai câu | Người soạn bài sửa được mà không đụng mã. SDK không có sẵn gợi ý |
 | Nút Qua bài | Bài được tính là xong mà không có sao | Đi giới thiệu chỉ cần đi tiếp. Máy chủ thật không có tài khoản demo nên không ai qua bài kiểu này được |
 | Màn hẹp dưới 370 px trong phòng thực hành | Ẩn nút đổi nền, nhường chỗ cho bóng đèn | Đổi nền còn có ở Tài khoản và mọi màn khác |
+| Học xong bài rồi bấm Quay lại | Về màn trước khi vào bài | Chủ dự án chọn ngày 2026-12-29. Trước đây rơi lại vào bài vừa xong, tải lại từ đầu, rồi kẹt ở hộp hỏi Thoát |
+| Biết bên dưới là trang nào bằng cách nào | Đọc danh sách trang của trình duyệt (Navigation API) | Không phải tự ghi sổ. Trình duyệt cũ không có thì vẫn không rơi vào bài, chỉ có thể thừa một trang trùng |
+| Rời màn trang trí bằng nút Quay lại | Tự lưu ngầm. Mất mạng đúng lúc đó thì không báo được | Bấm X đã tự lưu từ trước. Không lưu thì mất công học sinh |
