@@ -185,7 +185,7 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 | V8 | Nút Qua bài trong bài 2D, 3D và kiểm định, chỉ cho tài khoản demo | `web/screens/lesson`, `web/data` | Xong, đã duyệt |
 | V9 | Bóng đèn gợi ý hai nấc cho 22 bài thực hành, không trừ sao hay XP | `contracts`, `web/screens/lesson`, `web/player`, ba bộ nội dung, `rules` | Xong, đã duyệt. Câu gợi ý chưa có người chuyên môn đọc lại |
 | V10 | Ghi vật liệu vỏ (nhựa ABS, in 3D) và pin (lithium-ion 36 V, 5 Ah) | `game/build` | Xong, đã duyệt |
-| V11 | Bộ kiểm thử lùi, tiến cho mọi màn, và sửa các lỗi nó tìm ra | `web/shell`, `web/screens/lesson`, `game/play`, `web/screens/robot`, `rules` | Xong mã, chờ chủ dự án thử |
+| V11 | Bộ kiểm thử lùi, tiến cho mọi màn, và sửa các lỗi nó tìm ra | `web/shell`, `web/screens/lesson`, `game/play`, `web/screens/robot`, `rules` | Xong, đã duyệt |
 
 ## Triển khai
 
