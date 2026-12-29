@@ -233,6 +233,24 @@ describe('lắp robot', { concurrency: 4 }, () => {
     await page.getByRole('heading', { name: 'Chọn robot để chơi' }).waitFor();
     await page.context().close();
   });
+  test('lắp pin: kêu tách đúng lúc pin vào khớp, máy quay còn ở sau lưng, không đợi quay về xong mới kêu', async () => {
+    const page = await visit({ step: 'boards', spots: WHOLE, have: ALL });
+    await button(page, 'Bỏ mạch vào robot').click();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    // Đo ngay trong trang. Tiếng tách bắt đầu ở nguồn âm đầu tiên sau cú bấm.
+    const { clicks, before } = await page.evaluate(async () => {
+      const heard: number[] = [], make = BaseAudioContext.prototype.createBufferSource;
+      BaseAudioContext.prototype.createBufferSource = function (this: BaseAudioContext) { heard.push(performance.now()); return make.call(this); };
+      [...document.querySelectorAll('button')].find((one) => one.textContent?.includes('36 V'))!.click();
+      // Vừa chọn pin thì công tắc mở ra trong chớp mắt rồi mới khóa lại để chờ pin trượt vào.
+      while (!heard.length || !document.querySelector('.lap-switch:enabled')) await new Promise(requestAnimationFrame);
+      return { clicks: heard.length, before: performance.now() - heard[0]! };
+    });
+    // Một tiếng tách gồm ba nguồn âm. Sau khi kêu, máy còn chờ và quay về hơn một giây nữa mới gạt được công tắc.
+    assert.equal(clicks, 3);
+    assert.ok(before > 1000, `kêu trước khi xong ${Math.round(before)} ms`);
+    await page.context().close();
+  });
   test('pin 72 V thì nổ, pin 12 V thì yếu, thiếu mạch hạ áp thì cháy máy tính; đổi pin rồi thử lại được', async () => {
     const page = await visit({ step: 'boards', spots: WHOLE, have: ALL });
     await button(page, 'Bỏ mạch vào robot').click();
