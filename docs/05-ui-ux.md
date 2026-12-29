@@ -360,7 +360,11 @@ Không màn nào được tràn ngang ở bề rộng 390 px.
 
 **Điện thoại, bài lý thuyết và ôn chương.** Không nút nào được đè lên lựa chọn. Hai nút ở đáy đứng cạnh nhau. Chật thì hình co lại trước, tới 84 px, rồi mới dồn khoảng cách, cuối cùng mới cho phần trên cuộn. Nằm ngang thì câu hỏi và lựa chọn bên trái, hình bên phải. Đo ngày 2026-12-30 trên cỡ iPhone 15 cầm dọc: 1 trên 150 câu còn phải cuộn, trước đó là 114. Nằm ngang còn 61.
 
-**Điện thoại, phòng thực hành.** Vuốt dọc ở đâu cũng là cuộn trang, kể cả trên khung robot, khung khối và cột khối. Kéo ngang khối ra khỏi cột thì được khối. Khung khối và khung code cao theo nội dung nên bên trong không có gì để cuộn. Chạy đúng thì trang tự cuộn tới nút Nộp bài. Phòng viết chương trình: khung robot dính ở trên cùng, có tay nắm dưới đáy như kéo rèm, cuốn lên thì chỉ còn hàng nút, kéo xuống thì mở ra. Bấm Chạy thì tự mở.
+**Điện thoại, phòng thực hành.** Vuốt dọc ở đâu cũng là cuộn trang, kể cả trên khung robot, khung khối và cột khối. Kéo ngang khối ra khỏi cột thì được khối. Khung khối và khung code cao theo nội dung nên bên trong không có gì để cuộn. Thanh trên cùng dính lại, nên nút thoát, qua bài, gợi ý, tràn màn lúc nào cũng bấm được. Khung robot dính ngay dưới thanh đó, có tay nắm dưới đáy như kéo rèm: kéo xuống thì khung lập trình thu lại còn dòng đề bài và khung robot mở rộng, kéo lên thì trở lại. Nằm ngang từ 641 px thì khung lập trình bên trái, khung robot bên phải.
+
+**Điện thoại, chấm xong thì đi tiếp được ngay.** Phòng 2D và 3D chạy xong, đạt hay chưa đạt, trang tự cuộn tới dải kết quả. Các màn Kết quả, Điểm chương, Xong bài, Chuỗi ngày, Lên hạng ghim vào màn hình, nút luôn ở đáy, phần bên trên tự cuộn nếu dài.
+
+**Điện thoại, trang trí robot.** Thẻ, món đồ, nút Lưu và Vào chơi nhỏ lại để phần chọn đồ chiếm hơn nửa bảng. Màn thấp thì robot bên trái, bảng đồ bên phải.
 
 **Xoay góc nhìn ở phòng 3D,** mọi cỡ màn. Khung robot không nhận thao tác kéo. Góc phải có khối vuông với ba trục x đỏ, y xanh lá, z xanh dương, quay theo camera. Kéo khối thì camera xoay, bấm đúp thì về góc đầu, bàn phím dùng phím mũi tên. Dưới khối là nút + và −. Playground và xưởng lắp ráp không có khối này.
 

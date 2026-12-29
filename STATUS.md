@@ -207,6 +207,10 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 | V30 | Bài lý thuyết trên điện thoại: nút không che lựa chọn | `web/player` | Xong mã, chờ chủ dự án thử |
 | V31 | Xưởng lắp ráp trên điện thoại: một khung 3D ra hết màn, hai ngón dời góc nhìn, mảnh nằm trên đầu ngón tay, tay cầm trong suốt | `game/build` | Xong mã, chờ chủ dự án thử |
 | V32 | Phòng 3D của bài học: khối vuông x, y, z để xoay góc nhìn, khung robot dính trên cùng và cuốn lên được | `web/lab3d` | Xong mã, chờ chủ dự án thử |
+| V33 | Tay nắm mở rộng khung robot và thu khung lập trình, cột khối hết đè lên robot | `web/lab3d` | Xong mã, chờ chủ dự án thử |
+| V34 | Thanh trên cùng luôn bấm được, hết bị khóa ngoài màn | `web/app`, `web/player`, `web/lab2d`, `web/lab3d`, `web/screens/lesson`, `web/screens/robot` | Xong mã. **Chưa tái hiện được lỗi trên máy này, cần thử trên iPhone thật** |
+| V35 | Chấm xong ở màn nào cũng thấy ngay nút đi tiếp | `web/lab2d`, `web/lab3d`, `web/screens/lesson` | Xong mã, chờ chủ dự án thử |
+| V36 | Màn trang trí trên điện thoại gọn lại, phần chọn đồ rộng ra | `web/screens/robot` | Xong mã, chờ chủ dự án thử |
 
 ## Triển khai
 
@@ -368,4 +372,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 254, `npm run test:build` đạt 458 (hai đợt cộng lại), `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 254, `npm run test:build` đạt 465 (hai đợt cộng lại), `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

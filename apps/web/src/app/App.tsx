@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter';
 import { muteSounds } from '../celebrate/index.ts';
 import { useMarkSeen, useMe, useVoice } from '../data/index.ts';
@@ -26,13 +26,17 @@ function rememberTheme(theme: string): void { try { localStorage.setItem(LAST_TH
 export function applyLastTheme(): void { document.documentElement.dataset.theme = lastTheme() === 'light' ? 'light' : 'dark'; }
 
 export function App() {
-  const { data: me, isError, refetch } = useMe(), settings = me?.settings, markSeen = useMarkSeen(), [, navigate] = useLocation(), voice = useVoice();
+  const { data: me, isError, refetch } = useMe(), settings = me?.settings, markSeen = useMarkSeen(), [path, navigate] = useLocation(), voice = useVoice(), still = /^\/(hoc|playground|chao)/.test(path);
   useEffect(() => {
     if (!settings) return;
     Object.assign(document.documentElement.dataset, { theme: settings.theme, text: settings.textSize, motion: settings.motion });
     rememberTheme(settings.theme);
     muteSounds(settings.sound === 'off');
   }, [settings]);
+
+  // Các màn này cao đúng một màn hoặc phải mở ra từ đầu trang. Màn trước đang cuộn dở thì iPhone giữ nguyên chỗ cuộn đó, thanh trên cùng nằm ngoài màn mà không kéo về được.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: đổi địa chỉ là về đầu trang
+  useLayoutEffect(() => { if (still) window.scrollTo(0, 0); }, [path, still]);
 
   if (isError) return <LoadFailed retry={() => void refetch()} />;
   if (me === undefined) return null;

@@ -619,4 +619,7 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Xưởng lắp ráp trên điện thoại | Một khung 3D ra hết màn, khay và nút nổi lên trên | Chủ dự án yêu cầu ngày 2026-12-30: chia ba vùng thì khung 3D quá nhỏ, ngón tay che hết chỗ lắp |
 | Mảnh đang cầm bằng ngón tay | Nằm cao hơn ngón tay 70 px | Cùng lý do. Nhấc dần lên theo quãng kéo để mảnh không nhảy. Dùng chuột thì vẫn nằm ngay dưới con trỏ |
 | Xoay góc nhìn ở phòng 3D của bài học | Chỉ xoay bằng khối vuông x, y, z, bỏ kéo thẳng trên robot, ở mọi cỡ màn | Chủ dự án yêu cầu ngày 2026-12-30: chạm vào khung robot lúc cuộn trang rất khó chịu |
-| Khung robot trên điện thoại | Nằm trên cùng và dính lại khi cuộn, cuốn lên kéo xuống được | Trước đây nằm dưới khung khối, muốn bấm Chạy phải cuộn đi cuộn lại |
+| Khung robot trên điện thoại | Nằm trên cùng và dính lại khi cuộn. Tay nắm kéo xuống thì thu khung lập trình và mở rộng khung robot | Bản đầu làm ngược: cuốn khung robot lên. Chủ dự án nói lại ngày 2026-12-30: muốn xem robot cho rộng |
+| Thanh trên cùng bị khóa ngoài màn trên iPhone | Tắt việc tự phóng to khi chạm ô chữ, về đầu trang khi sang màn học, và ghim thanh trên cùng | Chưa tái hiện được trên máy này, vì Chrome không tự phóng to. Đây là hai lý do có thật của Safari khớp với mô tả, và ghim thanh thì đúng trong mọi trường hợp |
+| Cột khối vẽ đè lên khung robot khi cuộn | Khung lập trình có lớp vẽ riêng | Blockly đặt cột khối ở lớp 20, cao hơn khung robot đang dính |
+| Chạy chưa đạt cũng cuộn tới dải kết quả | Có | Lời nhận xét vì sao chưa đạt nằm ở đó, trước đây phải tự cuộn mới thấy |

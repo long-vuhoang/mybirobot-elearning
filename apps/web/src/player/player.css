@@ -100,5 +100,5 @@
   .player-actions { padding: 4px 56px 8px; }
 }
 @supports (padding: max(0px)) { .player { padding-bottom: max(10px, env(safe-area-inset-bottom)); } }
-/* iPhone đang tràn màn bằng cách vuốt: ghim bài vào màn. */
-:root[data-tall] .player { position: fixed; inset: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); height: auto; }
+/* Điện thoại: ghim bài vào màn, để trang phía sau có trôi thì thanh trên cùng vẫn ở đó. */
+@media (max-width: 720px), (max-height: 500px) { .player { position: fixed; inset: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); height: auto; } }

@@ -95,6 +95,7 @@
 /* Máy tính bảng dọc và điện thoại: xếp dọc, cả trang cuộn. */
 @media (max-width: 1000px) {
   .lab { height: auto; min-height: 100dvh; }
+  .lab-top { position: sticky; top: 0; z-index: 8; margin-inline: -10px; padding-inline: 16px; background: var(--bg); }
   .lab-body { flex-direction: column; }
   .lab-frame, .lab[data-mode="code"] .lab-panel { flex: none; overflow: visible; }
   .lab[data-knobs] .lab-code textarea { height: 270px; }
@@ -109,3 +110,6 @@
   .lab-remark { flex-basis: 100%; }
   .lab-foot .button { width: 100%; }
 }
+@media (max-height: 500px) and (max-width: 1000px) { .lab-top { height: 46px; } }
+/* Ngón tay: iPhone tự phóng to cả trang khi chạm vào ô chữ nhỏ hơn 16 px. */
+@media (pointer: coarse) { .lab-code textarea { font-size: 16px; } }

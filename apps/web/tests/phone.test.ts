@@ -54,7 +54,7 @@ describe('điện thoại', { concurrency: 4 }, () => {
       assert.ok(await at() > 120, `${name}: mới cuộn ${await at()} px`);
     }
     const view = (await page.locator('.bot-view').boundingBox())!;
-    assert.ok(view.y >= 0 && view.y < 20, 'cuộn xuống thì khung robot vẫn dính trên cùng');
+    assert.ok(view.y >= 40 && view.y < 70, 'cuộn xuống thì khung robot vẫn dính ngay dưới thanh trên cùng');
     const from = await at();
     await swipe(page, view.x + 60, view.y + 60, 0, 150);
     assert.ok(await at() < from - 80, 'vuốt trên khung 3D phải cuộn được trang');
@@ -66,7 +66,7 @@ describe('điện thoại', { concurrency: 4 }, () => {
     await page.context().close();
   });
 
-  test('khối xoay góc nhìn: kéo khối thì camera xoay và trang đứng yên, kéo trên robot thì không xoay; cuốn khung robot lên rồi kéo xuống', async () => {
+  test('khối xoay góc nhìn: kéo khối thì camera xoay và trang đứng yên, kéo trên robot thì không xoay; mở rộng khung robot thì khung lập trình thu lại, vuốt lên thì trở lại', async () => {
     const page = await lesson('lop5.c1.b3', 0, PHONE), cube = page.locator('.bot-cube'), view = page.locator('.bot-view');
     await cube.waitFor();
     // Khối vuông vẽ lại mỗi khi camera đổi hướng, nên hình của nó cho biết camera có xoay không.
@@ -83,14 +83,16 @@ describe('điện thoại', { concurrency: 4 }, () => {
     assert.notEqual(await settled(), turned, 'bàn phím cũng xoay được');
     await cube.dispatchEvent('dblclick');
     assert.equal(await settled(), first, 'bấm đúp thì về góc đầu');
-    const high = async (): Promise<number> => (await view.boundingBox())!.height, tall = await high();
-    await button(page, 'Cuốn khung robot lên').tap();
-    assert.ok(await high() < 110, 'cuốn lên thì chỉ còn hàng nút');
-    assert.ok(await button(page, 'Làm lại').isVisible());
-    // Vuốt xuống trên tay nắm cũng mở ra, như kéo rèm.
+    const high = async (): Promise<number> => (await view.boundingBox())!.height, normal = await high(), code = page.locator('.bot-blocks');
+    await button(page, 'Mở rộng khung robot').tap();
+    assert.ok(await high() > normal + 100, 'mở rộng thì khung robot phải cao hơn hẳn');
+    assert.equal(await code.isVisible(), false, 'khung lập trình thu lại');
+    assert.ok(await page.locator('.bot-foot').evaluate((foot) => foot.getBoundingClientRect().bottom <= innerHeight + 1), 'dải kết quả vẫn nằm trong màn');
+    // Vuốt lên trên tay nắm thì khung lập trình trở lại, như kéo rèm.
     const [hx, hy] = await middle(page, '.bot-fold');
-    await swipe(page, hx, hy, 0, 60);
-    assert.equal(await high(), tall);
+    await swipe(page, hx, hy, 0, -60);
+    assert.equal(await high(), normal);
+    await page.locator('.blocklyFlyout .blocklyDraggable').first().waitFor();
     await page.context().close();
   });
 
@@ -105,6 +107,73 @@ describe('điện thoại', { concurrency: 4 }, () => {
     const submit = page.locator('.bot-foot .button');
     await submit.waitFor();
     await page.waitForFunction(() => { const one = document.querySelector('.bot-foot .button')!.getBoundingClientRect(); return one.top >= 0 && one.bottom <= innerHeight; });
+    await page.context().close();
+  });
+
+  /** Điểm giữa của phần tử có đúng là nó không, tức là không bị gì che và nằm trong màn. */
+  const reachable = (page: Page, selector: string): Promise<boolean> => page.locator(selector).first().evaluate((one) => { const { left, top, width, height } = one.getBoundingClientRect(), hit = document.elementFromPoint(left + width / 2, top + height / 2); return top >= 0 && top + height <= innerHeight + 1 && !!hit && (one === hit || one.contains(hit) || hit.contains(one)); });
+  const WINDOW = { viewport: { width: 490, height: 361 }, hasTouch: true, isMobile: true };
+  for (const [name, options] of [['dựng đứng', PHONE], ['nằm ngang', SIDEWAYS], ['cửa sổ nhỏ', WINDOW]] as const) test(`${name}: cuộn tới đâu thì nút thoát, gợi ý vẫn bấm được và cột khối không đè lên khung robot; chấm xong ở màn nào thì nút đi tiếp cũng nằm sẵn trong màn`, async () => {
+    const id = 'lop5.c1.b3', number = (NUM: number) => ({ shadow: { type: 'math_number', fields: { NUM } } }), workspace = { blocks: { languageVersion: 0, blocks: [{ type: 'robot_start', x: 20, y: 20, next: { block: { type: 'robot_move', inputs: { DISTANCE: number(30) } } } }] } };
+    const page = await openLab(id, false, { ...options, reducedMotion: 'reduce' }), top = async (where: string): Promise<void> => { for (const one of ['.bot-top .icon-button', '.bot-top .hint-button']) assert.ok(await reachable(page, one), `${where}: không bấm được ${one}`); };
+    await page.evaluate(([key, draft]) => sessionStorage.setItem(key!, draft!), [`mybirobot.nhap.minhan.5a.${id}`, JSON.stringify({ kind: 'lab3d', mode: 'blocks', workspace })]);
+    await page.reload();
+    await ready(page);
+    for (const y of [0, 90, 200, 400, 5000]) {
+      await page.evaluate((to) => scrollTo(0, to), y);
+      await page.waitForTimeout(100);
+      await top(`cuộn ${y} px`);
+      // Quét một lưới điểm trên phần khung robot còn thấy: không điểm nào được là của khung lập trình.
+      const over = await page.evaluate(() => { const view = document.querySelector('.bot-view')!, { left, right, top, bottom } = view.getBoundingClientRect(), found = new Set<string>(); for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) { const x = left + ((right - left) * i) / 8, y = top + ((bottom - top) * j) / 8, hit = y > 60 && y < innerHeight ? document.elementFromPoint(x, y) : null; if (hit?.closest('.bot-editor')) found.add(hit.getAttribute('class') ?? hit.tagName); } return [...found]; });
+      assert.deepEqual(over, [], `cuộn ${y} px: khung lập trình đè lên robot`);
+    }
+    await page.evaluate(() => scrollTo(0, 0));
+    await button(page, 'Chạy').click();
+    await page.locator('.bot-foot .button').waitFor();
+    await page.waitForTimeout(200);
+    assert.ok(await reachable(page, '.bot-foot .button'), 'chạy xong phải thấy ngay nút Nộp bài');
+    await top('chạy xong');
+    await button(page, 'Nộp bài').tap();
+    await page.waitForURL('**/ket-qua');
+    await page.locator('.result-actions .primary').waitFor();
+    assert.ok(await reachable(page, '.result-actions .primary'), 'màn kết quả');
+    assert.equal(await page.evaluate(() => scrollY), 0, 'sang màn mới là về đầu trang');
+    await page.locator('.result-actions .primary').tap();
+    // Xong bài, chuỗi ngày, lên hạng: màn nào cũng phải bấm đi tiếp được ngay.
+    for (let i = 0; i < 4 && page.url().endsWith('/xong'); i++) {
+      const next = page.locator('.finish-actions .button').first();
+      await next.waitFor();
+      await page.waitForTimeout(500);
+      assert.ok(await reachable(page, '.finish-actions .button'), `màn thứ ${i + 1} sau khi xong bài`);
+      await next.tap();
+      await page.waitForTimeout(500);
+    }
+    await page.waitForURL('**/lo-trinh');
+    await page.context().close();
+  });
+
+  test('phòng 2D: dạy xong thì trang tự cuộn tới nút nộp bài, thanh trên cùng luôn ở đó', async () => {
+    const page = await lesson('lop5.c5.b3', 0, PHONE);
+    await entered(page);
+    await button(page, 'Hướng lên trên').tap();
+    await button(page, 'Dạy con lắc').tap();
+    await button(page, 'Nộp bài').waitFor();
+    await page.waitForTimeout(300);
+    assert.ok(await reachable(page, '.lab-foot .button'));
+    assert.ok(await reachable(page, '.lab-top .icon-button'));
+    await page.context().close();
+  });
+
+  for (const [name, options] of [['dựng đứng', PHONE], ['nằm ngang', SIDEWAYS], ['cửa sổ nhỏ', WINDOW]] as const) test(`trang trí robot, ${name}: phần chọn đồ đủ cao để nhìn và cuộn, chữ trên nút không bị cắt`, async () => {
+    const page = await open('/tai-khoan', 'hamy.8a', 'dark', { ...options, reducedMotion: 'reduce' }, allDone('hamy.8a'));
+    page.setDefaultTimeout(30_000);
+    await page.goto(`${stage().origin}/playground/trang-tri`);
+    await page.locator('.deco-hint').waitFor();
+    await page.locator('.walk').waitFor({ state: 'detached' });
+    const { body, share, cut } = await page.evaluate(() => { const list = document.querySelector('.deco-body')!, panel = document.querySelector('.deco-panel')!; return { body: list.clientHeight, share: list.clientHeight / panel.clientHeight, cut: [...document.querySelectorAll<HTMLElement>('.deco-go .button, .deco-tools button')].filter((one) => one.scrollWidth > one.clientWidth + 1 || one.scrollHeight > one.clientHeight + 1).map((one) => one.textContent) }; });
+    assert.ok(body >= 150 && share > 0.55, `phần chọn đồ cao ${body} px, chiếm ${share.toFixed(2)} bảng`);
+    assert.deepEqual(cut, []);
+    for (const one of ['.deco-top .icon-button', '.deco-go .button']) assert.ok(await reachable(page, one), one);
     await page.context().close();
   });
 

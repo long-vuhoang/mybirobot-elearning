@@ -45,8 +45,8 @@ export function Lab2d({ lesson, kid, voice, draft, exit, tools, submission, onDr
   // Đổi phần thưởng hoặc mạng rồi thì sao cũ không còn là của phần thưởng đang thấy, nên không cho nộp nữa.
   const changed = (status === 'done' || status === 'failed') && JSON.stringify(training.payload) !== JSON.stringify(payload), rewardSame = changed && JSON.stringify({ ...training.payload, network }) === JSON.stringify({ ...payload, network });
   const graded = done && !changed ? grade(lesson, done.outcome) : null, problem = status === 'failed' && !changed ? training.problem : null;
-  const won = !!graded && graded.stars > 0;
-  useEffect(() => { if (won) showResult(foot.current); }, [won]);
+  // Đạt, chưa đạt hay hỏng giữa chừng thì lời nhận xét cũng nằm ở dải đáy.
+  useEffect(() => { if (training.status === 'done' || training.status === 'failed') showResult(foot.current); }, [training]);
   const [title, text] = busy ? TEXT.remark.busy(env === 'cartpole') : problem ? TEXT.remark.failed(problem) : graded && first ? remarkOn(lesson, first, graded, kid, voice) : changed ? TEXT.remark.changed(kid, rewardSame ? 'network' : 'reward') : TEXT.remark.start(kid, voice);
   const curves = progress?.curves ?? seeds.map(() => []);
   const replay = useMemo((): Play | null => (replayed ? (Array.isArray(replayed) ? { env: 'cartpole', path: replayed } : { env: 'pendulum', path: replayed.path }) : progress?.play ?? null), [replayed, progress?.play]);

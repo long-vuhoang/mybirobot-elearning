@@ -30,3 +30,15 @@
   .result-body ul { padding: 4px 14px; }
   .result-actions .button { flex: 1 1 100%; }
 }
+/* Điện thoại: ghim vào màn, hai nút luôn ở đáy, phần bên trên tự cuộn. Không phải kéo xuống mới đi tiếp được. */
+@media (max-width: 720px), (max-height: 500px) {
+  .result { position: fixed; inset: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); height: auto; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  .result-frame { overflow: hidden; }
+  .result-body { flex: 1 1 0; min-height: 0; max-width: none; padding: 16px max(16px, calc(50% - 290px)) 12px; gap: 12px; justify-content: safe center; overflow-y: auto; }
+  .result-body img { width: 120px; height: 108px; }
+  .result-body h1 { font-size: 21px; }
+  .result-body li { padding: 9px 0; }
+  .result-actions { flex-wrap: nowrap; gap: 10px; padding: 10px 14px 14px; border-top: 1px solid var(--line); background: var(--surface); }
+  .result-actions .button { flex: 1 1 0; min-width: 0; padding-inline: 10px; }
+}
+@media (max-height: 500px) { .result-body img { display: none; } }
