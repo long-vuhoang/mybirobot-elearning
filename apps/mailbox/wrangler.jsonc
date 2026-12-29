@@ -1,6 +1,7 @@
 {
   // Đặt bản demo lên Cloudflare: phát tệp tĩnh ở apps/web/dist-duyet, và nhận góp ý ở /api/v1/feedback rồi gửi vào hòm thư. Cách chạy ở README.md.
-  "name": "mybirobot-demo",
+  // Tên này quyết định địa chỉ: gentle-wood-bc51.longvh1905.workers.dev.
+  "name": "gentle-wood-bc51",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
@@ -10,13 +11,7 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-  // Địa chỉ nhận phải được xác nhận một lần trong Cloudflare. Khóa cứng ở đây để mã có lỗi cũng không gửi được đi nơi khác.
-  "send_email": [{ "name": "MAIL", "destination_address": "richardvukales@gmail.com" }],
-  "vars": {
-    "TO": "richardvukales@gmail.com",
-    // Đổi thành tên miền của bạn đang bật Email Routing.
-    "FROM": "gop-y@ten-mien-cua-ban.vn"
-  },
   // Cả lớp dùng chung một địa chỉ mạng của trường, nên để rộng tay.
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "4101", "simple": { "limit": 30, "period": 60 } }]
+  // Bí mật MAIL_URL đặt bằng lệnh: npx wrangler@latest secret put MAIL_URL --config apps/mailbox/wrangler.jsonc
 }
