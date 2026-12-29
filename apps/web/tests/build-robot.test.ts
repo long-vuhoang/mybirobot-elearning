@@ -56,6 +56,40 @@ describe('lắp robot', { concurrency: 4 }, () => {
     assert.equal(await out.count(), 5);
     await page.context().close();
   });
+  test('kéo khối xuống mép dưới khung thì nó nằm trên sàn chứ không chui qua; dữ liệu cũ nằm dưới sàn hay ngoài khung cũng được đưa về', async () => {
+    const page = await visit(), spots = (): Promise<Record<string, { slot: string | null; at: number[] }>> => page.evaluate(() => JSON.parse(localStorage.getItem('mybirobot.lap-robot.hamy.8a')!).spots), names = LINKS;
+    await item(page, 0).waitFor();
+    const stage = (await page.locator('.lap-canvas').boundingBox())!;
+    // Chỗ thấp nhất của từng khối khi lắp đúng chỗ, mét. Hạ xuống quá mức đó là đã chui qua sàn.
+    const lowest: Record<string, number> = { hip_pitch: 0.402, hip_roll: 0.376, hip_yaw: 0.221, knee: 0.07, ankle: 0.034 };
+    for (const [nth, x] of [[4, 0.1], [3, 0.35], [2, 0.6], [1, 0.8], [0, 0.95]] as const) {
+      const [x0, y0] = await middle(item(page, nth)), link = names[nth]!;
+      await page.mouse.move(x0, y0);
+      await page.mouse.down();
+      await page.mouse.move(stage.x + stage.width * x, stage.y + stage.height * 0.97, { steps: 5 });
+      await page.mouse.up();
+      await page.waitForFunction((one) => JSON.parse(localStorage.getItem('mybirobot.lap-robot.hamy.8a')!).spots[one], link);
+      const { slot, at } = (await spots())[link]!;
+      assert.equal(slot, null);
+      assert.ok(at[2]! >= -lowest[link]!, `${link} xuống tới ${at[2]}`);
+    }
+    // Con trỏ ra sát mép thì khối dừng trong lề nên vẫn thấy trọn. Nắm lại chỗ đó, kéo về khay.
+    await page.mouse.move(stage.x + stage.width * 0.35, stage.y + stage.height * 0.8);
+    await page.mouse.down();
+    await page.mouse.move(...await middle(item(page, 3)), { steps: 5 });
+    await page.mouse.up();
+    await say(page, 'Cẳng chân đã về khay');
+    const seen = async (): Promise<string> => (await page.locator('.lap-canvas canvas').screenshot()).toString('base64');
+    await page.evaluate((links) => localStorage.setItem('mybirobot.lap-robot.hamy.8a', JSON.stringify({ step: 'shell', have: [], spots: { [links[3]!]: { slot: null, at: [1.6, -1.9, -1.5] } } })), LINKS);
+    await page.reload();
+    await item(page, 0).waitFor();
+    const lost = await seen();
+    await item(page, 3).focus();
+    for (let i = 0; i < 11; i++) await page.keyboard.press('Enter');
+    await say(page, 'Cẳng chân đã về khay');
+    assert.notEqual(await seen(), lost, 'khối ở ngoài khung từ lần trước phải hiện ra được');
+    await page.context().close();
+  });
   test('lắp vỏ đúng: chân phải tự lắp, sang lắp mạch được; quay lại tháo một khối thì phải kiểm tra lại', async () => {
     const page = await visit({ ...SHELL, spots: WHOLE });
     await button(page, 'Kiểm tra').click();

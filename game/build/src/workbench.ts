@@ -16,12 +16,12 @@ export interface Hands {
 export interface Rig { bodies: readonly string[]; hang: Float32Array }
 export type Stage = 'robot' | 'sim' | 'pictures' | 'print' | 'graphics';
 type Triple = [number, number, number];
-interface Group { meshes: Bench['meshes']; homes: THREE.Vector3[]; colors: number[]; center: THREE.Vector3; shift: THREE.Vector3 }
+interface Group { meshes: Bench['meshes']; homes: THREE.Vector3[]; colors: number[]; center: THREE.Vector3; /** Điểm thấp nhất khi ở đúng chỗ, mét. */ low: number; shift: THREE.Vector3 }
 interface Tween { began: number; ms: number; run(share: number): void; done(): void }
 interface Puff { mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>; speed: THREE.Vector3; born: number }
 
 /** Thả cách một chỗ gắn ít hơn chừng này thì khối tự hút vào, mét. */
-const SNAP = 0.06, /** Hai chỗ gắn cách nhau ít hơn chừng này trên màn thì coi như mắt không phân biệt được. */ CLOSE_BY = 0.045;
+const SNAP = 0.06, /** Hai chỗ gắn cách nhau ít hơn chừng này trên màn thì coi như mắt không phân biệt được. */ CLOSE_BY = 0.045, /** Khối nằm trên sàn thì hở ra chừng này, mét, để mặt dưới không lẫn vào sàn. */ REST_ABOVE = 0.002;
 const Z = new THREE.Vector3(0, 0, 1), TARGET = new THREE.Vector3(0, 0, 0.31);
 /** Góc nhìn đầu tiên: chếch từ trước mặt. Lúc lắp pin thì nhìn từ sau lưng. */
 const FRONT = new THREE.Vector3(Math.cos(-0.62), Math.sin(-0.62), 0.22).normalize(), BACK = new THREE.Vector3(Math.cos(Math.PI + 0.55), Math.sin(Math.PI + 0.55), 0.34).normalize();
@@ -80,6 +80,8 @@ export class Workbench {
   #rig: Rig | null = null;
   #spots: Spots = {};
   #wrong: readonly Link[] = [];
+  /** Khối do chính tay học sinh vừa thả trong khung này, chắc chắn đang trong tầm nhìn. */
+  readonly #dropped = new Set<Link>();
   #held: { link: Link; group: Group; grip: THREE.Vector3; slot: Slot | null; from: { x: number; y: number }; moved: boolean } | null = null;
   /** Mỗi loại pin một lưới và các nhãn riêng, dựng sẵn lúc tải. */
   readonly #packs = new Map<Volts, { shape: THREE.BufferGeometry; labels: THREE.Mesh[] }>();
@@ -162,7 +164,7 @@ export class Workbench {
     this.#spots = spots;
     LINKS.forEach((link, i) => {
       const left = this.#groups.get(`left_${link}`)!, other = this.#groups.get(`right_${link}`)!, spot = spots[link];
-      if (this.#held?.link !== link) { this.#show(left, !!spot); if (spot) { left.shift.set(...(spot.at as Triple)); this.#place(left); } }
+      if (this.#held?.link !== link) { this.#show(left, !!spot); if (spot) { left.shift.set(...(spot.at as Triple)); if (!spot.slot && !this.#dropped.has(link)) this.#keepSeen(left); this.#place(left); } }
       this.#show(other, i < right);
       if (fly && i === right - 1) this.#slide(other, `right_${link}`, new THREE.Vector3(0, -0.3, 0.05), new THREE.Vector3(), 420);
     });
@@ -178,13 +180,14 @@ export class Workbench {
     if (!held || !this.#bench) return;
     if (!held.moved && Math.hypot(clientX - held.from.x, clientY - held.from.y) < 5) return;
     held.moved = true;
-    const { group, link } = held, inside = this.#inside(clientX, clientY), at = this.#onGlass(clientX, clientY);
+    const { group, link } = held, inside = this.#inside(clientX, clientY), at = this.#onGlass(...(inside ? this.#within(clientX, clientY) : [clientX, clientY] as const));
     this.#show(group, inside || !!this.#spots[link]);
     if (!at) return;
     group.shift.copy(at).add(held.grip).sub(group.center);
     // Gần một chỗ gắn thì khối tự hút vào, dù đúng hay sai. Kéo xa ra là lại rời.
     held.slot = inside ? this.#near(group, link) : null;
     if (held.slot) group.shift.copy(this.#groups.get(held.slot)!.center).sub(group.center);
+    else this.#ontoFloor(group);
     this.#place(group);
     this.#wake();
   }
@@ -195,6 +198,7 @@ export class Workbench {
     this.#paintGroups();
     this.#wake();
     if (!held.moved) { if (!this.#spots[held.link]) this.#show(held.group, false); return; }
+    this.#dropped.add(held.link);
     this.#hands.placed(held.link, this.#inside(clientX, clientY) ? { slot: held.slot, at: held.group.shift.toArray() as Triple } : null);
   }
   /** Cho bàn phím: đưa khối sang chỗ gắn còn trống kế tiếp. Hết chỗ thì trả về khay. */
@@ -294,7 +298,7 @@ export class Workbench {
   #gather(wanted: (name: string) => boolean): Group {
     const meshes = this.#bench!.meshes.filter((mesh) => wanted(this.#bench!.partOf(mesh))), around = new THREE.Box3();
     for (const mesh of meshes) around.expandByObject(mesh);
-    return { meshes, homes: meshes.map(({ position }) => position.clone()), colors: meshes.map(({ material }) => material.color.getHex()), center: around.getCenter(new THREE.Vector3()), shift: new THREE.Vector3() };
+    return { meshes, homes: meshes.map(({ position }) => position.clone()), colors: meshes.map(({ material }) => material.color.getHex()), center: around.getCenter(new THREE.Vector3()), low: around.min.z, shift: new THREE.Vector3() };
   }
   #show(group: Group, on: boolean): void { for (const mesh of group.meshes) mesh.visible = on; }
   #place(group: Group): void { group.meshes.forEach((mesh, i) => { mesh.position.copy(group.homes[i]!).add(group.shift); }); }
@@ -424,6 +428,8 @@ export class Workbench {
 
   #inside(x: number, y: number): boolean { const { left, top, right, bottom } = this.#renderer.domElement.getBoundingClientRect(); return x >= left && x <= right && y >= top && y <= bottom; }
   #ray(x: number, y: number): THREE.Raycaster { const { left, top, width, height } = this.#renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(((x - left) / width) * 2 - 1, 1 - ((y - top) / height) * 2), this.#camera); return ray; }
+  /** Con trỏ ra sát mép thì khối dừng lại trong lề, để lúc nào cũng thấy trọn khối. Lề dưới rộng hơn vì có nút Kiểm tra. */
+  #within(x: number, y: number): readonly [number, number] { const { left, top, width, height } = this.#renderer.domElement.getBoundingClientRect(), clamp = THREE.MathUtils.clamp; return [clamp(x, left + 0.1 * width, left + 0.9 * width), clamp(y, top + 0.12 * height, top + 0.78 * height)]; }
   /** Điểm dưới con trỏ, trên một tấm kính đứng giữa robot và đối diện người xem. */
   #onGlass(x: number, y: number): THREE.Vector3 | null { if (!this.#box.clientWidth) return null; return this.#ray(x, y).ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(this.#camera.getWorldDirection(new THREE.Vector3()).negate(), this.#controls.target), new THREE.Vector3()); }
   /** Chỗ gắn còn trống nằm gần khối nhất khi nhìn trên màn. Hai chỗ che nhau thì lấy chỗ gần người xem.
@@ -433,6 +439,20 @@ export class Workbench {
     const found = freeSlots(this.#spots, link).map((slot) => { const { center } = this.#groups.get(slot)!; return { slot, away: flat(center).distanceTo(here), deep: center.clone().sub(this.#camera.position).dot(toward) }; }).filter(({ away }) => away < SNAP);
     const favor = ({ slot, away }: { slot: Slot; away: number }): number => away - (slot === `left_${link}` ? CLOSE_BY : 0);
     return found.sort((a, b) => (Math.abs(favor(a) - favor(b)) < 0.012 ? a.deep - b.deep : favor(a) - favor(b)))[0]?.slot ?? null;
+  }
+  /** Khối không được chui qua sàn. Kéo nó dọc theo tia nhìn về phía người xem tới khi vừa chạm sàn, nên trên màn nó vẫn nằm đúng dưới con trỏ. */
+  #ontoFloor(group: Group): void {
+    const under = REST_ABOVE - group.low - group.shift.z;
+    if (under <= 0) return;
+    const here = group.center.clone().add(group.shift), toEye = this.#camera.position.clone().sub(here);
+    group.shift.addScaledVector(toEye, Math.min(0.8, under / toEye.z));
+    group.shift.z = Math.max(group.shift.z, REST_ABOVE - group.low);
+  }
+  /** Khối thả lơ lửng từ lần trước, có khi trên màn rộng hơn: đưa về trong tầm nhìn và lên khỏi sàn. */
+  #keepSeen(group: Group): void {
+    const reach = 0.85 * this.#far * Math.tan(THREE.MathUtils.degToRad(this.#camera.fov / 2)) * Math.min(1, this.#camera.aspect), away = group.center.clone().add(group.shift).sub(TARGET);
+    if (away.length() > reach) group.shift.copy(away.setLength(reach)).add(TARGET).sub(group.center);
+    group.shift.z = Math.max(group.shift.z, REST_ABOVE - group.low);
   }
   #sweep({ mesh }: Puff): void { mesh.removeFromParent(); mesh.geometry.dispose(); mesh.material.dispose(); }
 
