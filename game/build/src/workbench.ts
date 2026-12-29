@@ -32,7 +32,7 @@ const Z = new THREE.Vector3(0, 0, 1), TARGET = new THREE.Vector3(0, 0, 0.31);
 const FRONT = new THREE.Vector3(Math.cos(-0.62), Math.sin(-0.62), 0.22).normalize(), BACK = new THREE.Vector3(Math.cos(Math.PI + 0.55), Math.sin(Math.PI + 0.55), 0.34).normalize();
 /** Một ô gạch, mét. Phải bằng TILE của simulation-build. */
 const TILE = 0.25, FLOOR = 9;
-const SETTLE_MS = 700, SIM_MS = 20, PUFF_MS = 1500, RACK_AWAY = 2.6;
+const SETTLE_MS = 700, SIM_MS = 20, PUFF_MS = 1500, PEEK_MS = 1100, RACK_AWAY = 2.6;
 const HELD = 0xf6be45, WRONG = 0xe5533d, MOTOR_COLOR = 0x2f373d, STEEL = 0x8a98a5, RUBBER = 0x1d2226, FIRE = [0xf08a2c, 0xf6be45, 0x5b6670, 0x8b969e];
 const MOTORS_FILE = new URL('./motors.bin', import.meta.url).href;
 const Y = new THREE.Vector3(0, 1, 0);
@@ -90,9 +90,12 @@ export class Workbench {
   /** Tâm từng chỗ gắn động cơ, tính trong cảnh khi robot treo trên giá. */
   readonly #mounts = new Map<Slot, { center: THREE.Vector3; turn: THREE.Quaternion }>();
   #editable = true;
+  /** Động cơ vừa gắn xong: vỏ còn trong mờ một lúc, để thấy nó đã nằm vào đâu. */
+  #peeking = false;
   #bench: Bench | null = null;
   #rig: Rig | null = null;
   #spots: Spots = {};
+  #arranged = false;
   #wrong: readonly Piece[] = [];
   /** Khối do chính tay học sinh vừa thả trong khung này, chắc chắn đang trong tầm nhìn. */
   readonly #dropped = new Set<Piece>();
@@ -181,6 +184,9 @@ export class Workbench {
   /** Bày các mảnh của chân trái đúng như đã thả. right: chân phải có tới khớp thứ mấy. fly: khớp cuối bay vào. */
   arrange(spots: Spots, right: number, fly = false): void {
     this.#seat(false);
+    // Lần bày đầu tiên là mở lại phần đang dở, không phải vừa gắn.
+    if (this.#arranged && MOTOR_PIECES.some((piece) => spots[piece]?.slot && spots[piece]!.slot !== this.#spots[piece]?.slot)) { this.#peeking = true; void this.#tween('peek', PEEK_MS, (share) => { if (share < 1) return; this.#peeking = false; this.#paintParts(); }); }
+    this.#arranged = true;
     this.#spots = spots;
     for (const piece of PIECES) {
       const part = this.#movables.get(piece)!, spot = spots[piece];
@@ -337,11 +343,11 @@ export class Workbench {
   #show(group: Group, on: boolean): void { for (const mesh of group.meshes) mesh.visible = on; }
   #place(group: Group): void { group.meshes.forEach((mesh, i) => { mesh.position.copy(group.homes[i]!).add(group.shift); }); }
   /** Vỏ che kín động cơ, nên lúc đang cầm một động cơ hay còn động cơ sai thì vỏ và thân trong mờ. */
-  get #seeThrough(): boolean { return this.#editable && ((!!this.#held && isMotor(this.#held.piece)) || this.#wrong.some(isMotor)); }
+  get #seeThrough(): boolean { return this.#editable && (this.#peeking || (!!this.#held && isMotor(this.#held.piece)) || this.#wrong.some(isMotor)); }
   /** Mảnh đang cầm tô vàng, mảnh sai tô đỏ. */
   #paintParts(): void {
-    const clear = this.#seeThrough, wrongMeshes = new Set(this.#wrong.flatMap((piece) => [...(this.#movables.get(piece)?.meshes ?? [])]));
-    for (const mesh of this.#bench!.meshes) { const faint = clear && !wrongMeshes.has(mesh); if (mesh.material.transparent !== faint) { mesh.material.transparent = faint; mesh.material.needsUpdate = true; } mesh.material.opacity = faint ? 0.28 : 1; mesh.material.depthWrite = !faint; }
+    const clear = this.#seeThrough, solid = new Set([...this.#wrong, ...(this.#held ? [this.#held.piece] : [])].flatMap((piece) => [...(this.#movables.get(piece)?.meshes ?? [])]));
+    for (const mesh of this.#bench!.meshes) { const faint = clear && !solid.has(mesh); if (mesh.material.transparent !== faint) { mesh.material.transparent = faint; mesh.material.needsUpdate = true; } mesh.material.opacity = faint ? 0.28 : 1; mesh.material.depthWrite = !faint; }
     for (const [piece, { meshes, colors }] of this.#movables) { const own = this.#held?.piece === piece ? HELD : this.#wrong.includes(piece) ? WRONG : null; meshes.forEach(({ material }, i) => { material.color.set(own ?? colors[i]!); }); }
   }
 
