@@ -164,6 +164,7 @@ Chủ dự án yêu cầu ngày 2026-12-29. Ảnh mẫu và phạm vi module c�
 | L10 | Khối đang kéo không chui qua sàn, không ra khỏi tầm nhìn | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
 | L11 | Lắp cả năm động cơ của chân trái vào đúng khớp, lưới thật của RS02, RS00, RS05. Vỏ trong mờ khi cần thấy động cơ | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
 | L12 | Giá đỡ có hai thanh chống xiên. Nổ xong thì lửa cháy, khói bốc cho tới khi robot được nhấc lên | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
+| L13 | Màn chuyển từ lắp ráp sang trang trí: robot bước đi trên thanh tải | `game/play` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
 
 ## Việc tiếp theo cho AI viết mã
 

@@ -10,6 +10,8 @@ export const TEXT = {
   ...COMMON,
   soon: 'Sắp mở',
   decorate: 'Trang trí',
+  crossing: 'Robot đang đi sang xưởng trang trí',
+  crossingNote: (v: Voice) => `${v.You} nghĩ xem sẽ tô màu gì nhé`,
   rebuild: 'Tháo ra lắp lại từ đầu',
   ranking: 'Xếp hạng',
   back: 'Quay lại',

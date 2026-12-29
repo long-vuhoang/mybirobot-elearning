@@ -103,6 +103,7 @@ Chủ dự án duyệt ảnh mẫu ngày 2026-12-29. Hiện ra khi học sinh v�
 - **Bật thử:** có điện thì chân khuỵu xuống, giá lùi về sau nhanh dần và mờ đi, rồi robot rơi xuống sàn. Tắt điện thì giá từ xa trở lại, chậm dần, nhấc robot lên và chân duỗi thẳng. Rơi, ngã, đứng và bước đi đều là mô phỏng thật. Sàn là một tấm duy nhất ở mọi cảnh. Giá có chân đế sắt vuông dài quá mũi bàn chân, bốn bánh xe lăn đúng theo quãng giá chạy, hai thanh chống xiên 45 độ đỡ tay đòn. Nổ thì thân ám khói, lửa cháy và khói bốc cuồn cuộn trên đầu robot cho tới khi giá quay lại nhấc robot lên. Chọn Bớt chuyển động thì chỉ có thân ám khói.
 - **Bảng lỗi** lớn dần ra giữa màn: mã lỗi, vì sao, hình khối còn thiếu, và nút đi sửa. Quay lại bàn mạch thì chỗ còn thiếu sáng cam.
 - **Lái:** hai phần riêng, mỗi phần một hàng: tay cầm có cần gạt kéo được, và cụm phím W A S D sáng theo phím thật. Điện thoại chỉ có tay cầm.
+- **Sang trang trí:** robot bước đi trên đầu thanh tải, ít nhất khoảng ba giây, trong lúc màn trang trí dựng sẵn bên dưới. Dựng xong mới mở dần ra. Dải hình bước đi tạo bằng `apps/web/tests/walk-picture.ts`.
 - **Bước trước:** có ở bước hai và bước ba, bấm lúc nào cũng được.
 - **Lớp 5** không thấy các dòng số kỹ thuật như N·m. Bàn phím làm được mọi việc: với khối vỏ, mỗi lần Enter là sang chỗ gắn kế tiếp. Với động cơ, Enter là lấy ra, mũi tên xuống là sang chỗ khác.
 - Điện thoại: khung ở trên, khay và thẻ ở dưới.

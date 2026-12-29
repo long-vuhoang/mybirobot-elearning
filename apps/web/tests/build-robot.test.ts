@@ -212,7 +212,16 @@ describe('lắp robot', { concurrency: 4 }, () => {
     await drove(0.6);
     await page.mouse.up();
     await drove(0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await button(page, 'Sang trang trí robot').click();
+    // Robot bước đi trên thanh tải, che kín cho tới khi màn trang trí đã có robot.
+    const crossing = page.locator('.pg-crossing');
+    await crossing.getByText('Robot đang đi sang xưởng trang trí').waitFor();
+    assert.equal(await page.locator('.pg-walker').evaluate(async (one) => { const picture = new Image(); picture.src = /url\("(.+)"\)/.exec(getComputedStyle(one).backgroundImage)![1]!; await picture.decode(); return picture.width / picture.height; }), 24, 'dải hình phải đủ 24 khung vuông');
+    await page.locator('.pg-crossing[data-phase="finishing"]').waitFor();
+    assert.equal(await page.locator('.deco-hint').count(), 1, 'mở ra thì robot đã sẵn trên bục');
+    await crossing.waitFor({ state: 'detached' });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.locator('.deco-hint').waitFor();
     await button(page, 'Thoát').click();
     await page.getByRole('heading', { name: 'Chọn robot để chơi' }).waitFor();
