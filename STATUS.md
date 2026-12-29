@@ -197,7 +197,7 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 | V20 | Tiếng giấy xẹt khi kéo khối lệnh, tiếng ghép, tách và bỏ thùng rác | `web/lab3d`, `web/celebrate` | Xong, đã duyệt |
 | V21 | iPhone không mở được Playground và phòng 3D | `game/sim`, `game/build`, `game/play`, `web/lab3d` | Xong, đã duyệt. Đã tái hiện bằng cách đóng giả giới hạn bộ nhớ của iPhone. **Chưa thử trên iPhone thật**, cần đăng lại bản mới rồi mở thử |
 | V22 | Lên hạng: bỏ vỗ tay, trở lại "ting ting". Biểu tượng thẻ trình duyệt thành chữ M | `web/celebrate`, `web/screens/lesson`, `rules` | Xong, đã duyệt |
-| V23 | Bỏ logo trong trang, tên web bằng Space Grotesk cỡ to | `ui`, `web/shell`, `web/screens/login` | Chủ dự án chưa duyệt sửa `ui` |
+| V23 | Bỏ logo trong trang, tên web bằng Space Grotesk cỡ to | `ui`, `web/shell`, `web/screens/login`, `rules` | Xong mã ở nhánh `viec/ten-web`, chờ chủ dự án xem |
 | V24 | Playground: phím bấm đúng lúc ván bắt đầu không còn bị nhả mất trên máy chậm | `game/play` | Xong, đã duyệt |
 | V25 | Lắp vỏ kiểm tra đạt thì khóa thao tác | `game/build` | Xong, đã duyệt |
 | V26 | Tay cầm hai cần gạt, lùi, đi ngang, nút X Y A B để dành, quay nhanh hơn, cần gạt có tốc độ tối đa riêng | `game/build`, `game/play` | Xong, đã duyệt |

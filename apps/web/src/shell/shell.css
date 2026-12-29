@@ -1,6 +1,6 @@
 .topbar { position: sticky; top: 0; z-index: 5; background: var(--surface-raised); border-bottom: 1px solid var(--line-strong); }
 .topbar-inner { max-width: 1216px; height: 64px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: clamp(14px, 3vw, 36px); }
-.topbar .logo { min-height: 44px; }
+.topbar [data-home] { min-height: 44px; }
 .topbar nav { align-self: stretch; display: flex; gap: 28px; }
 .topbar-end { margin-left: auto; align-self: stretch; display: flex; align-items: center; gap: clamp(0px, 1.2vw, 14px); }
 .nav-link { align-self: stretch; min-width: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border: solid transparent; border-width: 3px 0; color: var(--text-muted); white-space: nowrap; }
@@ -19,13 +19,13 @@
 .streak-chip[data-lit] svg { color: var(--star-now); }
 .streak-chip[data-lit] svg { animation: earn .5s cubic-bezier(.3, 1.6, .5, 1); }
 /* Các mốc dưới đây là số đo với chuỗi ngày ba chữ số và tên lớp dài. Thêm mục vào thanh thì đo lại, xem tests/waiting.test.ts. */
-/* Bốn mục bên trái và nhóm bên phải không vừa máy tính bảng: bỏ tên web, tên lớp, chữ Tài khoản trước. */
-@media (max-width: 1040px) { .topbar .wide-only { display: none; } }
-/* Dấu chờ mạng ít khi hiện, nên nhường chữ của nó trước khi phải bỏ tên web và tên lớp. */
-@media (max-width: 1190px) { .waiting-chip .wide-only { display: none; } }
-@media (max-width: 1095px) { .topbar-inner:has(.waiting-chip) .wide-only { display: none; } }
+/* Bốn mục bên trái và nhóm bên phải không vừa máy tính bảng: bỏ tên lớp, chữ Tài khoản trước. */
+@media (max-width: 1100px) { .topbar .wide-only { display: none; } }
+/* Dấu chờ mạng ít khi hiện, nên nhường chữ của nó trước khi phải bỏ tên lớp. */
+@media (max-width: 1255px) { .waiting-chip .wide-only { display: none; } }
+@media (max-width: 1160px) { .topbar-inner:has(.waiting-chip) .wide-only { display: none; } }
 /* Bốn mục kèm chữ không vừa màn hẹp, nên chỉ còn biểu tượng. Tên mục vẫn có trong aria-label. */
-@media (max-width: 810px) {
+@media (max-width: 930px) {
   .topbar-inner { padding: 0 16px; gap: 10px; }
   .topbar nav { gap: 8px; }
   .streak-chip { padding: 0 4px; }
@@ -34,9 +34,9 @@
   .topbar nav svg { width: 22px; height: 22px; }
   .topbar nav .nav-lock { width: 13px; height: 13px; }
 }
-/* Điện thoại: bỏ logo, vì mục Trang chủ ngay bên cạnh dẫn về cùng một chỗ. */
+/* Điện thoại: bỏ tên web, vì mục Trang chủ ngay bên cạnh dẫn về cùng một chỗ. */
+@media (max-width: 580px) { .topbar [data-home] { display: none; } }
 @media (max-width: 480px) {
-  .topbar .logo { display: none; }
   .topbar-inner { padding: 0 8px; gap: 4px; }
   .topbar nav { gap: 0; }
 }
