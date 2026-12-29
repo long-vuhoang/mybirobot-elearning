@@ -113,6 +113,8 @@ export class Workbench {
   #far = 2;
   #awakeUntil = 0;
   #disposed = false;
+  /** Chưa tải xong thì chưa vẽ gì: khung còn bị che, vẽ chỉ giành máy của việc tải. */
+  #ready = false;
 
   /** Máy không có WebGL thì ném lỗi. */
   constructor(box: HTMLElement, hands: Hands) {
@@ -180,6 +182,9 @@ export class Workbench {
     for (const group of this.#groups.values()) this.#show(group, false);
     for (const { meshes: [mesh] } of this.#movables.values()) mesh!.visible = false;
     for (const mesh of this.#others.values()) mesh.visible = false;
+    // Đã lên card đồ họa rồi thì ẩn hẳn lửa khói, nếu không máy vẫn phải vẽ chúng dù trong suốt.
+    this.#fire.douse(true);
+    this.#ready = true;
     progress('graphics');
     this.#wake();
     return true;
@@ -606,6 +611,7 @@ export class Workbench {
   }
 
   #tick(): void {
+    if (!this.#ready) return;
     const now = performance.now();
     const seconds = Math.min(0.05, (now - this.#lastTick) / 1000);
     this.#lastTick = now;

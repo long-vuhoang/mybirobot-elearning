@@ -568,3 +568,4 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Học sinh lắp động cơ thế nào | Là mảnh rời như khối vỏ, không bắt lắp trước hay sau | Chủ dự án yêu cầu ngày 2026-12-29. Bắt thứ tự thì phải gỡ cả chân ra mới sửa được một động cơ |
 | Thẻ khối vỏ không ghi tên động cơ | Chỉ ghi khớp đó cần loại khỏe nhất, khỏe vừa hay nhỏ nhẹ | Ghi tên thì chỉ còn là ghép chữ với chữ. Đây là chỗ học sinh nối lực xoay với việc của khớp |
 | Cẳng chân mang mấy động cơ | Hai: gối và cổ chân | Theo xml của `mybipedal_rl_lab`. Trước đây đang chờ hỏi chủ dự án |
+| Lúc đang tải phần lắp robot | Không vẽ khung 3D, và ẩn hẳn 188 đốm lửa khói khi chưa cháy | Đo trên máy không có card đồ họa: trước quá 50 giây chưa tải xong, sau còn 2,5 giây và 17 ms mỗi khung |
