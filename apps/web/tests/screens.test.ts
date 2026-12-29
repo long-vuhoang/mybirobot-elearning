@@ -200,6 +200,9 @@ describe('Trang chủ: học ngay từ ngăn xếp chương', { concurrency: 3 }
     const page = await open('/', 'hamy.8a', theme, { reducedMotion: 'reduce', viewport: { width: 1366, height: 860 } }, before('thcs.c5.b5', 0));
     for (const title of ['Đếm bậc tự do', 'Lực làm quay', 'Lò xo và giảm chấn', 'Con lắc ngược', 'Chấm điểm cho robot']) {
       if (!await about(page, title).count()) for (const head of await page.locator('.chapter-head').all()) { await head.click(); if (await about(page, title).count()) break; }
+      // Vừa bấm mở chương thì chuột có thể nằm trên một dòng bài, dòng đó cũng mở khung mô tả của nó.
+      await page.mouse.move(2, 2);
+      await page.waitForTimeout(250);
       await about(page, title).focus();
       await page.keyboard.press('Enter');
       // Khung hiện dần trong 0,16 giây. Đo lúc đang mờ thì chữ nào cũng nhạt.

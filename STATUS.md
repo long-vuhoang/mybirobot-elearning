@@ -2,7 +2,7 @@
 
 Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-Bốn việc V1 tới V4 đang ở nhánh `viec/demo-pitch`, chờ chủ dự án thử. Phần lắp robot, lướt chương, cần gạt ảo và slide mới trong phần chào đã gộp vào `dev` ngày 2026-12-29. Đang chờ chủ dự án nói rõ mục 1.5 của góp ý ("Khi Robot…") và gửi số liệu vỏ, pin.
+Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề và màn chờ có robot (V1 tới V6) đã duyệt và gộp vào `dev` ngày 2026-12-29. Phần lắp robot, lướt chương, cần gạt ảo và slide mới trong phần chào đã gộp vào `dev` ngày 2026-12-29. Đang chờ chủ dự án nói rõ mục 1.5 của góp ý ("Khi Robot…") và gửi số liệu vỏ, pin.
 
 ## Bắt đầu phiên sau từ đây
 
@@ -169,16 +169,16 @@ Chủ dự án yêu cầu ngày 2026-12-29. Ảnh mẫu và phạm vi module c�
 
 ## Ticket: demo đi giới thiệu, khóa Playground, lọc theo chủ đề
 
-Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29, làm chung ở nhánh `viec/demo-pitch`.
+Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
-| V1 | Nút Vào chơi cạnh nút Lưu ở màn trang trí, lưu xong mới sáng | `web/screens/robot`, `game/play` | Xong mã, chờ chủ dự án thử |
-| V2 | Khóa Playground tới khi học hết lộ trình, ổ khóa trên thanh trên | `game/play`, `web/shell`, `web/data` | Xong mã, chờ chủ dự án thử |
-| V3 | Thẻ lọc theo chủ đề ở Trang chủ, có Học tăng cường | `web/screens/home` | Xong mã, chờ chủ dự án thử. Bảng bài nào thuộc chủ đề nào nên được người chuyên môn đọc lại |
-| V4 | Ba tài khoản demo trọn vẹn, học ba bài, bài thứ ba chọn 2D hoặc 3D, và lời mời vào chơi khi học xong | `web/data`, `web/screens/login`, `web/app`, `contracts`, `api` | Xong mã, chờ chủ dự án thử |
-| V5 | Màn chờ có robot bước đi mỗi lần vào Playground, nút Tháo ra lắp lại từ đầu | `web/shell`, `web/app`, `game/play`, `web/screens/robot` | Xong mã, chờ chủ dự án thử |
-| V6 | Lắp pin thì kêu tách đúng lúc pin vào khớp. Nhánh riêng `viec/pin-keu-ngay` | `game/build` | Xong mã, chờ chủ dự án thử |
+| V1 | Nút Vào chơi cạnh nút Lưu ở màn trang trí, lưu xong mới sáng | `web/screens/robot`, `game/play` | Xong, đã duyệt |
+| V2 | Khóa Playground tới khi học hết lộ trình, ổ khóa trên thanh trên | `game/play`, `web/shell`, `web/data` | Xong, đã duyệt |
+| V3 | Thẻ lọc theo chủ đề ở Trang chủ, có Học tăng cường | `web/screens/home` | Xong, đã duyệt. Bảng bài nào thuộc chủ đề nào nên được người chuyên môn đọc lại |
+| V4 | Ba tài khoản demo trọn vẹn, học ba bài, bài thứ ba chọn 2D hoặc 3D, và lời mời vào chơi khi học xong | `web/data`, `web/screens/login`, `web/app`, `contracts`, `api` | Xong, đã duyệt |
+| V5 | Màn chờ có robot bước đi mỗi lần vào Playground, nút Tháo ra lắp lại từ đầu | `web/shell`, `web/app`, `game/play`, `web/screens/robot` | Xong, đã duyệt |
+| V6 | Lắp pin thì kêu tách đúng lúc pin vào khớp | `game/build` | Xong, đã duyệt |
 
 ## Việc tiếp theo cho AI viết mã
 
@@ -320,4 +320,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 248, `npm run test:build` đạt 365, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 248, `npm run test:build` đạt 366, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
