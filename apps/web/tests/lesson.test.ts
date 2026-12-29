@@ -164,9 +164,12 @@ describe('màn kết thúc', { concurrency: 3 }, () => {
   test('XP chạy từ 0 lên từng 1, chạy xong mới hiện câu cổ vũ; Enter là đi tiếp; tải lại vẫn còn', async () => {
     const page = await finish({ gained: 25, first: true });
     const seen = await page.evaluate(async () => {
-      const rows: { xp: string; cheer: boolean }[] = [], frame = (): Promise<number> => new Promise(requestAnimationFrame), began = performance.now();
-      while (!document.querySelector('.finish-cheer[data-shown]') && performance.now() - began < 7000) { rows.push({ xp: document.querySelector('.finish-xp b')!.textContent!, cheer: false }); await frame(); }
-      return [...new Set(rows.map(({ xp }) => xp)), document.querySelector('.finish-xp b')!.textContent!];
+      // Ghi theo từng lần trang đổi, không theo khung hình: máy bận rớt một khung là tưởng thiếu số.
+      const read = (): string => document.querySelector('.finish-xp b')!.textContent!, rows = [read()], began = performance.now(), watch = new MutationObserver(() => rows.push(read()));
+      watch.observe(document.querySelector('.finish-xp')!, { childList: true, subtree: true, characterData: true });
+      while (!document.querySelector('.finish-cheer[data-shown]') && performance.now() - began < 7000) await new Promise(requestAnimationFrame);
+      watch.disconnect();
+      return [...rows, read()];
     });
     assert.deepEqual([...new Set(seen)], Array.from({ length: 26 }, (_, i) => `+${i}`));
     assert.match((await page.locator('.finish-cheer').textContent())!, /!$/);

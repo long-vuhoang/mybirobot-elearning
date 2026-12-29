@@ -545,5 +545,12 @@
     "reason": "Sửa nút Quay lại, Tiến: không mở lại màn vừa đóng, không thêm trang thừa, tự lưu khi rời màn trang trí",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/dua-demo-len-mang",
+    "modules": ["rules"],
+    "reason": "Gói đưa bản demo lên Cloudflare Pages: tệp _headers và hướng dẫn trong README",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-30"
   }
 ]
