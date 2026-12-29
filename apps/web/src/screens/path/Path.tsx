@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Button, CourseBar, MilestoneStar } from 'ui';
 import { Link } from 'wouter';
 import { useHistoryState } from 'wouter/use-browser-location';
-import { applauseSound, confetti } from '../../celebrate/index.ts';
+import { confetti, tingSound } from '../../celebrate/index.ts';
 import { doneIn, findLesson, hueOf, isLab, lessonsOf, prefetchLesson, useCourse, useMe } from '../../data/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
 import { LoadFailed, Notice } from '../../shell/index.ts';
@@ -61,8 +61,14 @@ function PathScreen({ course, progress }: { course: Course; progress: Progress }
     const star = scroller.current?.querySelector(`[data-lesson="${finishedId}"] .milestone`), box = star?.getBoundingClientRect();
     const seen = star && box && box.top > 0 && box.bottom < innerHeight ? star : currentStar.current;
     if (seen) confetti(seen);
-    if (sound && navigator.userActivation?.hasBeenActive !== false) applauseSound();
-  }, [finishedId, landed, sound]);
+  }, [finishedId, landed]);
+  // Đường chảy tới nơi, bài mới sáng lên thì "ting" đúng một cái.
+  const rung = useRef(false);
+  useEffect(() => {
+    if (!justDone || !lit || rung.current) return;
+    rung.current = true;
+    if (sound && navigator.userActivation?.hasBeenActive !== false) tingSound();
+  }, [justDone, lit, sound]);
   useEffect(() => { const lesson = findLesson(course, current)?.lesson; if (lesson?.kind === 'theory' && lesson.status === 'ready') void prefetchLesson(lesson.id); }, [course, current]);
 
   return (

@@ -5,7 +5,7 @@ import { Button, Icon, IconButton } from 'ui';
 import { useLocation } from 'wouter';
 import { isTour, SHOW_DRAFTS, useCompleteLesson } from '../../data/index.ts';
 import { HintButton } from '../../player/index.ts';
-import { leaveTo, ThemeButton } from '../../shell/index.ts';
+import { leaveTo, MailButton, ThemeButton } from '../../shell/index.ts';
 import { TEXT } from './text.ts';
 import './labTools.css';
 
@@ -14,7 +14,7 @@ export function LabTools({ lesson, username, again }: { lesson: LabLesson; usern
   // Phòng 2D có bảng chỉnh nằm ngay dưới bóng đèn. Gợi ý dời sang bên trái bảng đó, để vừa đọc vừa chỉnh được.
   const panel = lesson.kind !== 'lab2d' ? undefined : lesson.mode === 'code' ? 'wide' : 'narrow';
   const demo = SHOW_DRAFTS && isTour(username) && !again;
-  return <div className="lab-tools" data-demo={demo || undefined} data-panel={panel}>{demo && <PassLab id={lesson.id} />}<LabHint hints={lesson.hints} /><ThemeButton /></div>;
+  return <div className="lab-tools" data-demo={demo || undefined} data-panel={panel}>{demo && <PassLab id={lesson.id} />}<LabHint hints={lesson.hints} /><MailButton /><ThemeButton /></div>;
 }
 
 /** Chỉ tài khoản demo ở bản dùng thử: đi giới thiệu mà không muốn làm hết bài. Học sinh thật không có nút này. */

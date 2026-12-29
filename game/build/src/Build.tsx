@@ -2,7 +2,8 @@
 import type { Me } from 'contracts';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Icon } from 'ui';
-import { applauseSound, boomSound, chime, confetti, motorSound, popSound, shellSound, snapSound, tapSound } from '../../../apps/web/src/celebrate/index.ts';
+import { boomSound, chime, confetti, motorSound, popSound, shellSound, snapSound, tapSound } from '../../../apps/web/src/celebrate/index.ts';
+import { MailButton } from '../../../apps/web/src/shell/index.ts';
 import { BoardPicture, SIZE } from './boards.tsx';
 import { BoardStep, type Flying } from './BoardStep.tsx';
 import type { Stick } from './Driver.tsx';
@@ -14,7 +15,7 @@ import { FRESH, load, save, type Step } from './saved.ts';
 import { ShellCard, ShellReport, ShellTray } from './ShellStep.tsx';
 import type { Ask, Tell } from './simulation-build.ts';
 import { TEXT } from './text.ts';
-import { type Rig, type Stage, Workbench } from './workbench.ts';
+import { FLY_IN_MS, type Rig, type Stage, Workbench } from './workbench.ts';
 import './build.css';
 
 const ORDER: Step[] = ['shell', 'boards', 'power'];
@@ -80,7 +81,7 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
   };
   useEffect(() => {
     if (!passed || right >= ALL) return;
-    const timer = setTimeout(() => { shellSound(); setRight(right + 1); if (right + 1 === ALL) setNote(TEXT.shellDone); }, lessMotion() ? 0 : right ? MIRROR_MS : 900);
+    const timer = setTimeout(() => { setTimeout(shellSound, lessMotion() ? 0 : FLY_IN_MS); setRight(right + 1); if (right + 1 === ALL) setNote(TEXT.shellDone); }, lessMotion() ? 0 : right ? MIRROR_MS : 900);
     return () => clearTimeout(timer);
   }, [passed, right]);
 
@@ -133,7 +134,7 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
     if (stale()) return;
     setVerdict(outcome); setBusy('idle'); setBoom(false); setTold(outcome.ending === 'good'); setWanted(outcome.missing);
     if (!standing) setOn(false);
-    if (outcome.ending === 'good') { applauseSound(); if (stage.current) confetti(stage.current); } else popSound();
+    if (outcome.ending === 'good') { chime(); if (stage.current) confetti(stage.current); } else popSound();
   };
   const drive = ({ x, y }: Stick): void => { if (verdict?.ending === 'good') ask({ ask: 'drive', speed: y * (y > 0 ? FORWARD : BACKWARD), turn: -x * TURN }); };
   /** Đọc xong bảng lỗi: robot đang nằm thì nhấc lên giá. Đang đứng thì để đó cho học sinh thử tay cầm. */
@@ -151,6 +152,7 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
         <button type="button" className="icon-button" aria-label={TEXT.exit} onClick={onExit}><Icon name="close" size={22} /></button>
         <h1 ref={title} tabIndex={-1}>{TEXT.title}</h1>
         <ol aria-label={TEXT.stepsLabel}>{TEXT.steps.map((name, i) => { const at = ORDER.indexOf(step), state = i < at ? 'done' : i === at ? 'now' : 'later'; return <li key={name} data-state={state} aria-current={state === 'now' ? 'step' : undefined}><i aria-hidden="true">{state === 'done' ? <Icon name="check" size={16} /> : i + 1}</i><span>{name}</span>{i === 3 && !again && <><LockIcon /><span className="sr-only">, {TEXT.locked}</span></>}{state === 'done' && <span className="sr-only">, {TEXT.done}</span>}</li>; })}</ol>
+        <MailButton />
       </header>
       {trouble && <section className="lap-trouble scalable" role="alert"><h2>{trouble === 'broken' ? TEXT.broken : TEXT.noWebgl}</h2><p>{trouble === 'broken' ? TEXT.brokenNote : TEXT.noWebglNote}</p>{trouble === 'broken' && <Button onClick={() => location.reload()}>{TEXT.retry}</Button>}</section>}
       {!bench && !trouble && <section className="lap-load scalable"><h2>{TEXT.loading}</h2><div role="progressbar" aria-label={TEXT.loading} aria-valuenow={Math.round(loaded * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${Math.max(6, loaded * 100)}%` }} /></div><p className="muted">{waitingFor && TEXT.stages[waitingFor]}</p></section>}

@@ -594,3 +594,9 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Tiếng tiếp đất | Trọng tài báo khi cả hai chân đã rời đất từ 0,12 giây rồi chạm lại | Đo: khớp đúng nhịp mô phỏng lúc chân chạm đất. Bước đi thường thì chân không rời đất lâu tới vậy |
 | Đặt bản demo ở đâu | Cloudflare Pages, tải thư mục lên bằng tay | Chủ dự án duyệt ngày 2026-12-30. Trang tĩnh, miễn phí. Kho chưa ở trên GitHub nên chưa tự triển khai được |
 | Tệp `_headers` | Vite tự sinh từ ba chuỗi CSP có sẵn, chỉ ở bản duyệt | Một chỗ khai báo thì không lệch. Đã đi trọn demo trên bản giả lập của Cloudflare, không lỗi nào |
+| Vỗ tay ở đâu | Chỉ khi lên hạng, và khẽ sau nhạc của bài ôn chương | Chủ dự án yêu cầu ngày 2026-12-30. Robot đứng vững và kỷ lục Playground trở lại tiếng chuông |
+| Đổi robot ở màn trang trí | Trượt ngang, bỏ hiệu ứng quay | Chủ dự án yêu cầu ngày 2026-12-30 |
+| Tiếng khớp của chân phải tự lắp | Kêu lúc khối bay tới nơi, trước đây kêu lúc bắt đầu bay | Đo nhịp thì thấy sớm 0,4 giây |
+| Hộp mời vào chơi ở Lộ trình | Chờ 3,2 giây | Trước đây 1,5 giây, che mất lúc sao rơi và bài mới sáng lên |
+| Gửi góp ý bằng gì | Mã trên Cloudflare, chỉ gửi được tới đúng một địa chỉ đã khóa trong cấu hình | Miễn phí, không qua bên thứ ba, địa chỉ email không lộ ra trang |
+| Góp ý ở bản có máy chủ thật | Chưa có, nút không hiện | Máy chủ thật chưa có đường nhận thư. Làm cùng gói triển khai |

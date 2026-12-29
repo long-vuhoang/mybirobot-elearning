@@ -106,7 +106,7 @@ Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện một lần, ngay sa
 ### Hướng dẫn học sinh mới
 Hiện một lần trên Trang chủ, ngay sau phần chào. Xem lại lời chào từ Tài khoản thì cũng đi qua phần này, ở địa chỉ `/huong-dan`.
 
-- Mũi tên vàng có mắt chạy tới bảy chỗ: nút học, các chương, Lộ trình, Xếp hạng, Playground, chuỗi ngày, Tài khoản. Chỗ được chỉ sáng lên, phần còn lại tối đi và không bấm được.
+- Bàn tay trắng, cùng hình với phần lắp robot, chạy tới bảy chỗ: nút học, các chương, Lộ trình, Xếp hạng, Playground, chuỗi ngày, Tài khoản. Chỗ được chỉ sáng lên, phần còn lại tối đi và không bấm được.
 - Mỗi chỗ một tiêu đề, một câu, hai nút Đã hiểu và Bỏ qua. Phím Esc là Bỏ qua.
 - Muốn chỉ vào chỗ khác thì đặt `data-tour` lên phần tử đó và thêm một dòng trong `web/tour/text.ts`.
 - Cuối cùng chỉ có nút Vào học. Không mời trang trí robot ở đây: vừa chơi xong mà vào bài lý thuyết thì học sinh dễ hụt hẫng.
@@ -156,7 +156,7 @@ Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện ra khi học sinh v�
 - **Bàn tay làm mẫu:** khi cả hai robot chưa có đồ, bàn tay bấm vào một ô màu rồi bấm lên thân robot, lặp mãi cho tới khi học sinh bấm vào màn. Dùng chung với phần lắp ráp, mã ở `web/shell/Guide.tsx`.
 - **Trái:** robot trên bục, kéo để xoay. Trên đầu có một dòng gợi ý theo mục đang chọn, dưới đáy có Hoàn tác, Làm lại từ đầu và hai nút xoay.
 - **Phải:** bốn mục. Màu: 16 màu, ô chọn màu bất kỳ, danh sách bộ phận, bốn bộ phối sẵn. Phụ kiện: mắt kính, sừng, mũ, tóc, râu, mỗi loại 3 tới 5 món, mỗi loại đeo một món. Sticker: 5 hình, 3 cỡ. Cọ vẽ: 3 cỡ nét, cục tẩy.
-- **Hai robot** đứng ở hai đầu một bàn xoay vô hình. Mũi tên bên phải khung đưa robot tay vòng ra trước trong 1,1 giây, mũi tên bên trái đưa robot chân trở lại. Hai nút tên robot ở trên cũng làm vậy. Bớt chuyển động thì đổi ngay. Chuyển qua lại không phải chờ, mỗi robot giữ đồ và lịch sử hoàn tác riêng. Lưu một lần cho cả hai.
+- **Hai robot** đứng cạnh nhau theo hàng ngang, khung chỉ thấy một. Mũi tên bên phải khung đưa robot tay trượt vào từ bên phải trong 0,68 giây, mũi tên bên trái đưa robot chân trở lại. Robot không xoay. Hai nút tên robot ở trên cũng làm vậy. Bớt chuyển động thì đổi ngay.
 - **Lưu:** robot diễn một động tác mẫu và luôn diễn hết. Trong lúc đó vẫn xoay, tô, dán, thay đồ được, riêng cọ vẽ phải chờ.
 - **Vào chơi:** nằm cạnh nút Lưu. Còn đồ chưa lưu thì nút tắt, lưu xong thì sáng lên và dẫn thẳng tới Chọn trò.
 - **Thoát** khi chưa lưu thì tự lưu. Mất mạng thì ở lại và báo.
@@ -274,7 +274,7 @@ Một cột rộng 640 px: "Xếp hạng lớp 8A", một dòng nói cách tính
 
 ### Màn lên hạng
 Hiện sau màn XP, và sau màn chuỗi ngày nếu có, khi bài vừa rồi đưa học sinh vượt lên trong lớp. Cùng khung với màn kết thúc nhưng không có hình: "Lên hạng 5!", một dòng nói hạng cũ, rồi một đoạn của bảng xếp hạng.
-- Dòng của mình đứng ở chỗ cũ 0,8 giây rồi trượt lên từng bậc, khung nhìn lia theo. Mỗi bạn vượt qua là một tiếng vút cao dần, tới nơi thì vỗ tay một giây. Cả đoạn không quá khoảng 3,5 giây.
+- Dòng của mình đứng ở chỗ cũ 0,8 giây rồi trượt lên từng bậc, khung nhìn lia theo. Mỗi bạn vượt qua là một tiếng vút cao dần, tới nơi thì pháo giấy bung, 0,1 giây sau vỗ tay một giây. Cả đoạn không quá khoảng 3,5 giây.
 - Tới hạng mới: pháo giấy tung ra từ dòng của mình, hào quang vàng `--star` lấp lánh quanh dòng khoảng 2 giây rồi vụt tắt, và hiện câu "Em rất cừ, tiếp tục cố gắng nhé!". Bớt chuyển động thì chỉ còn câu cổ vũ.
 - Không vượt ai thì không có màn này.
 
@@ -292,26 +292,36 @@ Chủ dự án nghe thử và duyệt từng tiếng ngày 2026-12-30. Tạo b�
 | | Tiếp tục, Em chưa biết, vào bài | Búng tay nhẹ và trầm |
 | | XP tăng thêm 1 | Một quân domino, bắt đầu sau khi chuông kêu xong |
 | | Bóng đèn, Kiểm tra | Nút không có tiếng |
-| Phòng thực hành | Chạy xong và có sao | Mỗi sao một nốt, ba sao có thêm lấp lánh |
+| Phòng thực hành | Chạy xong và có sao | Mỗi sao bật ra là một nốt, ba sao có thêm lấp lánh |
 | Sau bài học | XP chạy xong | Mộc cầm ba nốt trên nền ấm |
 | | Nộp bài ôn chương | Mộc cầm chạy lên, vỗ tay khẽ phía sau |
 | | Ngọn lửa chuỗi ngày sáng | Lửa bùng, hợp âm ấm |
 | | Vượt một bạn trên bảng xếp hạng | Tiếng vút, bạn sau cao hơn bạn trước |
-| Có pháo giấy | Lên hạng, sao rơi ở Lộ trình, robot đứng vững, kỷ lục Playground | Vỗ tay một giây, không hú |
+| | Lên hạng | Vỗ tay một giây, không hú, sau khi pháo giấy bung 0,1 giây. Đây là chỗ duy nhất vỗ tay, ngoài bài ôn chương |
+| Lộ trình | Đường chảy tới nơi, bài mới sáng lên | "Ting" một cái. Sao rơi và pháo giấy thì im |
+| Chào và hướng dẫn | Tiếp tục, Quay lại, Bỏ qua, Đã hiểu | Búng tay, như Tiếp tục trong bài |
 | Mời vào chơi | Hộp mời hiện ra | Ổ khóa bật, rồi lấp lánh |
 | Lắp robot | Gắn khối vỏ, đặt mạch | Nhựa khớp vào nhau |
 | | Gắn động cơ | Kim loại, ngân nhẹ |
 | | Pin vào khoang | Búng tay |
+| | Robot đứng vững | Chuông |
 | | Lắp sai điện áp | Nổ kiểu hoạt hình |
 | Trang trí | Chọn màu | Giọt nước |
 | | Dán sticker | Miết giấy rồi "bụp" êm |
-| | Bấm mũi tên đổi robot | Gió xoay, dừng thì "cụp" |
+| | Bấm mũi tên đổi robot | Gió lướt dài đúng bằng lúc trượt, tới nơi thì dừng êm |
 | | Lưu xong | Lấp lánh |
 | Playground | Đếm ngược | Ba tiếng "tút", rồi một tiếng dài |
 | | Qua cổng patin | Mỗi cổng liền nhau một nốt cao hơn |
 | | Chân chạm đất sau cú nhảy | "Bịch" trầm, êm |
 | | Ghi bàn | Bóng chạm lưới, mộc cầm |
 | | Ngã hoặc chưa đạt | Ba nốt trầm xuống |
+
+**Tiếng đi cùng hình.** Mỗi tiếng phát trong cùng nhịp với hiệu ứng của nó, kiểm thử ở `apps/web/tests/sync.test.ts` đo từng cặp và cho lệch nhiều nhất vài chục mili giây. Hiệu ứng nào có nhiều nhịp thì hình và tiếng dùng chung một con số, như `STAR_GAP_MS`.
+
+**Nhường loa.** Tiếng chia ba bậc: tiếng bấm, tiếng báo kết quả, tiếng ăn mừng hoặc màn vừa mở. Tiếng bậc bằng hoặc cao hơn vừa lên thì những tiếng đang kêu nhỏ dần còn khoảng một phần năm trong 0,12 giây, rồi trả lại từ từ, không bao giờ tắt phụt. Tiếng bậc thấp vào giữa lúc đó thì tự nhỏ. Bảng bậc ở `MIX` trong `web/celebrate/sounds.ts`.
+
+### Hòm thư góp ý
+Phong bì ở góc phải trên của mọi màn, cạnh nút sáng tối. Chỉ có ở bản dùng thử. Bấm ra hộp: loại (Lỗi, Nội dung, Trải nghiệm), ô viết, người gửi (Học sinh, Giáo viên, Người thử), nút Gửi. Thư tự ghi tên màn, tiêu đề đang hiện, địa chỉ, cỡ màn và trình duyệt. Không ghi tên hay tài khoản, và nhắc đừng viết thông tin riêng. Gửi hỏng thì chữ còn nguyên. Mã nhận thư ở `apps/mailbox`, chạy trên Cloudflare.
 
 ## Khác biệt có chủ đích giữa template và bản thật
 

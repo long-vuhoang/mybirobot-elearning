@@ -33,6 +33,8 @@ const Z = new THREE.Vector3(0, 0, 1), TARGET = new THREE.Vector3(0, 0, 0.31);
 const FRONT = new THREE.Vector3(Math.cos(-0.62), Math.sin(-0.62), 0.22).normalize(), BACK = new THREE.Vector3(Math.cos(Math.PI + 0.55), Math.sin(Math.PI + 0.55), 0.34).normalize();
 /** Một ô gạch, mét. Phải bằng TILE của simulation-build. */
 const TILE = 0.25, FLOOR = 9;
+/** Một khối của chân phải bay vào chỗ mất chừng này. Tiếng khớp kêu lúc tới nơi. */
+export const FLY_IN_MS = 420;
 const SETTLE_MS = 700, SIM_MS = 20, PUFF_MS = 1500, PEEK_MS = 1100, RACK_AWAY = 2.6;
 const HELD = 0xf6be45, WRONG = 0xe5533d, MOTOR_COLOR = 0x2f373d, STEEL = 0x8a98a5, RUBBER = 0x1d2226, CHARRED = 0x4a4643, FIRE = [0xf08a2c, 0xf6be45, 0x5b6670, 0x8b969e];
 const MOTORS_FILE = new URL('./motors.bin', import.meta.url).href;
@@ -214,7 +216,7 @@ export class Workbench {
       motor.visible = i < right;
       if (!fly || i !== right - 1) return;
       const home = this.#mounts.get(slot)!.center, away = new THREE.Vector3(0, -0.3, 0.05);
-      void this.#slide(group, slot, away, new THREE.Vector3(), 420);
+      void this.#slide(group, slot, away, new THREE.Vector3(), FLY_IN_MS);
       void this.#tween(`motor ${slot}`, 260, (share) => { motor.position.copy(home).addScaledVector(away, 1 - smooth(share)); });
     });
     this.#paintParts();

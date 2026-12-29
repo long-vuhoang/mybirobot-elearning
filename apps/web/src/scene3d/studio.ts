@@ -1,5 +1,5 @@
 /** Xưởng trang trí: bục, máy quay, và cách tay chạm vào robot. Giữ sẵn cả hai robot nên chuyển qua lại không phải dựng lại.
- *  Hai robot đứng ở hai đầu một bàn xoay vô hình. Đổi robot là bàn quay nửa vòng: con này lùi ra sau, con kia vòng ra trước. */
+ *  Hai robot đứng cạnh nhau theo hàng ngang, khung chỉ nhìn thấy một. Đổi robot là cả hàng trượt sang: con này ra khỏi khung, con kia vào giữa. */
 import type { RobotLook, RobotName, RobotStroke } from 'contracts';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -23,10 +23,12 @@ const TAP = 7;
 /** Hướng nhìn ban đầu: chếch từ trước mặt sang phải robot, cao hơn một chút. */
 const VIEW = new THREE.Vector3(Math.cos(-0.5), Math.sin(-0.5), 0.2).normalize();
 /** Sau lần đổi cuối vẫn vẽ thêm chừng này cho máy quay dừng hẳn, rồi nghỉ để đỡ tốn pin. */
-const SETTLE_MS = 900, POP_MS = 260, HOME_SECONDS = 0.5, SWAP_MS = 1100, COMPILE_MS = 350;
-/** Chỗ đứng của một robot trên bàn xoay, kèm bục của nó. */
+const SETTLE_MS = 900, POP_MS = 260, HOME_SECONDS = 0.5, COMPILE_MS = 350;
+/** Cả hàng trượt sang mất chừng này. Tiếng slideSound dài đúng bằng vậy. */
+const SLIDE_MS = 680;
+/** Chỗ đứng của một robot, kèm bục của nó. */
 interface Seat { group: THREE.Group; disc: THREE.Mesh }
-interface Swap { from: Seat; to: Seat; began: number; /** -1: robot mới vòng vào từ bên phải màn, 1: từ bên trái. */ way: 1 | -1; radius: number; camera: { at: [THREE.Vector3, THREE.Vector3]; target: [THREE.Vector3, THREE.Vector3] } }
+interface Swap { from: Seat; to: Seat; began: number; /** 1: robot mới vào từ bên phải màn, -1: từ bên trái. */ way: 1 | -1; /** Hai robot đứng cách nhau chừng này, đủ để không bao giờ thấy cả hai lúc đứng yên. */ apart: number; camera: { at: [THREE.Vector3, THREE.Vector3]; target: [THREE.Vector3, THREE.Vector3] } }
 const Z = new THREE.Vector3(0, 0, 1);
 const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -89,7 +91,7 @@ export class Studio {
   /** Đang diễn động tác mẫu. */
   get showing(): boolean { return this.#showFrom > 0; }
 
-  /** Hiện robot này, mặc sẵn đồ. Đang có robot kia thì bàn xoay quay theo hướng way. Trả về false khi học sinh đã chuyển sang robot khác trong lúc chờ. */
+  /** Hiện robot này, mặc sẵn đồ. Đang có robot kia thì trượt ngang, robot mới vào từ phía way. Trả về false khi học sinh đã chuyển sang robot khác trong lúc chờ. */
   async show(name: RobotName, look: RobotLook, way: 1 | -1 = 1): Promise<boolean> {
     this.#wanted = name;
     const bench = await this.#ready(name);
@@ -113,9 +115,9 @@ export class Studio {
     this.#fit();
     if (turns) {
       const old = this.#seats[before.name];
-      this.#swap = { from: old, to: seat, began: performance.now(), way, radius: Math.max(old.disc.scale.x, across) * 0.75, camera: { at: [from.at, this.#camera.position.clone()], target: [from.target, this.#controls.target.clone()] } };
+      this.#swap = { from: old, to: seat, began: performance.now(), way, apart: Math.max(from.at.distanceTo(from.target), this.#camera.position.distanceTo(this.#controls.target)) * Math.tan(THREE.MathUtils.degToRad(this.#camera.fov / 2)) * this.#camera.aspect + Math.max(old.disc.scale.x, across) * 0.7, camera: { at: [from.at, this.#camera.position.clone()], target: [from.target, this.#controls.target.clone()] } };
       this.#controls.enabled = false;
-      this.#turn(0);
+      this.#slideTo(0);
       this.#wake();
     }
     return true;
@@ -124,7 +126,7 @@ export class Studio {
   /** Dựng sẵn robot chưa hiện, gọi lúc máy rảnh. */
   async prepare(name: RobotName, look: RobotLook): Promise<void> {
     const bench = await this.#ready(name), shown = this.#now;
-    // Đang quay thì robot kia vẫn còn trên màn, mà cũng đã dựng xong rồi.
+    // Đang trượt thì robot kia vẫn còn trên màn, mà cũng đã dựng xong rồi.
     if (this.#disposed || bench === shown || this.#swap) return;
     bench.dress(look);
     // Không dùng compileAsync: nó còn hỏi thăm chất liệu sau khi học sinh đã đổi robot hay thoát và chất liệu đã bị dọn, rồi ném lỗi ra ngoài.
@@ -194,26 +196,23 @@ export class Studio {
     group.add(disc);
     return { group, disc };
   }
-  #hide(name: RobotName): void { const { group } = this.#seats[name]; for (const one of group.children) one.visible = false; group.position.set(0, 0, 0); group.rotation.set(0, 0, 0); }
-  /** Đặt hai robot trên bàn xoay khi đã quay được share phần đường. Tâm bàn nằm sau lưng robot đứng trước, nhìn từ máy quay. */
-  #turn(share: number): void {
-    const { from, to, way, radius, camera: { at, target } } = this.#swap!, angle = way * Math.PI * share, ahead = Math.atan2(VIEW.y, VIEW.x);
-    for (const [seat, own] of [[from, angle], [to, angle - way * Math.PI]] as const) {
-      seat.group.position.set(radius * (Math.cos(ahead + own) - Math.cos(ahead)), radius * (Math.sin(ahead + own) - Math.sin(ahead)), 0);
-      seat.group.rotation.z = own;
-    }
+  #hide(name: RobotName): void { const { group } = this.#seats[name]; for (const one of group.children) one.visible = false; group.position.set(0, 0, 0); }
+  /** Đặt hai robot khi đã trượt được share phần đường, dọc theo chiều ngang của khung nhìn. Robot không xoay. */
+  #slideTo(share: number): void {
+    const { from, to, way, apart, camera: { at, target } } = this.#swap!, right = new THREE.Vector3(-VIEW.y, VIEW.x, 0).normalize();
+    from.group.position.copy(right).multiplyScalar(-way * apart * share);
+    to.group.position.copy(right).multiplyScalar(way * apart * (1 - share));
     this.#camera.position.lerpVectors(at[0], at[1], share);
     this.#controls.target.lerpVectors(target[0], target[1], share);
   }
   /** Tới nơi, hoặc học sinh làm việc khác giữa chừng: đưa mọi thứ về đúng chỗ ngay. */
   #endSwap(): void {
     if (!this.#swap) return;
-    this.#turn(1);
+    this.#slideTo(1);
     this.#swap = null;
     this.#hide(this.#now!.name === 'biped' ? 'arms' : 'biped');
     const { group } = this.#seats[this.#now!.name];
     group.position.set(0, 0, 0);
-    group.rotation.set(0, 0, 0);
     group.updateMatrixWorld(true);
     this.#controls.enabled = true;
     this.#wake();
@@ -230,7 +229,7 @@ export class Studio {
       this.#turning = Math.abs(this.#turning - step) < 1e-3 ? 0 : this.#turning - step;
       this.#camera.position.sub(target).applyAxisAngle(Z, step).add(target);
     }
-    if (this.#swap) { const share = (now - this.#swap.began) / SWAP_MS; if (share >= 1) this.#endSwap(); else this.#turn(share * share * (3 - 2 * share)); }
+    if (this.#swap) { const share = (now - this.#swap.began) / SLIDE_MS; if (share >= 1) this.#endSwap(); else this.#slideTo(share * share * (3 - 2 * share)); }
     if (this.#now && this.#popFrom) {
       const share = lessMotion() ? 1 : Math.min(1, (now - this.#popFrom) / POP_MS);
       this.#now.root.scale.setScalar(0.9 + 0.1 * (1 - (1 - share) ** 3));

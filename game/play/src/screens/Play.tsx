@@ -3,7 +3,7 @@ import type { Me, RobotLook } from 'contracts';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Icon, Slider } from 'ui';
 import { Link } from 'wouter';
-import { UpLink } from '../../../../apps/web/src/shell/index.ts';
+import { MailButton, UpLink } from '../../../../apps/web/src/shell/index.ts';
 import { confetti } from '../../../../apps/web/src/celebrate/index.ts';
 import { SHOW_DRAFTS, useVoice } from '../../../../apps/web/src/data/index.ts';
 import { rankOf } from '../classmates.ts';
@@ -100,6 +100,7 @@ export function Play({ me, game, look }: { me: Me; game: Game; look: RobotLook }
           {id === 'skate' && <span className="pg-gates" role="img" aria-label={TEXT.gates(match.gates.filter(Boolean).length, GATES.length)}>{GATES.map((_, i) => <i key={i} data-hit={match.gates[i]} />)}</span>}
           {!tuned && <span className="pg-now"><b ref={reading}>{TEXT.number(0, unit)}</b> {TEXT.unit[unit]}</span>}
         </div>}
+        <MailButton />
       </header>
       {stage === 'loading' && <p className="pg-wait" role="status" data-loading>{TEXT.loading}</p>}
       {stage === 'broken' && <section className="pg-card scalable" role="alert"><h2>{TEXT.broken}</h2><p>{TEXT.brokenNote}</p><Button onClick={() => location.reload()}>{TEXT.retry}</Button></section>}

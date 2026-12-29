@@ -1,0 +1,22 @@
+{
+  // Đặt bản demo lên Cloudflare: phát tệp tĩnh ở apps/web/dist-duyet, và nhận góp ý ở /api/v1/feedback rồi gửi vào hòm thư. Cách chạy ở README.md.
+  "name": "mybirobot-demo",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../web/dist-duyet",
+    "binding": "ASSETS",
+    // Mọi địa chỉ bên trong web đều trả về index.html. Chỉ /api/ mới đi qua mã, nên xem trang không tốn lượt chạy nào.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // Địa chỉ nhận phải được xác nhận một lần trong Cloudflare. Khóa cứng ở đây để mã có lỗi cũng không gửi được đi nơi khác.
+  "send_email": [{ "name": "MAIL", "destination_address": "richardvukales@gmail.com" }],
+  "vars": {
+    "TO": "richardvukales@gmail.com",
+    // Đổi thành tên miền của bạn đang bật Email Routing.
+    "FROM": "gop-y@ten-mien-cua-ban.vn"
+  },
+  // Cả lớp dùng chung một địa chỉ mạng của trường, nên để rộng tay.
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4101", "simple": { "limit": 30, "period": 60 } }]
+}

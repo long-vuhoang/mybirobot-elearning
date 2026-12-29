@@ -13,6 +13,8 @@ import { dayOf } from './streak.ts';
 
 /** Bản phát hành (`vite build`) ẩn chương chưa đủ nội dung và phần dành cho người duyệt. */
 export const SHOW_DRAFTS = import.meta.env.MODE !== 'production';
+/** Chỉ bản demo đặt trên Cloudflare mới có mã nhận góp ý. Bản nối máy chủ thật chưa có đường nhận thư nên không hiện nút. */
+export const HAS_MAILBOX = import.meta.env.MODE === 'duyet';
 /** Bản phát hành và bản may-chu gọi máy chủ thật. Bản phát triển và bản duyệt dùng dữ liệu giả, để xem giao diện mà không cần bật gì. */
 const USES_SERVER = import.meta.env.MODE === 'production' || import.meta.env.MODE === 'may-chu';
 

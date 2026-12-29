@@ -6,7 +6,8 @@
 .guide-piece > * { position: absolute; max-width: none; translate: -50% -50%; }
 .guide > i { left: -22px; top: -22px; width: 44px; height: 44px; border: 4px solid var(--star); border-radius: 50%; animation: guide-ring var(--turn) ease-out infinite; }
 /* Đầu ngón trỏ nằm đúng giữa khối. */
-.guide > svg { left: -26px; top: -6px; fill: white; stroke: rgb(24 32 38); stroke-width: 2.6; stroke-linejoin: round; filter: drop-shadow(0 4px 5px rgb(0 0 0 / .4)); transform-origin: 26px 6px; animation: guide-hand var(--turn) ease-in-out infinite; }
+.guide-hand { fill: white; stroke: rgb(24 32 38); stroke-width: 2.6; stroke-linejoin: round; filter: drop-shadow(0 4px 5px rgb(0 0 0 / .4)); transform-origin: 26px 6px; }
+.guide > svg { left: -26px; top: -6px; animation: guide-hand var(--turn) ease-in-out infinite; }
 @keyframes guide-go { 0%, 22% { transform: none; } 62%, 100% { transform: translate(var(--dx), var(--dy)); } }
 @keyframes guide-piece { 0%, 14% { opacity: 0; transform: scale(var(--small)); } 20% { opacity: 1; transform: scale(var(--small)); } 62%, 78% { opacity: 1; transform: none; } 88%, 100% { opacity: 0; transform: none; } }
 @keyframes guide-ring { 0%, 14% { opacity: 0; transform: scale(.4); } 18% { opacity: 1; } 27%, 68% { opacity: 0; transform: scale(1.5); } 69% { opacity: 0; transform: scale(.4); } 73% { opacity: 1; } 83%, 100% { opacity: 0; transform: scale(1.5); } }

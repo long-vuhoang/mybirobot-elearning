@@ -1,7 +1,7 @@
 /** Một ván chơi nhìn từ giao diện: nối khung 3D với Worker mô phỏng, và biết đang ở đoạn nào. */
 import type { RobotLook } from 'contracts';
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { applauseSound, chime, countSound, gateSound, goalSound, landSound, oopsSound, popSound, tapSound } from '../../../apps/web/src/celebrate/index.ts';
+import { chime, countSound, gateSound, goalSound, landSound, oopsSound, popSound, tapSound } from '../../../apps/web/src/celebrate/index.ts';
 import { Arena } from './arena/Arena.ts';
 import type { Game } from './games.ts';
 import { keep } from './records.ts';
@@ -34,7 +34,7 @@ export function useMatch(game: Game, username: string, look: RobotLook, finishNa
       if (call.call === 'try') { setTries((all) => [...all, { value: call.value, fell: call.fell }]); setBusy(false); best.current = Math.max(best.current, call.value); arena.current?.mark(best.current); fell.current = !call.value; if (fell.current) oopsSound(); else tapSound(); }
       if (call.call === 'land') landSound();
       if (call.call === 'gate') { setGates((all) => [...all, call.hit]); arena.current?.gate(call.nth, call.hit); if (call.hit) gateSound(inRow.current++); else { inRow.current = 0; popSound(); } }
-      if (call.call === 'done') { const { value, why } = call, kept = value === null ? null : keep(username, game, value); later.current = setTimeout(() => { setOutcome({ value, why, kept }); setStage('result'); if (value !== null) { const best = kept === 'first' || kept === 'record'; if (game.id === 'ball') goalSound(); else if (!best) chime(); if (best) applauseSound(); } else if (!fell.current) oopsSound(); }, RESULT_MS); }
+      if (call.call === 'done') { const { value, why } = call, kept = value === null ? null : keep(username, game, value); later.current = setTimeout(() => { setOutcome({ value, why, kept }); setStage('result'); if (value !== null) { if (game.id === 'ball') goalSound(); else chime(); } else if (!fell.current) oopsSound(); }, RESULT_MS); }
     },
   };
   // Layout effect: phải dọn khi khung vẽ còn nằm trong trang, cùng lý do với Lab3d.

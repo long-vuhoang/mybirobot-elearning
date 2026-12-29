@@ -74,6 +74,7 @@ a.pg-game:hover, a.pg-game:focus-visible { transform: translateY(-4px); border-c
 .pg-canvas canvas { display: block; }
 .pg-play > header { position: absolute; inset: 14px 16px auto; display: flex; align-items: center; gap: 12px; }
 .pg-play h1, .pg-round, .pg-hud > * { background: var(--surface-raised); color: var(--text); border-radius: 40px; box-shadow: 0 3px 0 var(--under); }
+.pg-play > header > [data-mail] { margin-left: auto; background: var(--surface-raised); }
 .pg-round { width: 48px; height: 48px; flex: none; display: grid; place-items: center; }
 .pg-play h1 { padding: 10px 20px; font-size: 18px; font-weight: 800; }
 .pg-hud { margin-left: auto; display: flex; align-items: center; gap: 10px; }
@@ -165,6 +166,8 @@ footer > .pg-meter i { top: -9px; height: 36px; }
   .pg-board section { position: static; order: -1; }
   .pg-board .pg-figure { height: 210px; }
   .pg-play > header { inset: 10px 10px auto; gap: 8px; }
+  /* Hàng đầu đã kín tên trò và điểm số, phong bì xuống ngay bên dưới. */
+  .pg-play > header > [data-mail] { position: absolute; right: 0; top: calc(100% + 8px); }
   .pg-play h1 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .pg-hud { gap: 6px; }
   .pg-now { min-width: 108px; padding: 9px 14px; }

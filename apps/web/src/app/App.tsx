@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Link, Redirect, Route, Switch, useLocation } from 'wouter';
+import { muteSounds } from '../celebrate/index.ts';
 import { useMarkSeen, useMe, useVoice } from '../data/index.ts';
 import { Account } from '../screens/account/index.ts';
 import { Home } from '../screens/home/index.ts';
@@ -30,6 +31,7 @@ export function App() {
     if (!settings) return;
     Object.assign(document.documentElement.dataset, { theme: settings.theme, text: settings.textSize, motion: settings.motion });
     rememberTheme(settings.theme);
+    muteSounds(settings.sound === 'off');
   }, [settings]);
 
   if (isError) return <LoadFailed retry={() => void refetch()} />;

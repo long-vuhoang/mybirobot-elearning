@@ -3,6 +3,7 @@ import { type ReactNode, useEffect } from 'react';
 import { Icon, IconButton, Logo } from 'ui';
 import { Link, useLocation, useRoute } from 'wouter';
 import { useMe, usePlaygroundLock, useProgress, useSaveSettings, useVoice, useWaiting } from '../data/index.ts';
+import { MailButton } from './Mailbox.tsx';
 import { TEXT } from './text.ts';
 import { warmWalker } from './Walk.tsx';
 import './shell.css';
@@ -59,6 +60,7 @@ export function TopBar({ me }: { me: Me }) {
           <StreakChip />
           {me.class && <span className="class-chip wide-only">{TEXT.className(me.class.name)}</span>}
           <NavLink href="/tai-khoan" icon={<Icon name="account" size={17} />} label={TEXT.account} foldable tour="account" />
+          <MailButton />
           <ThemeButton />
         </div>
       </div>

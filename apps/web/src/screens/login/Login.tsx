@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Button, Field, Logo } from 'ui';
 import { DEMO_ENTRY, DEMO_PASSWORD, DEMO_SCHOOL, DEMO_USERS, SHOW_DRAFTS, TOUR_USERS, useLogin } from '../../data/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
+import { MailButton } from '../../shell/index.ts';
 import { TEXT } from './text.ts';
 import './login.css';
 
@@ -11,6 +12,7 @@ export function Login() {
   const submit = (event: FormEvent): void => { event.preventDefault(); login.mutate(form); };
   return (
     <main className="login">
+      <MailButton corner />
       <div className="login-inner">
         <img src={pictureUrl('robot')} alt={TEXT.loginRobot} />
         <form onSubmit={submit}>

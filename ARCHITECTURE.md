@@ -61,24 +61,25 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/shell` | Riêng | Thanh trên, nút đổi nền, màn báo tin, màn chờ có robot bước đi, bàn tay làm mẫu | `contracts`, `ui`, `web/data`, `web/lang` |
 | `web/widgets` | Riêng | Hình tương tác trong bài lý thuyết, mỗi loại một tệp | `contracts`, `ui`, `web/lang`, `web/pictures` |
 | `web/player` | Riêng | Trình phát bài lý thuyết: máy trạng thái, dải phản hồi, giấy nháp | `contracts`, `ui`, `web/lang`, `web/widgets` |
-| `web/lab2d` | Riêng | Phòng thực hành 2D: con lắc và xe đẩy học bằng phần thưởng, huấn luyện trong Worker | `contracts`, `grading`, `lab2d`, `ui`, `web/lang` |
+| `web/lab2d` | Riêng | Phòng thực hành 2D: con lắc và xe đẩy học bằng phần thưởng, huấn luyện trong Worker | `contracts`, `grading`, `lab2d`, `ui`, `web/celebrate`, `web/lang` |
 | `web/lab3d` | Riêng | Phòng thực hành 3D: robot trong mô phỏng, trình soạn code, đồ thị vận tốc, chấm sao | `contracts`, `grading`, `sdk`, `ui`, `web/lang`, `web/pictures` |
 | `web/scene3d` | Riêng | Vẽ robot 3D kèm đồ trang trí: tô màu, phụ kiện, sticker, cọ vẽ | `contracts` |
-| `web/welcome` | Riêng | Phần chào học sinh mới: các slide và phim ngắn | `contracts`, `ui`, `web/data`, `web/lang` |
-| `web/tour` | Riêng | Mũi tên hoạt hình chỉ từng chỗ trên Trang chủ cho học sinh mới | `ui`, `web/lang` |
+| `web/welcome` | Riêng | Phần chào học sinh mới: các slide và phim ngắn | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/shell` |
+| `web/tour` | Riêng | Bàn tay chỉ từng chỗ trên Trang chủ cho học sinh mới | `ui`, `web/celebrate`, `web/lang`, `web/shell` |
 | `web/screens/home` | Riêng | Màn Trang chủ | `contracts`, `ui`, `web/data`, `web/lang`, `web/pictures`, `web/shell` |
 | `web/screens/path` | Riêng | Màn Lộ trình | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/pictures`, `web/shell` |
 | `web/screens/lesson` | Riêng | Màn học: tra loại bài ra màn tương ứng, nối trình phát với dữ liệu | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lab2d`, `web/lab3d`, `web/lang`, `web/pictures`, `web/player`, `web/rank`, `web/shell` |
 | `web/screens/account` | Riêng | Màn Tài khoản và cài đặt | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang` |
 | `web/screens/rank` | Riêng | Màn Xếp hạng trong lớp | `contracts`, `web/data`, `web/lang`, `web/rank`, `web/shell` |
 | `web/screens/robot` | Riêng | Màn Robot của em: trang trí hai robot | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/scene3d`, `web/shell` |
-| `web/screens/login` | Riêng | Màn Đăng nhập | `contracts`, `ui`, `web/data`, `web/lang`, `web/pictures` |
+| `web/screens/login` | Riêng | Màn Đăng nhập | `contracts`, `ui`, `web/data`, `web/lang`, `web/pictures`, `web/shell` |
 | `web/app` | Riêng | Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn | `contracts`, `game/play`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/pictures`, `web/screens/account`, `web/screens/home`, `web/screens/lesson`, `web/screens/login`, `web/screens/path`, `web/screens/rank`, `web/shell`, `web/tour`, `web/welcome` |
 | `game/play` | Riêng | MyBiRobot Playground: chọn robot, bốn trò chơi, luật chơi, sân 3D, bảng xếp hạng mẫu | `contracts`, `game/build`, `game/sim`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/scene3d`, `web/screens/robot`, `web/shell` |
 | `game/build` | Riêng | Tự tay lắp robot trước khi vào Playground: lắp vỏ, lắp mạch, pin và bật thử | `contracts`, `game/sim`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/scene3d`, `web/shell` |
 | `game/sim` | Riêng | Bộ mô phỏng của Playground: robot, cảnh và policy trên MuJoCo. Tách hẳn SDK bài học | Không |
 | `api` | Riêng | Máy chủ API và cơ sở dữ liệu: đăng nhập, tiến độ, XP, xếp hạng, nhận bài nộp | `contracts`, `rules`, `scoring` |
 | `grader` | Riêng | Máy chấm: lấy bài nộp từ hàng đợi, chạy lại trong container và tự đo số sao | `contracts`, `grading`, `lab2d`, `scoring`, `sdk` |
+| `mailbox` | Riêng | Mã chạy trên Cloudflare: phát bản demo và gửi góp ý vào hòm thư | `contracts` |
 | `content/lop5` | Riêng | Bài học lớp 5 | Không |
 | `content/thcs` | Riêng | Bài học THCS | Không |
 | `content/thpt` | Riêng | Bài học THPT | Không |

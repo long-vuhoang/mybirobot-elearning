@@ -3,8 +3,11 @@
 
 type Draw = (context: BaseAudioContext, start: number, nth: number) => void;
 
+/** Tiếng đang dựng đổ vào đâu. Dựng xong trong một nhịp nên một biến chung là đủ, khỏi truyền qua từng hàm. */
+let sink: AudioNode | undefined;
+
 /** Âm lượng tăng tức thì rồi tắt dần. */
-function fade(context: BaseAudioContext, start: number, loudness: number, seconds: number, attack = 0.001, out: AudioNode = context.destination): GainNode {
+function fade(context: BaseAudioContext, start: number, loudness: number, seconds: number, attack = 0.001, out: AudioNode = sink ?? context.destination): GainNode {
   const volume = context.createGain();
   // Mặc định là mở hết cỡ. Không đặt trước thì lọt một mẫu to nhất ngay lúc bắt đầu, nghe thành tiếng lách tách.
   volume.gain.value = 0.0001;
@@ -47,8 +50,9 @@ function room(context: BaseAudioContext, seconds: number, wet: number): AudioNod
   for (let side = 0, seed = 31; side < 2; side++) { const samples = tail.getChannelData(side); for (let i = 0; i < length; i++) { seed = (seed * 16807) % 2147483647; samples[i] = ((seed / 2147483647) * 2 - 1) * (1 - i / length) ** 3; } }
   echo.buffer = tail;
   level.gain.value = wet;
-  entry.connect(context.destination);
-  entry.connect(echo).connect(level).connect(context.destination);
+  const out = sink ?? context.destination;
+  entry.connect(out);
+  entry.connect(echo).connect(level).connect(out);
   return entry;
 }
 /** Mộc cầm chạy một dãy nốt, nốt cuối ngân last giây. */
@@ -62,6 +66,11 @@ function marimba(context: BaseAudioContext, start: number, notes: readonly numbe
   });
 }
 const G5 = 784, C6 = 1046.5, D6 = 1174.7, E6 = 1318.5, G6 = 1568, A6 = 1760, C7 = 2093;
+
+/** Sao sau sáng lên chậm hơn sao trước chừng này. Hình sao dùng chung số này nên nốt nào cũng trúng lúc sao của nó bật ra. */
+export const STAR_GAP_MS = 220;
+/** Pháo giấy bung ra rồi mới vỗ tay. */
+export const APPLAUSE_AFTER_MS = 100;
 
 export const SOUNDS = {
   /** Chọn đáp án: một tiếng "tạch" khẽ. */
@@ -77,8 +86,8 @@ export const SOUNDS = {
   },
   /** Đúng: chuông ngắn. Đúng liền mấy câu thì mỗi lần một giai điệu cao hơn, từ câu thứ tư trở đi giữ bản cao nhất. nth đếm từ 0. */
   chime(context, start, nth) {
-    const [gap, notes] = ([[0.12, [C6, E6]], [0.12, [D6, G6]], [0.1, [E6, G6, A6]], [0.085, [C6, E6, G6, C7]]] as const)[Math.min(nth, 3)]!;
-    notes.forEach((pitch, i) => bell(context, start + i * gap, pitch, 0.13));
+    const [gap, notes] = ([[0.12, [C6, E6]], [0.12, [D6, G6]], [0.08, [E6, G6, A6]], [0.06, [C6, E6, G6, C7]]] as const)[Math.min(nth, 3)]!;
+    notes.forEach((pitch, i) => bell(context, start + i * gap, pitch, 0.13, 0.36));
   },
   /** Sai: một tiếng "bụp" mềm, trầm xuống, như bong bóng nhỏ. */
   pop(context, start) {
@@ -106,14 +115,14 @@ export const SOUNDS = {
   },
   /** Có nth sao thì nth nốt, đủ ba sao có thêm lấp lánh. */
   stars(context, start, nth) {
-    for (let i = 0; i < Math.min(nth, 3); i++) bell(context, start + i * 0.22, [G5, C6, E6][i]!, 0.15, 0.7);
-    if (nth >= 3) for (let i = 0; i < 7; i++) tone(context, start + 0.66 + i * 0.05, 2400 + i * 330, 2500 + i * 330, 0.028, 0.18);
+    for (let i = 0; i < Math.min(nth, 3); i++) bell(context, start + (i * STAR_GAP_MS) / 1000, [G5, C6, E6][i]!, 0.15, 0.7);
+    if (nth >= 3) for (let i = 0; i < 7; i++) tone(context, start + (3 * STAR_GAP_MS) / 1000 + i * 0.05, 2400 + i * 330, 2500 + i * 330, 0.028, 0.18);
   },
   /** Ngọn lửa của chuỗi ngày bùng lên, rồi một hợp âm ấm. */
-  flame(context, start) {
-    noise(context, start, 'lowpass', 260, 1700, 0.7, 0.32, 0.4, 0.12);
-    noise(context, start + 0.28, 'bandpass', 900, 500, 0.8, 0.07, 0.7, 0.05);
-    [523.25, G5, E6].forEach((pitch, i) => tone(context, start + 0.26 + i * 0.05, pitch, pitch, 0.08, 0.8, 'triangle', 0.03));
+flame(context, start) {
+    noise(context, start, 'lowpass', 320, 1700, 0.7, 0.32, 0.26, 0.05);
+    noise(context, start + 0.12, 'bandpass', 900, 500, 0.8, 0.07, 0.7, 0.05);
+    [523.25, G5, E6].forEach((pitch, i) => tone(context, start + 0.08 + i * 0.04, pitch, pitch, 0.08, 0.8, 'triangle', 0.02));
   },
   /** Khối vỏ hay mạch khớp vào chỗ: nhựa chạm nhau. */
   shell(context, start) {
@@ -131,12 +140,13 @@ export const SOUNDS = {
     tone(context, start, 420, 980, 0.15, 0.075, 'sine', 0.004);
     tone(context, start + 0.05, 980, 760, 0.06, 0.08);
   },
-  /** Bàn xoay đưa robot kia ra trước. Dài đúng bằng một lần quay, dừng lại thì "cụp". */
-  turntable(context, start) {
-    noise(context, start, 'bandpass', 260, 1300, 1.1, 0.2, 0.95, 0.42);
-    tone(context, start + 0.95, 190, 120, 0.2, 0.11, 'sine', 0.003);
-    noise(context, start + 0.95, 'bandpass', 700, 700, 2, 0.25, 0.04);
+  /** Hai robot trượt ngang đổi chỗ, dài đúng bằng lúc trượt trên màn (SLIDE_MS của scene3d), tới nơi thì dừng êm. */
+  slide(context, start) {
+    noise(context, start, 'bandpass', 380, 1250, 1.1, 0.17, 0.6, 0.22);
+    tone(context, start + 0.58, 190, 130, 0.13, 0.09, 'sine', 0.003);
   },
+  /** Một tiếng "ting" trong và ngân. */
+  ting(context, start) { bell(context, start, G6, 0.17, 0.75); },
   /** Lưu xong bộ trang trí: lấp lánh. */
   sparkle(context, start) {
     [E6, G6, C7].forEach((pitch, i) => bell(context, start + i * 0.08, pitch, 0.085, 0.55));
@@ -190,36 +200,76 @@ export const SOUNDS = {
 
 /** Người thật vỗ tay, không có tiếng hú. Cắt từ "Clapping hurray" của starlite, PDSounds, phạm vi công cộng: https://commons.wikimedia.org/wiki/File:Clapping_hurray.ogg */
 const APPLAUSE = new URL('./applause.mp3', import.meta.url).href;
-let applause: AudioBuffer | undefined, fetching = false;
-/** Tải sẵn từ tiếng đầu tiên của phiên học, để lúc cần là có ngay. Tải hỏng thì lần sau thử lại. */
+
+// ───────────── Bàn trộn ─────────────
+type Name = keyof typeof SOUNDS | 'applause';
+/** Tiếng nào nhường tiếng nào. 0: tiếng bấm, tiếng lách tách kêu dồn. 1: báo kết quả một việc. 2: ăn mừng, hoặc màn vừa mở ra. seconds: kêu chừng bao lâu. */
+export const MIX: Record<Name, { rank: 0 | 1 | 2; seconds: number }> = {
+  tap: { rank: 0, seconds: 0.05 }, snap: { rank: 0, seconds: 0.18 }, domino: { rank: 0, seconds: 0.05 }, drop: { rank: 0, seconds: 0.13 }, sticker: { rank: 0, seconds: 0.18 }, shell: { rank: 0, seconds: 0.06 }, motor: { rank: 0, seconds: 0.3 }, land: { rank: 0, seconds: 0.15 }, slide: { rank: 0, seconds: 0.68 },
+  chime: { rank: 1, seconds: 0.45 }, pop: { rank: 1, seconds: 0.13 }, pass: { rank: 1, seconds: 0.12 }, stars: { rank: 1, seconds: 1.1 }, sparkle: { rank: 1, seconds: 0.6 }, count: { rank: 1, seconds: 0.4 }, gate: { rank: 1, seconds: 0.35 }, oops: { rank: 1, seconds: 0.8 }, ting: { rank: 1, seconds: 0.6 },
+  flame: { rank: 2, seconds: 0.9 }, finish: { rank: 2, seconds: 1.3 }, rise: { rank: 2, seconds: 1.1 }, unlock: { rank: 2, seconds: 1.1 }, goal: { rank: 2, seconds: 1.2 }, boom: { rank: 2, seconds: 0.8 }, applause: { rank: 2, seconds: 1 },
+};
+/** Nhường loa: nhỏ còn chừng này chứ không tắt hẳn, hạ xuống và trả lại từ từ để không nghe thấy chỗ ngắt. */
+const DUCKED = 0.22, DUCK_SECONDS = 0.12, BACK_SECONDS = 0.3;
+interface Voice { name: Name; rank: number; from: number; until: number; volume: GainNode }
+let voices: Voice[] = [];
+/** Tiếng mới có làm tiếng cũ nhỏ đi không. Cùng bậc thì tiếng vừa lên được ưu tiên, vì nó đi với thứ đang hiện trên màn. Cùng một tiếng kêu dồn, như domino, thì không nhường nhau. Nhạc bài ôn và tiếng vỗ tay của nó vốn đi thành đôi. */
+export const yields = (older: Name, newer: Name): boolean => older !== newer && !(older === 'rise' && newer === 'applause') && MIX[newer].rank > 0 && MIX[newer].rank >= MIX[older].rank;
+/** Mở một đường tiếng mới, và hạ những tiếng phải nhường nó. */
+function open(context: AudioContext, name: Name, start: number): GainNode {
+  const now = context.currentTime, { rank, seconds } = MIX[name], until = start + seconds, volume = context.createGain();
+  voices = voices.filter((one) => one.until > now);
+  // Đang có tiếng quan trọng hơn thì tiếng mới vào nhỏ sẵn, rồi to dần lên khi tiếng kia dứt.
+  const above = voices.filter((one) => one.rank > rank && one.until > start && one.from <= start + 0.05);
+  volume.gain.setValueAtTime(above.length ? DUCKED : 1, now);
+  if (above.length) { const free = Math.max(...above.map((one) => one.until)); volume.gain.setValueAtTime(DUCKED, free); volume.gain.linearRampToValueAtTime(1, free + BACK_SECONDS); }
+  for (const one of voices) {
+    if (!yields(one.name, name)) continue;
+    const { gain } = one.volume;
+    gain.cancelScheduledValues(start);
+    gain.setTargetAtTime(DUCKED, start, DUCK_SECONDS / 3);
+    if (one.until > until) gain.setTargetAtTime(1, until, BACK_SECONDS / 3);
+  }
+  volume.connect(context.destination);
+  voices.push({ name, rank, from: start, until, volume });
+  return volume;
+}
+
+let audio: AudioContext | undefined, muted = false, applause: AudioBuffer | undefined, fetching = false;
+/** Tắt mọi tiếng, theo cài đặt trong Tài khoản. Cửa vào của web gọi một lần, nên không nơi nào phải tự nhớ hỏi. */
+export const muteSounds = (on: boolean): void => { muted = on; };
+/** Tải sẵn tiếng vỗ tay từ tiếng đầu tiên của phiên học, để lúc cần là có ngay. Tải hỏng thì lần sau thử lại. */
 function warmApplause(context: AudioContext): void {
   if (applause || fetching) return;
   fetching = true;
   fetch(APPLAUSE).then((file) => file.arrayBuffer()).then((bytes) => context.decodeAudioData(bytes)).then((buffer) => { applause = buffer; }, () => undefined).finally(() => { fetching = false; });
 }
-/** Vỗ tay trong seconds giây rồi tắt dần. Chưa tải kịp thì thôi, không phát muộn. */
-function clap(seconds: number, loudness: number, delay = 0): void {
+/** Rút tai nghe hay loa trục trặc thì trình duyệt bỏ luôn đường tiếng này. Quên nó đi để tiếng sau mở đường mới, nếu không web im tới khi tải lại trang. */
+function openSpeaker(): AudioContext {
+  const context = new AudioContext();
+  context.addEventListener('error', () => { if (audio === context) { audio = undefined; voices = []; } });
+  return context;
+}
+function play(name: Exclude<Name, 'applause'>, nth = 0): void {
+  if (muted) return;
+  try {
+    audio ??= openSpeaker();
+    if (audio.state === 'suspended') void audio.resume();
+    warmApplause(audio);
+    sink = open(audio, name, audio.currentTime);
+    (SOUNDS[name] as Draw)(audio, audio.currentTime, nth);
+  } catch { /* Máy không có loa thì thôi, không ảnh hưởng việc học. */ } finally { sink = undefined; }
+}
+/** Vỗ tay trong seconds giây rồi nhỏ dần. Chưa tải kịp thì thôi, không vỗ muộn. */
+function clap(seconds: number, loudness: number, delay: number): void {
   if (muted || !audio || !applause) return;
   const start = audio.currentTime + delay, source = audio.createBufferSource(), volume = audio.createGain();
   source.buffer = applause;
   volume.gain.setValueAtTime(loudness, start);
   volume.gain.setValueAtTime(loudness, start + seconds * 0.6);
   volume.gain.linearRampToValueAtTime(0.0001, start + seconds);
-  source.connect(volume).connect(audio.destination);
+  source.connect(volume).connect(open(audio, 'applause', start));
   source.start(start, 0, seconds);
-}
-
-let audio: AudioContext | undefined, muted = false;
-/** Tắt mọi tiếng, theo cài đặt trong Tài khoản. Phần lắp robot, trang trí và Playground dùng cách này để không phải hỏi cài đặt ở từng chỗ kêu. */
-export const muteSounds = (on: boolean): void => { muted = on; };
-function play(sound: keyof typeof SOUNDS, nth = 0): void {
-  if (muted) return;
-  try {
-    audio ??= new AudioContext();
-    if (audio.state === 'suspended') void audio.resume();
-    warmApplause(audio);
-    (SOUNDS[sound] as Draw)(audio, audio.currentTime, nth);
-  } catch { /* Máy không có loa thì thôi, không ảnh hưởng việc học. */ }
 }
 
 export const tapSound = (): void => play('tap');
@@ -227,8 +277,8 @@ export const tapSound = (): void => play('tap');
 export const snapSound = (): void => play('snap');
 /** Tiếng chuông: trả lời đúng. inRow: trước câu này đã đúng liền mấy câu. */
 export const chime = (inRow = 0): void => play('chime', inRow);
-/** Một giây vỗ tay, đi cùng pháo giấy. */
-export const applauseSound = (): void => clap(1, 1);
+/** Lên hạng: một giây vỗ tay, sau khi pháo giấy bung 0,1 giây. */
+export const applauseSound = (): void => clap(1, 1, APPLAUSE_AFTER_MS / 1000);
 export const finishSound = (): void => play('finish');
 /** Nộp bài ôn chương: mộc cầm, rồi vỗ tay khẽ phía sau. */
 export const reviewSound = (): void => { play('rise'); clap(2.2, 0.6, 0.45); };
@@ -249,7 +299,9 @@ export const flameSound = (): void => play('flame');
 export const shellSound = (): void => play('shell');
 export const motorSound = (): void => play('motor');
 export const dropSound = (): void => play('drop');
-export const turntableSound = (): void => play('turntable');
+export const slideSound = (): void => play('slide');
+/** Bài học mới sáng lên ở Lộ trình: "ting" một cái. */
+export const tingSound = (): void => play('ting');
 export const sparkleSound = (): void => play('sparkle');
 /** Đếm ngược tới n, 0 là xuất phát. */
 export const countSound = (n: number): void => play('count', n);

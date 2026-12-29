@@ -73,7 +73,7 @@ export function Lab2d({ lesson, kid, voice, draft, exit, tools, submission, onDr
         </section>
       </main>
       <footer className="lab-foot scalable" aria-live="polite" data-tone={graded ? (graded.stars ? 'ok' : 'retry') : problem ? 'retry' : undefined}>
-        <Stars earned={graded?.stars ?? 0} size={34} />
+        <Stars earned={graded?.stars ?? 0} size={34} counting />
         <div className="lab-remark"><strong>{title}</strong><p>{submission === 'failed' && graded ? TEXT.submitFailed : text}</p></div>
         {graded && graded.stars > 0 && <Button disabled={submission === 'sending'} onClick={() => onSubmit(payload, resultOf(graded, kid))}>{submission === 'sending' ? TEXT.submitting : TEXT.submit}</Button>}
       </footer>

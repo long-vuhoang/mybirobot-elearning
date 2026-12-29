@@ -2,10 +2,10 @@
 import type { RobotLook, RobotLooks, RobotName } from 'contracts';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Icon, IconButton } from 'ui';
-import { dropSound, sparkleSound, stickerSound, turntableSound } from '../../celebrate/index.ts';
+import { dropSound, slideSound, sparkleSound, stickerSound } from '../../celebrate/index.ts';
 import { useRobots, useSaveRobots, useVoice } from '../../data/index.ts';
 import { BARE, PAINTS, type Hands, STICKERS, Studio, withSticker, withStrokes } from '../../scene3d/index.ts';
-import { Guide, LoadFailed, ThemeButton } from '../../shell/index.ts';
+import { CornerTools, Guide, LoadFailed } from '../../shell/index.ts';
 import { SwapIcon, TurnIcon } from './icons.tsx';
 import { TEXT } from './text.ts';
 import { type Choice, Toolbox } from './Toolbox.tsx';
@@ -71,7 +71,7 @@ function Workshop({ saved, onExit, onPlay }: Ways & { saved: RobotLooks }) {
     let left = false, idle: ReturnType<typeof setTimeout> | undefined;
     // Còn đang dựng thì chờ một chút rồi mới báo, để chuyển qua lại không chớp chữ.
     const slow = setTimeout(() => setTrouble('loading'), 150);
-    now.show(name, latest.current.looks[name], name === 'arms' ? -1 : 1).then((on) => {
+    now.show(name, latest.current.looks[name], name === 'arms' ? 1 : -1).then((on) => {
       clearTimeout(slow);
       if (left || !on) return;
       setTrouble(null);
@@ -102,7 +102,7 @@ function Workshop({ saved, onExit, onPlay }: Ways & { saved: RobotLooks }) {
   const onSave = (): void => save.mutate(unsaved, { onSuccess: () => { sparkleSound(); setKept((now) => ({ ...now, ...unsaved })); setWarned(false); if (studio.current?.perform()) setShowing(true); } });
   // Còn đồ chưa lưu thì chưa cho đi, để không mất công trang trí.
   const playable = !dirty && !save.isPending && (save.isSuccess || NAMES.some((one) => saved[one]));
-  const turnTo = (one: RobotName): void => { if (one !== name && idle && !lessMotion()) turntableSound(); setName(one); setOver(null); setFull(false); };
+  const turnTo = (one: RobotName): void => { if (one !== name && idle && !lessMotion()) slideSound(); setName(one); setOver(null); setFull(false); };
   // Bàn tay làm mẫu: chọn màu rồi bấm vào robot. Robot đã có đồ thì học sinh biết cách rồi.
   const [guiding, setGuiding] = useState(!saved.biped && !saved.arms), screen = useRef<HTMLDivElement>(null);
   const torso = (): { x: number; y: number } | null => { const at = box.current?.getBoundingClientRect(); return at?.width ? { x: at.left + at.width * 0.5, y: at.top + at.height * 0.36 } : null; };
@@ -113,7 +113,7 @@ function Workshop({ saved, onExit, onPlay }: Ways & { saved: RobotLooks }) {
         <IconButton label={TEXT.exit} disabled={save.isPending} onClick={leave}><Icon name="close" size={22} /></IconButton>
         <h1 className="sr-only">{TEXT.title(voice)}</h1>
         <div role="group" aria-label={TEXT.chooseRobot} className="deco-robots">{NAMES.map((one) => <button key={one} type="button" aria-pressed={name === one} onClick={() => turnTo(one)}>{TEXT.robots[one]}</button>)}</div>
-        <ThemeButton />
+        <CornerTools />
       </header>
       <main className="deco-main">
         <section className="deco-stage">

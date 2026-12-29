@@ -5,7 +5,7 @@ import { useLocation } from 'wouter';
 import { chime, popSound, reviewSound, snapSound, tapSound } from '../../celebrate/index.ts';
 import { answerReview, useFinishReview, useMe, useReview, useVoice } from '../../data/index.ts';
 import { type Problem, ReviewPlayer } from '../../player/index.ts';
-import { leaveTo, LoadFailed, ThemeButton } from '../../shell/index.ts';
+import { CornerTools, leaveTo, LoadFailed } from '../../shell/index.ts';
 import { ExitButton } from './ExitButton.tsx';
 import type { LessonPlayerProps } from './players.tsx';
 import type { ReviewResultState } from './ReviewResult.tsx';
@@ -42,6 +42,6 @@ export function ReviewRoom({ id, chapter, kid, again }: LessonPlayerProps) {
       return null;
     } catch (error) { return problemOf(error, TEXT.unsentReview); }
   };
-  return <ReviewPlayer key={review.id} review={review} chapterNo={chapter.no} kid={kid} exit={<ExitButton note="saved" />} tools={<ThemeButton />}
+  return <ReviewPlayer key={review.id} review={review} chapterNo={chapter.no} kid={kid} exit={<ExitButton note="saved" />} tools={<CornerTools />}
     onPick={() => { if (sound) tapSound(); }} onStep={() => { if (sound) snapSound(); }} onAnswer={onAnswer} onFinish={onFinish} />;
 }

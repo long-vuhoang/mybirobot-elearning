@@ -221,3 +221,11 @@ export type SubmissionStatus = 'provisional' | 'verified' | 'needs_teacher' | 'f
 export interface Submission { id: string; lessonId: string; status: SubmissionStatus; stars: number; /** XP từ những sao mới của lần nộp này. Chỉ là số tạm khi stars còn tạm. */ gained: number; message: string; createdAt: string; /** Chỉ có ở bài kiểm định. */ verify?: VerifyResult }
 
 export interface ApiError { error: { code: 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'INVALID' | 'LOCKED' | 'RATE_LIMITED' | 'INTERNAL'; message: string } }
+
+// ───────────── Góp ý ─────────────
+/** Góp ý của người dùng thử, gửi thẳng vào hòm thư của dự án. Không có tên hay tài khoản của người gửi. */
+export interface Feedback {
+  kind: 'bug' | 'content' | 'experience'; role: 'student' | 'teacher' | 'tester'; text: string;
+  /** Tên màn, và tiêu đề đang hiện trên màn đó. */ screen: string; detail?: string;
+  /** Đường dẫn trong web, không có tên miền. */ address: string; /** Cỡ màn và trình duyệt. */ device: string;
+}

@@ -164,6 +164,10 @@ export const submissionPayloadSchema = z.union([
   z.strictObject({ kind: z.literal('lab3d'), mode: z.literal('code'), code: text }),
   z.strictObject({ kind: z.literal('verify'), weakest: count, thresholds: z.record(z.string(), z.number().nullable()), note: text }),
 ]);
+export const feedbackSchema = z.strictObject({
+  kind: z.enum(['bug', 'content', 'experience']), role: z.enum(['student', 'teacher', 'tester']), text: z.string().trim().min(1).max(2000),
+  screen: z.string().min(1).max(200), detail: z.string().max(200).optional(), address: z.string().max(200), device: z.string().max(300),
+});
 export const verifyResultSchema = z.strictObject({ weakest: z.boolean(), thresholds: count, of: count, note: z.enum(['none', 'held', 'waiting', 'accepted', 'declined']) });
 export const submissionStatusSchema = z.enum(['provisional', 'verified', 'needs_teacher', 'failed']);
 export const submissionSchema = z.strictObject({ id, lessonId: id, status: submissionStatusSchema, stars: starCount, gained: count, message: text, createdAt: text, verify: verifyResultSchema.optional() });
@@ -186,6 +190,7 @@ same<typeof reviewSchema, T.Review>(true);
 same<typeof reviewFinishSchema, T.ReviewFinish>(true);
 same<typeof policyPackSchema, T.PolicyPack>(true);
 same<typeof policyVerifySchema, T.PolicyVerify>(true);
+same<typeof feedbackSchema, T.Feedback>(true);
 same<typeof roleSchema, T.Role>(true);
 same<typeof introSchema, T.Intro>(true);
 same<typeof robotNameSchema, T.RobotName>(true);

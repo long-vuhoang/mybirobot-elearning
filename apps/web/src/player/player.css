@@ -1,5 +1,5 @@
 .player { height: 100vh; height: 100dvh; padding: 0 10px 10px; display: flex; flex-direction: column; }
-.player-top { flex: none; height: 56px; padding: 0 6px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; }
+.player-top { flex: none; height: 56px; padding: 0 6px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; }
 .player-frame { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; border: 2px solid var(--line-strong); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
 /* Trả lời đúng: viền xanh lá bao quanh bài, tỏa nhẹ ra mép màn. Trả lời sai thì khung giữ nguyên. */
 .player { transition: background .25s; }

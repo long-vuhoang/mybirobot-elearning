@@ -43,5 +43,7 @@
 /* Điện thoại nhỏ: nút đổi nền nhường chỗ, vì trong Tài khoản cũng đổi được. */
 @media (max-width: 374px) {
   .topbar-inner { padding: 0 2px; gap: 0; }
-  .topbar-end > .icon-button { display: none; }
+  .topbar-end > .icon-button:not(.mail-button) { display: none; }
 }
+/* Màn nhỏ nhất mà chuỗi ngày có ba chữ số thì thanh trên hết chỗ, nên phong bì xuống góc dưới. */
+@media (max-width: 345px) { .topbar-end > [data-mail] { position: fixed; right: 10px; bottom: 10px; z-index: 6; border: 2px solid var(--line-strong); background: var(--surface-raised); } }

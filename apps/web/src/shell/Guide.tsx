@@ -3,6 +3,9 @@
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import './guide.css';
 
+/** Bàn tay trắng dùng ở mọi chỗ hướng dẫn, để học sinh chỉ phải quen một hình. Đầu ngón trỏ ở HAND_TIP, tính từ góc trên trái. */
+export const Hand = () => <svg className="guide-hand" viewBox="0 0 48 56" width={58} height={68} aria-hidden="true"><path d="M17 27V8a4.500 4.500 0 0 1 9 0v14l12 3.200c4 1.100 6 4 5.500 8L42 43c-.800 6-5 10-11 10h-5c-4 0-7-1.500-9.500-4.700L6 35c-2.500-3.500 1.500-8 5.300-5.200z" /></svg>;
+
 interface Path { x: number; y: number; dx: number; dy: number }
 interface Props {
   how: 'drag' | 'tap';
@@ -35,7 +38,7 @@ export function Guide({ how, screen, from, to, children, small, onPress }: Props
     <div className="guide" data-how={how} aria-hidden="true" style={{ left: path.x, top: path.y, '--dx': `${path.dx}px`, '--dy': `${path.dy}px`, '--small': small } as object}>
       <span className="guide-piece">{children}</span>
       <i />
-      <svg viewBox="0 0 48 56" width={58} height={68} aria-hidden="true"><path d="M17 27V8a4.500 4.500 0 0 1 9 0v14l12 3.200c4 1.100 6 4 5.500 8L42 43c-.800 6-5 10-11 10h-5c-4 0-7-1.500-9.500-4.700L6 35c-2.500-3.500 1.500-8 5.300-5.200z" /></svg>
+      <Hand />
     </div>
   );
 }

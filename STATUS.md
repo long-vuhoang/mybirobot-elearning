@@ -11,7 +11,7 @@ Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn ch
 
 | Thứ tự đề xuất | Việc | Cần duyệt module | Ghi chú |
 |---|---|---|---|
-| 1 | Chủ dự án đăng bản demo lên Cloudflare Pages | Không | Gói đã sẵn sàng, cách làm trong [README.md](README.md). Đăng xong thì đi thử một lượt trên điện thoại và laptop sẽ mang đi |
+| 1 | Chủ dự án đăng bản demo lên Cloudflare, bật Email Routing | Không | Cách làm trong [README.md](README.md). Cần sửa `FROM` trong `apps/mailbox/wrangler.jsonc`. Đăng xong thì gửi thử một góp ý, rồi đi thử một lượt trên điện thoại và laptop sẽ mang đi |
 | 2 | Sửa ngân hàng câu ôn | `content/lop5`, `content/thcs`, `content/thpt` | Ở 145 trên 240 câu, đáp án đúng là câu dài nhất nên dễ đoán. Phải xong trước khi học sinh thật dùng. Xem thêm mục "Việc nhỏ" |
 | 3 | Lệnh tạo trường, lớp, học sinh từ danh sách, và lệnh đặt lại mật khẩu | `api`, `rules` | Hiện chỉ có `--demo` tạo ba học sinh mẫu. Có lệnh này thì thử được với một lớp thật mà chưa cần làm màn giáo viên |
 | 4 | Gói triển khai máy chủ thật | `api`, `grader`, `rules` | Xem mục "Triển khai" |
@@ -188,9 +188,12 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 | V11 | Bộ kiểm thử lùi, tiến cho mọi màn, và sửa các lỗi nó tìm ra | `web/shell`, `web/screens/lesson`, `game/play`, `web/screens/robot`, `rules` | Xong, đã duyệt |
 | V12 | Gói đưa bản demo lên Cloudflare Pages | `rules` | Xong, đã duyệt |
 | V13 | Bản vẽ ghi mã động cơ và mũi tên chỉ chỗ lắp | `game/build` | Xong mã, chờ chủ dự án thử |
-| V14 | Bàn xoay đổi robot ở màn trang trí, có mũi tên hai bên | `web/screens/robot`, `web/scene3d` | Xong mã, chờ chủ dự án thử |
+| V14 | Đổi robot ở màn trang trí bằng mũi tên hai bên | `web/screens/robot`, `web/scene3d` | Xong mã, chờ chủ dự án thử |
 | V15 | Bàn tay làm mẫu tô màu | `web/screens/robot`, `web/shell` | Xong mã, chờ chủ dự án thử |
 | V16 | Âm thanh mới ở 17 chỗ, vỗ tay thật khi có pháo giấy, và sửa lỗi tắt âm thanh mà phần lắp robot, Playground vẫn kêu | `web/celebrate` và các màn phát tiếng | Xong mã, chủ dự án đã nghe và chọn từng tiếng, chờ thử trong web |
+| V17 | Âm thanh đúng nhịp với hiệu ứng, tiếng quan trọng thì tiếng khác nhỏ dần nhường loa, chỉ vỗ tay khi lên hạng | `web/celebrate` và các màn phát tiếng | Xong mã, chờ chủ dự án thử |
+| V18 | Phần chào và hướng dẫn có tiếng, bàn tay trắng dùng chung, robot trượt ngang | `web/welcome`, `web/tour`, `web/scene3d`, `web/shell` | Xong mã, chờ chủ dự án thử |
+| V19 | Hòm thư góp ý ở mọi màn, gửi qua Cloudflare | `web/shell`, `mailbox` mới, `contracts` và các màn | Xong mã, chưa gửi thư thật lần nào vì cần tài khoản Cloudflare và tên miền của chủ dự án |
 
 ## Triển khai
 
@@ -341,7 +344,7 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 
 Cần Node từ 22.18 và Git.
 
-Kho cũ kéo bản mới về cũng phải chạy lại `npm ci`, vì có thêm gói `packages/grading`, `game/sim` và `game/play`.
+Kho cũ kéo bản mới về cũng phải chạy lại `npm ci`, vì có thêm gói `packages/grading`, `game/sim`, `game/play` và `apps/mailbox`.
 
 ```bash
 npm ci
@@ -351,4 +354,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 248, `npm run test:build` đạt 414, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 250, `npm run test:build` đạt 439, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

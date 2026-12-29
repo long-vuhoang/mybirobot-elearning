@@ -57,7 +57,7 @@ describe('có tiếng khi bật, im khi tắt', { concurrency: 2 }, () => {
       await page.context().close();
     });
   }
-  test('học trọn một bài: đúng liền thì chuông đổi dần, xong bài có nhạc, sao rơi thì vỗ tay đúng một giây; tải lại không kêu nữa', async () => {
+  test('học trọn một bài: đúng liền thì chuông đổi dần, xong bài có nhạc, về Lộ trình không vỗ tay; tải lại không kêu nữa', async () => {
     const id = 'thcs.c1.b1', page = await open('/tai-khoan', 'hamy.8a', 'dark', { reducedMotion: 'reduce' }, before(id, 0)), heard = await listen(page), chimes: number[] = [];
     await page.addInitScript(() => { const w = window as any, start = AudioBufferSourceNode.prototype.start; w.claps = []; AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, ...rest: number[]) { if (rest.length === 3) w.claps.push(rest[2]); return start.apply(this, rest as [number]); }; });
     await page.goto(new URL('/lo-trinh', page.url()).href);
@@ -78,8 +78,10 @@ describe('có tiếng khi bật, im khi tắt', { concurrency: 2 }, () => {
     await page.locator('.finish-cheer[data-shown]').waitFor();
     assert.ok(await heard() > 0, 'xong bài phải có nhạc');
     await onward(page);
-    await page.waitForFunction(() => (window as any).claps.length > 0);
-    assert.deepEqual(await page.evaluate(() => (window as any).claps), [1]);
+    const claps = await page.evaluate(() => (window as any).claps as number[]);
+    assert.ok(claps.length <= 1 && claps.every((seconds) => seconds === 1), 'nhiều nhất một lần vỗ tay, lúc lên hạng');
+    await page.waitForTimeout(600);
+    assert.equal(await page.evaluate(() => (window as any).claps.length), claps.length, 'ở Lộ trình không vỗ tay thêm');
     await page.reload();
     await page.locator('.path-star').first().waitFor();
     await page.waitForTimeout(500);

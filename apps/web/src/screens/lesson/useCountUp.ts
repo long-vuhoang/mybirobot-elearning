@@ -3,7 +3,7 @@ import { dominoSound } from '../../celebrate/index.ts';
 import { lessMotion } from './motion.ts';
 
 /** Chờ hai nốt chuông báo đúng kêu xong rồi mới bắt đầu đếm. */
-const WAIT_MS = 380;
+const WAIT_MS = 460;
 /** Hai tiếng domino gần nhau hơn mức này thì nghe thành tiếng rè. */
 const SOUND_GAP_MS = 55;
 

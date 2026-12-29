@@ -2,16 +2,10 @@
 .tour::backdrop { background: transparent; }
 /* Vùng tối là bóng của khung sáng, nên chỗ đang chỉ luôn sáng dù ở đâu. */
 .tour-hole { position: fixed; border: 3px solid var(--star); border-radius: 20px; box-shadow: 0 0 0 200vmax var(--dim); transition: left .55s, top .55s, width .55s, height .55s; transition-timing-function: cubic-bezier(.5, 0, .2, 1); }
+/* Bàn tay trắng, cùng hình với phần lắp robot. Đầu ngón nằm ở góc trên trái của khung, gõ nhẹ vào chỗ đang chỉ. */
 .tour-arrow { position: fixed; width: 92px; height: 92px; pointer-events: none; transition: left .55s cubic-bezier(.5, 0, .2, 1), top .55s cubic-bezier(.5, 0, .2, 1); }
-.tour-figure { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 10px color-mix(in srgb, black 45%, transparent)); }
-.tour-arrow .tour-figure { transform-origin: 10% 10%; animation: tour-tap 1.1s ease-in-out infinite; }
-.tour-body { fill: var(--star); stroke: black; stroke-width: 5; stroke-linejoin: round; }
-.tour-eyes ellipse { fill: white; stroke: black; stroke-width: 2.5; }
-.tour-eyes circle { fill: black; }
-.tour-eyes { transform-box: fill-box; transform-origin: center; animation: tour-blink 3.2s infinite; }
-.tour-smile { fill: none; stroke: black; stroke-width: 3.5; stroke-linecap: round; }
-@keyframes tour-tap { 50% { transform: translate(9px, 9px) rotate(5deg) scale(.95); } }
-@keyframes tour-blink { 0%, 92%, 100% { transform: none; } 96% { transform: scaleY(.1); } }
+.tour-arrow > svg { position: absolute; left: -16px; top: 2px; animation: tour-tap 1.1s ease-in-out infinite; }
+@keyframes tour-tap { 50% { transform: translateY(8px) scale(.94); } }
 .tour-note { position: fixed; width: min(330px, calc(100vw - 28px)); padding: 18px 20px; border: 2px solid var(--line-strong); border-radius: 22px; background: var(--surface-raised); transition: left .55s cubic-bezier(.5, 0, .2, 1), top .55s cubic-bezier(.5, 0, .2, 1); }
 .tour-note strong { display: block; font-size: 20px; line-height: 1.35; }
 .tour-note p { margin: 4px 0 14px; text-wrap: pretty; }
@@ -20,5 +14,5 @@
 .tour-row .button { min-height: 44px; padding: 8px 18px; }
 .tour-end { position: absolute; inset: 0; display: grid; place-items: center; background: var(--dim); }
 .tour-end .tour-note { position: static; width: min(440px, calc(100vw - 28px)); padding: 24px; text-align: center; }
-.tour-end .tour-figure { width: 110px; height: 110px; margin: 0 auto 8px; }
 .tour-end .tour-row { flex-wrap: wrap; justify-content: center; }
+.tour-end .tour-note > div > svg, .tour-end .tour-note > svg { display: block; margin: 0 auto 10px; width: 78px; height: 91px; }

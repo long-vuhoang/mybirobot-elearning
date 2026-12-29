@@ -40,17 +40,29 @@ Các lệnh này cần `npm run build:review` trước.
 
 ## Đưa bản demo lên mạng
 
-Bản demo là trang tĩnh, đặt trên Cloudflare Pages miễn phí. Mỗi người xem có dữ liệu riêng trong trình duyệt của họ, không có gì gửi về máy chủ.
+Bản demo đặt trên Cloudflare, miễn phí: tệp tĩnh, và một đoạn mã nhỏ ở `apps/mailbox` gửi góp ý vào hòm thư. Mỗi người xem có dữ liệu riêng trong trình duyệt của họ.
 
-1. `npm run build:review`. Kết quả ở `apps/web/dist-duyet`, đã kèm tệp `_headers` cho Cloudflare.
-2. Vào trang quản trị Cloudflare, mục **Workers & Pages**, tạo một dự án **Pages** mới, chọn **tải tệp lên trực tiếp**, đặt tên rồi kéo cả thư mục `dist-duyet` vào.
-3. Mở địa chỉ `<tên dự án>.pages.dev` và đi thử một lượt.
-4. Gắn tên miền: trong dự án, mục **Custom domains**, thêm ví dụ `demo.<tên miền của bạn>`.
-5. Chặn người lạ, vì bốn phim báo chí trong phần chào chưa xin phép: mục **Zero Trust**, **Access**, tạo ứng dụng cho **cả hai địa chỉ** (tên miền riêng và `pages.dev`), chỉ cho phép email của người được mời. Xong thì mở bằng cửa sổ ẩn danh để chắc là bị hỏi.
+**Làm một lần, trên trang quản trị Cloudflare:**
+
+1. Đưa tên miền vào Cloudflare (đổi nameserver theo hướng dẫn của họ).
+2. Trong tên miền đó, mở **Email Routing**, bật lên, thêm `richardvukales@gmail.com` làm địa chỉ đích. Cloudflare gửi một thư xác nhận, mở ra và bấm đồng ý.
+3. Sửa `FROM` trong `apps/mailbox/wrangler.jsonc` thành một địa chỉ của tên miền, ví dụ `gop-y@<tên miền>`. Địa chỉ này không cần có hòm thư thật.
+
+**Mỗi lần có bản mới:**
+
+```bash
+npm run build:review
+npx wrangler@latest login     # chỉ lần đầu, mở trình duyệt để đồng ý
+npx wrangler@latest deploy --config apps/mailbox/wrangler.jsonc
+```
+
+Lệnh in ra địa chỉ `mybirobot-demo.<tài khoản>.workers.dev`. Mở ra, bấm phong bì ở góc phải trên, gửi thử một góp ý rồi xem hòm thư. Gắn tên miền: vào dự án **mybirobot-demo**, mục **Domains**, thêm ví dụ `demo.<tên miền>`.
+
+Chặn người lạ, vì bốn phim báo chí trong phần chào chưa xin phép: mục **Zero Trust**, **Access**, tạo ứng dụng cho **cả hai địa chỉ** (tên miền riêng và `workers.dev`), chỉ cho phép email của người được mời. Xong thì mở bằng cửa sổ ẩn danh để chắc là bị hỏi.
 
 Đừng bật Web Analytics hay các tính năng tự chèn mã của Cloudflare: CSP của web chặn mã lạ và báo lỗi.
 
-Có bản mới thì làm lại bước 1, rồi tải lên thành bản triển khai mới của cùng dự án.
+Thử cả phần gửi thư ngay trên máy, không gửi thật: `npx wrangler@latest dev --config apps/mailbox/wrangler.jsonc`, nội dung thư in ra cửa sổ lệnh. Bản ở cổng 4173 không có mã nhận thư nên bấm Gửi sẽ báo chưa gửi được.
 
 ## Chạy với máy chủ thật
 

@@ -5,7 +5,7 @@ import { useLocation } from 'wouter';
 import { chime, popSound, snapSound, tapSound } from '../../celebrate/index.ts';
 import { saveStep, sendAttempt, useCompleteLesson, useLesson, useMe, useVoice } from '../../data/index.ts';
 import { Player } from '../../player/index.ts';
-import { leaveTo, LoadFailed, ThemeButton, UpLink } from '../../shell/index.ts';
+import { CornerTools, leaveTo, LoadFailed, UpLink } from '../../shell/index.ts';
 import { ExitButton } from './ExitButton.tsx';
 import type { FinishState } from './Finish.tsx';
 import { FinishFrame } from './FinishFrame.tsx';
@@ -85,7 +85,7 @@ function TheoryPlayer({ lesson, picture, kid, again, startAt, skipped }: { lesso
           actions={<><Button autoFocus onClick={() => setRedo({ ...redo, ready: true })}>{TEXT.redo}</Button><UpLink href="/lo-trinh" className="button quiet">{TEXT.backPath}</UpLink></>}>
           <p className="muted">{TEXT.redoNote(voice)}</p>
         </FinishFrame>
-      : <Player key={redo?.round ?? 0} lesson={{ ...lesson, steps }} startAt={redo ? 0 : opened.startAt} skipped={redo ? [] : opened.skipped} kid={kid} voice={voice} tools={<ThemeButton />}
+      : <Player key={redo?.round ?? 0} lesson={{ ...lesson, steps }} startAt={redo ? 0 : opened.startAt} skipped={redo ? [] : opened.skipped} kid={kid} voice={voice} tools={<CornerTools />}
         exit={<ExitButton note={opened.again ? 'again' : 'saved'} />}
         onPick={onPick} onAttempt={onAttempt} onStep={onStep} onFinish={() => void onFinish()} />}
     <XpCounter earned={earned} sound={sound} />

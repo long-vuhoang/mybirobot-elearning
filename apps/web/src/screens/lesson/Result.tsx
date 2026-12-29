@@ -5,7 +5,7 @@ import { useHistoryState } from 'wouter/use-browser-location';
 import { findLesson, useCourse, useVoice } from '../../data/index.ts';
 import { type LabResult, Stars } from '../../lab2d/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
-import { LoadFailed, UpLink } from '../../shell/index.ts';
+import { LoadFailed, MailButton, UpLink } from '../../shell/index.ts';
 import type { FinishState } from './Finish.tsx';
 import { ReviewResult } from './ReviewResult.tsx';
 import { TEXT } from './text.ts';
@@ -34,10 +34,12 @@ function LabResultRoom({ id, level }: { id: string; level: Level }) {
   const title = !changed ? result.title : stars === 0 ? TEXT.regradedNone : (stars > result.stars ? TEXT.regradedMore : TEXT.regradedLess)(stars);
   return (
     <div className="result" data-kid={level === 'lop5' || undefined}>
+      <MailButton corner />
       <main className="result-frame">
         <div className="result-body scalable">
           <img src={pictureUrl(lesson.picture)} alt="" />
-          <Stars key={stars} earned={stars} size={52} />
+          {/* Bài kiểm định do máy chủ chấm nên tiếng sao kêu lúc sang màn này. Bài 2D, 3D thì sao đã đếm ở phòng thực hành rồi. */}
+          <Stars key={stars} earned={stars} size={52} counting={!!state?.submission?.verify && !changed} />
           <p className="result-grading" role="status" data-waiting={waiting || undefined}>
             {waiting && <><i aria-hidden="true" /><strong>{TEXT.regrading}</strong> {TEXT.regradingNote(voice)}</>}
             {settled && !changed && <><Icon name="check" size={20} /><strong>{TEXT.regraded}</strong></>}

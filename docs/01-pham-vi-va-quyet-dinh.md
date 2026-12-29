@@ -35,7 +35,8 @@ Cấp học suy ra từ khối lớp trong tài khoản do trường cấp. Họ
 | Màn học tối giản, nền tối hoặc trắng nhẹ | Luật 9 trong `AGENTS.md` |
 | Xưng hô theo cấp | Tiểu học và THCS gọi học sinh là "em". THPT gọi là "bạn", học sinh tự xưng "mình". Không ghi gạch chéo. Bộ kiểm tra nội dung bắt lỗi này |
 | Âm thanh phản hồi trong bài (2026-12-28) | Chọn đáp án: tiếng tạch khẽ. Đúng: hai nốt chuông. Sai: tiếng bụp mềm và trầm. Bấm Tiếp tục: tiếng búng tay nhẹ và trầm. Bản thân nút Em chưa biết và Kiểm tra không có tiếng Tắt được trong Tài khoản |
-| Âm thanh mới (2026-12-30) | Mở rộng ra phòng thực hành, lắp robot, trang trí và Playground, danh sách ở `docs/05`. Chỗ có pháo giấy thì vỗ tay một giây, không hú. Tắt trong Tài khoản thì im ở mọi nơi |
+| Âm thanh mới (2026-12-30) | Mở rộng ra phòng thực hành, lắp robot, trang trí và Playground, danh sách ở `docs/05`. Chỉ vỗ tay khi lên hạng và khi nộp bài ôn chương. Tắt trong Tài khoản thì im ở mọi nơi |
+| Hòm thư góp ý (2026-12-30) | Mọi màn của bản dùng thử, kể cả màn học. Gửi vào hòm thư của chủ dự án qua Cloudflare. Không kèm tên hay tài khoản |
 | Có XP và bảng xếp hạng (2026-12-28), **đã dựng trên dữ liệu giả** | Công thức ở `docs/06`. Số XP nhảy ở góc màn học. Xếp hạng trong lớp, theo XP của tuần, đầu tuần tính lại từ 0, tên bạn khác chỉ hiện dạng "Hà My". Lớp 5 cũng thấy, vì XP không phải điểm học tập |
 | Phải đủ điểm mới qua bài lý thuyết (2026-12-28) | Mặc định từ 50% điểm của các câu bắt buộc. Người soạn đặt được ngưỡng riêng (`passPercent`) và câu hỏi thêm (`bonus`) không ảnh hưởng tới việc mở bài. Chưa đủ thì làm lại những câu còn thiếu. Cách tính ở `docs/06` |
 | Em chưa biết là bỏ qua câu, gợi ý mở bằng bóng đèn (2026-12-28) | Bỏ qua thì không có XP và vạch của câu đó không sáng |

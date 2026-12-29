@@ -8,3 +8,4 @@ test-results/
 
 # Bản SDK gốc dự án giao. Bản dùng trong kho nằm ở packages/ và sdk/.
 /mybirobot_sdk/
+.wrangler/
