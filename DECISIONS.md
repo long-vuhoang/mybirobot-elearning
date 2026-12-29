@@ -600,3 +600,6 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Hộp mời vào chơi ở Lộ trình | Chờ 3,2 giây | Trước đây 1,5 giây, che mất lúc sao rơi và bài mới sáng lên |
 | Gửi góp ý bằng gì | Mã trên Cloudflare, chỉ gửi được tới đúng một địa chỉ đã khóa trong cấu hình | Miễn phí, không qua bên thứ ba, địa chỉ email không lộ ra trang |
 | Góp ý ở bản có máy chủ thật | Chưa có, nút không hiện | Máy chủ thật chưa có đường nhận thư. Làm cùng gói triển khai |
+| Tiếng xẹt của khối lệnh | Kêu theo quãng đường kéo, mỗi 34 px một tiếng, cách nhau ít nhất 75 ms | Kêu theo thời gian thì giữ yên tay vẫn xẹt. Mở lại bản nháp hay nạp chương trình mẫu thì im, vì không phải tay học sinh làm |
+| iPhone không mở được bộ mô phỏng | Hạ trần bộ nhớ dùng chung của bộ chạy policy từ 4 GB xuống 64 MB, ở Worker của Playground và của phòng 3D | iPhone từ chối mức 4 GB, [lỗi 255103 của WebKit](https://bugs.webkit.org/show_bug.cgi?id=255103). Đo rồi: năm policy cùng mở chỉ dùng 19 MB. Máy tính không từ chối, nên `iphone.test.ts` đóng giả. Chủ dự án duyệt sửa `game/sim` ngày 2026-12-30 |
+| Báo lỗi khi Playground không mở được | Hết bộ nhớ thì nói là hết bộ nhớ, và luôn kèm mã lỗi | Trước đây lỗi nào cũng bảo kiểm tra mạng, nên không ai biết vì sao hỏng |

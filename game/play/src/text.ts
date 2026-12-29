@@ -44,7 +44,9 @@ export const TEXT = {
   finish: 'ĐÍCH',
   loading: 'Đang mang robot ra sân…',
   broken: 'Chưa mở được trò chơi',
-  brokenNote: 'Kiểm tra mạng rồi thử lại.',
+  /** Hết bộ nhớ mà bảo kiểm tra mạng thì không ai tìm ra lỗi. */
+  brokenNote: (cause: string) => (/memory/i.test(cause) ? 'Máy đang thiếu bộ nhớ. Đóng bớt ứng dụng và thẻ khác rồi thử lại.' : 'Kiểm tra mạng rồi thử lại.'),
+  cause: (cause: string) => `Mã lỗi: ${cause.slice(0, 160)}`,
   noWebgl: 'Máy này không mở được khung 3D',
   noWebglNote: 'Thử một máy khác, hoặc một trình duyệt mới hơn.',
   retry: 'Thử lại',

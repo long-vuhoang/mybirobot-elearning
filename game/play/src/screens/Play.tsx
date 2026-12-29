@@ -103,7 +103,7 @@ export function Play({ me, game, look }: { me: Me; game: Game; look: RobotLook }
         <MailButton />
       </header>
       {stage === 'loading' && <p className="pg-wait" role="status" data-loading>{TEXT.loading}</p>}
-      {stage === 'broken' && <section className="pg-card scalable" role="alert"><h2>{TEXT.broken}</h2><p>{TEXT.brokenNote}</p><Button onClick={() => location.reload()}>{TEXT.retry}</Button></section>}
+      {stage === 'broken' && <section className="pg-card scalable" role="alert"><h2>{TEXT.broken}</h2><p>{TEXT.brokenNote(match.cause)}</p>{match.cause && <small className="muted">{TEXT.cause(match.cause)}</small>}<Button onClick={() => location.reload()}>{TEXT.retry}</Button></section>}
       {stage === 'noWebgl' && <section className="pg-card scalable" role="alert"><h2>{TEXT.noWebgl}</h2><p>{TEXT.noWebglNote}</p></section>}
       {stage === 'intro' && <section ref={card} tabIndex={-1} className="pg-card" aria-label={text.name}><div className="scalable">
         <h2>{text.line}</h2><p>{text.how(voice)}</p>

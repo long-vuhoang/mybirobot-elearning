@@ -30,7 +30,7 @@ const lessMotion = (): boolean => document.documentElement.dataset.motion === 'r
 export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xong một lần, giờ lắp lại cho vui. */ again: boolean; onDone(): void; onExit(): void }) {
   const { username } = me, kid = me.class?.level === 'lop5', [start] = useState(() => (again ? FRESH : load(username)));
   const [step, setStep] = useState<Step>(start.step), [spots, setSpots] = useState<Spots>(start.spots), [right, setRight] = useState(start.step === 'shell' ? 0 : ALL), [passed, setPassed] = useState(start.step !== 'shell'), [have, setHave] = useState<BoardId[]>(start.have), [wanted, setWanted] = useState<BoardId[]>([]);
-  const [bench, setBench] = useState<Workbench | null>(null), [stages, setStages] = useState<Stage[]>([]), [trouble, setTrouble] = useState<'broken' | 'noWebgl' | null>(null), [picked, setPicked] = useState<Piece | null>(null), [note, setNote] = useState<string>(TEXT.pick), [report, setReport] = useState<ShellCheck | null>(null);
+  const [bench, setBench] = useState<Workbench | null>(null), [stages, setStages] = useState<Stage[]>([]), [trouble, setTrouble] = useState<'broken' | 'noWebgl' | null>(null), [cause, setCause] = useState(''), [picked, setPicked] = useState<Piece | null>(null), [note, setNote] = useState<string>(TEXT.pick), [report, setReport] = useState<ShellCheck | null>(null);
   const [volts, setVolts] = useState<Volts | null>(null), [on, setOn] = useState(false), [busy, setBusy] = useState<Busy>('idle'), [verdict, setVerdict] = useState<Verdict | null>(null), [told, setTold] = useState(true), [boom, setBoom] = useState(false), [flying, setFlying] = useState<Flying[]>([]);
   const box = useRef<HTMLDivElement>(null), stage = useRef<HTMLElement>(null), lights = useRef<HTMLParagraphElement>(null), foot = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null), worker = useRef<Worker | null>(null), hung = useRef<(() => void) | null>(null), hanging = useRef(true), latest = useRef({ picked: (_: Piece): void => undefined, placed: (_: Piece, __: Spots[Piece] | null): void => undefined });
   /** Mỗi lần đổi ý là một lượt mới. Cảnh đang diễn dở thấy lượt đã qua thì tự dừng. */
@@ -41,6 +41,7 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
   // Layout effect: phải dọn khi khung vẽ còn nằm trong trang, cùng lý do với Lab3d.
   useLayoutEffect(() => {
     let made: Workbench;
+    const broke = (error: unknown): void => { setCause((first) => first || String(error)); setTrouble('broken'); };
     try { made = new Workbench(box.current!, { picked: (piece) => latest.current.picked(piece), placed: (piece, spot) => latest.current.placed(piece, spot) }); } catch { setTrouble('noWebgl'); return; }
     const one = new Worker(new URL('./simulation-build.ts', import.meta.url), { type: 'module', name: 'simulation-build' }), rig = new Promise<Rig>((ready, fail) => {
       one.onerror = () => fail(new Error('Không mở được mô phỏng'));
@@ -49,11 +50,11 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
         // Đang treo trên giá thì khung 3D tự giữ, lời nhắn tới muộn bỏ qua.
         if (data.tell === 'step' && !hanging.current) made.follow(data.poses, data.moved);
         if (data.tell === 'hung') hung.current?.();
-        if (data.tell === 'error') { fail(new Error(data.message)); setTrouble('broken'); }
+        if (data.tell === 'error') { fail(data.message); broke(data.message); }
       };
     });
     worker.current = one;
-    made.load(rig, (done) => setStages((all) => [...all, done])).then((here) => { if (here) setBench(made); }, () => setTrouble('broken'));
+    made.load(rig, (done) => setStages((all) => [...all, done])).then((here) => { if (here) setBench(made); }, broke);
     return () => { worker.current = null; turn.current++; one.terminate(); made.dispose(); };
   }, []);
   const ask = (one: Ask): void => worker.current?.postMessage(one);
@@ -154,7 +155,7 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
         <ol aria-label={TEXT.stepsLabel}>{TEXT.steps.map((name, i) => { const at = ORDER.indexOf(step), state = i < at ? 'done' : i === at ? 'now' : 'later'; return <li key={name} data-state={state} aria-current={state === 'now' ? 'step' : undefined}><i aria-hidden="true">{state === 'done' ? <Icon name="check" size={16} /> : i + 1}</i><span>{name}</span>{i === 3 && !again && <><LockIcon /><span className="sr-only">, {TEXT.locked}</span></>}{state === 'done' && <span className="sr-only">, {TEXT.done}</span>}</li>; })}</ol>
         <MailButton />
       </header>
-      {trouble && <section className="lap-trouble scalable" role="alert"><h2>{trouble === 'broken' ? TEXT.broken : TEXT.noWebgl}</h2><p>{trouble === 'broken' ? TEXT.brokenNote : TEXT.noWebglNote}</p>{trouble === 'broken' && <Button onClick={() => location.reload()}>{TEXT.retry}</Button>}</section>}
+      {trouble && <section className="lap-trouble scalable" role="alert"><h2>{trouble === 'broken' ? TEXT.broken : TEXT.noWebgl}</h2><p>{trouble === 'broken' ? TEXT.brokenNote(cause) : TEXT.noWebglNote}</p>{cause && <small className="muted">{TEXT.cause(cause)}</small>}{trouble === 'broken' && <Button onClick={() => location.reload()}>{TEXT.retry}</Button>}</section>}
       {!bench && !trouble && <section className="lap-load scalable"><h2>{TEXT.loading}</h2><div role="progressbar" aria-label={TEXT.loading} aria-valuenow={Math.round(loaded * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${Math.max(6, loaded * 100)}%` }} /></div><p className="muted">{waitingFor && TEXT.stages[waitingFor]}</p></section>}
       <div className="lap-body" hidden={!!trouble} data-loading={!bench || undefined} inert={!bench}>
         {bench && step === 'shell' && <ShellTray bench={bench} spots={spots} picked={picked} onPick={setPicked} onNudge={nudge} onReturn={giveBack} />}

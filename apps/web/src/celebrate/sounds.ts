@@ -177,6 +177,29 @@ flame(context, start) {
     noise(context, start, 'bandpass', 3400, 1500, 0.8, 0.13, 0.22, 0.02);
     marimba(context, start + 0.16, [C6, E6, G6, C7], 0.09, 0.16, 0.7);
   },
+  /** Kéo khối lệnh: một nhát "xẹt" như giấy trượt trên bàn. Mỗi nhát cao thấp hơi khác nhau để nghe như giấy thật. */
+  scratch(context, start, nth) {
+    const pitch = [3100, 3700, 2800, 3400][nth % 4]!;
+    noise(context, start, 'bandpass', pitch, pitch * 0.62, 0.9, 0.12, 0.085, 0.018);
+    noise(context, start + 0.02, 'highpass', 6200, 5200, 0.7, 0.03, 0.05, 0.01);
+  },
+  /** Hai khối lệnh khớp vào nhau: "tách" gọn, nốt sau cao hơn nên nghe như đã khóa lại. */
+  join(context, start) {
+    noise(context, start, 'bandpass', 2100, 2100, 2.2, 0.34, 0.018);
+    tone(context, start, 520, 520, 0.13, 0.05, 'triangle', 0.002);
+    tone(context, start + 0.045, 780, 780, 0.12, 0.08, 'triangle', 0.002);
+  },
+  /** Gỡ một khối ra: ngược lại, nốt đi xuống, kèm tiếng giấy bóc. */
+  part(context, start) {
+    noise(context, start, 'bandpass', 2600, 4200, 1, 0.14, 0.09, 0.02);
+    tone(context, start, 640, 400, 0.11, 0.08, 'triangle', 0.003);
+  },
+  /** Bỏ vào thùng rác: vò giấy, rồi rơi "bộp" xuống đáy. */
+  trash(context, start) {
+    [0, 0.05, 0.085, 0.14, 0.17, 0.23].forEach((at, i) => noise(context, start + at, 'bandpass', 2300 + (i % 3) * 900, 1700, 1.4, 0.2 - i * 0.018, 0.045, 0.004));
+    tone(context, start + 0.31, 170, 88, 0.26, 0.11, 'sine', 0.003);
+    noise(context, start + 0.31, 'lowpass', 620, 260, 0.9, 0.2, 0.07);
+  },
   /** Đếm ngược. nth là số đang hiện, 0 là xuất phát. */
   count(context, start, nth) {
     if (nth) tone(context, start, 660, 660, 0.13, 0.14, 'triangle', 0.004);
@@ -205,7 +228,7 @@ const APPLAUSE = new URL('./applause.mp3', import.meta.url).href;
 type Name = keyof typeof SOUNDS | 'applause';
 /** Tiếng nào nhường tiếng nào. 0: tiếng bấm, tiếng lách tách kêu dồn. 1: báo kết quả một việc. 2: ăn mừng, hoặc màn vừa mở ra. seconds: kêu chừng bao lâu. */
 export const MIX: Record<Name, { rank: 0 | 1 | 2; seconds: number }> = {
-  tap: { rank: 0, seconds: 0.05 }, snap: { rank: 0, seconds: 0.18 }, domino: { rank: 0, seconds: 0.05 }, drop: { rank: 0, seconds: 0.13 }, sticker: { rank: 0, seconds: 0.18 }, shell: { rank: 0, seconds: 0.06 }, motor: { rank: 0, seconds: 0.3 }, land: { rank: 0, seconds: 0.15 }, slide: { rank: 0, seconds: 0.68 },
+  tap: { rank: 0, seconds: 0.05 }, snap: { rank: 0, seconds: 0.18 }, domino: { rank: 0, seconds: 0.05 }, drop: { rank: 0, seconds: 0.13 }, sticker: { rank: 0, seconds: 0.18 }, shell: { rank: 0, seconds: 0.06 }, motor: { rank: 0, seconds: 0.3 }, land: { rank: 0, seconds: 0.15 }, slide: { rank: 0, seconds: 0.68 }, scratch: { rank: 0, seconds: 0.09 }, join: { rank: 1, seconds: 0.13 }, part: { rank: 1, seconds: 0.1 }, trash: { rank: 1, seconds: 0.42 },
   chime: { rank: 1, seconds: 0.45 }, pop: { rank: 1, seconds: 0.13 }, pass: { rank: 1, seconds: 0.12 }, stars: { rank: 1, seconds: 1.1 }, sparkle: { rank: 1, seconds: 0.6 }, count: { rank: 1, seconds: 0.4 }, gate: { rank: 1, seconds: 0.35 }, oops: { rank: 1, seconds: 0.8 }, ting: { rank: 1, seconds: 0.6 },
   flame: { rank: 2, seconds: 0.9 }, finish: { rank: 2, seconds: 1.3 }, rise: { rank: 2, seconds: 1.1 }, unlock: { rank: 2, seconds: 1.1 }, goal: { rank: 2, seconds: 1.2 }, boom: { rank: 2, seconds: 0.8 }, applause: { rank: 2, seconds: 1 },
 };
@@ -309,3 +332,8 @@ export const countSound = (n: number): void => play('count', n);
 export const gateSound = (nth: number): void => play('gate', nth);
 export const landSound = (): void => play('land');
 export const oopsSound = (): void => play('oops');
+/** Khối lệnh ở phòng 3D: nhát kéo thứ nth, ghép, tách, bỏ thùng rác. */
+export const scratchSound = (nth: number): void => play('scratch', nth);
+export const joinSound = (): void => play('join');
+export const partSound = (): void => play('part');
+export const trashSound = (): void => play('trash');

@@ -3,6 +3,7 @@ import { type BlockName, Blockly, buildToolbox, generateCode, registerBlocks } f
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Icon } from 'ui';
 import { assignGroups, blocklyTheme } from './blockColors.ts';
+import { blockSounds } from './blockSounds.ts';
 import { BLOCKLY_TEXT, TEXT } from './text.ts';
 
 export interface BlockProgram { /** Các khối dưới dạng dữ liệu, để lưu nháp và nộp. */ workspace: unknown; code: string; count: number }
@@ -35,12 +36,13 @@ export default function BlockEditor({ blocks, object, start, code, onChange, onS
       if (initial.current) try { Blockly.serialization.workspaces.load(initial.current as Record<string, unknown>, workspace); } catch { workspace.clear(); }
       const report = (): void => changed.current({ workspace: Blockly.serialization.workspaces.save(workspace), code: generateCode(workspace), count: countOf(workspace) });
       workspace.addChangeListener((event) => { if (!event.isUiEvent) report(); });
+      const quiet = blockSounds(workspace);
       report();
       shown.current();
       const size = new ResizeObserver(() => Blockly.svgResize(workspace)), theme = new MutationObserver(() => workspace.setTheme(blocklyTheme()));
       size.observe(area);
       theme.observe(document.documentElement, { attributeFilter: ['data-theme'] });
-      close = () => { size.disconnect(); theme.disconnect(); workspace.dispose(); };
+      close = () => { size.disconnect(); theme.disconnect(); quiet(); workspace.dispose(); };
     });
     return () => { left = true; close(); };
   }, [blocks, object]);

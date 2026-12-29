@@ -62,7 +62,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/widgets` | Riêng | Hình tương tác trong bài lý thuyết, mỗi loại một tệp | `contracts`, `ui`, `web/lang`, `web/pictures` |
 | `web/player` | Riêng | Trình phát bài lý thuyết: máy trạng thái, dải phản hồi, giấy nháp | `contracts`, `ui`, `web/lang`, `web/widgets` |
 | `web/lab2d` | Riêng | Phòng thực hành 2D: con lắc và xe đẩy học bằng phần thưởng, huấn luyện trong Worker | `contracts`, `grading`, `lab2d`, `ui`, `web/celebrate`, `web/lang` |
-| `web/lab3d` | Riêng | Phòng thực hành 3D: robot trong mô phỏng, trình soạn code, đồ thị vận tốc, chấm sao | `contracts`, `grading`, `sdk`, `ui`, `web/lang`, `web/pictures` |
+| `web/lab3d` | Riêng | Phòng thực hành 3D: robot trong mô phỏng, trình soạn code, đồ thị vận tốc, chấm sao | `contracts`, `grading`, `sdk`, `ui`, `web/celebrate`, `web/lang`, `web/pictures` |
 | `web/scene3d` | Riêng | Vẽ robot 3D kèm đồ trang trí: tô màu, phụ kiện, sticker, cọ vẽ | `contracts` |
 | `web/welcome` | Riêng | Phần chào học sinh mới: các slide và phim ngắn | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/shell` |
 | `web/tour` | Riêng | Bàn tay chỉ từng chỗ trên Trang chủ cho học sinh mới | `ui`, `web/celebrate`, `web/lang`, `web/shell` |

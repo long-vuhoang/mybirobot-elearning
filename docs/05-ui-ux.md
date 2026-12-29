@@ -293,6 +293,10 @@ Chủ dự án nghe thử và duyệt từng tiếng ngày 2026-12-30. Tạo b�
 | | XP tăng thêm 1 | Một quân domino, bắt đầu sau khi chuông kêu xong |
 | | Bóng đèn, Kiểm tra | Nút không có tiếng |
 | Phòng thực hành | Chạy xong và có sao | Mỗi sao bật ra là một nốt, ba sao có thêm lấp lánh |
+| Khối lệnh | Đang kéo | Giấy xẹt theo tay: kéo nhanh thì xẹt dày, đứng tay thì im |
+| | Ghép vào khối khác | Hai nốt khớp vào nhau |
+| | Tách khỏi khối khác | Bóc giấy, một nốt trầm hơn |
+| | Bỏ vào thùng rác | Vò giấy rồi rơi xuống |
 | Sau bài học | XP chạy xong | Mộc cầm ba nốt trên nền ấm |
 | | Nộp bài ôn chương | Mộc cầm chạy lên, vỗ tay khẽ phía sau |
 | | Ngọn lửa chuỗi ngày sáng | Lửa bùng, hợp âm ấm |

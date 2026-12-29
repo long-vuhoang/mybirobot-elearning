@@ -1,4 +1,5 @@
 /** Mở bộ mô phỏng trong trình duyệt. Chỉ dùng trong Worker có tên bắt đầu bằng simulation, vì MuJoCo cần quyền sinh mã. */
+import './smallMemory.ts';
 import loadMujoco from '@mujoco/mujoco';
 import * as ort from 'onnxruntime-web/wasm';
 import { Engine } from './engine.ts';
