@@ -150,6 +150,7 @@ Chủ dự án yêu cầu ngày 2026-12-29. Mỗi ticket một nhánh, chưa g�
 | Ticket | Làm gì | Module | Trạng thái |
 |---|---|---|---|
 | H1 | Trang chủ: mũi tên, hàng chấm, phím mũi tên và vuốt ngang để lướt thẻ của từng chương. Nút Xem các bài mở đúng chương đó ở danh sách bên dưới | `web/screens/home` | Xong mã ở nhánh `viec/luot-chuong`, chờ duyệt |
+| P7 | Playground: phím mũi tên và WASD, nút trên màn có ghi phím và sáng theo phím. Máy cảm ứng thì hiện cần gạt ảo và nút Chạy. Đẩy nhẹ rẽ ít, đẩy mạnh rẽ nhiều | `game/play` | Xong mã ở nhánh `viec/joystick`, chờ duyệt |
 
 ## Việc tiếp theo cho AI viết mã
 

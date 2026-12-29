@@ -1,51 +1,52 @@
 /** Màn chơi: sân chiếm hết màn, bảng và nút nổi lên trên. Luật nằm ở rules, ở đây chỉ vẽ và chuyển cú bấm. */
 import type { Me, RobotLook } from 'contracts';
-import { type KeyboardEvent as ReactKeyboardEvent, type PointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Button, Icon, Slider } from 'ui';
 import { Link } from 'wouter';
 import { confetti } from '../../../../apps/web/src/celebrate/index.ts';
 import { SHOW_DRAFTS, useVoice } from '../../../../apps/web/src/data/index.ts';
 import { rankOf } from '../classmates.ts';
 import type { Game } from '../games.ts';
-import { Back, Cup, Lock, Next } from '../icons.tsx';
+import { Cup, Lock } from '../icons.tsx';
 import { bestOf } from '../records.ts';
 import { GATES, isTuned, type Live, type Pace, PACES, rangeOf, TRIES, type TunedId } from '../rules/index.ts';
+import { type Held, KEYS, REST, type Stick, steer } from '../steering.ts';
 import { riskOf, TEXT } from '../text.ts';
 import { type MatchView, useMatch } from '../useMatch.ts';
+import { Pad, PadHint, useTouch } from './Pad.tsx';
 
 /** Kim lực đi từ yếu tới mạnh trong chừng này rồi quay lại. */
 const SWEEP_MS = 1500;
-type Held = 'left' | 'right' | 'gas';
-const KEYS: Record<string, Held | undefined> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'gas', Space: 'gas' };
 /** Trò nào có những nút lái nào. Leo dốc thì robot tự giữ hướng, chỉ cần chân ga. */
 const DRIVES: Partial<Record<Game['id'], readonly Held[]>> = { race: ['left', 'right', 'gas'], terrain: ['left', 'right', 'gas'], ball: ['left', 'right', 'gas'], skate: ['left', 'right'], slope: ['gas'] };
 
-function Hold({ label, big, onHold, children }: { label?: string; big?: boolean; onHold(on: boolean): void; children: ReactNode }) {
-  const press = (event: PointerEvent<HTMLButtonElement>): void => { event.currentTarget.setPointerCapture(event.pointerId); onHold(true); }, letGo = (): void => onHold(false);
-  const key = (on: boolean) => (event: ReactKeyboardEvent): void => { if (event.key === 'Enter' && !event.repeat) onHold(on); };
-  return <button type="button" className="pg-key" data-big={big || undefined} aria-label={label} onPointerDown={press} onPointerUp={letGo} onPointerCancel={letGo} onKeyDown={key(true)} onKeyUp={key(false)} onBlur={letGo} onContextMenu={(event) => event.preventDefault()}>{children}</button>;
-}
 /** Bấm xuống là nhảy ngay, không chờ nhả tay. Bàn phím thì trình duyệt báo bằng click có detail bằng 0. */
 const Press = ({ disabled, onPress, children }: { disabled: boolean; onPress(): void; children: ReactNode }) => <button type="button" className="pg-key" data-big disabled={disabled} onPointerDown={onPress} onClick={({ detail }) => { if (!detail) onPress(); }}>{children}</button>;
 
+const FREE: Record<Held, boolean> = { left: false, right: false, gas: false };
+
 export function Play({ me, game, look }: { me: Me; game: Game; look: RobotLook }) {
-  const { id, unit } = game, text = TEXT.games[id], voice = useVoice(), box = useRef<HTMLDivElement>(null), card = useRef<HTMLElement>(null), reading = useRef<HTMLElement>(null), needle = useRef<HTMLElement>(null), power = useRef(0), held = useRef({ left: false, right: false, gas: false });
+  const { id, unit } = game, text = TEXT.games[id], voice = useVoice(), box = useRef<HTMLDivElement>(null), card = useRef<HTMLElement>(null), reading = useRef<HTMLElement>(null), needle = useRef<HTMLElement>(null), power = useRef(0), held = useRef({ ...FREE }), stick = useRef<Stick>(REST), sent = useRef({ turn: 0, gas: false }), touch = useTouch();
+  const [down, setDown] = useState(FREE);
   const [pace, setPace] = useState<Pace>('calm');
   const onLive = useCallback(({ value, speed }: Live): void => { if (reading.current) reading.current.textContent = TEXT.number(value, unit); if (DRIVES[id]?.includes('gas') && needle.current) needle.current.style.left = `${100 * speed}%`; }, [id, unit]);
   const match = useMatch(game, me.username, look, TEXT.finish, box, onLive), { stage, move, leaveRoom, busy } = match;
   // Trò có thanh trượt thì trước mỗi lượt chọn độ khó, vào lượt rồi mới lái.
   const tuned = isTuned(id) ? id : null, drives = tuned && !busy ? undefined : DRIVES[id];
 
-  const hold = (key: Held, on: boolean): void => {
-    if (held.current[key] === on) return;
-    held.current[key] = on;
-    move(key === 'gas' ? { act: 'gas', on } : { act: 'steer', turn: Number(held.current.left) - Number(held.current.right) });
+  const drive = (): void => {
+    const { turn, gas } = steer(held.current, stick.current), last = sent.current;
+    if (turn !== last.turn) move({ act: 'steer', turn });
+    if (gas !== last.gas) move({ act: 'gas', on: gas });
+    sent.current = { turn, gas };
   };
+  const hold = (key: Held, on: boolean): void => { if (held.current[key] === on) return; held.current[key] = on; setDown({ ...held.current }); drive(); };
+  const tilt = (to: Stick): void => { stick.current = to; drive(); };
   const jump = (): void => move(id === 'hop' ? { act: 'jump', power: power.current } : { act: 'leap' });
   const start = (): void => match.start(pace);
   // Phím bấm dùng cho cả trang, nên phải đọc được trạng thái mới nhất.
-  const latest = useRef({ stage, tuned, drives, hold, jump, start, again: match.again });
-  latest.current = { stage, tuned, drives, hold, jump, start, again: match.again };
+  const latest = useRef({ stage, tuned, drives, hold, tilt, jump, start, again: match.again });
+  latest.current = { stage, tuned, drives, hold, tilt, jump, start, again: match.again };
   useEffect(() => {
     const press = (event: KeyboardEvent, on: boolean): void => {
       const now = latest.current, space = event.code === 'Space', key = KEYS[event.code];
@@ -65,7 +66,7 @@ export function Play({ me, game, look }: { me: Me; game: Game; look: RobotLook }
   }, []);
   // Hết ván hay chuyển cửa sổ giữa lúc đang giữ phím thì không bao giờ nhận được lúc nhả.
   useEffect(() => {
-    const letGo = (): void => { for (const key of ['left', 'right', 'gas'] as const) latest.current.hold(key, false); };
+    const letGo = (): void => { for (const key of ['left', 'right', 'gas'] as const) latest.current.hold(key, false); latest.current.tilt(REST); };
     if (stage !== 'play' || !busy) letGo();
     window.addEventListener('blur', letGo);
     return () => window.removeEventListener('blur', letGo);
@@ -104,6 +105,7 @@ export function Play({ me, game, look }: { me: Me; game: Game; look: RobotLook }
       {stage === 'noWebgl' && <section className="pg-card scalable" role="alert"><h2>{TEXT.noWebgl}</h2><p>{TEXT.noWebglNote}</p></section>}
       {stage === 'intro' && <section ref={card} tabIndex={-1} className="pg-card" aria-label={text.name}><div className="scalable">
         <h2>{text.line}</h2><p>{text.how(voice)}</p>
+        <PadHint drives={DRIVES[id]} touch={touch} jumps={id === 'hop' || tuned !== null} />
         <div className="pg-policy"><span>{TEXT.policy}</span><b>{TEXT.ready(text.policy)}</b><button type="button" disabled><Lock />{TEXT.own(voice)}</button></div>
         {id === 'skate' && <div className="pg-paces" role="group" aria-label={TEXT.pace}>{(Object.keys(PACES) as Pace[]).map((one) => <button key={one} type="button" aria-pressed={pace === one} onClick={() => setPace(one)}>{TEXT.paces[one]}</button>)}</div>}
         <Button onClick={start}>{TEXT.start}</Button>
@@ -112,7 +114,7 @@ export function Play({ me, game, look }: { me: Me; game: Game; look: RobotLook }
       {stage === 'play' && <div className="pg-count" data-go aria-hidden="true">{text.go}</div>}
       {stage === 'play' && <footer>
         {drives?.includes('gas') && <div className="pg-meter" aria-hidden="true"><i ref={needle} /></div>}
-        {drives && <div className="pg-drive">{drives.includes('left') && <Hold label={TEXT.left} onHold={(on) => hold('left', on)}><Back size={30} /></Hold>}{drives.includes('gas') && <Hold big onHold={(on) => hold('gas', on)}>{TEXT.run}</Hold>}{drives.includes('right') && <Hold label={TEXT.right} onHold={(on) => hold('right', on)}><Next size={30} /></Hold>}</div>}
+        {drives && <Pad drives={drives} touch={touch} down={down} onHold={hold} onStick={tilt} />}
         {id === 'hop' && <div className="pg-panel"><div className="pg-meter" aria-hidden="true"><i ref={needle} /></div><Press disabled={busy} onPress={jump}>{TEXT.jump}</Press></div>}
         {tuned && (id === 'gap' || !busy) && <Tuner id={tuned} match={match} unit={TEXT.unit[unit]} onGo={jump} />}
       </footer>}
