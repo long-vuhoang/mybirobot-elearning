@@ -199,6 +199,12 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 | V22 | Lên hạng: bỏ vỗ tay, trở lại "ting ting". Biểu tượng thẻ trình duyệt thành chữ M | `web/celebrate`, `web/screens/lesson`, `rules` | Xong mã, chờ chủ dự án thử |
 | V23 | Bỏ logo trong trang, tên web bằng Space Grotesk cỡ to | `ui`, `web/shell`, `web/screens/login` | Chủ dự án chưa duyệt sửa `ui` |
 | V24 | Playground: phím bấm đúng lúc ván bắt đầu không còn bị nhả mất trên máy chậm | `game/play` | Xong mã, chờ chủ dự án thử |
+| V25 | Lắp vỏ kiểm tra đạt thì khóa thao tác | `game/build` | Xong mã, chờ chủ dự án thử |
+| V26 | Tay cầm hai cần gạt, lùi, đi ngang, nút X Y A B để dành, quay nhanh hơn, cần gạt có tốc độ tối đa riêng | `game/build`, `game/play` | Xong mã, chờ chủ dự án thử |
+| V27 | Nút tràn màn hình khi nằm ngang, thêm được vào Màn hình chính | `web/shell`, `game/build`, `game/play`, `web/screens/lesson`, `rules` | Xong mã. **Cách vuốt của iPhone chưa thử trên máy thật** |
+| V28 | Phòng 2D, 3D trên điện thoại: vuốt đâu cũng cuộn được, chạy đúng thì tự cuộn tới nút Nộp bài | `web/lab2d`, `web/lab3d`, `web/celebrate` | Xong mã, chờ chủ dự án thử |
+| V29 | Tải lại trang trên iPhone không còn bị hỏi tải tệp về | `rules` | Xong mã, đã thử trên bản giả lập Cloudflare bằng nhân Safari |
+| V30 | Bài lý thuyết trên điện thoại: nút không che lựa chọn | `web/player` | Xong mã, chờ chủ dự án thử |
 
 ## Triển khai
 
@@ -360,4 +366,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 250, `npm run test:build` đạt 444 (hai đợt cộng lại), `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 254, `npm run test:build` đạt 452 (hai đợt cộng lại), `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

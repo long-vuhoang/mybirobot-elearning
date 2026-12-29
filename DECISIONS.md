@@ -607,3 +607,12 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Biểu tượng trên thẻ trình duyệt | Chữ M theo nét Space Grotesk, thay hình robot | Chủ dự án chọn ngày 2026-12-30. Chỉ là hình vẽ, web không tải phông này. Logo trong trang và phông tên web giữ nguyên, vì chủ dự án chưa duyệt sửa `ui` |
 | Nhả phím lúc ván bắt đầu | Nhả ngay cùng lúc màn đổi, trước đây muộn một nhịp | Trên máy chậm, phím hay nút bấm đúng lúc ván bắt đầu bị nhả mất. Kiểm thử hỏng hai lần liền mới lộ ra |
 | Kiểm thử đo thời gian thật: `sync.test.ts`, `lab2d.test.ts` | Chạy lần lượt sau các kiểm thử trình duyệt khác, không chạy chung. Ngưỡng giữ nguyên | Máy đang bận thì đo sai |
+| Tải lại `/playground` thì iPhone hỏi tải tệp về | Bản demo có sẵn một tệp HTML cho từng địa chỉ | Đăng kiểu kéo thả thì Cloudflare không biết đây là web một trang, trả về trang rỗng không ghi kiểu. Đã tái hiện trên bản giả lập. Có tệp thật thì đăng ở đâu cũng mở được |
+| Cần gạt hết cỡ thì nhanh bao nhiêu | Playground: tiến 1,4, lùi 0,6, ngang 0,5 m/s. Xưởng: 0,6, 0,4, 0,4 | Đo mười lượt mỗi kiểu, vừa chạy vừa rẽ hoặc đi ngang hết cỡ: không lần nào ngã. Nút giữ để chạy vẫn lên được 2,6 m/s như cũ, vì nhanh quá thì ngã là luật của trò |
+| Đi ngang chậm nhất 0,3 m/s | Lệnh nhỏ hơn thì đưa lên 0,3 | Đo: dưới mức đó policy đứng tại chỗ |
+| Quay nhanh hơn | Playground: đứng yên quay tới 1,2 rad/s, đang đi 0,8, trước là 0,6 ở mọi tốc độ. Xưởng 1,4, trước là 0,8 | Quay 1,0 lúc đang đi thì trò Sân bóng khó hẳn: người chơi giả từ hơn nửa số ván có bàn xuống còn vài bàn. Bẻ lái giật cục thì dễ ngã nên lệnh quay tăng dần |
+| Nút X Y A B | Vẽ sẵn, bấm thì nhắn là để dành | Chủ dự án muốn dành cho đổi trạng thái và đổi policy sau này |
+| Lắp vỏ xong | Kiểm tra đạt là khóa, không tháo ra được nữa, kể cả khi quay lại từ bước lắp mạch | Chủ dự án yêu cầu ngày 2026-12-30: lỡ tay tháo lúc chân phải đang tự lắp thì hiệu ứng dừng giữa chừng. Muốn lắp lại thì có nút Tháo ra lắp lại từ đầu |
+| Lùi quá vạch xuất phát 1,5 mét | Tính là ra ngoài đường | Giờ robot biết lùi, không chặn thì đi mãi khỏi sân |
+| iPhone tràn màn hình | Lớp mời vuốt lên, và thêm được vào Màn hình chính | Safari trên iPhone không có lệnh tràn màn cho trang web. Chưa thử trên iPhone thật |
+| Thu hình trong bài lý thuyết | Đo chỗ trống rồi mới thu, `useFit.ts` | Làm bằng CSS thuần thì câu có thanh kéo bị chữ đè lên lựa chọn |

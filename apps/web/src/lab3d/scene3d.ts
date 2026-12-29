@@ -81,6 +81,8 @@ export class Scene3d {
 
     this.#camera.up.set(0, 0, 1);
     this.#controls = new OrbitControls(this.#camera, this.#renderer.domElement);
+    // Vuốt dọc là cuộn trang, vuốt ngang mới xoay robot. OrbitControls tự đặt 'none', khi đó cả vùng 3D thành cái bẫy: ngón tay chạm vào là hết cuộn được. Chuột không chịu ảnh hưởng.
+    this.#renderer.domElement.style.touchAction = 'pan-y';
     Object.assign(this.#controls, { enablePan: false, minDistance: 0.8, maxDistance: 8, maxPolarAngle: Math.PI / 2 - 0.03 });
     this.#controls.addEventListener('change', () => this.#wake());
     this.#resize = new ResizeObserver(() => this.#fit());

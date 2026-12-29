@@ -48,6 +48,8 @@ Bản demo đặt trên Cloudflare, miễn phí: tệp tĩnh, và một đoạn 
 2. Trong tên miền đó, mở **Email Routing**, bật lên, thêm `richardvukales@gmail.com` làm địa chỉ đích. Cloudflare gửi một thư xác nhận, mở ra và bấm đồng ý.
 3. Sửa `FROM` trong `apps/mailbox/wrangler.jsonc` thành một địa chỉ của tên miền, ví dụ `gop-y@<tên miền>`. Địa chỉ này không cần có hòm thư thật.
 
+**Cách nhanh, không cần dòng lệnh:** chạy `npm run build:review` rồi kéo thả thư mục `apps/web/dist-duyet` lên trang quản trị Cloudflare. Xem web, học và chơi đều được. Riêng nút góp ý không gửi được thư, vì mã nhận thư chỉ lên theo cách bên dưới.
+
 **Mỗi lần có bản mới:**
 
 ```bash

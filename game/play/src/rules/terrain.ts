@@ -1,6 +1,6 @@
 /** Vượt địa hình: đường càng về cuối càng gồ ghề. Đi được bao xa thì tính bấy nhiêu, ngã cũng tính. */
 import { type Box, type Scene, seeded } from 'game-sim';
-import { type Call, isDown, type Live, type Match, type Move, type Player, putDown, STEP, type Why } from './match.ts';
+import { type Call, isDown, type Live, type Match, MOST_BACK, type Move, type Player, putDown, STEP, type Why } from './match.ts';
 import { Throttle } from './throttle.ts';
 
 export const TERRAIN_METERS = 12, TERRAIN_HALF = 0.9;
@@ -32,7 +32,7 @@ export class Terrain implements Match {
     this.live = { time, value, speed: this.#throttle.share };
     if (x >= TERRAIN_METERS) return end('finish');
     if (isDown(player)) return end('fell');
-    if (Math.abs(y) > TERRAIN_HALF) return end('out');
+    if (Math.abs(y) > TERRAIN_HALF || x < -MOST_BACK) return end('out');
     return time >= MOST_SECONDS ? end('late') : [];
   }
 }

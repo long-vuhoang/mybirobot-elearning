@@ -1,4 +1,5 @@
 /** Khung quanh các màn: thanh trên, nút đổi nền, màn báo tin. */
+export { FullScreenButton } from './FullScreen.tsx';
 export { Guide, Hand } from './Guide.tsx';
 export { CornerTools, MailButton } from './Mailbox.tsx';
 export { LoadFailed, Notice } from './Notice.tsx';

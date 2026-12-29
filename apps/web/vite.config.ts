@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
@@ -36,11 +37,25 @@ const PAGES_HEADERS = [
 ].join('\n');
 const pagesHeaders: Plugin = { name: 'mybirobot-pages', generateBundle() { this.emitFile({ type: 'asset', fileName: '_headers', source: PAGES_HEADERS }); } };
 
+/** Mọi địa chỉ có thể nằm trên thanh địa chỉ. Kéo thả thư mục lên Cloudflare thì nơi đó không biết đây là web một trang: tải lại /playground sẽ nhận một trang rỗng không ghi kiểu, và Safari hỏi có muốn tải tệp "playground" về không.
+ *  Đặt sẵn một bản index.html cho từng địa chỉ thì đăng lên đâu cũng mở được. */
+const GAMES = ['race', 'hop', 'gap', 'skate', 'ball', 'slope', 'terrain'];
+const lessonIds = (): string[] => ['lop5', 'thcs', 'thpt'].flatMap((level) => (JSON.parse(readFileSync(new URL(`../../content/course.${level}.json`, import.meta.url), 'utf8')) as { chapters: { lessons: { id: string }[] }[] }).chapters.flatMap(({ lessons }) => lessons.map(({ id }) => id)));
+const pagePaths = (courseIds: readonly string[]): string[] => ['dang-nhap', 'chao', 'huong-dan', 'lo-trinh', 'xep-hang', 'tai-khoan', 'playground', ...['trang-tri', 'lap-robot', 'tro-choi', ...GAMES.flatMap((id) => [`choi/${id}`, `xep-hang/${id}`])].map((path) => `playground/${path}`), ...courseIds.flatMap((id) => ['', '/ket-qua', '/xong'].map((end) => `hoc/${id}${end}`))];
+const pagesFiles: Plugin = {
+  name: 'mybirobot-pages-files', enforce: 'post',
+  generateBundle(_, bundle) {
+    const page = bundle['index.html'];
+    if (page?.type !== 'asset') throw new Error('Chưa có index.html để chép cho từng địa chỉ');
+    for (const path of pagePaths(lessonIds())) this.emitFile({ type: 'asset', fileName: `${path}.html`, source: page.source });
+  },
+};
+
 /** Bản may-chu và bản phát hành gọi API cùng địa chỉ với trang, như khi triển khai thật. */
 const proxy = { '/api': process.env.API_URL ?? 'http://127.0.0.1:3001' };
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), csp, ...(mode === 'duyet' ? [pagesHeaders] : []), contentPlugin(fileURLToPath(new URL('../../content', import.meta.url)))],
+  plugins: [react(), csp, ...(mode === 'duyet' ? [pagesHeaders, pagesFiles] : []), contentPlugin(fileURLToPath(new URL('../../content', import.meta.url)))],
   server: { proxy },
   preview: { proxy },
   worker: {

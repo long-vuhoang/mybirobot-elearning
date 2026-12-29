@@ -3,10 +3,10 @@ import type { Me } from 'contracts';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Icon } from 'ui';
 import { boomSound, chime, confetti, motorSound, popSound, shellSound, snapSound, tapSound } from '../../../apps/web/src/celebrate/index.ts';
-import { MailButton } from '../../../apps/web/src/shell/index.ts';
+import { FullScreenButton, MailButton } from '../../../apps/web/src/shell/index.ts';
 import { BoardPicture, SIZE } from './boards.tsx';
 import { BoardStep, type Flying } from './BoardStep.tsx';
-import type { Stick } from './Driver.tsx';
+import type { Drive } from './Driver.tsx';
 import { LockIcon } from './icons.tsx';
 import { type BoardId, isMotor, kindOf, LINKS, type MotorKind, type MotorPiece, type Piece, PIECES, type Volts } from './parts.ts';
 import { type Busy, PowerCard, PowerReport } from './PowerStep.tsx';
@@ -24,7 +24,7 @@ const ALL = LINKS.length;
 const MIRROR_MS = 380;
 /** Để học sinh xem robot ngã hay đứng vững rồi mới nói. */
 const SHOW_MS = { good: 1100, deaf: 1100, fall: 1300, /** Để lửa và khói lên cho thỏa mắt. */ boom: 2600 } as const;
-const FORWARD = 0.6, BACKWARD = 0.3, TURN = 0.8;
+const FORWARD = 0.6, BACKWARD = 0.4, SIDE = 0.4, TURN = 1.4;
 const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xong một lần, giờ lắp lại cho vui. */ again: boolean; onDone(): void; onExit(): void }) {
@@ -62,19 +62,20 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
 
   // ───────────── Bước một ─────────────
   useEffect(() => { bench?.arrange(spots, right, right > 0 && !shellDone); }, [bench, spots, right, shellDone]);
-  useEffect(() => { if (bench) bench.editable = step === 'shell'; }, [bench, step]);
+  useEffect(() => { if (bench) { bench.editable = step === 'shell'; bench.locked = passed; } }, [bench, step, passed]);
   latest.current = {
     picked: (piece) => setPicked(piece),
     placed: (piece, spot) => {
+      // Đã kiểm tra đạt thì phần vỏ chốt lại. Tay còn đang kéo dở lúc bấm Kiểm tra thì mảnh về chỗ cũ.
+      if (passed) { bench?.arrange(spots, right); return; }
       const { [piece]: _, ...rest } = spots, next: Spots = spot ? { ...rest, [piece]: spot } : rest;
-      // Đụng vào chân trái là phải kiểm tra lại, chân phải lắp theo nên cũng tháo ra.
-      setSpots(next); setPassed(false); setRight(0); bench?.forgive(piece);
+      setSpots(next); bench?.forgive(piece);
       if (spot?.slot) (isMotor(piece) ? motorSound : shellSound)();
       setNote(!spot ? TEXT.returned(piece) : PIECES.every((one) => next[one]) ? TEXT.checkNote : spot.slot ? TEXT.attached(piece) : TEXT.floating(piece));
     },
   };
   const nudge = (piece: Piece): void => { setPicked(piece); const spot = bench!.nudge(piece); latest.current.placed(piece, spot); if (spot?.slot) setNote(TEXT.spot(piece, SLOTS.indexOf(spot.slot) + 1, SLOTS.length)); };
-  const giveBack = (kind: MotorKind): void => { setSpots(Object.fromEntries(Object.entries(spots).filter(([piece]) => !isMotor(piece as Piece) || kindOf(piece as MotorPiece) !== kind)) as Spots); setPassed(false); setRight(0); bench?.accuse([]); setNote(TEXT.returnedAll(kind)); };
+  const giveBack = (kind: MotorKind): void => { setSpots(Object.fromEntries(Object.entries(spots).filter(([piece]) => !isMotor(piece as Piece) || kindOf(piece as MotorPiece) !== kind)) as Spots); bench?.accuse([]); setNote(TEXT.returnedAll(kind)); };
   const check = (): void => {
     const result = checkShell(spots);
     if (!result.good) { popSound(); bench?.accuse(result.mistakes.map(({ piece }) => piece)); setReport(result); return; }
@@ -137,7 +138,7 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
     if (!standing) setOn(false);
     if (outcome.ending === 'good') { chime(); if (stage.current) confetti(stage.current); } else popSound();
   };
-  const drive = ({ x, y }: Stick): void => { if (verdict?.ending === 'good') ask({ ask: 'drive', speed: y * (y > 0 ? FORWARD : BACKWARD), turn: -x * TURN }); };
+  const drive = ({ ahead, turn: yaw, side }: Drive): void => { if (verdict?.ending === 'good') ask({ ask: 'drive', speed: ahead * (ahead > 0 ? FORWARD : BACKWARD), turn: yaw * TURN, side: side * SIDE }); };
   /** Đọc xong bảng lỗi: robot đang nằm thì nhấc lên giá. Đang đứng thì để đó cho học sinh thử tay cầm. */
   const closeReport = (): void => { setTold(true); if (verdict?.ending === 'fall' || verdict?.ending === 'boom') void rise(); };
 
@@ -153,12 +154,12 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
         <button type="button" className="icon-button" aria-label={TEXT.exit} onClick={onExit}><Icon name="close" size={22} /></button>
         <h1 ref={title} tabIndex={-1}>{TEXT.title}</h1>
         <ol aria-label={TEXT.stepsLabel}>{TEXT.steps.map((name, i) => { const at = ORDER.indexOf(step), state = i < at ? 'done' : i === at ? 'now' : 'later'; return <li key={name} data-state={state} aria-current={state === 'now' ? 'step' : undefined}><i aria-hidden="true">{state === 'done' ? <Icon name="check" size={16} /> : i + 1}</i><span>{name}</span>{i === 3 && !again && <><LockIcon /><span className="sr-only">, {TEXT.locked}</span></>}{state === 'done' && <span className="sr-only">, {TEXT.done}</span>}</li>; })}</ol>
-        <MailButton />
+        <FullScreenButton swipes /><MailButton />
       </header>
       {trouble && <section className="lap-trouble scalable" role="alert"><h2>{trouble === 'broken' ? TEXT.broken : TEXT.noWebgl}</h2><p>{trouble === 'broken' ? TEXT.brokenNote(cause) : TEXT.noWebglNote}</p>{cause && <small className="muted">{TEXT.cause(cause)}</small>}{trouble === 'broken' && <Button onClick={() => location.reload()}>{TEXT.retry}</Button>}</section>}
       {!bench && !trouble && <section className="lap-load scalable"><h2>{TEXT.loading}</h2><div role="progressbar" aria-label={TEXT.loading} aria-valuenow={Math.round(loaded * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${Math.max(6, loaded * 100)}%` }} /></div><p className="muted">{waitingFor && TEXT.stages[waitingFor]}</p></section>}
       <div className="lap-body" hidden={!!trouble} data-loading={!bench || undefined} inert={!bench}>
-        {bench && step === 'shell' && <ShellTray bench={bench} spots={spots} picked={picked} onPick={setPicked} onNudge={nudge} onReturn={giveBack} />}
+        {bench && step === 'shell' && <ShellTray bench={bench} locked={passed} spots={spots} picked={picked} onPick={setPicked} onNudge={nudge} onReturn={giveBack} />}
         <section ref={stage} className="lap-stage" hidden={step === 'boards'}>
           <div ref={box} className="lap-canvas" role="img" aria-label={TEXT.stage} />
           {bench && step === 'shell' && <p className="lap-say" role="status">{note}</p>}
@@ -169,7 +170,7 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
         </section>
         {bench && step === 'shell' && <ShellCard bench={bench} picked={picked} done={shellDone} kid={kid} onNext={() => goTo('boards')} />}
         {step === 'boards' && <BoardStep have={have} wanted={wanted} onHave={setHave} onBack={() => goTo('shell')} onInsert={insert} kid={kid} />}
-        {step === 'power' && <PowerCard volts={volts} on={on} busy={flying.length ? 'sliding' : busy} verdict={verdict} onVolts={(next) => void chooseVolts(next)} onPower={(next) => void power(next)} onStick={drive} onBoards={() => goTo('boards')} onFinish={finish} />}
+        {step === 'power' && <PowerCard volts={volts} on={on} busy={flying.length ? 'sliding' : busy} verdict={verdict} onVolts={(next) => void chooseVolts(next)} onPower={(next) => void power(next)} onDrive={drive} onBoards={() => goTo('boards')} onFinish={finish} />}
       </div>
       {report && bench && <ShellReport bench={bench} check={report} from={() => foot.current?.getBoundingClientRect() ?? null} onClose={() => setReport(null)} />}
       {verdict && volts && !told && <PowerReport verdict={verdict} volts={volts} from={() => lights.current?.getBoundingClientRect() ?? null} onVolts={() => void chooseVolts(null)} onBoards={() => goTo('boards')} onClose={closeReport} />}

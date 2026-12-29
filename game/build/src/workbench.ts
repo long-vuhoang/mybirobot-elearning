@@ -97,6 +97,8 @@ export class Workbench {
   /** Tâm từng chỗ gắn động cơ, tính trong cảnh khi robot treo trên giá. */
   readonly #mounts = new Map<Slot, { center: THREE.Vector3; turn: THREE.Quaternion }>();
   #editable = true;
+  /** Phần vỏ đã kiểm tra đạt: xoay nhìn được, nắm khối thì không. */
+  locked = false;
   /** Động cơ vừa gắn xong: vỏ còn trong mờ một lúc, để thấy nó đã nằm vào đâu. */
   #peeking = false;
   #bench: Bench | null = null;
@@ -659,7 +661,7 @@ export class Workbench {
     let finger: number | null = null;
     canvas.style.touchAction = 'none';
     canvas.addEventListener('pointerdown', (event) => {
-      if (!event.isPrimary || !this.#editable || !this.#bench || this.#held) return;
+      if (!event.isPrimary || !this.#editable || this.locked || !this.#bench || this.#held) return;
       const mine = PIECES.filter((piece) => this.#spots[piece]);
       if (!mine.length) return;
       // Thân robot và giá che phía trước thì không nắm xuyên qua được. Động cơ nằm trong vỏ cũng vậy, trừ khi vỏ đang trong mờ.

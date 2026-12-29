@@ -35,6 +35,10 @@
 .bot-blocks { flex: 1; min-height: 0; position: relative; border-top: 1px solid var(--line); }
 .bot-blocks .blocklySvg { position: absolute; inset: 0; }
 .bot-blocks .blocklyMainBackground { stroke: none; }
+/* Nền trống và cột khối: vuốt dọc là cuộn trang. Khối đang nằm trên nền thì kéo hướng nào cũng là kéo khối. */
+.bot-blocks :is(.injectionDiv, .blocklySvg, .blocklyFlyout) { touch-action: pan-y; }
+.bot-blocks .blocklyBlockCanvas .blocklyDraggable { touch-action: none; }
+.bot-blocks .blocklyFlyout .blocklyDraggable { touch-action: pan-y; }
 .bot-blocks .blocklyFlyout { border-right: 1px solid var(--line-strong); }
 .bot-generated { flex: none; border-top: 1px solid var(--line-strong); }
 .bot-generated summary { min-height: 48px; padding: 0 24px; display: flex; align-items: center; gap: 8px; color: var(--text-muted); cursor: pointer; list-style: none; }
@@ -45,7 +49,7 @@
 /* Khung 3D */
 .bot-stage { flex: 1; }
 .bot-view { flex: 1; min-height: 180px; position: relative; background: var(--stage); }
-.bot-canvas { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+.bot-canvas { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; }
 .bot-canvas:active { cursor: grabbing; }
 .bot-canvas canvas { position: absolute; inset: 0; display: block; }
 .bot-cover { position: absolute; inset: 0; padding: 20px 20px 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--stage); text-align: center; color: var(--text-muted); }
@@ -99,10 +103,12 @@
   .bot { height: auto; min-height: 100dvh; }
   .bot-body { flex-direction: column; }
   .bot-frame { flex: none; }
-  .bot-code { flex: none; height: 380px; }
-  .bot-blocks { flex: none; height: 440px; }
+  /* Hai khung soạn cao theo nội dung, nên bên trong không còn gì để cuộn và không giữ ngón tay lại. */
+  .bot-code { flex: none; min-height: 240px; }
+  .bot-code .cm-editor { height: auto; min-height: 240px; }
+  .bot-blocks { flex: none; height: max(300px, var(--blocks-height, 380px)); }
   .bot-messages { max-height: 160px; }
-  .bot-view { flex: none; height: min(60vh, 480px); }
+  .bot-view { flex: none; height: clamp(260px, 52svh, 480px); }
 }
 @media (max-width: 720px) {
   .bot-editor h2 { padding: 18px 16px 12px; }

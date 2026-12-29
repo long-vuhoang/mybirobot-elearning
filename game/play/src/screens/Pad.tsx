@@ -1,7 +1,8 @@
-/** Bộ điều khiển trên màn. Máy tính: các nút có ghi phím, sáng lên theo phím đang bấm. Cảm ứng: cần gạt bên trái và nút Chạy bên phải, như tay cầm chơi game. */
+/** Bộ điều khiển trên màn. Máy tính: các nút có ghi phím, sáng lên theo phím đang bấm. Cảm ứng: tay cầm hai cần gạt. */
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Back, Next } from '../icons.tsx';
-import { type Held, readStick, REST, type Stick } from '../steering.ts';
+import { Gamepad, type Stick } from '../../../build/src/pad/index.ts';
+import type { Held } from '../steering.ts';
 import { TEXT } from '../text.ts';
 
 /** Đang chơi bằng tay cảm ứng hay bằng phím và chuột. Laptop cảm ứng thì theo thứ vừa dùng. */
@@ -32,39 +33,35 @@ function Hold({ label, keys, big, round, down, onHold, children }: { label?: str
 /** Hình phím. Chỉ để nhìn, trình đọc màn hình đã có tên nút. */
 const Caps = ({ keys }: { keys: readonly string[] }) => <span className="pg-caps" aria-hidden="true">{keys.map((one) => <kbd key={one}>{one}</kbd>)}</span>;
 
-/** Cần gạt ảo. Chạm chỗ nào trong vành cũng được, núm chạy theo ngón tay, thả ra thì về giữa. */
-function Joystick({ withGas, onStick }: { withGas: boolean; onStick(stick: Stick): void }) {
-  const knob = useRef<HTMLElement>(null), finger = useRef<number | null>(null), latest = useRef(onStick);
-  latest.current = onStick;
-  useEffect(() => () => latest.current(REST), []);
-  const show = (stick: Stick): void => { knob.current!.style.translate = `${stick.x * 50}% ${-stick.y * 50}%`; onStick(stick); };
-  const follow = (event: PointerEvent<HTMLDivElement>): void => { if (event.pointerId !== finger.current) return; const { left, top, width, height } = event.currentTarget.getBoundingClientRect(); show(readStick(event.clientX - left - width / 2, event.clientY - top - height / 2, width / 2 - 18, withGas)); };
-  const grab = (event: PointerEvent<HTMLDivElement>): void => { if (finger.current !== null) return; finger.current = event.pointerId; event.currentTarget.setPointerCapture(event.pointerId); follow(event); };
-  const drop = (event: PointerEvent): void => { if (event.pointerId !== finger.current) return; finger.current = null; show(REST); };
-  return <div className="pg-stick" aria-hidden="true" onPointerDown={grab} onPointerMove={follow} onPointerUp={drop} onPointerCancel={drop} onLostPointerCapture={drop} onContextMenu={(event) => event.preventDefault()}><Back size={20} /><Next size={20} />{withGas && <Back size={20} />}<i ref={knob} /></div>;
-}
-
-interface Controls { drives: readonly Held[]; touch: boolean; down: Record<Held, boolean>; onHold(key: Held, on: boolean): void; onStick(stick: Stick): void }
-export function Pad({ drives, touch, down, onHold, onStick }: Controls) {
-  const steers = drives.includes('left'), gas = drives.includes('gas');
-  if (touch) return <div className="pg-pad">{steers && <Joystick withGas={gas} onStick={onStick} />}{gas && <Hold big round down={down.gas} onHold={(on) => onHold('gas', on)}>{TEXT.runShort}</Hold>}</div>;
+interface Controls { drives: readonly Held[]; touch: boolean; down: Record<Held, boolean>; onHold(key: Held, on: boolean): void; onLeft(stick: Stick): void; onRight(stick: Stick): void }
+export function Pad({ drives, touch, down, onHold, onLeft, onRight }: Controls) {
+  const steers = drives.includes('left'), gas = drives.includes('gas'), walks = drives.includes('back');
+  const one = (key: Held, label: string, cap: string, picture: ReactNode): ReactNode => <Hold label={label} keys={[cap]} down={down[key]} onHold={(on) => onHold(key, on)}>{picture}</Hold>;
+  if (touch) return <div className="pg-pad">{steers ? <Gamepad live climbs={walks} onLeft={onLeft} onRight={walks ? onRight : undefined} spare={TEXT.spare} /> : <Hold big round down={down.gas} onHold={(on) => onHold('gas', on)}>{TEXT.runShort}</Hold>}</div>;
   return (
-    <div className="pg-drive">
-      {steers && <Hold label={TEXT.left} keys={['A']} down={down.left} onHold={(on) => onHold('left', on)}><Back size={30} /></Hold>}
+    <div className="pg-drive" data-walks={walks || undefined}>
+      {walks && one('sideLeft', TEXT.sideLeft, 'Q', <Slide />)}
+      {steers && one('left', TEXT.left, 'A', <Back size={30} />)}
       {gas && <Hold big keys={['↑', 'W']} down={down.gas} onHold={(on) => onHold('gas', on)}>{TEXT.run}</Hold>}
-      {steers && <Hold label={TEXT.right} keys={['D']} down={down.right} onHold={(on) => onHold('right', on)}><Next size={30} /></Hold>}
+      {walks && one('back', TEXT.backward, 'S', <span className="pg-down"><Back size={30} /></span>)}
+      {steers && one('right', TEXT.right, 'D', <Next size={30} />)}
+      {walks && one('sideRight', TEXT.sideRight, 'E', <span className="pg-flip"><Slide /></span>)}
     </div>
   );
 }
+/** Mũi tên có vạch chặn: bước ngang, khác với rẽ. */
+const Slide = () => <svg width={30} height={30} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12H8M12.500 7 7.500 12l5 5M3.500 5v14" /></svg>;
 
 /** Dòng chỉ cách điều khiển trong bảng cách chơi, đúng với thứ học sinh đang cầm. */
 export function PadHint({ drives, touch, jumps }: { drives: readonly Held[] | undefined; touch: boolean; jumps: boolean }) {
-  const steers = drives?.includes('left'), gas = drives?.includes('gas');
+  const steers = drives?.includes('left'), gas = drives?.includes('gas'), walks = drives?.includes('back');
   return (
     <ul className="pg-hint" aria-label={TEXT.controls}>
-      {steers && <li>{touch ? <b>{TEXT.stick}</b> : <Caps keys={['←', '→']} />}<span>{touch ? '' : <span className="sr-only">{TEXT.arrowKeys}: </span>}{TEXT.toSteer}</span></li>}
+      {touch && walks && <><li><b>{TEXT.leftStick}</b><span>{TEXT.toWalk}</span></li><li><b>{TEXT.rightStick}</b><span>{TEXT.toSlide}</span></li></>}
+      {steers && !(touch && walks) && <li>{touch ? <b>{TEXT.leftStick}</b> : <Caps keys={['←', '→']} />}<span>{touch ? '' : <span className="sr-only">{TEXT.arrowKeys}: </span>}{TEXT.toSteer}</span></li>}
       {jumps && <li>{touch ? <b>{TEXT.button}</b> : <Caps keys={[TEXT.space]} />}<span>{gas ? TEXT.toStart : TEXT.toJump}</span></li>}
-      {gas && <li>{touch ? <b>{TEXT.runShort}</b> : <Caps keys={['↑']} />}<span>{TEXT.toRun}</span></li>}
+      {gas && !(touch && walks) && <li>{touch ? <b>{TEXT.runShort}</b> : <Caps keys={['↑']} />}<span>{TEXT.toRun}</span></li>}
+      {walks && !touch && <><li><Caps keys={['↓']} /><span>{TEXT.toBack}</span></li><li><Caps keys={['Q', 'E']} /><span>{TEXT.toSlide}</span></li></>}
     </ul>
   );
 }

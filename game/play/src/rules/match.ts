@@ -10,6 +10,8 @@ export type Move =
   | { act: 'steer'; turn: number }
   /** Giữ hay thả nút chạy. */
   | { act: 'gas'; on: boolean }
+  /** Gạt cần, từ −1 tới 1. ahead: tiến hay lùi. side: đi ngang, 1 là sang trái. */
+  | { act: 'walk'; ahead: number; side: number }
   /** Nhảy tại chỗ, lực từ 0 tới 1. */
   | { act: 'jump'; power: number }
   /** Bắt đầu một lượt với độ khó đang chọn. */
@@ -41,6 +43,8 @@ export interface Tuned extends Match { readonly setting: number; swap(player: Pl
 /** Khoảng chọn. Tới safe thì gần như chắc được, quá risky thì hiếm khi được. */
 export interface Range { least: number; most: number; first: number; safe: number; risky: number }
 export const TRIES = 3;
+/** Lùi quá vạch xuất phát chừng này mét thì coi như ra ngoài đường. */
+export const MOST_BACK = 1.5;
 
 export const { stand, outfits } = ROBOTS.biped;
 export const STEP = STEP_SECONDS;

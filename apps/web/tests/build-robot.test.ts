@@ -91,16 +91,24 @@ describe('lắp robot', { concurrency: 4 }, () => {
     assert.notEqual(await seen(), lost, 'khối ở ngoài khung từ lần trước phải hiện ra được');
     await page.context().close();
   });
-  test('lắp vỏ đúng: chân phải tự lắp, sang lắp mạch được; quay lại tháo một khối thì phải kiểm tra lại', async () => {
+  test('lắp vỏ đúng: chân phải tự lắp, sang lắp mạch được; kiểm tra đạt rồi thì khóa, bấm hay kéo đều không tháo ra được', async () => {
     const page = await visit({ ...SHELL, spots: WHOLE });
     await button(page, 'Kiểm tra').click();
     await button(page, 'Sang lắp mạch').click();
     await button(page, 'Bước trước').click();
     await button(page, 'Sang lắp mạch').waitFor();
-    await item(page, 4).focus();
-    await page.keyboard.press('Enter');
-    await button(page, 'Kiểm tra').waitFor();
-    assert.equal(await button(page, 'Sang lắp mạch').count(), 0);
+    const kept = (): Promise<unknown> => page.evaluate(() => JSON.parse(localStorage.getItem('mybirobot.lap-robot.hamy.8a')!).spots), whole = await kept(), canvas = (await page.locator('.lap-canvas').boundingBox())!;
+    await item(page, 4).evaluate((one: HTMLElement) => { one.focus(); one.click(); });
+    const [x, y] = await middle(item(page, 4));
+    for (const [fromX, fromY] of [[x, y], [canvas.x + canvas.width * 0.56, canvas.y + canvas.height * 0.62], [canvas.x + canvas.width * 0.44, canvas.y + canvas.height * 0.62]] as const) {
+      await page.mouse.move(fromX, fromY);
+      await page.mouse.down();
+      await page.mouse.move(canvas.x + 60, canvas.y + 60, { steps: 4 });
+      await page.mouse.up();
+    }
+    assert.deepEqual(await kept(), whole);
+    await button(page, 'Sang lắp mạch').click();
+    await button(page, 'Bỏ mạch vào robot').waitFor();
     await page.context().close();
   });
   test('động cơ: kéo vào khớp thì hút vào, đếm số còn lại; nhầm loại thì báo yếu quá và to quá, vỏ trong mờ để thấy chỗ sai; sửa rồi thì qua', async () => {
@@ -205,7 +213,7 @@ describe('lắp robot', { concurrency: 4 }, () => {
     await drove(0.6);
     await page.mouse.up();
     await drove(0);
-    const [x, y] = await middle(page.locator('.lap-knob'));
+    const [x, y] = await middle(page.locator('.lap-pad [data-hand="left"]'));
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x, y - 90, { steps: 3 });

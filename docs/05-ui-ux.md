@@ -131,7 +131,7 @@ Chủ dự án duyệt ảnh mẫu ngày 2026-12-29. Hiện ra khi học sinh v�
 - **Pin:** chọn pin thì máy quay vòng ra sau lưng, pin từ ngoài màn trượt từ từ vào khoang, rồi máy quay trở lại góc đầu. Đổi pin thì pin cũ ra khỏi màn và biến mất hẳn, pin mới mới vào. Ba loại khác nhau về cỡ, màu và số vôn in trên thân: 12 V nhỏ xanh, 36 V vừa đỏ, 72 V dài cam.
 - **Bật thử:** có điện thì chân khuỵu xuống, giá lùi về sau nhanh dần và mờ đi, rồi robot rơi xuống sàn. Tắt điện thì giá từ xa trở lại, chậm dần, nhấc robot lên và chân duỗi thẳng. Rơi, ngã, đứng và bước đi đều là mô phỏng thật. Sàn là một tấm duy nhất ở mọi cảnh. Giá có chân đế sắt vuông dài quá mũi bàn chân, bốn bánh xe lăn đúng theo quãng giá chạy, hai thanh chống xiên 45 độ đỡ tay đòn. Nổ thì thân ám khói, lửa cháy và khói bốc cuồn cuộn trên đầu robot cho tới khi giá quay lại nhấc robot lên. Chọn Bớt chuyển động thì chỉ có thân ám khói.
 - **Bảng lỗi** lớn dần ra giữa màn: mã lỗi, vì sao, hình khối còn thiếu, và nút đi sửa. Quay lại bàn mạch thì chỗ còn thiếu sáng cam.
-- **Lái:** hai phần riêng, mỗi phần một hàng: tay cầm có cần gạt kéo được, và cụm phím W A S D sáng theo phím thật. Điện thoại chỉ có tay cầm.
+- **Lái:** tay cầm có hai cần gạt và bốn nút X Y A B, và cụm phím Q W E, A S D sáng theo phím thật. Cần trái tiến, lùi, rẽ. Cần phải tiến, lùi, đi ngang. Q, E là đi ngang. Điện thoại chỉ có tay cầm. Điện thoại nằm ngang: robot đứng được thì khung 3D ra hết màn, hai cần tách ra hai mép.
 - **Sang trang trí:** robot bước đi trên đầu thanh tải, ít nhất khoảng ba giây, trong lúc màn trang trí dựng sẵn bên dưới. Dựng xong mới mở dần ra. Dải hình bước đi tạo bằng `apps/web/tests/walk-picture.ts`.
 - **Bước trước:** có ở bước hai và bước ba, bấm lúc nào cũng được.
 - **Lớp 5** không thấy các dòng số kỹ thuật như N·m. Bàn phím làm được mọi việc: với khối vỏ, mỗi lần Enter là sang chỗ gắn kế tiếp. Với động cơ, Enter là lấy ra, mũi tên xuống là sang chỗ khác.
@@ -168,8 +168,9 @@ Chủ dự án duyệt bản mẫu ngày 2026-12-29. Là trò chơi, tách hẳn
 - **Chọn robot:** MyBipedal mang đồ của học sinh, xoay chậm. Ba nút: Chơi với robot này, Trang trí, Tháo ra lắp lại từ đầu. MyBimanual ghi Sắp mở.
 - **Chọn trò:** bốn trò chơi được, mỗi thẻ có hình, một câu, kỷ lục và hạng. Leo dốc, Vượt địa hình, Sân bóng ghi Sắp mở.
 - **Màn chơi:** sân 3D chiếm hết màn, không có thanh trên. Bảng cách chơi, đếm ngược 3 2 1, chơi, rồi bảng kết quả. Chữ và nút luôn có nền riêng vì sân có nhiều màu. Bảng nổi hiện ra thì sân dời sang bên để robot không bị che.
-- **Máy tính:** mũi tên hoặc WASD để lái, phím cách để chạy, nhảy, bắt đầu và chơi lại. Nút trên màn có ghi phím và sáng viền vàng theo phím đang bấm.
-- **Cảm ứng:** cần gạt ảo 148 px ở góc trái, nút Chạy tròn 112 px ở góc phải. Đẩy nhẹ rẽ ít, đẩy hết cỡ rẽ nhiều, đẩy lên là chạy. Laptop cảm ứng thì theo thứ vừa dùng.
+- **Máy tính:** mũi tên hoặc WASD để lái, phím cách để chạy, nhảy, bắt đầu và chơi lại. Nút trên màn có ghi phím và sáng viền vàng theo phím đang bấm. S hoặc mũi tên xuống là lùi, Q và E là đi ngang, ở ba trò đi bộ tự do.
+- **Cảm ứng:** cùng tay cầm với xưởng lắp ráp. Thi chạy, vượt địa hình, sân bóng có đủ hai cần. Trượt patin chỉ có cần trái để rẽ. Leo dốc chỉ có nút Chạy tròn. Đẩy nhẹ thì ít, đẩy hết cỡ thì hết cỡ, có mức tối đa riêng nên không ngã vì quá tốc. Bốn nút X Y A B để dành cho việc đổi trạng thái và đổi policy, bấm vào thì nhắn là chưa dùng. Laptop cảm ứng thì theo thứ vừa dùng.
+- **Tràn màn hình:** điện thoại nằm ngang có nút tràn màn ở góc phải trên, bấm lần nữa hoặc rời màn là ra. iPhone không cho trang web gọi lệnh này, nên hiện lớp mời vuốt lên để Safari giấu thanh địa chỉ. Mở web từ Màn hình chính thì luôn tràn màn.
 - Bảng cách chơi có một dòng chỉ cách điều khiển, đúng với thứ học sinh đang cầm.
 
 | Trò | Người chơi làm gì | Kết quả |
@@ -354,6 +355,10 @@ Template là bản mẫu để duyệt hình, nên có những chỗ giả. Bả
 | Từ 480 px trở xuống | Thanh trên bỏ logo. Dưới 375 px bỏ thêm nút sáng/tối |
 
 Không màn nào được tràn ngang ở bề rộng 390 px.
+
+**Điện thoại, bài lý thuyết và ôn chương.** Không nút nào được đè lên lựa chọn. Hai nút ở đáy đứng cạnh nhau. Chật thì hình co lại trước, tới 84 px, rồi mới dồn khoảng cách, cuối cùng mới cho phần trên cuộn. Nằm ngang thì câu hỏi và lựa chọn bên trái, hình bên phải. Đo ngày 2026-12-30 trên cỡ iPhone 15 cầm dọc: 1 trên 150 câu còn phải cuộn, trước đó là 114. Nằm ngang còn 61.
+
+**Điện thoại, phòng thực hành.** Vuốt dọc ở đâu cũng là cuộn trang, kể cả trên khung 3D, khung khối và cột khối. Vuốt ngang trên khung 3D thì xoay robot, kéo ngang khối ra khỏi cột thì được khối. Khung khối và khung code cao theo nội dung nên bên trong không có gì để cuộn. Chạy đúng thì trang tự cuộn tới nút Nộp bài.
 
 ## Ôn chương
 

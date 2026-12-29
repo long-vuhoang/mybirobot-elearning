@@ -51,7 +51,7 @@ export function BoardStep({ have, wanted, onHave, onBack, onInsert, kid }: { hav
   const pressSlot = (id: BoardId): void => { if (have.includes(id)) { setPicked(id); return; } if (!picked || have.includes(picked)) { setNote(TEXT.boardPick); return; } if (picked === id) put(id); else refuse(id); };
   const insert = (): void => onInsert(have.map((id) => { const { left, top, width, height } = placeOf(id).getBoundingClientRect(); return { id, left, top, width, height }; }));
   const demoSpot = (): { x: number; y: number } => { const { left, top, width, height } = placeOf(DEMO).getBoundingClientRect(); return { x: left + width / 2, y: top + height / 2 }; };
-  const trayScale = (id: BoardId): number => (narrow ? (id === 'brain' ? 0.3 : 0.42) : id === 'brain' ? 0.46 : 0.62);
+  const trayScale = (id: BoardId): number => (narrow || window.innerHeight <= 500 ? (id === 'brain' ? 0.3 : 0.42) : id === 'brain' ? 0.46 : 0.62);
   const share = (value: number, all: number): string => `${(100 * value) / all}%`;
   const kinds = Object.entries(TEXT.wires) as [WireKind, string][];
 

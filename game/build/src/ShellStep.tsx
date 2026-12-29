@@ -11,7 +11,7 @@ import { TEXT } from './text.ts';
 import type { Workbench } from './workbench.ts';
 
 const KINDS: readonly MotorKind[] = ['rs02', 'rs00', 'rs05'];
-export function ShellTray({ bench, spots, picked, onPick, onNudge, onReturn }: { bench: Workbench; spots: Spots; picked: Piece | null; onPick(piece: Piece): void; /** Bàn phím: đưa mảnh sang chỗ gắn kế tiếp. */ onNudge(piece: Piece): void; /** Trả hết động cơ loại này về khay. */ onReturn(kind: MotorKind): void }) {
+export function ShellTray({ bench, locked, spots, picked, onPick, onNudge, onReturn }: { bench: Workbench; /** Đã kiểm tra đạt: không tháo ra lắp vào nữa. */ locked: boolean; spots: Spots; picked: Piece | null; onPick(piece: Piece): void; /** Bàn phím: đưa mảnh sang chỗ gắn kế tiếp. */ onNudge(piece: Piece): void; /** Trả hết động cơ loại này về khay. */ onReturn(kind: MotorKind): void }) {
   const finger = useRef<number | null>(null), tray = useRef<HTMLElement>(null), [guiding, setGuiding] = useState(!Object.keys(spots).length);
   /** Chỉ thả vào vùng hông robot, không trỏ vào khớp nào: tìm đúng chỗ là việc của học sinh. */
   const demoSpot = (): { x: number; y: number } | null => { const box = tray.current?.parentElement?.querySelector('.lap-stage')?.getBoundingClientRect(); return box ? { x: box.left + box.width / 2, y: box.top + box.height * 0.45 } : null; };
@@ -25,7 +25,7 @@ export function ShellTray({ bench, spots, picked, onPick, onNudge, onReturn }: {
   });
   return (
     <>
-    <aside ref={tray} className="lap-tray scalable">
+    <aside ref={tray} className="lap-tray scalable" inert={locked} data-locked={locked || undefined}>
       <h2>{TEXT.tray('left')}</h2>
       <h3>{TEXT.motors3}</h3>
       <ul className="lap-motors">{KINDS.map((kind) => {

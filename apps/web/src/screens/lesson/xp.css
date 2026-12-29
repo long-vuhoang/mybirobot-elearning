@@ -6,3 +6,5 @@
 .xp-count[data-counting] { border-color: var(--xp); box-shadow: 0 0 18px color-mix(in srgb, var(--xp) 45%, transparent); }
 @keyframes xp-in { from { opacity: 0; transform: translateY(-8px) scale(.9); } }
 @keyframes xp-hop { from { transform: translateY(-5px) scale(1.18); } }
+/* Điện thoại nằm ngang: khung bài thấp, số XP lên thanh trên cùng, cạnh nút thoát. */
+@media (max-height: 500px) and (min-width: 561px) { .xp-count { top: 3px; right: auto; left: calc(64px + env(safe-area-inset-left)); height: 38px; } }

@@ -10,6 +10,7 @@ export const TEXT = {
   playground: 'Playground',
   locked: 'chưa mở',
   account: 'Tài khoản',
+  full: { open: 'Mở tràn màn hình', close: 'Thoát tràn màn hình', cancel: 'Đóng', swipe: 'Vuốt lên để giấu thanh trình duyệt', install: 'Muốn lần nào cũng tràn màn hình: bấm nút Chia sẻ của Safari, chọn Thêm vào Màn hình chính, rồi mở web từ đó.' },
   /** Hòm thư góp ý. Khóa của screens là khuôn địa chỉ, khớp từ trên xuống. */
   mail: {
     open: 'Góp ý cho màn này', title: 'Góp ý', close: 'Đóng', about: 'Màn', kind: 'Loại góp ý', role: 'Người gửi', text: 'Nội dung góp ý',

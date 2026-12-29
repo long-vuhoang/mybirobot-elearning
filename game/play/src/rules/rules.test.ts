@@ -4,6 +4,8 @@ import { before, describe, test } from 'node:test';
 import type { Engine } from 'game-sim';
 import { openEngine } from 'game-sim/node';
 import { BALL_RADIUS, type Call, type GameId, GATES, GOAL_METERS, type Match, openMatch, type Pace, rangeOf, roughAt, type Skate, STONES, TERRAIN_METERS, TRIES, tune, type Tuned } from './index.ts';
+import { isDown, putDown } from './match.ts';
+import { Throttle } from './throttle.ts';
 
 let engine: Engine;
 before(async () => { engine = await openEngine(); });
@@ -90,7 +92,8 @@ describe('luật bảy trò', () => {
     const far = await run(0.42);
     assert.ok(far.value! > 4 && far.value! <= TERRAIN_METERS, JSON.stringify(far));
     assert.ok(STONES.every(({ center: [x, , z], half }) => z + half[2] <= roughAt(x) + 1e-9 && z + half[2] >= 0), 'viên nào cũng nằm trong mức gồ ghề của chỗ đó');
-    assert.deepEqual(await run(0), { call: 'done', value: null, why: 'late' });
+    match.reset();
+    assert.deepEqual(done(await play(match, () => undefined, 70)), { call: 'done', value: null, why: 'late' });
     match.reset();
     const out = done(await play(match, () => { match.move({ act: 'gas', on: match.live.speed < 0.3 }); match.move({ act: 'steer', turn: 1 }); }));
     assert.ok(out.why === 'out' && out.value! > 0.1 && out.value! < 4, JSON.stringify(out));
@@ -114,5 +117,41 @@ describe('luật bảy trò', () => {
     match.reset();
     assert.deepEqual(done(await play(match, () => undefined, 70)), { call: 'done', value: null, why: 'late' });
     match.player.dispose();
+  });
+});
+
+describe('cần gạt', () => {
+  const PUSHES: [name: string, ahead: number, side: number, turn: number][] = [['tiến hết cỡ', 1, 0, 0], ['tiến và rẽ', 1, 0, 1], ['tiến, ngang và rẽ', 1, -1, 1], ['lùi hết cỡ', -1, 0, 0], ['lùi, ngang và rẽ', -1, 1, -1], ['đi ngang trái', 0, 1, 0], ['đi ngang phải', 0, -1, 0], ['quay tại chỗ', 0, 0, 1]];
+  test('đẩy hết cỡ kiểu nào robot cũng không ngã, và đi đúng hướng đã đẩy', async () => {
+    const { player } = await open('race'), { world } = player;
+    for (const [name, ahead, side, turn] of PUSHES) {
+      putDown(player, 'feet');
+      const lever = new Throttle();
+      lever.move({ act: 'walk', ahead, side });
+      lever.move({ act: 'steer', turn });
+      let turned = 0, last = world.yaw;
+      for (let i = 0; i < 250; i++) { await player.step(lever.command(false)); assert.equal(isDown(player), false, `${name}: ngã ở bước ${i}`); let by = world.yaw - last; if (by > Math.PI) by -= 2 * Math.PI; if (by < -Math.PI) by += 2 * Math.PI; turned += by; last = world.yaw; }
+      const [x, y] = world.position;
+      if (!turn) assert.ok((!ahead || x * ahead > 1.5) && (!side || y * side > 1), `${name}: tới ${x.toFixed(2)}, ${y.toFixed(2)}`);
+      if (turn) assert.ok(turned * turn > 2.2, `${name}: quay được ${turned.toFixed(2)} rad`);
+      // Thả tay ra thì dừng lại, không ngã.
+      lever.move({ act: 'walk', ahead: 0, side: 0 });
+      lever.move({ act: 'steer', turn: 0 });
+      for (let i = 0; i < 100; i++) await player.step(lever.command(false));
+      assert.equal(isDown(player), false, `${name}: ngã lúc thả tay`);
+      assert.deepEqual(lever.command(false), [0, 0, 0]);
+    }
+  });
+  test('đang gạt cần mà giữ nút chạy thì nhanh dần quá mức của cần; đang lùi mà bấm chạy thì dừng rồi mới tiến', () => {
+    const lever = new Throttle(), after = (seconds: number): number => { let speed = 0; for (let i = 0; i < seconds * 50; i++) [speed] = lever.command(false); return speed; };
+    lever.move({ act: 'walk', ahead: 1, side: 0 });
+    assert.equal(after(4), 1.4);
+    lever.move({ act: 'gas', on: true });
+    assert.ok(after(1) > 1.7);
+    lever.move({ act: 'gas', on: false });
+    lever.move({ act: 'walk', ahead: -1, side: 0 });
+    assert.equal(after(5), -0.6);
+    lever.move({ act: 'gas', on: true });
+    assert.ok(after(0.4) <= 0 && after(2) > 0.3);
   });
 });

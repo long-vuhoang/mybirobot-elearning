@@ -4,6 +4,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Icon, IconButton } from 'ui';
 import { HAS_MAILBOX, sendFeedback, useVoice } from '../data/index.ts';
 import { TEXT } from './text.ts';
+import { FullScreenButton } from './FullScreen.tsx';
 import { ThemeButton } from './TopBar.tsx';
 import './mailbox.css';
 
@@ -34,7 +35,7 @@ export function MailButton({ corner }: { corner?: boolean }) {
   );
 }
 /** Hai nút đi cùng nhau ở góc phải của mọi màn không có thanh trên. */
-export const CornerTools = () => <div className="corner-tools"><MailButton /><ThemeButton /></div>;
+export const CornerTools = () => <div className="corner-tools"><FullScreenButton swipes /><MailButton /><ThemeButton /></div>;
 
 function Letter({ where, onClose }: { where: ReturnType<typeof whereNow>; onClose(): void }) {
   const say = TEXT.mail, voice = useVoice(), box = useRef<HTMLDialogElement>(null), id = useId();
