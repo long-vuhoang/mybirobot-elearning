@@ -5,6 +5,7 @@ import { Choice, Icon, IconButton, type Verdict } from 'ui';
 import { drawsOptions, StepWidget } from '../widgets/index.ts';
 import { ScratchPad } from './ScratchPad.tsx';
 import { TEXT } from './text.ts';
+import { useFit } from './useFit.ts';
 import './player.css';
 
 /** Bấm Tiếp tục thì câu cũ mờ đi trong chừng này rồi câu mới mới trượt vào. Dài hơn tiếng búng tay (0,18 giây), để tiếng kêu xong rồi mới thấy câu mới. */
@@ -67,6 +68,7 @@ export interface StepFrameProps {
 }
 export function StepFrame({ step, index, note, choice, value, verdict, kid, turning: { title, scroller, leaving, slides }, exit, dots, tools, hint, onPick, onDrag, children }: StepFrameProps) {
   const [pad, setPad] = useState(false), { options } = step;
+  useFit(scroller, index);
   return (
     <div className="player" data-kid={kid || undefined} data-correct={verdict === 'ok' || undefined}>
       <header className="player-top">{exit}{dots}{tools}</header>

@@ -13,3 +13,6 @@ Mô hình robot và ba policy còn lại trong game/sim/assets, cùng các bài 
 Phòng thực hành 2D: vật lý, số đo và màu của con lắc và xe đẩy theo Gymnasium (https://github.com/Farama-Foundation/Gymnasium),
 giấy phép MIT, Copyright (c) 2016 OpenAI, Copyright (c) 2022 Farama Foundation. Hình được vẽ lại, không chép tệp ảnh.
 Cách huấn luyện dựa theo dqn.py và ppo.py của CleanRL (https://github.com/vwxyzjn/cleanrl), giấy phép MIT, Copyright (c) 2019 CleanRL developers.
+
+Tiếng vỗ tay (apps/web/src/celebrate/applause.mp3) cắt từ "Clapping hurray" của starlite, PDSounds, phạm vi công cộng,
+lấy từ https://commons.wikimedia.org/wiki/File:Clapping_hurray.ogg.

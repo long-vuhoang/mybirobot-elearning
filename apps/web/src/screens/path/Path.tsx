@@ -3,8 +3,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Button, CourseBar, MilestoneStar } from 'ui';
 import { Link } from 'wouter';
 import { useHistoryState } from 'wouter/use-browser-location';
-import { confetti } from '../../celebrate/index.ts';
-import { doneIn, findLesson, hueOf, isLab, lessonsOf, prefetchLesson, useCourse } from '../../data/index.ts';
+import { confetti, tingSound } from '../../celebrate/index.ts';
+import { doneIn, findLesson, hueOf, isLab, lessonsOf, prefetchLesson, useCourse, useMe } from '../../data/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
 import { LoadFailed, Notice } from '../../shell/index.ts';
 import { TEXT } from './text.ts';
@@ -53,7 +53,7 @@ function PathScreen({ course, progress }: { course: Course; progress: Progress }
   useFall(phase, setPhase, droppedStar, scroller, !crossing && justDone !== current);
   useScrollLock(!lit);
   // Sao rơi xuống tới chỗ thì tung một ít pháo giấy, một lần. Tải lại trang không diễn lại nữa.
-  const landed = phase !== 'falling', celebrated = useRef(false), finishedId = finished?.finished;
+  const sound = useMe().data?.settings.sound !== 'off', landed = phase !== 'falling', celebrated = useRef(false), finishedId = finished?.finished;
   useEffect(() => {
     if (!finishedId || !landed || celebrated.current) return;
     celebrated.current = true;
@@ -62,6 +62,13 @@ function PathScreen({ course, progress }: { course: Course; progress: Progress }
     const seen = star && box && box.top > 0 && box.bottom < innerHeight ? star : currentStar.current;
     if (seen) confetti(seen);
   }, [finishedId, landed]);
+  // Đường chảy tới nơi, bài mới sáng lên thì "ting" đúng một cái.
+  const rung = useRef(false);
+  useEffect(() => {
+    if (!justDone || !lit || rung.current) return;
+    rung.current = true;
+    if (sound && navigator.userActivation?.hasBeenActive !== false) tingSound();
+  }, [justDone, lit, sound]);
   useEffect(() => { const lesson = findLesson(course, current)?.lesson; if (lesson?.kind === 'theory' && lesson.status === 'ready') void prefetchLesson(lesson.id); }, [course, current]);
 
   return (

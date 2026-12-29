@@ -1,0 +1,10 @@
+/* iPhone: trang cao thêm một đoạn để vuốt lên được, nhờ vậy Safari giấu thanh địa chỉ. */
+:root[data-tall] body { min-height: calc(100lvh + 240px); }
+.full-swipe { position: fixed; inset: 0; z-index: 50; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: color-mix(in srgb, black 78%, transparent); color: white; text-align: center; touch-action: pan-y; }
+.full-swipe > svg { animation: full-up 1.2s ease-in-out infinite; }
+.full-swipe strong { font-size: 22px; }
+.full-swipe p { max-width: 34em; font-size: 15px; text-wrap: balance; }
+.full-close { position: absolute; top: 12px; left: max(12px, env(safe-area-inset-left)); color: white; }
+@keyframes full-up { from { transform: translateY(16px); opacity: .3; } 60% { opacity: 1; } to { transform: translateY(-10px); opacity: 0; } }
+/* Màn hình có tai thỏ hoặc góc bo: chừa hai bên cho mọi trang. Màn nào muốn vẽ tràn ra mép thì tự ghim vào màn hình. */
+body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }

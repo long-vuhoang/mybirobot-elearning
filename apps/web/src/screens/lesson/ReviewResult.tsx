@@ -5,7 +5,7 @@ import { Link, Redirect } from 'wouter';
 import { useHistoryState } from 'wouter/use-browser-location';
 import { findLesson, scoreParts, useCourse, useSettledScore, useVoice } from '../../data/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
-import { LoadFailed, UpLink } from '../../shell/index.ts';
+import { LoadFailed, MailButton, UpLink } from '../../shell/index.ts';
 import { TEXT } from './text.ts';
 import './result.css';
 import './score.css';
@@ -25,6 +25,7 @@ export function ReviewResult({ id, level }: { id: string; level: Level }) {
   const revisit = review.weakLessons.flatMap((weak) => findLesson(data.course, weak)?.lesson ?? []);
   return (
     <div className="result score-page" data-kid={kid || undefined}>
+      <MailButton corner />
       <main className="result-frame">
         <div className="result-body scalable">
           <img src={pictureUrl(lesson.picture)} alt="" />

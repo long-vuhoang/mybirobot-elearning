@@ -2,7 +2,7 @@ import type { Me, Settings } from 'contracts';
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Button, Field } from 'ui';
 import { Link } from 'wouter';
-import { chime } from '../../celebrate/index.ts';
+import { chime, muteSounds } from '../../celebrate/index.ts';
 import { useChangePassword, useLogout, useSaveSettings, useVoice } from '../../data/index.ts';
 import { TEXT } from './text.ts';
 import './account.css';
@@ -81,7 +81,7 @@ function ScreenSettings({ settings }: { settings: Settings }) {
       {groups.map(({ key, hue, name, note, options }) => (
         <div key={key} className="setting" data-hue={hue}>
           <div><strong>{name}</strong><p className="muted small">{note}</p></div>
-          <div role="group" aria-label={name}>{options.map(([label, change]) => <button key={label} type="button" aria-pressed={settings[key] === change[key]} onClick={() => { save.mutate(change); if (change.sound === 'on') chime(); }}>{label}</button>)}</div>
+          <div role="group" aria-label={name}>{options.map(([label, change]) => <button key={label} type="button" aria-pressed={settings[key] === change[key]} onClick={() => { save.mutate(change); if (change.sound === 'on') { muteSounds(false); chime(); } }}>{label}</button>)}</div>
         </div>
       ))}
     </section>

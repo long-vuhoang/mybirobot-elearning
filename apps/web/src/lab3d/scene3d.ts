@@ -1,10 +1,10 @@
 /** Khung 3D bằng three.js. Không biết gì về vật lý hay bài học, chỉ vẽ những gì mô phỏng gửi sang. */
 import type { PoseFrame, Scene, Shape } from 'mybirobot-sdk';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { PoseBuffer } from 'viewer-adapter';
 import { RobotView } from 'viewer-adapter/three';
 import { PALETTE, POLE, TRAIL } from './palette.ts';
+import { ViewCube } from './viewCube.ts';
 
 const CAMERA = {
   biped: { target: [0, 0.1, 0.2], away: [1.2, -1.68, 0.68] },
@@ -32,7 +32,12 @@ export class Scene3d {
   readonly #renderer: THREE.WebGLRenderer;
   readonly #scene = new THREE.Scene();
   readonly #camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
-  readonly #controls: OrbitControls;
+  /** Điểm camera nhìn vào. */
+  readonly #target = new THREE.Vector3();
+  /** Từ điểm nhìn tới camera lúc mở cảnh, để trở về. */
+  readonly #away = new THREE.Vector3(1, -1, 1);
+  readonly #cube: ViewCube;
+  #cubeColors = { face: '', edge: '' };
   readonly #robot = new RobotView();
   readonly #poses = new PoseBuffer();
   readonly #grid = new THREE.LineSegments(gridGeometry(), new THREE.LineBasicMaterial());
@@ -57,7 +62,7 @@ export class Scene3d {
   #frames = 0;
   #countedFrom = 0;
 
-  constructor(container: HTMLElement, onFps?: (fps: number) => void) {
+  constructor(container: HTMLElement, /** Chỗ đặt khối xoay góc nhìn. */ cube: HTMLElement, onFps?: (fps: number) => void) {
     this.#container = container;
     this.#onFps = onFps;
     // Tự xin khung vẽ trước, để máy không có WebGL thì báo bằng lỗi chứ không ghi rác ra console.
@@ -80,9 +85,7 @@ export class Scene3d {
     this.#scene.add(this.#light, this.#sun, this.#sun.target, this.#grid, this.#floor, this.#robot.group, this.#flag, this.#trail);
 
     this.#camera.up.set(0, 0, 1);
-    this.#controls = new OrbitControls(this.#camera, this.#renderer.domElement);
-    Object.assign(this.#controls, { enablePan: false, minDistance: 0.8, maxDistance: 8, maxPolarAngle: Math.PI / 2 - 0.03 });
-    this.#controls.addEventListener('change', () => this.#wake());
+    this.#cube = new ViewCube(cube, { turn: (around, over) => this.#turn(around, over), home: () => this.#home() });
     this.#resize = new ResizeObserver(() => this.#fit());
     this.#resize.observe(container);
     this.#themeWatch.observe(document.documentElement, { attributeFilter: ['data-theme'] });
@@ -103,7 +106,6 @@ export class Scene3d {
     this.#follow = scene.robot !== 'biped' || scene.suspended ? 0 : scene.goal ? 1 - GOAL_SHARE : 1;
     this.#frame(scene);
     this.#followed.set(0, 0, 0);
-    this.#controls.update();
     this.clearTrail();
     this.#restyle();
   }
@@ -120,7 +122,7 @@ export class Scene3d {
     this.#renderer.setAnimationLoop(null);
     this.#resize.disconnect();
     this.#themeWatch.disconnect();
-    this.#controls.dispose();
+    this.#cube.dispose();
     this.#robot.dispose();
     this.#scene.traverse((object) => {
       if (!(object instanceof THREE.Mesh || object instanceof THREE.Line)) return;
@@ -145,6 +147,7 @@ export class Scene3d {
       if (this.#follow) this.#followRobot(poses[TORSO]!, poses[TORSO + 1]!);
     }
     this.#renderer.render(this.#scene, this.#camera);
+    this.#cube.draw(this.#camera, this.#cubeColors);
     this.#count(now);
   }
 
@@ -159,7 +162,7 @@ export class Scene3d {
 
   /** Nhìn vào khoảng giữa robot và cờ, hoặc giữa hai tay và bàn, rồi lùi dần tới khi thấy trọn, dù khung rộng hay hẹp. */
   #frame({ robot, goal }: Scene): void {
-    const away = new THREE.Vector3().fromArray(CAMERA[robot].away), target = this.#controls.target.fromArray(CAMERA[robot].target);
+    const away = new THREE.Vector3().fromArray(CAMERA[robot].away), target = this.#target.fromArray(CAMERA[robot].target);
     if (goal) target.set(goal.x * GOAL_SHARE, goal.y * GOAL_SHARE, target.z);
     const seen: readonly (readonly [number, number, number])[] = robot === 'arms' ? ARMS_REACH : goal ? [[-0.25, -0.25, 0], [0.25, 0.25, 0.6], [goal.x - goal.radius, goal.y, 0], [goal.x + goal.radius, goal.y, 0], [goal.x, goal.y - goal.radius, 0], [goal.x, goal.y + goal.radius, 0], [goal.x + 0.2, goal.y, 0.6]] : [];
     for (let step = 0; step < 40; step++) {
@@ -170,18 +173,30 @@ export class Scene3d {
       if (seen.every((point) => { const { x, y } = new THREE.Vector3(...point).project(this.#camera); return Math.abs(x) < 0.92 && y < 0.9 && y > -0.72; })) break;
       away.multiplyScalar(1.05);
     }
+    this.#away.copy(away);
   }
 
   #followRobot(x: number, y: number): void {
     const moved = new THREE.Vector3(x, y, 0).multiplyScalar(this.#follow).sub(this.#followed).multiplyScalar(0.05);
     this.#followed.add(moved);
     this.#camera.position.add(moved);
-    this.#controls.target.add(moved);
+    this.#target.add(moved);
     // Bóng chỉ tính trong một ô quanh robot, nên đèn cũng phải đi theo.
     this.#sun.position.add(moved);
     this.#sun.target.position.add(moved);
-    this.#camera.lookAt(this.#controls.target);
+    this.#camera.lookAt(this.#target);
   }
+
+  /** Xoay quanh điểm nhìn. around: quanh trục đứng, over: lên xuống, đều là phần của một vòng. Không cho chui xuống dưới sàn hay lật qua đỉnh. */
+  #turn(around: number, over: number): void {
+    const away = this.#camera.position.clone().sub(this.#target), far = away.length(), height = THREE.MathUtils.clamp(Math.acos(away.z / far) - over * 2 * Math.PI, 0.15, Math.PI / 2 - 0.03), side = Math.atan2(away.y, away.x) - around * 2 * Math.PI;
+    this.#camera.position.set(Math.sin(height) * Math.cos(side), Math.sin(height) * Math.sin(side), Math.cos(height)).multiplyScalar(far).add(this.#target);
+    this.#camera.lookAt(this.#target);
+    this.#wake();
+  }
+  /** Lại gần hoặc lùi ra. */
+  zoom(by: number): void { const away = this.#camera.position.clone().sub(this.#target); this.#camera.position.copy(this.#target).add(away.setLength(THREE.MathUtils.clamp(away.length() * by, 0.8, 8))); this.#wake(); }
+  #home(): void { this.#camera.position.copy(this.#target).add(this.#away); this.#camera.lookAt(this.#target); this.#wake(); }
 
   #leaveTrail(x: number, y: number): void {
     const points = this.#trail.geometry.getAttribute('position') as THREE.BufferAttribute, last = this.#trailLength - 1;
@@ -204,6 +219,7 @@ export class Scene3d {
 
   #restyle(): void {
     const css = getComputedStyle(this.#container), colors = PALETTE[document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'], stage = new THREE.Color(css.getPropertyValue('--stage').trim()), force = css.getPropertyValue('--force').trim();
+    this.#cubeColors = { face: css.getPropertyValue('--line-strong').trim(), edge: css.getPropertyValue('--text-muted').trim() };
     this.#scene.background = stage;
     this.#scene.fog = new THREE.Fog(stage, 3.5, 11);
     this.#light.color.setHex(colors.sky);

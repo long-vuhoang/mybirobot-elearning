@@ -10,7 +10,7 @@ import { useLabWiring } from './useLabWiring.tsx';
 
 export { warmUp } from '../../lab3d/index.ts';
 
-const stars = (earned: number) => <Stars earned={earned} size={34} />;
+const stars = (earned: number) => <Stars earned={earned} size={34} counting />;
 
 export function RobotLab({ id, ...rest }: LessonPlayerProps) {
   const { data: lesson, isError, refetch } = useLab3d(id);

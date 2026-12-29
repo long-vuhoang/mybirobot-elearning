@@ -14,7 +14,7 @@ export interface Stage { origin: string; browser: Browser; close(): Promise<void
 export async function openStage(outDir: 'dist' | 'dist-duyet' | 'dist-may-chu', type: BrowserType = chromium): Promise<Stage> {
   if (type === chromium && !CHROME) throw new Error('Không tìm thấy Chrome. Chạy: npx playwright-core install chromium');
   const server: PreviewServer = await preview({ root: join(import.meta.dirname, '..'), build: { outDir }, preview: { port: 0 }, logLevel: 'silent' });
-  const browser = await (type === chromium ? chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] }) : type.launch());
+  const browser = await (type === chromium ? chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--disable-audio-output'] }) : type.launch());
   return { origin: new URL(server.resolvedUrls!.local[0]!).origin, browser, close: async () => { await browser.close(); await server.close(); } };
 }
 

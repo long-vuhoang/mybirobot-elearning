@@ -214,10 +214,10 @@ describe('Trang chủ: học ngay từ ngăn xếp chương', { concurrency: 3 }
   });
 });
 
-test('mục Tài khoản nằm ngay cạnh nút sáng/tối, đổi nền thì tải lại vẫn giữ', async () => {
+test('mục Tài khoản, hòm thư, nút sáng/tối nằm sát nhau theo thứ tự đó, đổi nền thì tải lại vẫn giữ', async () => {
   const page = await open('/', 'hamy.8a');
-  const [account, toggle] = [(await page.getByRole('link', { name: 'Tài khoản' }).boundingBox())!, (await button(page, 'Đổi sang nền sáng').boundingBox())!];
-  assert.ok(toggle.x - (account.x + account.width) >= 0 && toggle.x - (account.x + account.width) < 24);
+  const row = [(await page.getByRole('link', { name: 'Tài khoản' }).boundingBox())!, (await button(page, 'Góp ý cho màn này').boundingBox())!, (await button(page, 'Đổi sang nền sáng').boundingBox())!];
+  for (const i of [1, 2]) { const gap = row[i]!.x - row[i - 1]!.x - row[i - 1]!.width; assert.ok(gap >= 0 && gap < 24, `cách ${gap} px`); }
   await button(page, 'Đổi sang nền sáng').click();
   await page.waitForTimeout(200);
   await page.reload();

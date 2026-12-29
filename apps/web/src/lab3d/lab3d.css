@@ -1,6 +1,6 @@
 .bot { height: 100vh; height: 100dvh; padding: 0 10px 10px; display: flex; flex-direction: column; gap: 10px; }
 .bot[data-kid] { font-size: 18px; }
-.bot-top { flex: none; height: 56px; margin-bottom: -10px; padding: 0 6px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; }
+.bot-top { flex: none; height: 56px; margin-bottom: -10px; padding: 0 6px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; }
 .bot-top h1 { font-size: 16px; font-weight: 600; text-align: center; }
 .bot-body { flex: 1; min-height: 0; display: flex; gap: 10px; }
 .bot-frame { min-width: 0; min-height: 0; display: flex; flex-direction: column; border: 2px solid var(--line-strong); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
@@ -35,6 +35,10 @@
 .bot-blocks { flex: 1; min-height: 0; position: relative; border-top: 1px solid var(--line); }
 .bot-blocks .blocklySvg { position: absolute; inset: 0; }
 .bot-blocks .blocklyMainBackground { stroke: none; }
+/* Nền trống và cột khối: vuốt dọc là cuộn trang. Khối đang nằm trên nền thì kéo hướng nào cũng là kéo khối. */
+.bot-blocks :is(.injectionDiv, .blocklySvg, .blocklyFlyout) { touch-action: pan-y pinch-zoom; }
+.bot-blocks .blocklyBlockCanvas .blocklyDraggable { touch-action: none; }
+.bot-blocks .blocklyFlyout .blocklyDraggable { touch-action: pan-y pinch-zoom; }
 .bot-blocks .blocklyFlyout { border-right: 1px solid var(--line-strong); }
 .bot-generated { flex: none; border-top: 1px solid var(--line-strong); }
 .bot-generated summary { min-height: 48px; padding: 0 24px; display: flex; align-items: center; gap: 8px; color: var(--text-muted); cursor: pointer; list-style: none; }
@@ -45,8 +49,16 @@
 /* Khung 3D */
 .bot-stage { flex: 1; }
 .bot-view { flex: 1; min-height: 180px; position: relative; background: var(--stage); }
-.bot-canvas { position: absolute; inset: 0; cursor: grab; touch-action: none; }
-.bot-canvas:active { cursor: grabbing; }
+.bot-canvas { position: absolute; inset: 0; }
+/* Khối xoay góc nhìn, ở góc phải dưới đồng hồ. Khung robot không nhận thao tác kéo. */
+.bot-look { position: absolute; right: 14px; top: 42px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bot-look[hidden] { display: none; }
+.bot-cube { width: 104px; height: 104px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--surface-raised) 45%, transparent); cursor: grab; touch-action: none; }
+.bot-cube:active { cursor: grabbing; }
+.bot-cube canvas { width: 104px; height: 104px; display: block; pointer-events: none; }
+.bot-look > div { display: flex; gap: 6px; }
+.bot-look > div button { width: 44px; height: 44px; padding: 0; border: 2px solid var(--line-strong); border-radius: 50%; background: var(--surface); color: var(--text); font-size: 22px; font-weight: 600; line-height: 1; }
+.bot-fold { display: none; }
 .bot-canvas canvas { position: absolute; inset: 0; display: block; }
 .bot-cover { position: absolute; inset: 0; padding: 20px 20px 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: var(--stage); text-align: center; color: var(--text-muted); }
 .bot-cover img { flex: 0 1 220px; min-height: 0; object-fit: contain; }
@@ -99,10 +111,27 @@
   .bot { height: auto; min-height: 100dvh; }
   .bot-body { flex-direction: column; }
   .bot-frame { flex: none; }
-  .bot-code { flex: none; height: 380px; }
-  .bot-blocks { flex: none; height: 440px; }
+  /* Hai khung soạn cao theo nội dung, nên bên trong không còn gì để cuộn và không giữ ngón tay lại. */
+  .bot-code { flex: none; min-height: 240px; }
+  .bot-code .cm-editor { height: auto; min-height: 240px; }
+  .bot-blocks { flex: none; height: max(300px, var(--blocks-height, 380px)); }
   .bot-messages { max-height: 160px; }
-  .bot-view { flex: none; height: min(60vh, 480px); }
+  .bot-view { flex: none; height: clamp(260px, 52svh, 480px); }
+  /* Nút thoát, qua bài, gợi ý, tràn màn luôn ở trên cùng, không phải cuộn ngược lên mới bấm được. */
+  .bot-top { position: sticky; top: 0; z-index: 8; margin-inline: -10px; padding-inline: 16px; background: var(--bg); }
+  /* Khối lệnh vẽ trong lớp riêng của nó, nếu không cột khối đè lên khung robot khi cuộn. */
+  .bot-editor { isolation: isolate; z-index: 0; }
+  /* Phòng viết chương trình: khung robot dính ngay dưới thanh trên cùng, để vừa ghép khối vừa thấy robot và nút Chạy. */
+  .bot[data-mode] .bot-stage { display: contents; }
+  .bot[data-mode] .bot-view { order: -1; position: sticky; top: 56px; z-index: 6; height: clamp(230px, 44svh, 420px); border: 2px solid var(--line-strong); border-radius: var(--radius-card); overflow: hidden; }
+  .bot[data-mode] .bot-controls { bottom: 40px; }
+  .bot[data-mode] .bot-cover { padding-bottom: 98px; }
+  .bot-fold { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; padding: 0; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-top: 1px solid var(--line-strong); background: color-mix(in srgb, var(--surface-raised) 86%, transparent); color: var(--text); font-size: 13px; font-weight: 600; touch-action: none; }
+  .bot[data-mode] :is(.bot-chart, .bot-faults) { border: 2px solid var(--line-strong); border-radius: var(--radius-card); background: var(--surface); }
+  /* Mở rộng khung robot: khung lập trình chỉ còn dòng đề bài, dải kết quả vẫn nằm trong màn. */
+  .bot[data-wide] .bot-editor > :is(.bot-code, .bot-blocks, .bot-generated), .bot[data-wide] .bot-chart { display: none; }
+  .bot[data-wide] .bot-editor h2 { padding-block: 10px; font-size: 15px; }
+  .bot[data-wide] .bot-view { position: relative; top: 0; height: max(260px, calc(100svh - 236px)); }
 }
 @media (max-width: 720px) {
   .bot-editor h2 { padding: 18px 16px 12px; }
@@ -114,3 +143,24 @@
   .bot-remark { flex-basis: 100%; }
   .bot-foot .button { width: 100%; }
 }
+/* Màn thấp: thanh trên mỏng lại, khung robot không dính nữa vì sẽ chiếm hết màn. */
+@media (max-height: 500px) and (max-width: 1000px) {
+  .bot-top { height: 46px; }
+  .bot[data-mode] .bot-view { position: relative; top: 0; height: max(200px, calc(100svh - 70px)); }
+  .bot-look { top: 8px; right: 8px; flex-direction: row-reverse; }
+  .bot-look > div { flex-direction: column; }
+  .bot-clock { right: auto; left: 16px; top: 10px; }
+}
+/* Đủ rộng thì robot và khung lập trình đứng cạnh nhau, robot đứng yên khi cuộn. */
+@media (max-height: 500px) and (min-width: 641px) and (max-width: 1000px) {
+  .bot[data-mode]:not([data-wide]) .bot-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .bot[data-mode]:not([data-wide]) .bot-view { grid-column: 2; grid-row: 1; order: 0; position: sticky; top: 46px; height: calc(100svh - 58px); }
+  .bot[data-mode]:not([data-wide]) .bot-editor { grid-column: 1; grid-row: 1; }
+  .bot[data-mode]:not([data-wide]) :is(.bot-chart, .bot-faults) { grid-column: 1 / -1; }
+  .bot[data-mode]:not([data-wide]) .bot-controls { gap: 6px; }
+  .bot[data-mode]:not([data-wide]) .bot-controls .button { min-height: 44px; padding-inline: 10px; font-size: 15px; }
+  .bot[data-mode]:not([data-wide]) .bot-controls .primary { min-width: 0; }
+  .bot[data-mode]:not([data-wide]) .bot-speed button { min-width: 34px; }
+}
+/* Ngón tay: iPhone tự phóng to cả trang khi chạm vào ô chữ nhỏ hơn 16 px. */
+@media (pointer: coarse) { .bot-code .cm-editor { font-size: 16px; } }

@@ -5,7 +5,7 @@ import { useLocation } from 'wouter';
 import { chime, popSound, snapSound, tapSound } from '../../celebrate/index.ts';
 import { saveStep, sendAttempt, useCompleteLesson, useLesson, useMe, useVoice } from '../../data/index.ts';
 import { Player } from '../../player/index.ts';
-import { leaveTo, LoadFailed, ThemeButton, UpLink } from '../../shell/index.ts';
+import { CornerTools, leaveTo, LoadFailed, UpLink } from '../../shell/index.ts';
 import { ExitButton } from './ExitButton.tsx';
 import type { FinishState } from './Finish.tsx';
 import { FinishFrame } from './FinishFrame.tsx';
@@ -46,8 +46,11 @@ function TheoryPlayer({ lesson, picture, kid, again, startAt, skipped }: { lesso
   }, [id]);
   /** Vì sao chưa hoàn thành được bài. */
   const [trouble, setTrouble] = useState<'unsaved' | 'signedOut' | null>(null);
+  /** Đã đúng liền mấy câu trong lần học này. */
+  const inRow = useRef(0);
   const onAttempt = useCallback((attempt: StepAttempt) => {
-    if (sound && attempt.answer !== null) (attempt.correct ? chime : popSound)();
+    // Câu bỏ qua không tính là đúng hay sai, nên không cắt chuỗi.
+    if (attempt.answer !== null) { if (sound) { if (attempt.correct) chime(inRow.current); else popSound(); } inRow.current = attempt.correct ? inRow.current + 1 : 0; }
     unsent.current.push(attempt);
     // Hỏng giữa bài thì chưa báo, học sinh vẫn học tiếp được. Câu sau hoặc lúc hoàn thành sẽ gửi lại.
     send().catch(() => undefined);
@@ -82,7 +85,7 @@ function TheoryPlayer({ lesson, picture, kid, again, startAt, skipped }: { lesso
           actions={<><Button autoFocus onClick={() => setRedo({ ...redo, ready: true })}>{TEXT.redo}</Button><UpLink href="/lo-trinh" className="button quiet">{TEXT.backPath}</UpLink></>}>
           <p className="muted">{TEXT.redoNote(voice)}</p>
         </FinishFrame>
-      : <Player key={redo?.round ?? 0} lesson={{ ...lesson, steps }} startAt={redo ? 0 : opened.startAt} skipped={redo ? [] : opened.skipped} kid={kid} voice={voice} tools={<ThemeButton />}
+      : <Player key={redo?.round ?? 0} lesson={{ ...lesson, steps }} startAt={redo ? 0 : opened.startAt} skipped={redo ? [] : opened.skipped} kid={kid} voice={voice} tools={<CornerTools />}
         exit={<ExitButton note={opened.again ? 'again' : 'saved'} />}
         onPick={onPick} onAttempt={onAttempt} onStep={onStep} onFinish={() => void onFinish()} />}
     <XpCounter earned={earned} sound={sound} />

@@ -1,5 +1,5 @@
 /** Thi chạy: về đích nhanh nhất. Robot tự lệch đường nên phải bẻ lái. */
-import { type Call, isDown, type Live, type Match, type Move, type Player, putDown, STEP, type Why } from './match.ts';
+import { type Call, isDown, type Live, type Match, MOST_BACK, type Move, type Player, putDown, STEP, type Why } from './match.ts';
 import { Throttle } from './throttle.ts';
 
 export const RACE_METERS = 8;
@@ -20,7 +20,7 @@ export class Race implements Match {
     const time = this.live.time + STEP, [x, y] = player.world.position, end = (value: number | null, why: Why): Call[] => { this.#over = true; return [{ call: 'done', value, why }]; };
     this.live = { time, value: time, speed: this.#throttle.share };
     if (isDown(player)) return end(null, 'fell');
-    if (Math.abs(y) > ROAD_HALF) return end(null, 'out');
+    if (Math.abs(y) > ROAD_HALF || x < -MOST_BACK) return end(null, 'out');
     return x >= RACE_METERS ? end(time, 'finish') : [];
   }
 }

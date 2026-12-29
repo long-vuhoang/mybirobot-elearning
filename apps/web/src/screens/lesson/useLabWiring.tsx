@@ -1,7 +1,7 @@
 import type { Submission, SubmissionPayload } from 'contracts';
 import { useCallback, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
-import { chime } from '../../celebrate/index.ts';
+import { starSound } from '../../celebrate/index.ts';
 import { readDraft, saveDraft, useMe, useSubmitLab } from '../../data/index.ts';
 import type { LabResult } from '../../lab2d/index.ts';
 import { leaveTo } from '../../shell/index.ts';
@@ -24,14 +24,14 @@ export function useLabWiring(lesson: LabLesson, again: boolean) {
     exit: <ExitButton note="draft" />, tools: <LabTools lesson={lesson} username={username} again={again} />,
     onDraft: useCallback((payload: unknown) => saveDraft(username, id, payload), [username, id]),
     // Có kết quả mới thì lỗi của lần nộp trước không còn đúng nữa.
-    onStars: useCallback((stars: number) => { reset(); if (stars > 0 && sound) chime(); }, [reset, sound]),
+    onStars: useCallback((stars: number) => { reset(); if (stars > 0 && sound) starSound(stars); }, [reset, sound]),
     /** result là hàm khi chính máy chủ chấm: lúc bấm nộp chưa biết được mấy sao. */
     onSubmit: (payload: SubmissionPayload, result: LabResult | ((submission: Submission) => LabResult)) => {
       if (submitting.current) return;
       submitting.current = true;
       const byServer = typeof result === 'function';
       mutate({ payload, stars: byServer ? 0 : result.stars }, { onSettled: () => { submitting.current = false; }, onSuccess: (submission) => {
-        if (byServer && submission.stars > 0 && sound) chime();
+        if (byServer && submission.stars > 0 && sound) starSound(submission.stars);
         leaveTo(navigate, `/hoc/${id}/ket-qua`, { result: byServer ? result(submission) : result, first: opened.first, gained: opened.gained + submission.gained, submission } satisfies ResultState);
       } });
     },

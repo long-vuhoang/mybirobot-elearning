@@ -95,23 +95,7 @@ button.lap-print[data-open] { visibility: hidden; }
 .lap-legend [data-kind="usb"] { background: dodgerblue; }
 .lap-legend [data-kind="can"] { background: goldenrod; }
 .lap-dragged { position: fixed; z-index: 20; transform: translate(-50%, -50%) rotate(-2deg); pointer-events: none; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .3)); }
-/* Bàn tay làm mẫu, lặp mãi. Chỉ dùng transform và opacity để card đồ họa tự chạy, không giành máy của khung 3D.
-   Các mốc chung: 10-20% bấm xuống, 22-62% kéo, 68-74% thả ra, 88-100% nghỉ. */
-.lap-guide { --turn: 3.2s; position: fixed; z-index: 20; width: 0; height: 0; pointer-events: none; animation: lap-guide-go var(--turn) ease-in-out infinite; }
-.lap-guide > * { position: absolute; }
-.lap-guide-piece { width: 0; height: 0; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .35)); animation: lap-guide-piece var(--turn) ease-in-out infinite; }
-.lap-guide-piece > * { position: absolute; max-width: none; translate: -50% -50%; }
-.lap-guide > i { left: -22px; top: -22px; width: 44px; height: 44px; border: 4px solid var(--star); border-radius: 50%; animation: lap-guide-ring var(--turn) ease-out infinite; }
-/* Đầu ngón trỏ nằm đúng giữa khối. */
-.lap-guide > svg { left: -26px; top: -6px; fill: white; stroke: rgb(24 32 38); stroke-width: 2.6; stroke-linejoin: round; filter: drop-shadow(0 4px 5px rgb(0 0 0 / .4)); transform-origin: 26px 6px; animation: lap-guide-hand var(--turn) ease-in-out infinite; }
-@keyframes lap-guide-go { 0%, 22% { transform: none; } 62%, 100% { transform: translate(var(--dx), var(--dy)); } }
-@keyframes lap-guide-piece { 0%, 14% { opacity: 0; transform: scale(var(--small)); } 20% { opacity: 1; transform: scale(var(--small)); } 62%, 78% { opacity: 1; transform: none; } 88%, 100% { opacity: 0; transform: none; } }
-@keyframes lap-guide-ring { 0%, 14% { opacity: 0; transform: scale(.4); } 18% { opacity: 1; } 27%, 68% { opacity: 0; transform: scale(1.5); } 69% { opacity: 0; transform: scale(.4); } 73% { opacity: 1; } 83%, 100% { opacity: 0; transform: scale(1.5); } }
-@keyframes lap-guide-hand { 0% { opacity: 0; transform: translateY(16px); } 9% { opacity: 1; transform: none; } 17%, 67% { opacity: 1; transform: scale(.86); } 74%, 80% { opacity: 1; transform: none; } 88%, 100% { opacity: 0; transform: translateY(10px); } }
-/* Bớt chuyển động thì đứng yên: khối và bàn tay nằm ở chỗ thả, mờ nhẹ để biết là hình mẫu. */
-:root[data-motion="reduced"] .lap-guide { transform: translate(var(--dx), var(--dy)); opacity: .75; }
-:root[data-motion="reduced"] .lap-guide > i { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .lap-guide { transform: translate(var(--dx), var(--dy)); opacity: .75; } .lap-guide > i { opacity: 0; } }
+.lap-demo { width: 96px; height: 96px; }
 .lap-flight { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
 .lap-flight > div { position: absolute; }
 
@@ -133,13 +117,15 @@ button.lap-print[data-open] { visibility: hidden; }
 .lap-switch:disabled:not([aria-checked="true"]) i { opacity: .5; }
 .lap-driver { display: flex; flex-direction: column; gap: 10px; }
 .lap-driver:not([data-live]) > :not(h3) { opacity: .5; }
-.lap-pad { width: 190px; align-self: center; touch-action: none; }
-.lap-driver[data-live] .lap-pad { cursor: grab; }
-.lap-knob { fill: turquoise; }
-/* Cụm phím WASD như trên bàn phím thật: W ở giữa hàng trên, A S D ở hàng dưới. */
-.lap-keys { width: 100%; max-width: 252px; align-self: center; display: grid; grid-template: "x w y" "a s d" / 1fr 1fr 1fr; gap: 6px; }
+.lap-pad { width: 100%; container-type: inline-size; }
+/* Đèn trên tay cầm: xanh là robot nghe được. */
+.lap-heard { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: crimson; }
+.lap-heard[data-on] { background: limegreen; }
+.lap-tray[data-locked] { opacity: .45; }
+/* Cụm phím như trên bàn phím thật: Q W E ở hàng trên, A S D ở hàng dưới. */
+.lap-keys { width: 100%; max-width: 252px; align-self: center; display: grid; grid-template: "q w e" "a s d" / 1fr 1fr 1fr; gap: 6px; }
 .lap-keys button { min-width: 0; min-height: 46px; padding: 3px 0 5px; display: grid; place-items: center; align-content: center; border: 2px solid var(--line-strong); border-bottom-width: 5px; border-radius: 10px; background: var(--surface-raised); color: var(--text); touch-action: none; }
-.lap-keys [data-key="w"] { grid-area: w; } .lap-keys [data-key="a"] { grid-area: a; } .lap-keys [data-key="s"] { grid-area: s; } .lap-keys [data-key="d"] { grid-area: d; }
+.lap-keys [data-key="q"] { grid-area: q; } .lap-keys [data-key="w"] { grid-area: w; } .lap-keys [data-key="e"] { grid-area: e; } .lap-keys [data-key="a"] { grid-area: a; } .lap-keys [data-key="s"] { grid-area: s; } .lap-keys [data-key="d"] { grid-area: d; }
 .lap-keys kbd { font: inherit; font-size: 17px; font-weight: 800; line-height: 1.1; }
 .lap-keys small { font-size: 12px; line-height: 1.1; white-space: nowrap; }
 .lap-keys [data-down] { border-bottom-width: 2px; transform: translateY(3px); border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
@@ -214,7 +200,7 @@ button.lap-print[data-open] { visibility: hidden; }
   .lap-check { bottom: 8px; }
   .lap-check:has(:disabled) { display: none; }
   .lap[data-step="boards"] .lap-card { max-height: 22%; }
-  .lap[data-step="power"] .lap-card { max-height: 62%; }
+  .lap[data-step="power"] .lap-card { max-height: 66%; }
   .lap[data-step="power"] .lap-card h3 { display: none; }
   .lap-packs svg { width: 58px; }
   .lap-packs button { padding: 4px 2px; }
@@ -223,12 +209,14 @@ button.lap-print[data-open] { visibility: hidden; }
   .lap-lights i { width: 16px; height: 16px; }
   .lap-say { margin-top: 8px; font-size: 14px; padding: 7px 14px; }
   .lap-area { margin: 6px; }
-  .lap-guide-piece > img { width: 68px; height: 68px; }
+  .lap-demo { width: 68px; height: 68px; }
   .lap-place { padding: 0; font-size: 11px; line-height: 1.1; }
   .lap-word { font-size: 19px; }
   .lap-legend, .lap-foot > span { display: none; }
   /* Máy cảm ứng không có bàn phím thì chỉ cần tay cầm. */
-  @media (pointer: coarse) { .lap-keys, .lap-keys-title { display: none; } }
+  @media (pointer: coarse) {
+    .lap-keys, .lap-keys-title { display: none; }
+  }
   .lap-foot { padding: 0 10px 10px; }
   .lap-foot .button, .lap-back .button { padding-inline: 16px; }
   .lap-back { left: 10px; bottom: 10px; }
@@ -239,4 +227,125 @@ button.lap-print[data-open] { visibility: hidden; }
   .lap-popup[data-kind="error"] h2 { font-size: 22px; }
   .lap-popup p { font-size: 15px; }
   .lap-print[data-big] { padding: 14px; height: 62dvh; }
+}
+/* Điện thoại nằm ngang: khay chỉ còn hình, thẻ thông tin hẹp lại, để khung 3D được rộng nhất. */
+@media (max-height: 500px) and (min-width: 561px) {
+  .lap > header { min-height: 48px; padding: 2px 10px; }
+  .lap h1 { font-size: 16px; }
+  .lap h2 { font-size: 17px; }
+  .lap ol li { padding: 4px 10px 4px 5px; }
+  .lap-body { padding: 8px 8px max(8px, env(safe-area-inset-bottom)); flex-direction: row; gap: 8px; }
+  .lap-body[data-loading] { inset: 48px 0 0; }
+  .lap-stage { order: 0; }
+  .lap-tray, .lap-card, .lap[data-step] .lap-card { max-height: none; padding: 10px; border-radius: 20px; }
+  .lap-tray { width: 216px; }
+  .lap-card { width: 232px; font-size: 14px; }
+  .lap-tray h2, .lap-tray h3 { display: none; }
+  .lap-tray .lap-item > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lap-tray ul:not(.lap-motors) { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .lap-tray ul:not(.lap-motors) li { flex: 0 0 calc(33.33% - 4px); }
+  .lap-tray ul:not(.lap-motors) .lap-item { padding: 4px; justify-content: center; }
+  .lap-tray ul:not(.lap-motors) .lap-item img { width: 100%; max-width: 54px; height: 54px; }
+  .lap-motors .lap-item img { height: 44px; }
+  button.lap-print { flex: none; height: 120px; order: -1; margin: 0; }
+  .lap-say { max-width: calc(100% - 16px); margin-top: 6px; padding: 5px 12px; font-size: 13px; line-height: 1.3; }
+  .lap-check { bottom: 8px; }
+  .lap-check:has(:disabled) { display: none; }
+  .lap-lights { top: 8px; bottom: auto; padding: 5px 14px; font-size: 13px; }
+  .lap-lights i { width: 14px; height: 14px; }
+  .lap-back { left: 8px; bottom: 8px; }
+  .lap-packs svg { width: 50px; }
+  .lap-packs button { padding: 4px 2px; }
+  .lap-verdict { padding: 10px; gap: 8px; }
+  /* Bàn mạch: khay và hai nút sang bên phải, để mạch được cao hết khung. */
+  .lap-desk { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 208px; }
+  .lap-desk .lap-say { display: none; }
+  .lap-area { grid-row: 1 / 3; margin: 6px; }
+  .lap-boards { margin: 8px 8px 6px 0; padding: 4px; border-bottom-width: 5px; display: grid; align-content: center; overflow: hidden; }
+  .lap-boards ul { min-height: 0; gap: 2px; }
+  .lap-boards button { padding: 3px; min-height: 44px; }
+  .lap-foot { padding: 0 8px 8px 0; flex-direction: column-reverse; align-items: stretch; gap: 6px; }
+  .lap-foot > span { display: none; }
+  .lap-foot .button { min-height: 42px; padding: 6px 10px; }
+  .lap[data-step="boards"] .lap-card { width: 190px; }
+  @media (pointer: coarse) {
+    .lap-keys, .lap-keys-title { display: none; }
+  }
+}
+/* ───────────── Điện thoại: một khung 3D ra hết màn, mọi thứ khác nổi lên trên ─────────────
+   Lắp vỏ: khay trải ngang ở góc trái trên, bản vẽ nhỏ ở góc phải trên. Lái thử: pin xếp dọc góc phải trên, tay cầm và công tắc trong suốt ở đáy. Bước lắp mạch giữ bố cục riêng. */
+.lap[data-phone] { --l: max(8px, env(safe-area-inset-left)); --r: max(8px, env(safe-area-inset-right)); --b: max(10px, env(safe-area-inset-bottom)); --glass: color-mix(in srgb, var(--surface-raised) 62%, transparent); position: fixed; inset: 0; height: auto; }
+.lap[data-phone] > header { padding-inline: var(--l) var(--r); }
+.lap[data-phone][data-step="boards"] .lap-body { padding-inline: var(--l) var(--r); padding-bottom: var(--b); }
+.lap[data-phone]:not([data-step="boards"]) .lap-body { position: relative; display: block; padding: 0; }
+.lap[data-phone]:not([data-step="boards"]) .lap-body[data-loading] { position: absolute; }
+.lap[data-phone] .lap-stage { position: absolute; inset: 0; border: 0; border-radius: 0; }
+.lap[data-phone] .lap-stage[hidden] { display: none; }
+
+.lap[data-phone] .lap-tray { position: absolute; z-index: 2; left: var(--l); top: 8px; width: calc(100% - var(--l) - var(--r) - 118px); max-height: none; padding: 5px; gap: 5px; border: 0; border-radius: 16px; background: var(--glass); overflow: visible; }
+.lap[data-phone] .lap-tray :is(ul, .lap-motors) { flex-direction: row; flex-wrap: nowrap; gap: 4px; }
+.lap[data-phone] .lap-tray li { flex: 1 1 0; min-width: 0; }
+.lap[data-phone] .lap-tray .lap-item { min-height: 44px; padding: 2px; gap: 0; justify-content: center; border-radius: 12px; background: var(--glass); }
+.lap[data-phone] .lap-tray .lap-item img { width: 100%; max-width: 44px; height: 40px; }
+.lap[data-phone] .lap-motors .lap-item img { height: 28px; }
+.lap[data-phone] .lap-motors .lap-item b { font-size: 11px; line-height: 1.1; }
+.lap[data-phone] .lap-motors .lap-item small { font-size: 10px; line-height: 1.2; }
+
+.lap[data-phone][data-step="shell"] .lap-card { position: absolute; z-index: 2; right: var(--r); top: 8px; width: 112px; max-height: none; padding: 0; gap: 6px; border: 0; background: none; overflow: visible; }
+.lap[data-phone] button.lap-print { height: 96px; padding: 4px; border-radius: 14px; }
+.lap[data-phone] button.lap-print figcaption { display: none; }
+.lap-about { min-height: 34px; padding: 4px 10px; border: 2px solid var(--line-strong); border-radius: 30px; background: var(--surface-raised); color: var(--text); font-size: 13px; font-weight: 700; line-height: 1.15; }
+.lap[data-phone][data-step="shell"] .lap-card > .button { position: fixed; z-index: 3; left: 50%; bottom: var(--b); transform: translateX(-50%); min-width: 200px; }
+.lap[data-phone] .lap-say { position: absolute; left: 50%; bottom: calc(var(--b) + 58px); width: max-content; margin: 0; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 6px 14px; font-size: 14px; line-height: 1.3; background: var(--glass); }
+.lap[data-phone] .lap-check { bottom: var(--b); }
+
+.lap[data-phone][data-step="power"] .lap-card { position: absolute; inset: 0; z-index: 2; display: block; width: auto; max-height: none; padding: 0; border: 0; background: none; overflow: visible; pointer-events: none; }
+.lap[data-phone][data-step="power"] .lap-card h3 { display: none; }
+.lap[data-phone] .lap-packs { position: absolute; right: var(--r); top: 8px; flex-direction: column; gap: 6px; pointer-events: auto; }
+.lap[data-phone] .lap-packs button { width: 66px; padding: 5px 2px; background: var(--surface); }
+.lap[data-phone] .lap-packs svg { width: 48px; }
+.lap[data-phone] .lap-packs small { font-size: 12px; line-height: 1.1; }
+.lap[data-phone] .lap-switch { position: absolute; left: 50%; bottom: calc(var(--b) + 6px); transform: translateX(-50%); padding: 5px; border-radius: 40px; background: var(--glass); pointer-events: auto; }
+.lap[data-phone] .lap-switch span { display: none; }
+.lap[data-phone] .lap-driver { display: contents; }
+.lap[data-phone] .lap-pad { position: absolute; left: var(--l); right: var(--r); bottom: var(--b); width: auto; container-type: normal; }
+.lap[data-phone] :is(.lap-keys, .lap-keys-title) { display: none; }
+.lap[data-phone] .gp { --gp-stick: min(138px, 34vw); padding: 0; border: 0; background: none; align-items: flex-end; }
+.lap[data-phone] .gp > * { pointer-events: auto; }
+.lap[data-phone] :is(.gp-stick, .gp-buttons b) { background: var(--glass); }
+.lap[data-phone] .gp-buttons { position: absolute; right: 8px; bottom: calc(100% + 10px); }
+.lap[data-phone] .lap-back { left: var(--l); top: 8px; bottom: auto; }
+.lap[data-phone] .lap-back .button { min-height: 42px; padding: 6px 14px; background: var(--glass); }
+.lap[data-phone] .lap-lights { left: calc(var(--l) + 122px); top: 8px; bottom: auto; transform: none; max-width: calc(100% - var(--l) - var(--r) - 122px - 74px); min-height: 42px; padding: 4px 10px; gap: 6px; font-size: 13px; line-height: 1.2; white-space: normal; background: var(--glass); }
+.lap[data-phone] .lap-lights i { width: 14px; height: 14px; flex: none; }
+/* Lời nhắc là một dải nhỏ dưới nút quay lại. Robot đứng vững thì thành bảng giữa màn, bấm Lái thử là cất đi. */
+.lap[data-phone] .lap-verdict { position: absolute; left: var(--l); top: 58px; width: calc(100% - var(--l) - var(--r) - 76px); max-width: 330px; padding: 8px 14px; gap: 6px; background: var(--glass); pointer-events: auto; }
+.lap[data-phone] .lap-verdict h2 { font-size: 16px; }
+.lap[data-phone] .lap-verdict p { font-size: 13px; line-height: 1.35; }
+.lap[data-phone] .lap-verdict .button { min-height: 42px; padding: 6px 14px; }
+.lap[data-phone] .lap-verdict[data-ending="good"]:not([data-away]) { left: 50%; top: 42%; z-index: 4; width: min(320px, calc(100% - 32px)); padding: 18px; gap: 10px; transform: translate(-50%, -50%); background: var(--surface-raised); box-shadow: 0 14px 40px rgb(0 0 0 / .4); }
+.lap[data-phone] .lap-verdict[data-ending="good"]:not([data-away]) h2 { font-size: 20px; }
+.lap[data-phone] .lap-verdict[data-ending="good"]:not([data-away]) p { font-size: 15px; }
+.lap[data-phone] .lap-verdict[data-away] { width: auto; padding: 0; background: none; }
+.lap[data-phone] .lap-verdict[data-away] > div { display: none; }
+.lap-popup[data-kind="info"] > div { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 20px; display: flex; flex-direction: column; gap: 14px; border: 2px solid var(--line-strong); border-radius: 26px; background: var(--surface); overflow-y: auto; }
+
+@media (max-height: 500px) {
+  .lap[data-phone] .lap-tray { width: auto; flex-direction: row; }
+  .lap[data-phone] .lap-tray li { flex: 0 0 50px; }
+  .lap[data-phone] .lap-tray .lap-item { min-height: 58px; }
+  .lap[data-phone][data-step="shell"] .lap-card { width: 150px; }
+  .lap[data-phone] button.lap-print { height: 104px; }
+  .lap[data-phone] .gp { --gp-stick: min(136px, 38vh); }
+  .lap[data-phone] .gp-buttons { position: relative; right: auto; bottom: auto; margin-left: auto; }
+  .lap[data-phone] .lap-lights { left: 50%; max-width: none; min-height: 0; padding-block: 7px; transform: translateX(-50%); white-space: nowrap; }
+  .lap[data-phone] .lap-say { bottom: var(--b); left: calc(var(--l) + 8px); max-width: 42%; transform: none; text-align: left; }
+  .lap[data-phone] .lap-switch { left: calc(var(--l) + min(136px, 38vh) + 14px); transform: none; }
+  .lap[data-phone] .lap-check, .lap[data-phone][data-step="shell"] .lap-card > .button { left: auto; right: var(--r); transform: none; }
+  .lap[data-phone] .lap-check .button, .lap[data-phone][data-step="shell"] .lap-card > .button { min-width: 150px; }
+  .lap[data-phone] .lap-packs { gap: 4px; }
+  .lap[data-phone] .lap-packs svg { width: 42px; }
+  .lap[data-phone] .lap-packs button { width: 60px; min-height: 0; padding: 2px; }
+  .lap[data-phone] .lap-packs small { display: none; }
+  .lap[data-phone] .lap-verdict[data-ending="good"]:not([data-away]) { top: 46%; padding: 12px 16px; gap: 8px; }
 }

@@ -6,7 +6,7 @@
 
 1. Mỗi màn có một việc chính và một nút chính.
 2. Phản hồi hiện ngay tại chỗ, ở dải dưới cùng, không dùng hộp thoại che màn hình.
-3. Sai là chuyện bình thường: màu cam ấm, không dùng màu đỏ báo lỗi, không trừ điểm. Sai thì chỉ có tiếng bụp mềm, trầm, không giật mình. Đúng thì có tiếng ting ting ngắn.
+3. Sai là chuyện bình thường: màu cam ấm, không dùng màu đỏ báo lỗi, không trừ điểm. Sai thì chỉ có tiếng bụp mềm, trầm, không giật mình. Đúng thì có tiếng chuông ngắn.
 4. Màu có nghĩa. Một đại lượng hoặc một chương giữ một màu ở mọi nơi.
 5. Trong bài lý thuyết, các lựa chọn luôn trung tính. Màu không được gợi ra đáp án.
 6. Hình dạng, chữ và màu phải là của MyBiRobot. Bố cục có tham khảo Brilliant, nhưng không dùng logo, phông, hình vẽ, bảng màu hay câu chữ của họ.
@@ -106,7 +106,7 @@ Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện một lần, ngay sa
 ### Hướng dẫn học sinh mới
 Hiện một lần trên Trang chủ, ngay sau phần chào. Xem lại lời chào từ Tài khoản thì cũng đi qua phần này, ở địa chỉ `/huong-dan`.
 
-- Mũi tên vàng có mắt chạy tới bảy chỗ: nút học, các chương, Lộ trình, Xếp hạng, Playground, chuỗi ngày, Tài khoản. Chỗ được chỉ sáng lên, phần còn lại tối đi và không bấm được.
+- Bàn tay trắng, cùng hình với phần lắp robot, chạy tới bảy chỗ: nút học, các chương, Lộ trình, Xếp hạng, Playground, chuỗi ngày, Tài khoản. Chỗ được chỉ sáng lên, phần còn lại tối đi và không bấm được.
 - Mỗi chỗ một tiêu đề, một câu, hai nút Đã hiểu và Bỏ qua. Phím Esc là Bỏ qua.
 - Muốn chỉ vào chỗ khác thì đặt `data-tour` lên phần tử đó và thêm một dòng trong `web/tour/text.ts`.
 - Cuối cùng chỉ có nút Vào học. Không mời trang trí robot ở đây: vừa chơi xong mà vào bài lý thuyết thì học sinh dễ hụt hẫng.
@@ -126,12 +126,14 @@ Chủ dự án duyệt ảnh mẫu ngày 2026-12-29. Hiện ra khi học sinh v�
 - **Tải trước:** mọi thứ nặng tải và tính một lần, có thanh tải: robot, bộ mô phỏng, hình các khối, bản vẽ, card đồ họa. Sau đó không chỗ nào phải chờ.
 - **Lắp vỏ:** thân robot treo trên giá, chân duỗi thẳng vì chưa có điện. Khay có hình 3D mười mảnh của chân trái: năm động cơ thuộc ba loại, và năm khối vỏ. Học sinh tự tìm chỗ: không hiện viền gợi ý, gắn vào chỗ nào cũng được, kể cả sai hay sang chân bên kia, thả gần một chỗ gắn thì mảnh tự hút vào. Hai động cơ cùng loại dùng thay nhau được. Thẻ của khối vỏ nói khớp đó cần động cơ khỏe cỡ nào, thẻ của động cơ nói nó khỏe bao nhiêu, học sinh tự ghép hai điều đó. Khối đã thả nắm kéo tiếp được, kéo ra ngoài khung là về khay. Khối không bao giờ chui qua sàn hay khuất khỏi khung: chạm sàn thì nằm trên sàn, ra sát mép thì dừng lại trong lề. Đủ mười mảnh thì bấm **Kiểm tra**. Sai thì chặn, tô đỏ mảnh sai và gợi ý, không chỉ thẳng chỗ đúng. Động cơ sai loại thì nói là yếu quá hay to quá so với khớp. Đang cầm động cơ, hoặc còn động cơ sai, thì vỏ trong mờ để thấy bên trong. Đúng thì chân phải tự lắp theo.
 - **Bàn tay làm mẫu:** ở bàn lắp vỏ và bàn lắp mạch, khi chưa lắp khối nào. Bấm giữ một khối ở khay, kéo sang, thả ra, mỗi vòng 3,2 giây, lặp mãi cho tới khi học sinh bấm vào màn hình. Bàn vỏ chỉ kéo tới dưới thân robot, không trỏ vào khớp nào. Bớt chuyển động thì bàn tay đứng yên ở chỗ thả.
-- **Bản vẽ:** động cơ nằm trong vỏ vẽ bằng nét đứt vàng, không ghi tên loại. Bấm vào thì phóng to ra giữa màn, bấm ra ngoài hoặc phím Esc thì thu về chỗ cũ.
+- **Bản vẽ:** động cơ nằm trong vỏ vẽ bằng nét đứt vàng. Bấm vào thì phóng to ra giữa màn, bấm ra ngoài hoặc phím Esc thì thu về chỗ cũ. Lề phải ghi mã động cơ của chân trái, gạch chân trắng rồi kéo mũi tên tới đúng chỗ lắp. Cả ba cấp đều thấy.
 - **Lắp mạch:** khay nằm ngay dưới bàn lắp, trong cùng một khung. Mỗi chỗ trống ghi việc cần làm chứ không ghi tên khối. Đủ hai đầu thì dây tự hiện ra: đỏ là nguồn, xanh là USB, vàng là CAN. Kéo khối ra khỏi chỗ thì về khay. Thiếu khối vẫn bỏ vào robot được. Khối bay vào thân, nhỏ dần rồi biến mất.
 - **Pin:** chọn pin thì máy quay vòng ra sau lưng, pin từ ngoài màn trượt từ từ vào khoang, rồi máy quay trở lại góc đầu. Đổi pin thì pin cũ ra khỏi màn và biến mất hẳn, pin mới mới vào. Ba loại khác nhau về cỡ, màu và số vôn in trên thân: 12 V nhỏ xanh, 36 V vừa đỏ, 72 V dài cam.
 - **Bật thử:** có điện thì chân khuỵu xuống, giá lùi về sau nhanh dần và mờ đi, rồi robot rơi xuống sàn. Tắt điện thì giá từ xa trở lại, chậm dần, nhấc robot lên và chân duỗi thẳng. Rơi, ngã, đứng và bước đi đều là mô phỏng thật. Sàn là một tấm duy nhất ở mọi cảnh. Giá có chân đế sắt vuông dài quá mũi bàn chân, bốn bánh xe lăn đúng theo quãng giá chạy, hai thanh chống xiên 45 độ đỡ tay đòn. Nổ thì thân ám khói, lửa cháy và khói bốc cuồn cuộn trên đầu robot cho tới khi giá quay lại nhấc robot lên. Chọn Bớt chuyển động thì chỉ có thân ám khói.
 - **Bảng lỗi** lớn dần ra giữa màn: mã lỗi, vì sao, hình khối còn thiếu, và nút đi sửa. Quay lại bàn mạch thì chỗ còn thiếu sáng cam.
-- **Lái:** hai phần riêng, mỗi phần một hàng: tay cầm có cần gạt kéo được, và cụm phím W A S D sáng theo phím thật. Điện thoại chỉ có tay cầm.
+- **Lái:** tay cầm có hai cần gạt và bốn nút X Y A B, và cụm phím Q W E, A S D sáng theo phím thật. Cần trái tiến, lùi, rẽ. Cần phải tiến, lùi, đi ngang. Q, E là đi ngang.
+- **Điện thoại, lắp vỏ:** một khung 3D ra hết màn. Khay trải ngang ở góc trái trên, bản vẽ nhỏ ở góc phải trên, dưới nó là nút mở thẻ thông tin của mảnh đang chọn. Một ngón xoay, hai ngón dời và phóng. Mảnh đang cầm nằm cao hơn ngón tay 70 px để thấy chỗ đang lắp, tay kia vẫn xoay được góc nhìn.
+- **Điện thoại, lái thử:** khung 3D ra hết màn. Hai cần gạt và công tắc trong suốt ở đáy, pin xếp dọc góc phải trên. Robot đứng vững thì bảng báo hiện giữa màn, bấm Lái thử là cất đi, nút Sang trang trí robot còn lại ở góc trái trên. Bước lắp mạch giữ bố cục riêng.
 - **Sang trang trí:** robot bước đi trên đầu thanh tải, ít nhất khoảng ba giây, trong lúc màn trang trí dựng sẵn bên dưới. Dựng xong mới mở dần ra. Dải hình bước đi tạo bằng `apps/web/tests/walk-picture.ts`.
 - **Bước trước:** có ở bước hai và bước ba, bấm lúc nào cũng được.
 - **Lớp 5** không thấy các dòng số kỹ thuật như N·m. Bàn phím làm được mọi việc: với khối vỏ, mỗi lần Enter là sang chỗ gắn kế tiếp. Với động cơ, Enter là lấy ra, mũi tên xuống là sang chỗ khác.
@@ -153,9 +155,10 @@ Kết quả nào chưa đạt cũng nói rõ vì sao và kể đủ mọi khối
 ### Robot của em
 Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện ra khi học sinh vào Playground lần đầu, ngay sau khi tự tay lắp xong robot. Không có đường vào từ phần học. Các lần sau mở lại bằng nút Trang trí trong Playground. Chỉ là phần vẽ: không đưa vào mô phỏng, không ảnh hưởng tới policy hay điểm.
 
+- **Bàn tay làm mẫu:** khi cả hai robot chưa có đồ, bàn tay bấm vào một ô màu rồi bấm lên thân robot, lặp mãi cho tới khi học sinh bấm vào màn. Dùng chung với phần lắp ráp, mã ở `web/shell/Guide.tsx`.
 - **Trái:** robot trên bục, kéo để xoay. Trên đầu có một dòng gợi ý theo mục đang chọn, dưới đáy có Hoàn tác, Làm lại từ đầu và hai nút xoay.
 - **Phải:** bốn mục. Màu: 16 màu, ô chọn màu bất kỳ, danh sách bộ phận, bốn bộ phối sẵn. Phụ kiện: mắt kính, sừng, mũ, tóc, râu, mỗi loại 3 tới 5 món, mỗi loại đeo một món. Sticker: 5 hình, 3 cỡ. Cọ vẽ: 3 cỡ nét, cục tẩy.
-- **Hai robot:** chuyển qua lại là thấy ngay, mỗi robot giữ đồ và lịch sử hoàn tác riêng. Lưu một lần cho cả hai.
+- **Hai robot** đứng cạnh nhau theo hàng ngang, khung chỉ thấy một. Mũi tên bên phải khung đưa robot tay trượt vào từ bên phải trong 0,68 giây, mũi tên bên trái đưa robot chân trở lại. Robot không xoay. Hai nút tên robot ở trên cũng làm vậy. Bớt chuyển động thì đổi ngay.
 - **Lưu:** robot diễn một động tác mẫu và luôn diễn hết. Trong lúc đó vẫn xoay, tô, dán, thay đồ được, riêng cọ vẽ phải chờ.
 - **Vào chơi:** nằm cạnh nút Lưu. Còn đồ chưa lưu thì nút tắt, lưu xong thì sáng lên và dẫn thẳng tới Chọn trò.
 - **Thoát** khi chưa lưu thì tự lưu. Mất mạng thì ở lại và báo.
@@ -167,8 +170,9 @@ Chủ dự án duyệt bản mẫu ngày 2026-12-29. Là trò chơi, tách hẳn
 - **Chọn robot:** MyBipedal mang đồ của học sinh, xoay chậm. Ba nút: Chơi với robot này, Trang trí, Tháo ra lắp lại từ đầu. MyBimanual ghi Sắp mở.
 - **Chọn trò:** bốn trò chơi được, mỗi thẻ có hình, một câu, kỷ lục và hạng. Leo dốc, Vượt địa hình, Sân bóng ghi Sắp mở.
 - **Màn chơi:** sân 3D chiếm hết màn, không có thanh trên. Bảng cách chơi, đếm ngược 3 2 1, chơi, rồi bảng kết quả. Chữ và nút luôn có nền riêng vì sân có nhiều màu. Bảng nổi hiện ra thì sân dời sang bên để robot không bị che.
-- **Máy tính:** mũi tên hoặc WASD để lái, phím cách để chạy, nhảy, bắt đầu và chơi lại. Nút trên màn có ghi phím và sáng viền vàng theo phím đang bấm.
-- **Cảm ứng:** cần gạt ảo 148 px ở góc trái, nút Chạy tròn 112 px ở góc phải. Đẩy nhẹ rẽ ít, đẩy hết cỡ rẽ nhiều, đẩy lên là chạy. Laptop cảm ứng thì theo thứ vừa dùng.
+- **Máy tính:** mũi tên hoặc WASD để lái, phím cách để chạy, nhảy, bắt đầu và chơi lại. Nút trên màn có ghi phím và sáng viền vàng theo phím đang bấm. S hoặc mũi tên xuống là lùi, Q và E là đi ngang, ở ba trò đi bộ tự do.
+- **Cảm ứng:** cùng tay cầm với xưởng lắp ráp. Thi chạy, vượt địa hình, sân bóng có đủ hai cần. Trượt patin chỉ có cần trái để rẽ. Leo dốc chỉ có nút Chạy tròn. Đẩy nhẹ thì ít, đẩy hết cỡ thì hết cỡ, có mức tối đa riêng nên không ngã vì quá tốc. Bốn nút X Y A B để dành cho việc đổi trạng thái và đổi policy, bấm vào thì nhắn là chưa dùng. Laptop cảm ứng thì theo thứ vừa dùng.
+- **Tràn màn hình:** điện thoại nằm ngang có nút tràn màn ở góc phải trên, bấm lần nữa hoặc rời màn là ra. iPhone không cho trang web gọi lệnh này, nên hiện lớp mời vuốt lên để Safari giấu thanh địa chỉ. Mở web từ Màn hình chính thì luôn tràn màn.
 - Bảng cách chơi có một dòng chỉ cách điều khiển, đúng với thứ học sinh đang cầm.
 
 | Trò | Người chơi làm gì | Kết quả |
@@ -229,16 +233,7 @@ Toàn màn hình. Trên cùng: nút thoát, vạch bước, nút sáng/tối. Kh
 - Bấm Tiếp tục: câu cũ mờ đi trong 0,28 giây, rồi câu mới trượt từ mép phải vào trong 0,55 giây.
 - Bấm thoát, Quay lại hoặc tải lại trang thì hỏi lại. Đồng ý thì về Lộ trình, giữ bước đang dở.
 
-Âm thanh trong bài, tạo bằng Web Audio ở `web/celebrate`, tắt được trong Tài khoản:
-
-| Thao tác | Tiếng |
-|---|---|
-| Chọn đáp án | "Tạch" khẽ |
-| Bóng đèn, Kiểm tra | Nút không có tiếng |
-| Đúng | Hai nốt chuông |
-| Sai | "Bụp" mềm và trầm |
-| Tiếp tục, Em chưa biết, vào bài | Búng tay nhẹ và trầm |
-| XP tăng thêm 1 | Một quân domino, bắt đầu sau khi chuông kêu xong |
+Âm thanh ở mục "Âm thanh" cuối phần Từng màn.
 
 ### Thực hành 2D
 Trái: hình con lắc hoặc xe đẩy như Gymnasium, dòng ghi đích, 10 vòng tròn nhỏ cho 10 lần thử. Phải: phần thưởng, ba núm của mạng nơ-ron (chỉ THPT), nút Huấn luyện, đường cong học, đường sai số (chỉ THPT). Đáy: ba sao, nhận xét, nút Nộp bài khi có ít nhất một sao. Ba cách đặt phần thưởng:
@@ -282,12 +277,58 @@ Một cột rộng 640 px: "Xếp hạng lớp 8A", một dòng nói cách tính
 
 ### Màn lên hạng
 Hiện sau màn XP, và sau màn chuỗi ngày nếu có, khi bài vừa rồi đưa học sinh vượt lên trong lớp. Cùng khung với màn kết thúc nhưng không có hình: "Lên hạng 5!", một dòng nói hạng cũ, rồi một đoạn của bảng xếp hạng.
-- Dòng của mình đứng ở chỗ cũ 0,8 giây rồi trượt lên từng bậc, khung nhìn lia theo. Mỗi bạn vượt qua là một tiếng vút cao dần, tới nơi thì có tiếng chuông. Cả đoạn không quá khoảng 3,5 giây.
+- Dòng của mình đứng ở chỗ cũ 0,8 giây rồi trượt lên từng bậc, khung nhìn lia theo. Mỗi bạn vượt qua là một tiếng vút cao dần, tới nơi thì pháo giấy bung cùng tiếng "ting ting". Cả đoạn không quá khoảng 3,5 giây.
 - Tới hạng mới: pháo giấy tung ra từ dòng của mình, hào quang vàng `--star` lấp lánh quanh dòng khoảng 2 giây rồi vụt tắt, và hiện câu "Em rất cừ, tiếp tục cố gắng nhé!". Bớt chuyển động thì chỉ còn câu cổ vũ.
 - Không vượt ai thì không có màn này.
 
 ### Tài khoản
 Tab Tài khoản: họ tên, lớp, trường, tên đăng nhập (chỉ xem), đổi mật khẩu, đăng xuất. Tab Màn hình học: nền, cỡ chữ, chuyển động, âm thanh.
+
+### Âm thanh
+Chủ dự án nghe thử và duyệt từng tiếng ngày 2026-12-30. Tạo bằng Web Audio ở `web/celebrate`, riêng tiếng vỗ tay là bản thu thật nặng 18 KB. Tắt trong Tài khoản thì im ở mọi nơi. Tiếng chỉ kêu khi học sinh làm được một việc hoặc vừa bấm, không kêu khi rê chuột, chuyển màn hay chờ tải.
+
+| Ở đâu | Khi nào | Tiếng |
+|---|---|---|
+| Trong bài | Chọn đáp án | "Tạch" khẽ |
+| | Đúng | Chuông. Đúng liền mấy câu thì giai điệu cao dần, bốn bản. Sai thì về bản đầu, câu bỏ qua không tính |
+| | Sai | "Bụp" mềm và trầm |
+| | Tiếp tục, Em chưa biết, vào bài | Búng tay nhẹ và trầm |
+| | XP tăng thêm 1 | Một quân domino, bắt đầu sau khi chuông kêu xong |
+| | Bóng đèn, Kiểm tra | Nút không có tiếng |
+| Phòng thực hành | Chạy xong và có sao | Mỗi sao bật ra là một nốt, ba sao có thêm lấp lánh |
+| Khối lệnh | Đang kéo | Giấy xẹt theo tay: kéo nhanh thì xẹt dày, đứng tay thì im |
+| | Ghép vào khối khác | Hai nốt khớp vào nhau |
+| | Tách khỏi khối khác | Bóc giấy, một nốt trầm hơn |
+| | Bỏ vào thùng rác | Vò giấy rồi rơi xuống |
+| Sau bài học | XP chạy xong | Mộc cầm ba nốt trên nền ấm |
+| | Nộp bài ôn chương | Mộc cầm chạy lên, vỗ tay khẽ phía sau. Đây là chỗ duy nhất vỗ tay |
+| | Ngọn lửa chuỗi ngày sáng | Lửa bùng, hợp âm ấm |
+| | Vượt một bạn trên bảng xếp hạng | Tiếng vút, bạn sau cao hơn bạn trước |
+| | Lên hạng | "Ting ting" hai nốt cao, cùng lúc pháo giấy bung |
+| Lộ trình | Đường chảy tới nơi, bài mới sáng lên | "Ting" một cái. Sao rơi và pháo giấy thì im |
+| Chào và hướng dẫn | Tiếp tục, Quay lại, Bỏ qua, Đã hiểu | Búng tay, như Tiếp tục trong bài |
+| Mời vào chơi | Hộp mời hiện ra | Ổ khóa bật, rồi lấp lánh |
+| Lắp robot | Gắn khối vỏ, đặt mạch | Nhựa khớp vào nhau |
+| | Gắn động cơ | Kim loại, ngân nhẹ |
+| | Pin vào khoang | Búng tay |
+| | Robot đứng vững | Chuông |
+| | Lắp sai điện áp | Nổ kiểu hoạt hình |
+| Trang trí | Chọn màu | Giọt nước |
+| | Dán sticker | Miết giấy rồi "bụp" êm |
+| | Bấm mũi tên đổi robot | Gió lướt dài đúng bằng lúc trượt, tới nơi thì dừng êm |
+| | Lưu xong | Lấp lánh |
+| Playground | Đếm ngược | Ba tiếng "tút", rồi một tiếng dài |
+| | Qua cổng patin | Mỗi cổng liền nhau một nốt cao hơn |
+| | Chân chạm đất sau cú nhảy | "Bịch" trầm, êm |
+| | Ghi bàn | Bóng chạm lưới, mộc cầm |
+| | Ngã hoặc chưa đạt | Ba nốt trầm xuống |
+
+**Tiếng đi cùng hình.** Mỗi tiếng phát trong cùng nhịp với hiệu ứng của nó, kiểm thử ở `apps/web/tests/sync.test.ts` đo từng cặp và cho lệch nhiều nhất vài chục mili giây. Hiệu ứng nào có nhiều nhịp thì hình và tiếng dùng chung một con số, như `STAR_GAP_MS`.
+
+**Nhường loa.** Tiếng chia ba bậc: tiếng bấm, tiếng báo kết quả, tiếng ăn mừng hoặc màn vừa mở. Tiếng bậc bằng hoặc cao hơn vừa lên thì những tiếng đang kêu nhỏ dần còn khoảng một phần năm trong 0,12 giây, rồi trả lại từ từ, không bao giờ tắt phụt. Tiếng bậc thấp vào giữa lúc đó thì tự nhỏ. Bảng bậc ở `MIX` trong `web/celebrate/sounds.ts`.
+
+### Hòm thư góp ý
+Phong bì ở góc phải trên của mọi màn, cạnh nút sáng tối. Chỉ có ở bản dùng thử. Bấm ra hộp: loại (Lỗi, Nội dung, Trải nghiệm), ô viết, người gửi (Học sinh, Giáo viên, Người thử), nút Gửi. Thư tự ghi tên màn, tiêu đề đang hiện, địa chỉ, cỡ màn và trình duyệt. Không ghi tên hay tài khoản, và nhắc đừng viết thông tin riêng. Gửi hỏng thì chữ còn nguyên. Mã nhận thư ở `apps/mailbox`, chạy trên Cloudflare.
 
 ## Khác biệt có chủ đích giữa template và bản thật
 
@@ -316,6 +357,16 @@ Template là bản mẫu để duyệt hình, nên có những chỗ giả. Bả
 | Từ 480 px trở xuống | Thanh trên bỏ logo. Dưới 375 px bỏ thêm nút sáng/tối |
 
 Không màn nào được tràn ngang ở bề rộng 390 px.
+
+**Điện thoại, bài lý thuyết và ôn chương.** Không nút nào được đè lên lựa chọn. Hai nút ở đáy đứng cạnh nhau. Chật thì hình co lại trước, tới 84 px, rồi mới dồn khoảng cách, cuối cùng mới cho phần trên cuộn. Nằm ngang thì câu hỏi và lựa chọn bên trái, hình bên phải. Đo ngày 2026-12-30 trên cỡ iPhone 15 cầm dọc: 1 trên 150 câu còn phải cuộn, trước đó là 114. Nằm ngang còn 61.
+
+**Điện thoại, phòng thực hành.** Vuốt dọc ở đâu cũng là cuộn trang, kể cả trên khung robot, khung khối và cột khối. Kéo ngang khối ra khỏi cột thì được khối. Khung khối và khung code cao theo nội dung nên bên trong không có gì để cuộn. Thanh trên cùng dính lại, nên nút thoát, qua bài, gợi ý, tràn màn lúc nào cũng bấm được. Khung robot dính ngay dưới thanh đó, có tay nắm dưới đáy như kéo rèm: kéo xuống thì khung lập trình thu lại còn dòng đề bài và khung robot mở rộng, kéo lên thì trở lại. Nằm ngang từ 641 px thì khung lập trình bên trái, khung robot bên phải.
+
+**Điện thoại, chấm xong thì đi tiếp được ngay.** Phòng 2D và 3D chạy xong, đạt hay chưa đạt, trang tự cuộn tới dải kết quả. Các màn Kết quả, Điểm chương, Xong bài, Chuỗi ngày, Lên hạng ghim vào màn hình, nút luôn ở đáy, phần bên trên tự cuộn nếu dài.
+
+**Điện thoại, trang trí robot.** Thẻ, món đồ, nút Lưu và Vào chơi nhỏ lại để phần chọn đồ chiếm hơn nửa bảng. Màn thấp thì robot bên trái, bảng đồ bên phải.
+
+**Xoay góc nhìn ở phòng 3D,** mọi cỡ màn. Khung robot không nhận thao tác kéo. Góc phải có khối vuông với ba trục x đỏ, y xanh lá, z xanh dương, quay theo camera. Kéo khối thì camera xoay, bấm đúp thì về góc đầu, bàn phím dùng phím mũi tên. Dưới khối là nút + và −. Playground và xưởng lắp ráp không có khối này.
 
 ## Ôn chương
 

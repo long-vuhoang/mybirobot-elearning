@@ -1,10 +1,10 @@
 /** Bước hai: khay mạch nằm ngay trong khung lắp ráp, kéo từng khối lên đúng chỗ trống. Đủ hai đầu thì dây tự hiện ra. Thiếu khối vẫn bỏ vào robot được, để học sinh thấy chuyện gì xảy ra. */
 import { type PointerEvent, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from 'ui';
-import { popSound, tapSound } from '../../../apps/web/src/celebrate/index.ts';
+import { popSound, shellSound } from '../../../apps/web/src/celebrate/index.ts';
+import { Guide } from '../../../apps/web/src/shell/index.ts';
 import { Board, BoardPicture, LAYOUTS, pathOf, SIZE } from './boards.tsx';
 import { Card } from './Card.tsx';
-import { Guide } from './Guide.tsx';
 import { InfoCard } from './InfoCard.tsx';
 import { type BoardId, BOARDS } from './parts.ts';
 import { type WireKind, wiresOf } from './rules.ts';
@@ -23,7 +23,7 @@ export function BoardStep({ have, wanted, onHave, onBack, onInsert, kid }: { hav
   const [picked, setPicked] = useState<BoardId | null>(null), [drag, setDrag] = useState<{ id: BoardId; x: number; y: number; scale: number } | null>(null), [note, setNote] = useState<string>(wanted.length ? TEXT.wanted : TEXT.boardPick), [fresh, setFresh] = useState<BoardId | null>(null), [wrong, setWrong] = useState<BoardId | null>(null);
   const [guiding, setGuiding] = useState(!have.length), tray = useRef<HTMLUListElement>(null);
   const waiting = BOARDS.filter((id) => !have.includes(id)), placeOf = (id: BoardId): HTMLElement => area.current!.querySelector<HTMLElement>(`[data-place="${id}"]`)!;
-  const put = (id: BoardId): void => { grab.current = null; setDrag(null); setFresh(id); setWrong(null); setPicked(id); setNote(TEXT.boardFits(id)); tapSound(); onHave([...have.filter((one) => one !== id), id]); };
+  const put = (id: BoardId): void => { grab.current = null; setDrag(null); setFresh(id); setWrong(null); setPicked(id); setNote(TEXT.boardFits(id)); shellSound(); onHave([...have.filter((one) => one !== id), id]); };
   const refuse = (slot: BoardId): void => { setWrong(slot); setNote(TEXT.boardWrong(slot)); popSound(); };
   const takeOut = (id: BoardId): void => { onHave(have.filter((one) => one !== id)); setPicked(null); setNote(TEXT.boardPick); };
 
@@ -51,7 +51,7 @@ export function BoardStep({ have, wanted, onHave, onBack, onInsert, kid }: { hav
   const pressSlot = (id: BoardId): void => { if (have.includes(id)) { setPicked(id); return; } if (!picked || have.includes(picked)) { setNote(TEXT.boardPick); return; } if (picked === id) put(id); else refuse(id); };
   const insert = (): void => onInsert(have.map((id) => { const { left, top, width, height } = placeOf(id).getBoundingClientRect(); return { id, left, top, width, height }; }));
   const demoSpot = (): { x: number; y: number } => { const { left, top, width, height } = placeOf(DEMO).getBoundingClientRect(); return { x: left + width / 2, y: top + height / 2 }; };
-  const trayScale = (id: BoardId): number => (narrow ? (id === 'brain' ? 0.3 : 0.42) : id === 'brain' ? 0.46 : 0.62);
+  const trayScale = (id: BoardId): number => (narrow || window.innerHeight <= 500 ? (id === 'brain' ? 0.3 : 0.42) : id === 'brain' ? 0.46 : 0.62);
   const share = (value: number, all: number): string => `${(100 * value) / all}%`;
   const kinds = Object.entries(TEXT.wires) as [WireKind, string][];
 
@@ -76,7 +76,7 @@ export function BoardStep({ have, wanted, onHave, onBack, onInsert, kid }: { hav
         {picked && have.includes(picked) && <Button kind="quiet" onClick={() => takeOut(picked)}>{TEXT.boardOut(picked)}</Button>}
         <ul className="lap-legend">{kinds.map(([kind, name]) => <li key={kind}><i data-kind={kind} />{name}</li>)}</ul>
       </Card>
-      {guiding && <Guide key={String(narrow)} from={() => tray.current?.querySelector(`[data-board="${DEMO}"] svg`) ?? null} to={demoSpot} small={0.8} onPress={() => setGuiding(false)}><BoardPicture id={DEMO} scale={trayScale(DEMO) / 0.8} /></Guide>}
+      {guiding && <Guide key={String(narrow)} how="drag" screen=".lap" from={() => tray.current?.querySelector(`[data-board="${DEMO}"] svg`) ?? null} to={demoSpot} small={0.8} onPress={() => setGuiding(false)}><BoardPicture id={DEMO} scale={trayScale(DEMO) / 0.8} /></Guide>}
       {drag && <div className="lap-dragged" style={{ left: drag.x, top: drag.y }}><BoardPicture id={drag.id} scale={drag.scale} /></div>}
     </>
   );

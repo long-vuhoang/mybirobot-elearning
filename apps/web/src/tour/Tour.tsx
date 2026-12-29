@@ -1,8 +1,9 @@
-/** Hướng dẫn cho học sinh mới: mũi tên chạy tới từng chỗ trên Trang chủ. Không biết màn có gì, chỉ tìm những phần tử mang data-tour. */
+/** Hướng dẫn cho học sinh mới: bàn tay trắng chạy tới từng chỗ trên Trang chủ. Không biết màn có gì, chỉ tìm những phần tử mang data-tour. */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from 'ui';
+import { snapSound } from '../celebrate/index.ts';
 import type { Voice } from '../lang/index.ts';
-import { Arrow } from './Arrow.tsx';
+import { Hand } from '../shell/index.ts';
 import { type Placing, place } from './place.ts';
 import { TEXT } from './text.ts';
 import './tour.css';
@@ -29,7 +30,7 @@ export function Tour({ voice, onDone }: TourProps) {
 
 function Guide({ steps, voice, onDone }: { steps: Step[] } & TourProps) {
   const [at, setAt] = useState(0), [placing, setPlacing] = useState<Placing | null>(null), dialog = useRef<HTMLDialogElement>(null), note = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null), id = useId();
-  const step = steps[at];
+  const step = steps[at], end = (): void => { snapSound(); onDone(); };
   // Hộp thoại của trình duyệt giữ con trỏ bàn phím ở trong và khóa phần phía sau.
   // Phải mở trước khi đo ô chữ ở dưới: hộp còn đóng thì ô chữ đo ra bằng 0, trên điện thoại nó hiện lệch ra ngoài màn.
   useLayoutEffect(() => { const box = dialog.current!; box.showModal(); return () => box.close(); }, []);
@@ -53,21 +54,21 @@ function Guide({ steps, voice, onDone }: { steps: Step[] } & TourProps) {
   useEffect(() => { if (placed) go.current?.focus({ preventScroll: true }); }, [at, placed]);
 
   return (
-    <dialog ref={dialog} className="tour" aria-labelledby={`${id}-title`} aria-describedby={`${id}-text`} onCancel={(event) => { event.preventDefault(); onDone(); }}>
+    <dialog ref={dialog} className="tour" aria-labelledby={`${id}-title`} aria-describedby={`${id}-text`} onCancel={(event) => { event.preventDefault(); end(); }}>
       {step ? <>
         {placing && <div className="tour-hole" style={placing.hole} />}
         <div ref={note} className="tour-note" style={placing ? { left: placing.note.x, top: placing.note.y } : { visibility: 'hidden' }}>{/* Cỡ chữ lớn phóng cả tọa độ, nên chỉ đặt ở lớp bên trong. */}<div className="scalable">
           <strong id={`${id}-title`}>{step.title(voice)}</strong>
           <p id={`${id}-text`} className="muted">{step.text(voice)}</p>
-          <div className="tour-row"><span><span aria-hidden="true">{TEXT.count(at + 1, steps.length)}</span><span className="sr-only">{TEXT.countLabel(at + 1, steps.length)}</span></span><Button kind="quiet" onClick={onDone}>{TEXT.skip}</Button><Button ref={go} onClick={() => setAt(at + 1)}>{TEXT.understood}</Button></div>
+          <div className="tour-row"><span><span aria-hidden="true">{TEXT.count(at + 1, steps.length)}</span><span className="sr-only">{TEXT.countLabel(at + 1, steps.length)}</span></span><Button kind="quiet" onClick={end}>{TEXT.skip}</Button><Button ref={go} onClick={() => { snapSound(); setAt(at + 1); }}>{TEXT.understood}</Button></div>
         </div></div>
-        {placing && <div className="tour-arrow" style={{ left: placing.arrow.x, top: placing.arrow.y }}><Arrow /></div>}
+        {placing && <div className="tour-arrow" style={{ left: placing.arrow.x, top: placing.arrow.y }}><Hand /></div>}
       </> : (
         <div className="tour-end"><div className="tour-note scalable">
-          <Arrow />
+          <Hand />
           <strong id={`${id}-title`}>{TEXT.doneTitle(voice)}</strong>
           <p id={`${id}-text`} className="muted">{TEXT.doneText(voice)}</p>
-          <div className="tour-row"><Button ref={go} onClick={onDone}>{TEXT.start}</Button></div>
+          <div className="tour-row"><Button ref={go} onClick={end}>{TEXT.start}</Button></div>
         </div></div>
       )}
     </dialog>

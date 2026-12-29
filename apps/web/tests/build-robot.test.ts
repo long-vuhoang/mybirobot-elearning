@@ -91,16 +91,24 @@ describe('lắp robot', { concurrency: 4 }, () => {
     assert.notEqual(await seen(), lost, 'khối ở ngoài khung từ lần trước phải hiện ra được');
     await page.context().close();
   });
-  test('lắp vỏ đúng: chân phải tự lắp, sang lắp mạch được; quay lại tháo một khối thì phải kiểm tra lại', async () => {
+  test('lắp vỏ đúng: chân phải tự lắp, sang lắp mạch được; kiểm tra đạt rồi thì khóa, bấm hay kéo đều không tháo ra được', async () => {
     const page = await visit({ ...SHELL, spots: WHOLE });
     await button(page, 'Kiểm tra').click();
     await button(page, 'Sang lắp mạch').click();
     await button(page, 'Bước trước').click();
     await button(page, 'Sang lắp mạch').waitFor();
-    await item(page, 4).focus();
-    await page.keyboard.press('Enter');
-    await button(page, 'Kiểm tra').waitFor();
-    assert.equal(await button(page, 'Sang lắp mạch').count(), 0);
+    const kept = (): Promise<unknown> => page.evaluate(() => JSON.parse(localStorage.getItem('mybirobot.lap-robot.hamy.8a')!).spots), whole = await kept(), canvas = (await page.locator('.lap-canvas').boundingBox())!;
+    await item(page, 4).evaluate((one: HTMLElement) => { one.focus(); one.click(); });
+    const [x, y] = await middle(item(page, 4));
+    for (const [fromX, fromY] of [[x, y], [canvas.x + canvas.width * 0.56, canvas.y + canvas.height * 0.62], [canvas.x + canvas.width * 0.44, canvas.y + canvas.height * 0.62]] as const) {
+      await page.mouse.move(fromX, fromY);
+      await page.mouse.down();
+      await page.mouse.move(canvas.x + 60, canvas.y + 60, { steps: 4 });
+      await page.mouse.up();
+    }
+    assert.deepEqual(await kept(), whole);
+    await button(page, 'Sang lắp mạch').click();
+    await button(page, 'Bỏ mạch vào robot').waitFor();
     await page.context().close();
   });
   test('động cơ: kéo vào khớp thì hút vào, đếm số còn lại; nhầm loại thì báo yếu quá và to quá, vỏ trong mờ để thấy chỗ sai; sửa rồi thì qua', async () => {
@@ -205,7 +213,7 @@ describe('lắp robot', { concurrency: 4 }, () => {
     await drove(0.6);
     await page.mouse.up();
     await drove(0);
-    const [x, y] = await middle(page.locator('.lap-knob'));
+    const [x, y] = await middle(page.locator('.lap-pad [data-hand="left"]'));
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x, y - 90, { steps: 3 });
@@ -239,13 +247,13 @@ describe('lắp robot', { concurrency: 4 }, () => {
       { saved: { step: 'boards', spots: WHOLE, have: [] }, item: '[data-board="switch"] svg', target: '[data-place="switch"]', off: [0, 0] },
     ] as const;
     for (const { saved, item: from, target, off } of tables) {
-      const page = await visit(saved), hand = page.locator('.lap-guide > svg');
+      const page = await visit(saved), hand = page.locator('.guide > svg');
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await hand.waitFor({ state: 'attached' });
       await page.locator('.walk').waitFor({ state: 'detached' });
       // Đầu và cuối đường đi, so với khối trong khay và chỗ thả.
       const gaps = await page.evaluate(async ([from, target, [ox, oy]]) => {
-        const guide = document.querySelector('.lap-guide')!, moving = guide.getAnimations()[0]!, middle = (one: Element, dx = 0, dy = 0): [number, number] => { const { left, top, width, height } = one.getBoundingClientRect(); return [left + width * (0.5 + dx), top + height * (0.5 + dy)]; }, now = (): [number, number] => { const { left, top } = guide.getBoundingClientRect(); return [left, top]; };
+        const guide = document.querySelector('.guide')!, moving = guide.getAnimations()[0]!, middle = (one: Element, dx = 0, dy = 0): [number, number] => { const { left, top, width, height } = one.getBoundingClientRect(); return [left + width * (0.5 + dx), top + height * (0.5 + dy)]; }, now = (): [number, number] => { const { left, top } = guide.getBoundingClientRect(); return [left, top]; };
         const far = ([x0, y0]: [number, number], [x1, y1]: [number, number]): number => Math.hypot(x1 - x0, y1 - y0);
         const forever = moving.effect!.getTiming().iterations;
         moving.pause();
@@ -268,7 +276,7 @@ describe('lắp robot', { concurrency: 4 }, () => {
     }
     const half = await visit({ step: 'boards', spots: WHOLE, have: ['switch'] });
     await place(half, 'buck').waitFor();
-    assert.equal(await half.locator('.lap-guide').count(), 0);
+    assert.equal(await half.locator('.guide').count(), 0);
     await half.context().close();
   });
   test('lắp pin: kêu tách đúng lúc pin vào khớp, máy quay còn ở sau lưng, không đợi quay về xong mới kêu', async () => {
@@ -337,11 +345,12 @@ describe('lắp robot', { concurrency: 4 }, () => {
       const page = await visit(SHELL, theme, { viewport }, '/playground', 'minhan.5a', large);
       await item(page, 0).waitFor();
       const check = async (where: string): Promise<void> => { assert.deepEqual(await seriousIssues(page), [], `${where} ở ${viewport.width}`); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight), `${where} tràn màn ở ${viewport.width}`); };
+      // Điện thoại: thẻ thông tin nằm sau một nút, để khung 3D được rộng.
+      const phone = viewport.width < 761, read = async (words: string): Promise<void> => { if (phone) await page.locator('.lap-about').click(); await page.getByText(words, { exact: words === 'Nặng' }).waitFor(); assert.equal(await page.getByText('Lực xoay lớn nhất').count(), 0); if (phone) { await check('thẻ thông tin'); await page.getByRole('dialog').getByRole('button', { name: 'Đóng' }).click(); } };
       await item(page, 0).click();
-      await page.getByText('Cần động cơ').waitFor();
+      await read('Cần động cơ');
       await motor(page, 'rs05').click();
-      await page.getByText('Nặng', { exact: true }).waitFor();
-      assert.equal(await page.getByText('Lực xoay lớn nhất').count(), 0);
+      await read('Nặng');
       await check('lắp vỏ');
       await page.evaluate((half) => localStorage.setItem('mybirobot.lap-robot.minhan.5a', half), JSON.stringify({ step: 'boards', spots: WHOLE, have: ['brain', 'imu', 'switch'] }));
       await page.reload();

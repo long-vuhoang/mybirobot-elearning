@@ -92,44 +92,63 @@ describe('playground', { concurrency: 4 }, () => {
     await page.keyboard.up('ArrowUp');
     await page.context().close();
   });
-  /** Ghi lại mọi lệnh lái gửi cho mô phỏng. */
-  const spy = (page: Page): Promise<unknown> => page.context().addInitScript(() => { const send = Worker.prototype.postMessage, moves: object[] = []; Object.assign(window, { moves }); Worker.prototype.postMessage = function (this: Worker, message: { ask?: string; move?: object }, ...rest: unknown[]) { if (message?.ask === 'move') moves.push(message.move!); return (send as (...all: unknown[]) => void).call(this, message, ...rest); }; });
+  /** Ghi lại mọi lệnh lái gửi cho mô phỏng. still: robot không nhận lệnh, để máy chậm thì nó cũng không đi mất khỏi sân giữa lúc đang đo tay cầm. */
+  const spy = (page: Page, still = false): Promise<unknown> => page.context().addInitScript((keep) => { const send = Worker.prototype.postMessage, moves: object[] = []; Object.assign(window, { moves }); Worker.prototype.postMessage = function (this: Worker, message: { ask?: string; move?: object }, ...rest: unknown[]) { if (message?.ask === 'move') { moves.push(message.move!); if (keep) return; } return (send as (...all: unknown[]) => void).call(this, message, ...rest); }; }, still);
   const lastMove = (page: Page, act: string, wanted: string): Promise<unknown> => page.waitForFunction(([kind, value]) => { const last = (window as unknown as { moves: { act: string; turn?: number; on?: boolean }[] }).moves.filter((one) => one.act === kind).at(-1), now = last && (last.turn ?? last.on); return value === 'nửa trái' ? typeof now === 'number' && now > 0 && now < 1 : String(now) === value; }, [act, wanted] as const, { polling: 20 });
-  test('điện thoại: cần gạt đẩy nhẹ thì rẽ ít, đẩy hết cỡ và đẩy lên thì vừa rẽ vừa chạy, thả tay thì thôi; hai ngón cùng lúc được', async () => {
+  const lastWalk = (page: Page, ahead: number, side: number): Promise<unknown> => page.waitForFunction(([a, s]) => { const last = (window as unknown as { moves: { act: string; ahead?: number; side?: number }[] }).moves.filter((one) => one.act === 'walk').at(-1); return last?.ahead === a && last?.side === s; }, [ahead, side]);
+  test('điện thoại: cần trái tiến, lùi, rẽ; cần phải đi ngang; hai ngón cùng lúc được, thả tay thì thôi; nút X Y A B chỉ nhắn là để dành', async () => {
     const page = await visit('/tai-khoan', 'light', { hasTouch: true, isMobile: true, viewport: { width: 740, height: 360 } });
-    await spy(page);
+    await spy(page, true);
     await withoutDrawing(page);
-    await page.goto(new URL('/playground/choi/ball', page.url()).href);
+    await page.goto(new URL('/playground/choi/race', page.url()).href);
     await stage(page, 'intro');
-    await page.getByRole('list', { name: 'Cách điều khiển' }).getByText('Cần gạt').waitFor();
+    await page.getByRole('list', { name: 'Cách điều khiển' }).getByText('Cần phải').waitFor();
     await button(page, 'Bắt đầu').tap();
     await stage(page, 'play');
+    // Tay cầm, thang tốc độ và hàng nút trên cùng không được đè lên nhau, cả lúc nằm ngang lẫn dựng đứng.
+    for (const [width, height] of [[667, 340], [740, 360], [360, 620]] as const) {
+      await page.setViewportSize({ width, height });
+      const crossed = await page.evaluate(() => { const all = ['.gp-stick[data-hand="left"]', '.gp-stick[data-hand="right"]', '.gp-buttons', '.pg-meter', '.pg-hud', '[data-mail]', '.icon-button.pg-round'].flatMap((what) => { const one = document.querySelector(what); return one ? [{ what, box: one.getBoundingClientRect() }] : []; }); return all.flatMap((a, i) => all.slice(i + 1).filter((b) => a.box.left < b.box.right - 1 && b.box.left < a.box.right - 1 && a.box.top < b.box.bottom - 1 && b.box.top < a.box.bottom - 1).map((b) => `${a.what} và ${b.what}`)); });
+      assert.deepEqual(crossed, [], `${width}x${height}`);
+    }
+    await page.setViewportSize({ width: 740, height: 360 });
     const cdp = await page.context().newCDPSession(page), center = async (selector: string) => { const { x, y, width, height } = (await page.locator(selector).boundingBox())!; return { x: x + width / 2, y: y + height / 2 }; };
-    const { x, y } = await center('.pg-stick'), run = { ...await center('.pg-key[data-round]'), id: 2 }, touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: { x: number; y: number; id: number }[]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const { x, y } = await center('[data-hand="left"]'), right = await center('[data-hand="right"]'), touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: { x: number; y: number; id: number }[]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
     await touch('touchStart', [{ x, y, id: 1 }]);
     await touch('touchMove', [{ x: x - 24, y, id: 1 }]);
     await lastMove(page, 'steer', 'nửa trái');
-    await touch('touchStart', [{ x: x - 24, y, id: 1 }, run]);
-    await lastMove(page, 'gas', 'true');
-    // Chrome không giả lập được việc nhấc riêng một ngón, nên nhấc cả hai rồi chạm lại.
-    await touch('touchEnd', []);
-    await lastMove(page, 'gas', 'false');
-    await lastMove(page, 'steer', '0');
-    await touch('touchStart', [{ x, y, id: 1 }]);
-    await touch('touchMove', [{ x: x + 200, y, id: 1 }]);
-    await lastMove(page, 'steer', '-1');
     await touch('touchMove', [{ x, y: y - 200, id: 1 }]);
-    await lastMove(page, 'gas', 'true');
+    await lastWalk(page, 1, 0);
     await lastMove(page, 'steer', '0');
+    // Ngón thứ hai gạt cần phải sang phải hết cỡ: vừa tiến vừa đi ngang.
+    await touch('touchStart', [{ x, y: y - 200, id: 1 }, { ...right, id: 2 }]);
+    await touch('touchMove', [{ x, y: y - 200, id: 1 }, { x: right.x + 200, y: right.y, id: 2 }]);
+    await lastWalk(page, 1, -1);
     await touch('touchEnd', []);
-    await lastMove(page, 'gas', 'false');
+    await lastWalk(page, 0, 0);
+    await touch('touchStart', [{ x, y, id: 1 }]);
+    await touch('touchMove', [{ x, y: y + 200, id: 1 }]);
+    await lastWalk(page, -1, 0);
+    await touch('touchEnd', []);
+    await lastWalk(page, 0, 0);
+    assert.equal(await page.evaluate(() => (window as unknown as { moves: { act: string }[] }).moves.some(({ act }) => act === 'gas')), false, 'cần gạt có mức tối đa riêng, không dùng chung với nút giữ để chạy');
+    const before = await page.evaluate(() => (window as unknown as { moves: object[] }).moves.length);
+    await page.locator('.gp-buttons [data-name="X"]').tap();
+    await page.locator('.gp-note').getByText('Nút X để dành').waitFor();
+    assert.equal(await page.evaluate(() => (window as unknown as { moves: object[] }).moves.length), before);
     // Cắm bàn phím vào thì chuyển sang nút có ghi phím.
     await page.keyboard.down('KeyD');
     await lastMove(page, 'steer', '-1');
     await page.locator('.pg-drive kbd').first().waitFor();
-    assert.equal(await page.locator('.pg-stick').count(), 0);
+    assert.equal(await page.locator('.gp').count(), 0);
     await page.keyboard.up('KeyD');
     await lastMove(page, 'steer', '0');
+    await page.keyboard.down('KeyS');
+    await page.keyboard.down('KeyQ');
+    await lastWalk(page, -1, 1);
+    await page.keyboard.up('KeyS');
+    await page.keyboard.up('KeyQ');
+    await lastWalk(page, 0, 0);
     await page.context().close();
   });
   test('máy tính: mũi tên và WASD như nhau, nút trên màn sáng theo phím; chuyển cửa sổ khi đang giữ phím thì tự nhả', async () => {
@@ -151,6 +170,18 @@ describe('playground', { concurrency: 4 }, () => {
       await page.locator('.pg-key[data-down]').waitFor({ state: 'detached' });
       await page.keyboard.up(gas);
     }
+    await page.context().close();
+  });
+  test('bấm phím đúng lúc ván vừa bắt đầu thì phím vẫn được giữ, máy chậm cũng vậy', async () => {
+    const page = await visit('/tai-khoan', 'dark');
+    await spy(page);
+    await withoutDrawing(page);
+    // Bấm ngay khi trang vừa đổi sang lúc chơi, trước cả lần vẽ kế tiếp.
+    await page.addInitScript(() => new MutationObserver((_, watcher) => { if (!document.querySelector('.pg-play[data-stage="play"]')) return; watcher.disconnect(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' })); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-stage'] }));
+    await page.goto(new URL('/playground/choi/race', page.url()).href);
+    await play(page);
+    await page.waitForTimeout(300);
+    assert.deepEqual(await page.evaluate(() => (window as unknown as { moves: object[] }).moves), [{ act: 'gas', on: true }]);
     await page.context().close();
   });
   test('trượt patin: chọn mức, tới đích thì cộng giây cho cổng trượt', async () => {

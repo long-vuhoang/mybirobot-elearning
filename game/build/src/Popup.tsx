@@ -8,7 +8,7 @@ const shrunk = (small: DOMRect | null, big: DOMRect): Keyframe => (small?.width 
 /** Thu hộp về rồi mới làm việc then. */
 export type Close = (then?: () => void) => void;
 
-export function Popup({ label, kind, from, onClose, children }: { label: string; kind: 'print' | 'error'; /** Lớn lên từ đâu trên màn. null: từ giữa. */ from(): DOMRect | null; onClose(): void; children(close: Close): ReactNode }) {
+export function Popup({ label, kind, from, onClose, children }: { label: string; kind: 'print' | 'error' | 'info'; /** Lớn lên từ đâu trên màn. null: từ giữa. */ from(): DOMRect | null; onClose(): void; children(close: Close): ReactNode }) {
   const box = useRef<HTMLDialogElement>(null), leaving = useRef(false), start = useRef(from);
   useLayoutEffect(() => {
     const dialog = box.current!;

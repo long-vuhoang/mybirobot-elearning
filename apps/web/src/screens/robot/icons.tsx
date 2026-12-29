@@ -10,3 +10,5 @@ const BODY: Record<Tool, ReactNode> = {
 };
 export const ToolIcon = ({ tool }: { tool: Tool }) => <svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{BODY[tool]}</svg>;
 export const TurnIcon = ({ flip }: { flip?: boolean }) => <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path transform={flip ? 'matrix(-1 0 0 1 24 0)' : undefined} d="M4 12a8 8 0 1 0 2.600-5.900M6 2v5h5" /></svg>;
+/** Mũi tên đổi robot. */
+export const SwapIcon = ({ flip }: { flip?: boolean }) => <svg width={30} height={30} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={flip ? { transform: 'scaleX(-1)' } : undefined}><path d="M9 5l7 7-7 7" /></svg>;

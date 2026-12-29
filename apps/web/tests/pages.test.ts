@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import type { Course } from 'contracts';
 import { withStage } from './helpers.ts';
 
 const { stage } = withStage(), dist = join(import.meta.dirname, '../dist-duyet');
@@ -34,4 +35,15 @@ test('nằm trong giới hạn của gói miễn phí, và chỉ bản demo mớ
   assert.ok(files.every(({ size }) => size <= 25 * 1024 * 1024), 'mỗi tệp tối đa 25 MB');
   assert.equal(existsSync(join(dist, '404.html')), false, 'có tệp này thì Cloudflare thôi trả index.html cho các địa chỉ bên trong web');
   for (const other of ['dist', 'dist-may-chu']) assert.equal(existsSync(join(dist, '..', other, '_headers')), false, other);
+});
+test('địa chỉ nào cũng có sẵn trang của mình, nên đăng kiểu kéo thả rồi tải lại không bị hỏi tải tệp về', () => {
+  const index = readFileSync(join(dist, 'index.html'), 'utf8'), ids = ['lop5', 'thcs', 'thpt'].flatMap((level) => (JSON.parse(readFileSync(join(import.meta.dirname, `../../../content/course.${level}.json`), 'utf8')) as Course).chapters.flatMap(({ lessons }) => lessons.map(({ id }) => id)));
+  // Đọc thẳng từ các bảng đường dẫn, để thêm màn mới mà quên chỗ này thì biết ngay.
+  const routes = ['apps/web/src/app/App.tsx', 'game/play/src/Playground.tsx'].flatMap((file) => [...readFileSync(join(import.meta.dirname, '../../..', file), 'utf8').matchAll(/<Route path="(\/[^"]*)"/g)].map((found) => found[1]!));
+  assert.ok(routes.length > 15);
+  for (const route of routes) {
+    const games = ['race', 'hop', 'gap', 'skate', 'ball', 'slope', 'terrain'], paths = route === '/' ? ['/index'] : route.endsWith('*?') ? [route.slice(0, -3)] : route.includes(':id') ? (route.startsWith('/hoc') ? ids : games).map((id) => route.replace(':id', id)) : [route];
+    for (const path of paths) assert.equal(readFileSync(join(dist, `${path}.html`), 'utf8'), index, path);
+  }
+  for (const file of ['manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png']) assert.ok(existsSync(join(dist, file)), file);
 });

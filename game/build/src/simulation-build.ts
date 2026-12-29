@@ -9,8 +9,8 @@ export type Ask =
   | { ask: 'bend' }
   /** Thả khỏi giá. stand: policy giữ thăng bằng. limp: không có điện, rơi mềm. */
   | { ask: 'run'; how: 'stand' | 'limp' }
-  /** Tay cầm: speed là m/s, turn là rad/s. */
-  | { ask: 'drive'; speed: number; turn: number }
+  /** Tay cầm: speed là m/s, turn là rad/s, side là m/s sang trái. */
+  | { ask: 'drive'; speed: number; turn: number; side: number }
   /** Nhấc robot từ chỗ đang nằm lên giá. Xong thì báo hung. */
   | { ask: 'lift' };
 export type Tell =
@@ -24,13 +24,15 @@ export type Tell =
 export const TILE = 0.25;
 /** Bàn chân treo cách sàn chừng này. Đo rồi: rơi từ đây xuống, policy vẫn đứng vững. */
 const GAP = 0.06;
+/** Đi ngang chậm hơn mức này thì policy đứng tại chỗ. */
+const LEAST_SIDE = 0.3;
 const STEP_MS = 20, MOST_LATE_MS = 60, BEND_STEPS = 18, LIFT_STEPS = 42;
 const { stand } = ROBOTS.biped, straight = stand.map(() => 0);
 /** Mất điện thì gối mềm ra trước. Thả lúc chân thẳng tuyệt đối thì robot chống như cây gậy rồi lộn nhào, trông không thật. */
 const SOFT = straight.map((_, i) => (i % 5 === 3 ? -0.08 : 0));
 const scope = self as unknown as { onmessage: ((event: MessageEvent<Ask>) => void) | null; postMessage(message: Tell, transfer?: Transferable[]): void };
 type Mode = 'still' | 'bend' | 'stand' | 'limp' | 'lift';
-let player: Player | null = null, mode: Mode = 'still', tick = 0, height = 0, speed = 0, turn = 0, wantSpeed = 0, wantTurn = 0, last = 0;
+let player: Player | null = null, mode: Mode = 'still', tick = 0, height = 0, speed = 0, turn = 0, side = 0, wantSpeed = 0, wantTurn = 0, wantSide = 0, last = 0;
 let from: { at: number[]; quat: number[]; joints: number[] } = { at: [0, 0, 0], quat: [1, 0, 0, 0], joints: straight }, moved: [number, number] | undefined;
 
 const ease = (share: number): number => share * share * (3 - 2 * share), mix = (a: readonly number[], b: readonly number[], share: number): number[] => a.map((one, i) => one + (b[i]! - one) * share);
@@ -40,7 +42,7 @@ const show = (): void => { const poses = player!.world.poses(); scope.postMessag
 function begin(next: Mode): void {
   if (!player) return;
   const { world } = player;
-  tick = 0; speed = turn = wantSpeed = wantTurn = 0;
+  tick = 0; speed = turn = side = wantSpeed = wantTurn = wantSide = 0;
   if (next === 'limp') pose(height, [1, 0, 0, 0], SOFT);
   if (next === 'still') { pose(height, [1, 0, 0, 0], straight); show(); }
   if (next === 'lift') {
@@ -65,7 +67,8 @@ async function step(): Promise<void> {
     // Đổi lệnh từ từ: gạt cần hết cỡ một cái mà lệnh nhảy theo thì robot dễ vấp.
     speed += Math.max(-0.02, Math.min(0.015, wantSpeed - speed));
     turn += Math.max(-0.05, Math.min(0.05, wantTurn - turn));
-    await player.step([speed, 0, turn]);
+    side += Math.max(-0.015, Math.min(0.015, (wantSide && Math.sign(wantSide) * Math.max(LEAST_SIDE, Math.abs(wantSide))) - side));
+    await player.step([speed, side, turn]);
   }
   show();
 }
@@ -78,7 +81,7 @@ async function loop(): Promise<void> {
       if (one.ask === 'bend') begin('bend');
       if (one.ask === 'run') begin(one.how);
       if (one.ask === 'lift') begin('lift');
-      if (one.ask === 'drive') { wantSpeed = one.speed; wantTurn = one.turn; }
+      if (one.ask === 'drive') { wantSpeed = one.speed; wantTurn = one.turn; wantSide = one.side; }
     }
     await step();
   } catch (error) { mode = 'still'; scope.postMessage({ tell: 'error', message: String(error) }); }

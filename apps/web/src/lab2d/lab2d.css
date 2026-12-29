@@ -1,6 +1,6 @@
 .lab { height: 100vh; height: 100dvh; padding: 0 10px 10px; display: flex; flex-direction: column; gap: 10px; }
 .lab[data-kid] { font-size: 18px; }
-.lab-top { flex: none; height: 56px; margin-bottom: -10px; padding: 0 6px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; }
+.lab-top { flex: none; height: 56px; margin-bottom: -10px; padding: 0 6px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; }
 .lab-top h1 { font-size: 16px; font-weight: 600; text-align: center; }
 .lab-body { flex: 1; min-height: 0; display: flex; gap: 10px; }
 .lab-frame { min-width: 0; display: flex; flex-direction: column; border: 2px solid var(--line-strong); border-radius: var(--radius-card); background: var(--surface); overflow: hidden auto; }
@@ -74,6 +74,8 @@
 .lab-stars { display: flex; }
 .lab-stars svg { fill: none; stroke: var(--text-faint); }
 .lab-stars [data-earned] { fill: var(--star); stroke: var(--star); }
+.lab-stars[data-counting] [data-earned] { animation: lab-star .34s cubic-bezier(.3, 1.9, .5, 1) both; }
+@keyframes lab-star { from { fill: transparent; stroke: var(--text-faint); transform: scale(.55); } 30% { fill: var(--star); stroke: var(--star); } }
 
 /* Laptop màn thấp: thu gọn để thấy đường cong học mà không phải cuộn. */
 @media (max-height: 760px) and (min-width: 1001px) {
@@ -93,6 +95,7 @@
 /* Máy tính bảng dọc và điện thoại: xếp dọc, cả trang cuộn. */
 @media (max-width: 1000px) {
   .lab { height: auto; min-height: 100dvh; }
+  .lab-top { position: sticky; top: 0; z-index: 8; margin-inline: -10px; padding-inline: 16px; background: var(--bg); }
   .lab-body { flex-direction: column; }
   .lab-frame, .lab[data-mode="code"] .lab-panel { flex: none; overflow: visible; }
   .lab[data-knobs] .lab-code textarea { height: 270px; }
@@ -107,3 +110,6 @@
   .lab-remark { flex-basis: 100%; }
   .lab-foot .button { width: 100%; }
 }
+@media (max-height: 500px) and (max-width: 1000px) { .lab-top { height: 46px; } }
+/* Ngón tay: iPhone tự phóng to cả trang khi chạm vào ô chữ nhỏ hơn 16 px. */
+@media (pointer: coarse) { .lab-code textarea { font-size: 16px; } }

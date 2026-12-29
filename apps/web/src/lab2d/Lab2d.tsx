@@ -1,7 +1,8 @@
 import type { Lab2dLesson } from 'contracts';
 import { grade, type Lab2dPayload, type Outcome, type Play } from 'grading/lab2d';
-import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'ui';
+import { showResult } from '../celebrate/index.ts';
 import type { Voice } from '../lang/index.ts';
 import { Curve, LossCurve } from './Curve.tsx';
 import { Knobs } from './Knobs.tsx';
@@ -38,11 +39,14 @@ export interface Lab2dProps {
 export function Lab2d({ lesson, kid, voice, draft, exit, tools, submission, onDraft, onTrained, onSubmit }: Lab2dProps) {
   const { env, mode, seeds } = lesson, [payload, setPayload] = useState(() => startPayload(lesson, draft));
   const { training, train, stop } = useTraining(env, seeds, useCallback((outcome: Outcome) => onTrained(grade(lesson, outcome).stars), [lesson, onTrained]));
+  const foot = useRef<HTMLElement>(null);
   const { status } = training, busy = status === 'busy', done = status === 'done' ? training : null, progress = busy || done ? (training as { progress: Progress }).progress : null, first = done?.outcome[0] ?? null;
   const network = payload.mode === 'code' ? payload.network : undefined, replayed = first?.trials[REPLAYED];
   // Đổi phần thưởng hoặc mạng rồi thì sao cũ không còn là của phần thưởng đang thấy, nên không cho nộp nữa.
   const changed = (status === 'done' || status === 'failed') && JSON.stringify(training.payload) !== JSON.stringify(payload), rewardSame = changed && JSON.stringify({ ...training.payload, network }) === JSON.stringify({ ...payload, network });
   const graded = done && !changed ? grade(lesson, done.outcome) : null, problem = status === 'failed' && !changed ? training.problem : null;
+  // Đạt, chưa đạt hay hỏng giữa chừng thì lời nhận xét cũng nằm ở dải đáy.
+  useEffect(() => { if (training.status === 'done' || training.status === 'failed') showResult(foot.current); }, [training]);
   const [title, text] = busy ? TEXT.remark.busy(env === 'cartpole') : problem ? TEXT.remark.failed(problem) : graded && first ? remarkOn(lesson, first, graded, kid, voice) : changed ? TEXT.remark.changed(kid, rewardSame ? 'network' : 'reward') : TEXT.remark.start(kid, voice);
   const curves = progress?.curves ?? seeds.map(() => []);
   const replay = useMemo((): Play | null => (replayed ? (Array.isArray(replayed) ? { env: 'cartpole', path: replayed } : { env: 'pendulum', path: replayed.path }) : progress?.play ?? null), [replayed, progress?.play]);
@@ -72,8 +76,8 @@ export function Lab2d({ lesson, kid, voice, draft, exit, tools, submission, onDr
           </div>
         </section>
       </main>
-      <footer className="lab-foot scalable" aria-live="polite" data-tone={graded ? (graded.stars ? 'ok' : 'retry') : problem ? 'retry' : undefined}>
-        <Stars earned={graded?.stars ?? 0} size={34} />
+      <footer ref={foot} className="lab-foot scalable" aria-live="polite" data-tone={graded ? (graded.stars ? 'ok' : 'retry') : problem ? 'retry' : undefined}>
+        <Stars earned={graded?.stars ?? 0} size={34} counting />
         <div className="lab-remark"><strong>{title}</strong><p>{submission === 'failed' && graded ? TEXT.submitFailed : text}</p></div>
         {graded && graded.stars > 0 && <Button disabled={submission === 'sending'} onClick={() => onSubmit(payload, resultOf(graded, kid))}>{submission === 'sending' ? TEXT.submitting : TEXT.submit}</Button>}
       </footer>

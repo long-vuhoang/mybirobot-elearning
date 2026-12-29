@@ -2,7 +2,7 @@
 
 Cập nhật: 2026-12-30. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn chờ có robot và bàn tay làm mẫu (V1 tới V7) đã duyệt và gộp vào `dev` ngày 2026-12-29. Phần lắp robot, lướt chương, cần gạt ảo và slide mới trong phần chào đã gộp vào `dev` ngày 2026-12-29. Nút Qua bài, gợi ý trong phòng thực hành, số liệu vỏ và pin (V8 tới V10) đã gộp cùng ngày.
+Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn chờ có robot và bàn tay làm mẫu (V1 tới V7) đã duyệt và gộp vào `dev` ngày 2026-12-29. Phần lắp robot, lướt chương, cần gạt ảo và slide mới trong phần chào đã gộp vào `dev` ngày 2026-12-29. Nút Qua bài, gợi ý trong phòng thực hành, số liệu vỏ và pin (V8 tới V10) đã gộp cùng ngày. Âm thanh, hòm thư góp ý, tay cầm hai cần gạt và bố cục điện thoại (V13 tới V36, trừ V23) đã duyệt và gộp ngày 2026-12-30.
 
 ## Bắt đầu phiên sau từ đây
 
@@ -11,7 +11,7 @@ Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn ch
 
 | Thứ tự đề xuất | Việc | Cần duyệt module | Ghi chú |
 |---|---|---|---|
-| 1 | Chủ dự án đăng bản demo lên Cloudflare Pages | Không | Gói đã sẵn sàng, cách làm trong [README.md](README.md). Đăng xong thì đi thử một lượt trên điện thoại và laptop sẽ mang đi |
+| 1 | Chủ dự án đăng bản demo lên Cloudflare, bật Email Routing | Không | Cách làm trong [README.md](README.md). Cần sửa `FROM` trong `apps/mailbox/wrangler.jsonc`. Đăng xong thì gửi thử một góp ý, rồi đi thử một lượt trên điện thoại và laptop sẽ mang đi |
 | 2 | Sửa ngân hàng câu ôn | `content/lop5`, `content/thcs`, `content/thpt` | Ở 145 trên 240 câu, đáp án đúng là câu dài nhất nên dễ đoán. Phải xong trước khi học sinh thật dùng. Xem thêm mục "Việc nhỏ" |
 | 3 | Lệnh tạo trường, lớp, học sinh từ danh sách, và lệnh đặt lại mật khẩu | `api`, `rules` | Hiện chỉ có `--demo` tạo ba học sinh mẫu. Có lệnh này thì thử được với một lớp thật mà chưa cần làm màn giáo viên |
 | 4 | Gói triển khai máy chủ thật | `api`, `grader`, `rules` | Xem mục "Triển khai" |
@@ -186,7 +186,31 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 | V9 | Bóng đèn gợi ý hai nấc cho 22 bài thực hành, không trừ sao hay XP | `contracts`, `web/screens/lesson`, `web/player`, ba bộ nội dung, `rules` | Xong, đã duyệt. Câu gợi ý chưa có người chuyên môn đọc lại |
 | V10 | Ghi vật liệu vỏ (nhựa ABS, in 3D) và pin (lithium-ion 36 V, 5 Ah) | `game/build` | Xong, đã duyệt |
 | V11 | Bộ kiểm thử lùi, tiến cho mọi màn, và sửa các lỗi nó tìm ra | `web/shell`, `web/screens/lesson`, `game/play`, `web/screens/robot`, `rules` | Xong, đã duyệt |
-| V12 | Gói đưa bản demo lên Cloudflare Pages | `rules` | Xong mã, chờ chủ dự án thử |
+| V12 | Gói đưa bản demo lên Cloudflare Pages | `rules` | Xong, đã duyệt |
+| V13 | Bản vẽ ghi mã động cơ và mũi tên chỉ chỗ lắp | `game/build` | Xong, đã duyệt |
+| V14 | Đổi robot ở màn trang trí bằng mũi tên hai bên | `web/screens/robot`, `web/scene3d` | Xong, đã duyệt |
+| V15 | Bàn tay làm mẫu tô màu | `web/screens/robot`, `web/shell` | Xong, đã duyệt |
+| V16 | Âm thanh mới ở 17 chỗ, vỗ tay thật khi có pháo giấy, và sửa lỗi tắt âm thanh mà phần lắp robot, Playground vẫn kêu | `web/celebrate` và các màn phát tiếng | Xong, chủ dự án đã nghe và chọn từng tiếng, đã duyệt |
+| V17 | Âm thanh đúng nhịp với hiệu ứng, tiếng quan trọng thì tiếng khác nhỏ dần nhường loa, chỉ vỗ tay khi lên hạng | `web/celebrate` và các màn phát tiếng | Xong, đã duyệt |
+| V18 | Phần chào và hướng dẫn có tiếng, bàn tay trắng dùng chung, robot trượt ngang | `web/welcome`, `web/tour`, `web/scene3d`, `web/shell` | Xong, đã duyệt |
+| V19 | Hòm thư góp ý ở mọi màn, gửi qua Cloudflare | `web/shell`, `mailbox` mới, `contracts` và các màn | Xong, đã duyệt. Chưa gửi thư thật lần nào vì cần tài khoản Cloudflare và tên miền của chủ dự án |
+| V20 | Tiếng giấy xẹt khi kéo khối lệnh, tiếng ghép, tách và bỏ thùng rác | `web/lab3d`, `web/celebrate` | Xong, đã duyệt |
+| V21 | iPhone không mở được Playground và phòng 3D | `game/sim`, `game/build`, `game/play`, `web/lab3d` | Xong, đã duyệt. Đã tái hiện bằng cách đóng giả giới hạn bộ nhớ của iPhone. **Chưa thử trên iPhone thật**, cần đăng lại bản mới rồi mở thử |
+| V22 | Lên hạng: bỏ vỗ tay, trở lại "ting ting". Biểu tượng thẻ trình duyệt thành chữ M | `web/celebrate`, `web/screens/lesson`, `rules` | Xong, đã duyệt |
+| V23 | Bỏ logo trong trang, tên web bằng Space Grotesk cỡ to | `ui`, `web/shell`, `web/screens/login` | Chủ dự án chưa duyệt sửa `ui` |
+| V24 | Playground: phím bấm đúng lúc ván bắt đầu không còn bị nhả mất trên máy chậm | `game/play` | Xong, đã duyệt |
+| V25 | Lắp vỏ kiểm tra đạt thì khóa thao tác | `game/build` | Xong, đã duyệt |
+| V26 | Tay cầm hai cần gạt, lùi, đi ngang, nút X Y A B để dành, quay nhanh hơn, cần gạt có tốc độ tối đa riêng | `game/build`, `game/play` | Xong, đã duyệt |
+| V27 | Nút tràn màn hình khi nằm ngang, thêm được vào Màn hình chính | `web/shell`, `game/build`, `game/play`, `web/screens/lesson`, `rules` | Xong, đã duyệt. **Cách vuốt của iPhone chưa thử trên máy thật** |
+| V28 | Phòng 2D, 3D trên điện thoại: vuốt đâu cũng cuộn được, chạy đúng thì tự cuộn tới nút Nộp bài | `web/lab2d`, `web/lab3d`, `web/celebrate` | Xong, đã duyệt |
+| V29 | Tải lại trang trên iPhone không còn bị hỏi tải tệp về | `rules` | Xong, đã duyệt. Đã thử trên bản giả lập Cloudflare bằng nhân Safari |
+| V30 | Bài lý thuyết trên điện thoại: nút không che lựa chọn | `web/player` | Xong, đã duyệt |
+| V31 | Xưởng lắp ráp trên điện thoại: một khung 3D ra hết màn, hai ngón dời góc nhìn, mảnh nằm trên đầu ngón tay, tay cầm trong suốt | `game/build` | Xong, đã duyệt |
+| V32 | Phòng 3D của bài học: khối vuông x, y, z để xoay góc nhìn, khung robot dính trên cùng và cuốn lên được | `web/lab3d` | Xong, đã duyệt |
+| V33 | Tay nắm mở rộng khung robot và thu khung lập trình, cột khối hết đè lên robot | `web/lab3d` | Xong, đã duyệt |
+| V34 | Thanh trên cùng luôn bấm được, hết bị khóa ngoài màn | `web/app`, `web/player`, `web/lab2d`, `web/lab3d`, `web/screens/lesson`, `web/screens/robot` | Xong, đã duyệt. **Chưa tái hiện được lỗi trên máy này, cần thử trên iPhone thật** |
+| V35 | Chấm xong ở màn nào cũng thấy ngay nút đi tiếp | `web/lab2d`, `web/lab3d`, `web/screens/lesson` | Xong, đã duyệt |
+| V36 | Màn trang trí trên điện thoại gọn lại, phần chọn đồ rộng ra | `web/screens/robot` | Xong, đã duyệt |
 
 ## Triển khai
 
@@ -292,9 +316,10 @@ Phần còn lại của giai đoạn 5 và giai đoạn 6 theo `docs/09`.
 - **Bước nào trong `npm run ci` cũng độc lập,** trừ kiểm thử trình duyệt phải chờ hai bản build và phải tránh `test:api`, `test:server`, `test:grader`. Chạy song song thì xong trong khoảng một phút trên máy 20 nhân.
 - **Đừng chạy `test:api`, `test:server` hay `test:grader` cùng lúc với kiểm thử trình duyệt khác.** Docker mở hay tắt container thì mạng của máy đổi, Chrome ngắt các tải đang dở và báo `ERR_NETWORK_CHANGED`.
 - **Kiểm thử trình duyệt đọc bản build,** nên sửa mã xong phải chạy `npm run build:review` trước, nếu không là thử mã cũ.
+- **Thử Safari mà không cần cài thư viện:** ảnh Docker `mcr.microsoft.com/playwright:v1.66.1-noble` có sẵn WebKit. Nó không có các giới hạn bộ nhớ của iPhone, nên mở được ở đó chưa chắc iPhone mở được.
 - **Vẽ 3D trong máy kiểm thử rất chậm** vì chạy bằng CPU. Kiểm thử về luồng học nên tắt WebGL, xem `apps/web/tests/robot-lab.ts`.
 - **Đừng chạy việc nặng khác trong lúc chạy `test:build`,** kể cả `npm test`. Các trang 3D mở quá giờ và báo lỗi oan. Bài nào chỉ đo chữ và nút ở màn 3D thì tắt phần tô hình, xem `withoutDrawing` trong `apps/web/tests/game.test.ts`.
-- **Bài "kéo thanh trượt vẫn mượt" trong `lab2d.test.ts` đo thời gian thật** nên thỉnh thoảng trượt vài mili giây khi cả bộ chạy cùng lúc. Chạy riêng mà đạt thì không phải lỗi.
+- **`sync.test.ts` và `lab2d.test.ts` đo thời gian thật** nên `test:build` chạy chúng sau cùng, từng tệp một. Viết kiểm thử mới có đo thời gian thì xếp vào đợt đó.
 - **Đóng một màn thì dùng `UpLink` hoặc `leaveTo` của `web/shell`,** đừng dùng `navigate` hay `Link` thường, nếu không bấm Quay lại sẽ mở lại màn vừa đóng. `back.test.ts` bắt lỗi này.
 - **Làm trò chơi thì đo trước, đặt luật sau.** Cho người chơi giả lái chậm tay chừng 0,2 giây, và thử cả cách lười nhất. Cách đó đã bắt được trò bóng cứ giữ nút là ghi bàn, và cổng patin đặt gần quá không ai qua nổi.
 - **`docs/**` và `modules.json` thuộc `rules`.** Việc nào có sửa tài liệu thì xin duyệt `rules` luôn từ đầu.
@@ -337,7 +362,7 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 
 Cần Node từ 22.18 và Git.
 
-Kho cũ kéo bản mới về cũng phải chạy lại `npm ci`, vì có thêm gói `packages/grading`, `game/sim` và `game/play`.
+Kho cũ kéo bản mới về cũng phải chạy lại `npm ci`, vì có thêm gói `packages/grading`, `game/sim`, `game/play` và `apps/mailbox`.
 
 ```bash
 npm ci
@@ -347,4 +372,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 248, `npm run test:build` đạt 402, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 254, `npm run test:build` đạt 465 (hai đợt cộng lại), `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

@@ -1,9 +1,10 @@
 /** Bước ba: chọn pin, gạt công tắc, lái thử. Bật mà hỏng thì có bảng báo lỗi giữa màn. */
+import { useState } from 'react';
 import { Button } from 'ui';
 import { useVoice } from '../../../apps/web/src/data/index.ts';
 import { BoardPicture } from './boards.tsx';
 import { Card } from './Card.tsx';
-import { Driver, type Stick } from './Driver.tsx';
+import { type Drive, Driver } from './Driver.tsx';
 import { Pack } from './icons.tsx';
 import { PACKS, VOLTS, type Volts } from './parts.ts';
 import { Popup } from './Popup.tsx';
@@ -15,22 +16,25 @@ export type Busy = 'idle' | 'sliding' | 'dropping' | 'rising';
 const byVolts = ({ cause }: Verdict): boolean => cause === 'highVolts' || cause === 'lowVolts';
 interface Fixes { onVolts(volts: Volts | null): void; onBoards(): void }
 
-export function PowerCard({ volts, on, busy, verdict, onVolts, onPower, onStick, onBoards, onFinish }: Fixes & { volts: Volts | null; on: boolean; busy: Busy; verdict: Verdict | null; onPower(on: boolean): void; onStick(stick: Stick): void; onFinish(): void }) {
+export function PowerCard({ phone, volts, on, busy, verdict, onVolts, onPower, onDrive, onBoards, onFinish }: Fixes & { phone: boolean; volts: Volts | null; on: boolean; busy: Busy; verdict: Verdict | null; onPower(on: boolean): void; onDrive(drive: Drive): void; onFinish(): void }) {
   const voice = useVoice(), standing = verdict?.ending === 'good' || verdict?.ending === 'deaf', still = busy === 'idle';
+  /** Điện thoại: thông báo đè lên khung 3D nên phải cất đi được. Có kết quả mới thì hiện lại. */
+  const [put, setPut] = useState<Verdict | null>(null), away = phone && !!verdict && put === verdict;
   const said = busy === 'sliding' ? { title: TEXT.sliding, text: TEXT.slidingNote } : busy === 'dropping' ? { title: TEXT.dropping, text: TEXT.droppingNote } : verdict && volts ? TEXT.verdict(verdict, volts, voice) : volts ? { title: TEXT.ready, text: TEXT.readyNote(volts) } : { title: TEXT.chooseBattery, text: TEXT.chooseBatteryNote(voice) };
   return (
     <Card>
-      <div className="lap-verdict" data-ending={still ? verdict?.ending : undefined}>
+      <div className="lap-verdict" data-ending={still ? verdict?.ending : undefined} data-away={away || undefined}>
         <div role="status"><h2>{said.title}</h2><p>{said.text}</p></div>
         {verdict?.ending === 'good' && still && <Button onClick={onFinish}>{TEXT.finish}</Button>}
         {verdict && still && byVolts(verdict) && <Button kind="quiet" onClick={() => onVolts(null)}>{TEXT.otherBattery}</Button>}
         {verdict && still && verdict.missing.length > 0 && <Button kind="quiet" onClick={onBoards}>{TEXT.backToBoards}</Button>}
+        {phone && verdict && still && !away && <Button kind="quiet" onClick={() => setPut(verdict)}>{standing ? TEXT.drive : TEXT.close}</Button>}
       </div>
       <h3>{TEXT.battery}</h3>
       <div className="lap-packs" role="group" aria-label={TEXT.battery}>{VOLTS.map((one) => <button key={one} type="button" aria-pressed={volts === one} disabled={on || !still} onClick={() => { if (one !== volts) onVolts(one); }}><Pack label={TEXT.volts(one)} color={PACKS[one].color} /><small aria-hidden="true">{TEXT.batteries[one]}</small><span className="sr-only">{TEXT.battery} {TEXT.volts(one)}</span></button>)}</div>
       <h3 id="lap-power">{TEXT.power}</h3>
       <button type="button" className="lap-switch" role="switch" aria-checked={on} aria-labelledby="lap-power" disabled={!volts || !still} onClick={() => onPower(!on)}><i /><span>{on ? TEXT.on : TEXT.off}</span></button>
-      <Driver live={standing && on && still} heard={verdict?.ending === 'good' && on} onStick={onStick} />
+      <Driver live={standing && on && still} heard={verdict?.ending === 'good' && on} onDrive={onDrive} />
     </Card>
   );
 }

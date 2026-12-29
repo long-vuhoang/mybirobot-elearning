@@ -10,6 +10,8 @@ export type Move =
   | { act: 'steer'; turn: number }
   /** Giữ hay thả nút chạy. */
   | { act: 'gas'; on: boolean }
+  /** Gạt cần, từ −1 tới 1. ahead: tiến hay lùi. side: đi ngang, 1 là sang trái. */
+  | { act: 'walk'; ahead: number; side: number }
   /** Nhảy tại chỗ, lực từ 0 tới 1. */
   | { act: 'jump'; power: number }
   /** Bắt đầu một lượt với độ khó đang chọn. */
@@ -20,6 +22,8 @@ export type Why = 'finish' | 'fell' | 'out' | 'late' | 'missed';
 export type Call =
   | { call: 'try'; value: number; fell: boolean }
   | { call: 'gate'; nth: number; hit: boolean }
+  /** Hai chân vừa chạm đất sau khi bay. */
+  | { call: 'land' }
   | { call: 'done'; value: number | null; why: Why };
 /** Con số hiện trên màn lúc đang chơi. speed: 0 là đứng yên, 1 là hết thang. */
 export interface Live { time: number; value: number; speed: number }
@@ -39,6 +43,8 @@ export interface Tuned extends Match { readonly setting: number; swap(player: Pl
 /** Khoảng chọn. Tới safe thì gần như chắc được, quá risky thì hiếm khi được. */
 export interface Range { least: number; most: number; first: number; safe: number; risky: number }
 export const TRIES = 3;
+/** Lùi quá vạch xuất phát chừng này mét thì coi như ra ngoài đường. */
+export const MOST_BACK = 1.5;
 
 export const { stand, outfits } = ROBOTS.biped;
 export const STEP = STEP_SECONDS;
@@ -47,4 +53,9 @@ export const clip = (value: number, least: number, most: number): number => Math
 export const isDown = ({ world }: Player): boolean => world.upright < 0.6 || world.bodyDown();
 /** Đặt robot đứng cách mặt đất một khoảng rất nhỏ, để bàn chân không lún vào sàn ngay từ đầu. */
 export const putDown = (player: Player, outfit: keyof typeof outfits, xy: readonly [number, number] = [0, 0]): void => player.reset({ height: outfits[outfit].standHeight + 0.004, quat: [1, 0, 0, 0], joints: stand, xy });
+/** Biết lúc nào robot vừa tiếp đất: cả hai chân đã rời đất đủ lâu, rồi một chân chạm lại. Bước đi bình thường thì hai chân không rời đất lâu tới vậy. */
+export class Landing {
+  #up = 0;
+  touched({ world: { footForce: [left, right] } }: Player): boolean { if (left < 1 && right < 1) { this.#up += STEP; return false; } const landed = this.#up >= 0.12; this.#up = 0; return landed; }
+}
 export type { Player, Triple };

@@ -586,5 +586,40 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Học xong bài rồi bấm Quay lại | Về màn trước khi vào bài | Chủ dự án chọn ngày 2026-12-29. Trước đây rơi lại vào bài vừa xong, tải lại từ đầu, rồi kẹt ở hộp hỏi Thoát |
 | Biết bên dưới là trang nào bằng cách nào | Đọc danh sách trang của trình duyệt (Navigation API) | Không phải tự ghi sổ. Trình duyệt cũ không có thì vẫn không rơi vào bài, chỉ có thể thừa một trang trùng |
 | Rời màn trang trí bằng nút Quay lại | Tự lưu ngầm. Mất mạng đúng lúc đó thì không báo được | Bấm X đã tự lưu từ trước. Không lưu thì mất công học sinh |
+| Mã động cơ trên bản vẽ | Ghi cho chân trái ở cả ba cấp, chân phải thì không | Chủ dự án yêu cầu ngày 2026-12-30, thay cho cách cũ là để học sinh tự so. Chân phải tự lắp theo nên không cần |
+| Bấm mũi tên đổi robot giữa lúc đang quay | Đưa ngay về đúng chỗ rồi quay tiếp | Bấm dồn không bị kẹt giữa chừng, và chỗ tô luôn trúng |
+| Tiếng vỗ tay | Bản thu thật, phạm vi công cộng, cắt còn 2,2 giây và phát một giây | Chủ dự án nghe bản giả lập rồi bỏ. Đây là tệp âm thanh duy nhất, mọi tiếng khác vẫn tạo bằng mã |
+| Tải tiếng vỗ tay lúc nào | Từ tiếng đầu tiên của phiên học. Chưa kịp thì im | Không làm chậm lúc mở trang, và không vỗ tay muộn |
+| Tắt âm thanh | Phần lắp robot, trang trí và Playground tắt chung một chỗ, ở cửa vào Playground | Trước đây các phần đó vẫn kêu dù đã tắt trong Tài khoản |
+| Tiếng tiếp đất | Trọng tài báo khi cả hai chân đã rời đất từ 0,12 giây rồi chạm lại | Đo: khớp đúng nhịp mô phỏng lúc chân chạm đất. Bước đi thường thì chân không rời đất lâu tới vậy |
 | Đặt bản demo ở đâu | Cloudflare Pages, tải thư mục lên bằng tay | Chủ dự án duyệt ngày 2026-12-30. Trang tĩnh, miễn phí. Kho chưa ở trên GitHub nên chưa tự triển khai được |
 | Tệp `_headers` | Vite tự sinh từ ba chuỗi CSP có sẵn, chỉ ở bản duyệt | Một chỗ khai báo thì không lệch. Đã đi trọn demo trên bản giả lập của Cloudflare, không lỗi nào |
+| Vỗ tay ở đâu | Chỉ khi lên hạng, và khẽ sau nhạc của bài ôn chương | Chủ dự án yêu cầu ngày 2026-12-30. Robot đứng vững và kỷ lục Playground trở lại tiếng chuông |
+| Đổi robot ở màn trang trí | Trượt ngang, bỏ hiệu ứng quay | Chủ dự án yêu cầu ngày 2026-12-30 |
+| Tiếng khớp của chân phải tự lắp | Kêu lúc khối bay tới nơi, trước đây kêu lúc bắt đầu bay | Đo nhịp thì thấy sớm 0,4 giây |
+| Hộp mời vào chơi ở Lộ trình | Chờ 3,2 giây | Trước đây 1,5 giây, che mất lúc sao rơi và bài mới sáng lên |
+| Gửi góp ý bằng gì | Mã trên Cloudflare, chỉ gửi được tới đúng một địa chỉ đã khóa trong cấu hình | Miễn phí, không qua bên thứ ba, địa chỉ email không lộ ra trang |
+| Góp ý ở bản có máy chủ thật | Chưa có, nút không hiện | Máy chủ thật chưa có đường nhận thư. Làm cùng gói triển khai |
+| Tiếng xẹt của khối lệnh | Kêu theo quãng đường kéo, mỗi 34 px một tiếng, cách nhau ít nhất 75 ms | Kêu theo thời gian thì giữ yên tay vẫn xẹt. Mở lại bản nháp hay nạp chương trình mẫu thì im, vì không phải tay học sinh làm |
+| iPhone không mở được bộ mô phỏng | Hạ trần bộ nhớ dùng chung của bộ chạy policy từ 4 GB xuống 64 MB, ở Worker của Playground và của phòng 3D | iPhone từ chối mức 4 GB, [lỗi 255103 của WebKit](https://bugs.webkit.org/show_bug.cgi?id=255103). Đo rồi: năm policy cùng mở chỉ dùng 19 MB. Máy tính không từ chối, nên `iphone.test.ts` đóng giả. Chủ dự án duyệt sửa `game/sim` ngày 2026-12-30 |
+| Báo lỗi khi Playground không mở được | Hết bộ nhớ thì nói là hết bộ nhớ, và luôn kèm mã lỗi | Trước đây lỗi nào cũng bảo kiểm tra mạng, nên không ai biết vì sao hỏng |
+| Tiếng lên hạng | Bỏ vỗ tay, trở lại đúng hai nốt "ting ting" của bản đầu | Chủ dự án yêu cầu ngày 2026-12-30. Vỗ tay chỉ còn ở bài ôn chương |
+| Biểu tượng trên thẻ trình duyệt | Chữ M theo nét Space Grotesk, thay hình robot | Chủ dự án chọn ngày 2026-12-30. Chỉ là hình vẽ, web không tải phông này. Logo trong trang và phông tên web giữ nguyên, vì chủ dự án chưa duyệt sửa `ui` |
+| Nhả phím lúc ván bắt đầu | Nhả ngay cùng lúc màn đổi, trước đây muộn một nhịp | Trên máy chậm, phím hay nút bấm đúng lúc ván bắt đầu bị nhả mất. Kiểm thử hỏng hai lần liền mới lộ ra |
+| Kiểm thử đo thời gian thật: `sync.test.ts`, `lab2d.test.ts` | Chạy lần lượt sau các kiểm thử trình duyệt khác, không chạy chung. Ngưỡng giữ nguyên | Máy đang bận thì đo sai |
+| Tải lại `/playground` thì iPhone hỏi tải tệp về | Bản demo có sẵn một tệp HTML cho từng địa chỉ | Đăng kiểu kéo thả thì Cloudflare không biết đây là web một trang, trả về trang rỗng không ghi kiểu. Đã tái hiện trên bản giả lập. Có tệp thật thì đăng ở đâu cũng mở được |
+| Cần gạt hết cỡ thì nhanh bao nhiêu | Playground: tiến 1,4, lùi 0,6, ngang 0,5 m/s. Xưởng: 0,6, 0,4, 0,4 | Đo mười lượt mỗi kiểu, vừa chạy vừa rẽ hoặc đi ngang hết cỡ: không lần nào ngã. Nút giữ để chạy vẫn lên được 2,6 m/s như cũ, vì nhanh quá thì ngã là luật của trò |
+| Đi ngang chậm nhất 0,3 m/s | Lệnh nhỏ hơn thì đưa lên 0,3 | Đo: dưới mức đó policy đứng tại chỗ |
+| Quay nhanh hơn | Playground: đứng yên quay tới 1,2 rad/s, đang đi 0,8, trước là 0,6 ở mọi tốc độ. Xưởng 1,4, trước là 0,8 | Quay 1,0 lúc đang đi thì trò Sân bóng khó hẳn: người chơi giả từ hơn nửa số ván có bàn xuống còn vài bàn. Bẻ lái giật cục thì dễ ngã nên lệnh quay tăng dần |
+| Nút X Y A B | Vẽ sẵn, bấm thì nhắn là để dành | Chủ dự án muốn dành cho đổi trạng thái và đổi policy sau này |
+| Lắp vỏ xong | Kiểm tra đạt là khóa, không tháo ra được nữa, kể cả khi quay lại từ bước lắp mạch | Chủ dự án yêu cầu ngày 2026-12-30: lỡ tay tháo lúc chân phải đang tự lắp thì hiệu ứng dừng giữa chừng. Muốn lắp lại thì có nút Tháo ra lắp lại từ đầu |
+| Lùi quá vạch xuất phát 1,5 mét | Tính là ra ngoài đường | Giờ robot biết lùi, không chặn thì đi mãi khỏi sân |
+| iPhone tràn màn hình | Lớp mời vuốt lên, và thêm được vào Màn hình chính | Safari trên iPhone không có lệnh tràn màn cho trang web. Chưa thử trên iPhone thật |
+| Thu hình trong bài lý thuyết | Đo chỗ trống rồi mới thu, `useFit.ts` | Làm bằng CSS thuần thì câu có thanh kéo bị chữ đè lên lựa chọn |
+| Xưởng lắp ráp trên điện thoại | Một khung 3D ra hết màn, khay và nút nổi lên trên | Chủ dự án yêu cầu ngày 2026-12-30: chia ba vùng thì khung 3D quá nhỏ, ngón tay che hết chỗ lắp |
+| Mảnh đang cầm bằng ngón tay | Nằm cao hơn ngón tay 70 px | Cùng lý do. Nhấc dần lên theo quãng kéo để mảnh không nhảy. Dùng chuột thì vẫn nằm ngay dưới con trỏ |
+| Xoay góc nhìn ở phòng 3D của bài học | Chỉ xoay bằng khối vuông x, y, z, bỏ kéo thẳng trên robot, ở mọi cỡ màn | Chủ dự án yêu cầu ngày 2026-12-30: chạm vào khung robot lúc cuộn trang rất khó chịu |
+| Khung robot trên điện thoại | Nằm trên cùng và dính lại khi cuộn. Tay nắm kéo xuống thì thu khung lập trình và mở rộng khung robot | Bản đầu làm ngược: cuốn khung robot lên. Chủ dự án nói lại ngày 2026-12-30: muốn xem robot cho rộng |
+| Thanh trên cùng bị khóa ngoài màn trên iPhone | Tắt việc tự phóng to khi chạm ô chữ, về đầu trang khi sang màn học, và ghim thanh trên cùng | Chưa tái hiện được trên máy này, vì Chrome không tự phóng to. Đây là hai lý do có thật của Safari khớp với mô tả, và ghim thanh thì đúng trong mọi trường hợp |
+| Cột khối vẽ đè lên khung robot khi cuộn | Khung lập trình có lớp vẽ riêng | Blockly đặt cột khối ở lớp 20, cao hơn khung robot đang dính |
+| Chạy chưa đạt cũng cuộn tới dải kết quả | Có | Lời nhận xét vì sao chưa đạt nằm ở đó, trước đây phải tự cuộn mới thấy |

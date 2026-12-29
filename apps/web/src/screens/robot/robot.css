@@ -1,6 +1,6 @@
 /* Robot của em */
 .deco { height: 100dvh; display: flex; flex-direction: column; padding: 0 10px 10px; }
-.deco-top { flex: none; height: 64px; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; }
+.deco-top { flex: none; height: 64px; display: grid; grid-template-columns: 48px 1fr auto; align-items: center; }
 .deco-robots { justify-self: center; display: flex; gap: 4px; padding: 4px; border: 2px solid var(--line-strong); border-radius: 50px; }
 .deco-robots button { min-height: 40px; padding: 0 22px; white-space: nowrap; border: 0; border-radius: 40px; background: none; color: var(--text-muted); font-weight: 700; cursor: pointer; }
 .deco-robots [aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
@@ -14,6 +14,13 @@
 .deco-hint { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); padding: 8px 20px; border-radius: 40px; background: var(--surface-raised); font-weight: 600; white-space: nowrap; pointer-events: none; }
 .deco-turn { position: absolute; right: 16px; bottom: 18px; display: flex; gap: 6px; }
 .deco-turn .icon-button { background: var(--surface-raised); }
+/* Mũi tên đổi robot, to và nằm giữa mép khung, ở phía robot kia sẽ vòng ra. */
+.deco-swap { position: absolute; top: 50%; width: 60px; height: 60px; margin-top: -30px; display: grid; place-items: center; padding: 0; border: 2px solid var(--line-strong); border-radius: 50%; background: var(--surface-raised); color: var(--text); cursor: pointer; transition: transform .15s, border-color .15s; }
+.deco-swap[data-side="right"] { right: 18px; }
+.deco-swap[data-side="left"] { left: 18px; }
+.deco-swap:hover { transform: scale(1.08); border-color: var(--star); }
+/* Giọt màu trên đầu ngón tay của bàn tay làm mẫu. */
+.deco-drop { width: 64px; height: 64px; border-radius: 50%; border: 3px solid white; }
 .deco-undo { position: absolute; left: 16px; bottom: 18px; display: flex; gap: 10px; }
 .deco-undo .button { min-height: 44px; padding: 8px 18px; font-size: 15px; }
 .deco-panel { min-height: 0; display: flex; flex-direction: column; border: 2px solid var(--line-strong); border-radius: 28px; background: var(--surface); overflow: hidden; }
@@ -61,3 +68,49 @@
 /* Điện thoại hẹp: hai nút xoay xếp dọc, để không đè lên Làm lại từ đầu. */
 @media (max-width: 400px) { .deco-turn { flex-direction: column; } .deco-undo { gap: 6px; } }
 @media (max-width: 359px) { .deco-robots button { padding: 0 8px; font-size: 14px; } }
+@media (max-width: 900px) { .deco-swap { width: 48px; height: 48px; margin-top: -24px; } .deco-swap[data-side="right"] { right: 8px; } .deco-swap[data-side="left"] { left: 8px; } }
+@media (max-width: 480px) { .deco-top .icon-button:not([data-mail]):last-child { display: none; } .deco-top > :first-child { display: grid; } }
+
+/* ───────────── Điện thoại ─────────────
+   Thẻ, món đồ và hai nút nhỏ lại, để phần chọn đồ còn đủ chỗ nhìn và cuộn. */
+@media (max-width: 720px), (max-height: 500px) {
+  .deco { position: fixed; inset: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); height: auto; padding: 0 8px max(8px, env(safe-area-inset-bottom)); }
+  .deco-top { height: 48px; }
+  .deco-robots { padding: 3px; }
+  .deco-robots button { min-height: 34px; padding: 0 14px; font-size: 14px; }
+  .deco-main { gap: 8px; }
+  .deco-stage, .deco-panel { border-radius: 20px; }
+  .deco-stage { flex: 1 1 44%; }
+  .deco-panel { flex: 1 1 56%; }
+  .deco-hint { top: 8px; padding: 4px 12px; font-size: 13px; }
+  .deco-undo { left: 8px; bottom: 8px; gap: 6px; }
+  .deco-undo .button { min-height: 34px; padding: 4px 11px; font-size: 13px; }
+  .deco-turn { right: 6px; bottom: 6px; }
+  .deco-swap { width: 42px; height: 42px; margin-top: -21px; }
+  .deco-tools button { min-height: 44px; padding: 3px 0 2px; border-bottom-width: 3px; font-size: 12px; line-height: 1.2; }
+  .deco-tools svg { width: 18px; height: 18px; margin-bottom: 1px; }
+  .deco-body { padding: 10px 12px; gap: 8px; }
+  .deco-body h2 { font-size: 14px; }
+  .deco-body h2:not(:first-child) { margin-top: 2px; }
+  .deco-body > div > h2 { margin-bottom: 5px; }
+  .deco-colors { grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 7px; }
+  .deco-items { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
+  .deco-items button { padding: 4px 1px 5px; border-radius: 14px; font-size: 11px; line-height: 1.2; }
+  .deco-items img { width: 42px; height: 42px; margin-bottom: 2px; border-radius: 10px; }
+  .deco-presets { gap: 6px; }
+  .deco-presets button { padding: 5px 2px; font-size: 12px; }
+  .deco-presets span { width: 34px; margin-bottom: 3px; }
+  .deco-presets i { height: 14px; }
+  .deco-parts button { min-height: 34px; padding: 0 10px 0 6px; font-size: 13px; }
+  .deco-sizes button { min-height: 38px; font-size: 14px; }
+  .deco-foot { padding: 6px 10px 8px; gap: 6px; }
+  .deco-go { gap: 8px; }
+  .deco-go .button { min-height: 40px; padding: 4px 8px; font-size: 14px; line-height: 1.15; white-space: normal; }
+}
+/* Nằm ngang hoặc cửa sổ thấp: robot bên trái, bảng đồ bên phải. */
+@media (max-height: 500px) and (min-width: 460px) {
+  .deco-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, 46%); }
+  .deco-undo { flex-direction: column; align-items: flex-start; }
+}
+/* Máy rất hẹp: tên hai robot sát lại để phong bì còn nằm trong màn. */
+@media (max-width: 359px) { .deco-robots button { padding: 0 8px; font-size: 13px; } }

@@ -1,4 +1,5 @@
-/** Xưởng trang trí: bục xoay, máy quay, và cách tay chạm vào robot. Giữ sẵn cả hai robot nên chuyển qua lại không phải dựng lại. */
+/** Xưởng trang trí: bục, máy quay, và cách tay chạm vào robot. Giữ sẵn cả hai robot nên chuyển qua lại không phải dựng lại.
+ *  Hai robot đứng cạnh nhau theo hàng ngang, khung chỉ nhìn thấy một. Đổi robot là cả hàng trượt sang: con này ra khỏi khung, con kia vào giữa. */
 import type { RobotLook, RobotName, RobotStroke } from 'contracts';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -22,7 +23,12 @@ const TAP = 7;
 /** Hướng nhìn ban đầu: chếch từ trước mặt sang phải robot, cao hơn một chút. */
 const VIEW = new THREE.Vector3(Math.cos(-0.5), Math.sin(-0.5), 0.2).normalize();
 /** Sau lần đổi cuối vẫn vẽ thêm chừng này cho máy quay dừng hẳn, rồi nghỉ để đỡ tốn pin. */
-const SETTLE_MS = 900, POP_MS = 260, HOME_SECONDS = 0.5;
+const SETTLE_MS = 900, POP_MS = 260, HOME_SECONDS = 0.5, COMPILE_MS = 350;
+/** Cả hàng trượt sang mất chừng này. Tiếng slideSound dài đúng bằng vậy. */
+const SLIDE_MS = 680;
+/** Chỗ đứng của một robot, kèm bục của nó. */
+interface Seat { group: THREE.Group; disc: THREE.Mesh }
+interface Swap { from: Seat; to: Seat; began: number; /** 1: robot mới vào từ bên phải màn, -1: từ bên trái. */ way: 1 | -1; /** Hai robot đứng cách nhau chừng này, đủ để không bao giờ thấy cả hai lúc đứng yên. */ apart: number; camera: { at: [THREE.Vector3, THREE.Vector3]; target: [THREE.Vector3, THREE.Vector3] } }
 const Z = new THREE.Vector3(0, 0, 1);
 const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -33,7 +39,10 @@ export class Studio {
   readonly #scene = new THREE.Scene();
   readonly #camera = new THREE.PerspectiveCamera(32, 1, 0.05, 30);
   readonly #controls: OrbitControls;
-  readonly #disc = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.52, 0.035, 64).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ roughness: 0.9 }));
+  readonly #discShape = new THREE.CylinderGeometry(0.5, 0.52, 0.035, 64).rotateX(Math.PI / 2);
+  readonly #discSkin = new THREE.MeshStandardMaterial({ roughness: 0.9 });
+  readonly #seats: Record<RobotName, Seat> = { biped: this.#newSeat(), arms: this.#newSeat() };
+  #swap: Swap | null = null;
   readonly #ray = new THREE.Raycaster();
   readonly #building = new Map<RobotName, Promise<Bench>>();
   readonly #resize: ResizeObserver;
@@ -64,14 +73,12 @@ export class Studio {
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.normalBias = 0.01;
     Object.assign(sun.shadow.camera, { left: -0.9, right: 0.9, top: 0.9, bottom: -0.9 });
-    this.#disc.position.z = -0.019;
-    this.#disc.receiveShadow = true;
-    this.#scene.add(new THREE.HemisphereLight('white', 'slategray', 1.7), sun, rim, this.#disc);
+    this.#scene.add(new THREE.HemisphereLight('white', 'slategray', 1.7), sun, rim, ...Object.values(this.#seats).map(({ group }) => group));
     this.#camera.up.copy(Z);
     this.#controls = new OrbitControls(this.#camera, canvas);
     Object.assign(this.#controls, { enablePan: false, minPolarAngle: 0.35, maxPolarAngle: 1.75, enableDamping: true });
     this.#controls.addEventListener('change', () => this.#wake());
-    this.#resize = new ResizeObserver(() => this.#fit());
+    this.#resize = new ResizeObserver(() => { this.#endSwap(); this.#fit(); });
     this.#resize.observe(box);
     this.#themeWatch = new MutationObserver(() => this.#restyle());
     this.#themeWatch.observe(document.documentElement, { attributeFilter: ['data-theme'] });
@@ -84,34 +91,49 @@ export class Studio {
   /** Đang diễn động tác mẫu. */
   get showing(): boolean { return this.#showFrom > 0; }
 
-  /** Hiện robot này, mặc sẵn đồ. Trả về false khi học sinh đã chuyển sang robot khác trong lúc chờ. */
-  async show(name: RobotName, look: RobotLook): Promise<boolean> {
+  /** Hiện robot này, mặc sẵn đồ. Đang có robot kia thì trượt ngang, robot mới vào từ phía way. Trả về false khi học sinh đã chuyển sang robot khác trong lúc chờ. */
+  async show(name: RobotName, look: RobotLook, way: 1 | -1 = 1): Promise<boolean> {
     this.#wanted = name;
     const bench = await this.#ready(name);
     if (this.#disposed || this.#wanted !== name) return false;
     if (bench === this.#now) return true;
     this.#rest();
     this.glow(null);
-    if (this.#now) this.#now.root.visible = false;
+    this.#endSwap();
+    const before = this.#now, from = { at: this.#camera.position.clone(), target: this.#controls.target.clone() }, turns = before && !lessMotion();
+    if (before && !turns) this.#hide(before.name);
     this.#now = bench;
     bench.dress(look);
     bench.root.visible = true;
-    this.#popFrom = performance.now();
+    if (!before) this.#popFrom = performance.now();
     const { min, max } = bench.frame, across = Math.hypot(max.y - min.y, max.x - min.x) / 1.15;
-    this.#disc.scale.set(across, across, 1);
+    const seat = this.#seats[name];
+    seat.disc.scale.set(across, across, 1);
+    seat.disc.visible = true;
     this.#controls.target.set((min.x + max.x) * 0.3, 0, (min.z + max.z) / 2);
     this.#camera.position.copy(this.#controls.target).addScaledVector(VIEW, 1);
     this.#fit();
+    if (turns) {
+      const old = this.#seats[before.name];
+      this.#swap = { from: old, to: seat, began: performance.now(), way, apart: Math.max(from.at.distanceTo(from.target), this.#camera.position.distanceTo(this.#controls.target)) * Math.tan(THREE.MathUtils.degToRad(this.#camera.fov / 2)) * this.#camera.aspect + Math.max(old.disc.scale.x, across) * 0.7, camera: { at: [from.at, this.#camera.position.clone()], target: [from.target, this.#controls.target.clone()] } };
+      this.#controls.enabled = false;
+      this.#slideTo(0);
+      this.#wake();
+    }
     return true;
   }
 
   /** Dựng sẵn robot chưa hiện, gọi lúc máy rảnh. */
   async prepare(name: RobotName, look: RobotLook): Promise<void> {
     const bench = await this.#ready(name), shown = this.#now;
-    if (this.#disposed || bench === shown) return;
+    // Đang trượt thì robot kia vẫn còn trên màn, mà cũng đã dựng xong rồi.
+    if (this.#disposed || bench === shown || this.#swap) return;
     bench.dress(look);
-    await this.#renderer.compileAsync(bench.root, this.#camera, this.#scene);
-    if (this.#disposed || bench === this.#now || !this.#now) return;
+    // Không dùng compileAsync: nó còn hỏi thăm chất liệu sau khi học sinh đã đổi robot hay thoát và chất liệu đã bị dọn, rồi ném lỗi ra ngoài.
+    // compile chỉ giao việc cho card đồ họa. Chờ một chút cho nó làm xong rồi mới vẽ thử, để không khựng.
+    this.#renderer.compile(bench.root, this.#camera, this.#scene);
+    await new Promise((done) => { setTimeout(done, COMPILE_MS); });
+    if (this.#disposed || bench === this.#now || !this.#now || this.#swap) return;
     for (const texture of bench.textures()) this.#renderer.initTexture(texture);
     // Vẽ thử vào ảnh một điểm để lưới lên card đồ họa. Cả đoạn này nằm trong một nhịp nên không ai thấy hai robot chồng nhau.
     const tiny = new THREE.WebGLRenderTarget(1, 1);
@@ -127,6 +149,8 @@ export class Studio {
 
   dress(look: RobotLook): void {
     if (!this.#now) return;
+    // Chỗ dán và nét vẽ tính theo robot đứng yên ở giữa.
+    this.#endSwap();
     // Đang diễn thì đưa về tư thế đứng yên để tính, khung hình kế tiếp lại đúng động tác.
     if (this.showing) this.#now.pose(0);
     this.#now.dress(look);
@@ -134,7 +158,7 @@ export class Studio {
   }
   get parts(): string[] { return this.#now?.parts ?? []; }
   glow(part: string | null): void { this.#now?.glow(part); this.#wake(); }
-  spin(radians: number): void { this.#turning += radians; this.#wake(); }
+  spin(radians: number): void { this.#endSwap(); this.#turning += radians; this.#wake(); }
   /** Diễn động tác mẫu một lần, từ đầu tới cuối. Đang diễn thì gọi nữa không bắt đầu lại. */
   perform(): boolean { if (!this.#now || lessMotion()) return false; if (!this.showing) this.#showFrom = performance.now(); this.#wake(); return true; }
 
@@ -146,8 +170,8 @@ export class Studio {
     this.#themeWatch.disconnect();
     this.#controls.dispose();
     for (const job of this.#building.values()) void job.then((bench) => bench.dispose(), () => undefined);
-    this.#disc.geometry.dispose();
-    this.#disc.material.dispose();
+    this.#discShape.dispose();
+    this.#discSkin.dispose();
     this.#renderer.dispose();
     this.#renderer.forceContextLoss();
     this.#renderer.domElement.remove();
@@ -156,7 +180,7 @@ export class Studio {
   #ready(name: RobotName): Promise<Bench> {
     let job = this.#building.get(name);
     if (!job) {
-      job = Bench.build(name).then((bench) => { bench.root.visible = false; this.#scene.add(bench.root); return bench; });
+      job = Bench.build(name).then((bench) => { bench.root.visible = false; this.#seats[name].group.add(bench.root); return bench; });
       this.#building.set(name, job);
       // Tải hỏng thì quên đi, để lần sau tải lại.
       job.catch(() => this.#building.delete(name));
@@ -164,18 +188,48 @@ export class Studio {
     return job;
   }
   #wake(): void { this.#drawUntil = performance.now() + SETTLE_MS; }
-  #restyle(): void { this.#disc.material.color.set(getComputedStyle(this.#box).getPropertyValue('--track').trim()); this.#wake(); }
+  #newSeat(): Seat {
+    const group = new THREE.Group(), disc = new THREE.Mesh(this.#discShape, this.#discSkin);
+    disc.position.z = -0.019;
+    disc.receiveShadow = true;
+    disc.visible = false;
+    group.add(disc);
+    return { group, disc };
+  }
+  #hide(name: RobotName): void { const { group } = this.#seats[name]; for (const one of group.children) one.visible = false; group.position.set(0, 0, 0); }
+  /** Đặt hai robot khi đã trượt được share phần đường, dọc theo chiều ngang của khung nhìn. Robot không xoay. */
+  #slideTo(share: number): void {
+    const { from, to, way, apart, camera: { at, target } } = this.#swap!, right = new THREE.Vector3(-VIEW.y, VIEW.x, 0).normalize();
+    from.group.position.copy(right).multiplyScalar(-way * apart * share);
+    to.group.position.copy(right).multiplyScalar(way * apart * (1 - share));
+    this.#camera.position.lerpVectors(at[0], at[1], share);
+    this.#controls.target.lerpVectors(target[0], target[1], share);
+  }
+  /** Tới nơi, hoặc học sinh làm việc khác giữa chừng: đưa mọi thứ về đúng chỗ ngay. */
+  #endSwap(): void {
+    if (!this.#swap) return;
+    this.#slideTo(1);
+    this.#swap = null;
+    this.#hide(this.#now!.name === 'biped' ? 'arms' : 'biped');
+    const { group } = this.#seats[this.#now!.name];
+    group.position.set(0, 0, 0);
+    group.updateMatrixWorld(true);
+    this.#controls.enabled = true;
+    this.#wake();
+  }
+  #restyle(): void { this.#discSkin.color.set(getComputedStyle(this.#box).getPropertyValue('--track').trim()); this.#wake(); }
   #rest(): void { if (!this.showing) return; this.#showFrom = 0; this.#now?.pose(0); this.#hands.rested(); }
 
   #tick(): void {
     const now = performance.now();
-    if (this.showing || this.#popFrom || this.#turning) this.#wake();
+    if (this.showing || this.#popFrom || this.#turning || this.#swap) this.#wake();
     if (now > this.#drawUntil) return;
     if (this.#turning) {
       const step = lessMotion() ? this.#turning : Math.sign(this.#turning) * Math.min(Math.abs(this.#turning), 0.09), { target } = this.#controls;
       this.#turning = Math.abs(this.#turning - step) < 1e-3 ? 0 : this.#turning - step;
       this.#camera.position.sub(target).applyAxisAngle(Z, step).add(target);
     }
+    if (this.#swap) { const share = (now - this.#swap.began) / SLIDE_MS; if (share >= 1) this.#endSwap(); else this.#slideTo(share * share * (3 - 2 * share)); }
     if (this.#now && this.#popFrom) {
       const share = lessMotion() ? 1 : Math.min(1, (now - this.#popFrom) / POP_MS);
       this.#now.root.scale.setScalar(0.9 + 0.1 * (1 - (1 - share) ** 3));
@@ -217,7 +271,7 @@ export class Studio {
   }
 
   #hit(x: number, y: number): (Hit & { mesh: THREE.Object3D }) | null {
-    if (!this.#now) return null;
+    if (!this.#now || this.#swap) return null;
     const { left, top, width, height } = this.#renderer.domElement.getBoundingClientRect();
     this.#ray.setFromCamera(new THREE.Vector2(((x - left) / width) * 2 - 1, 1 - ((y - top) / height) * 2), this.#camera);
     const [first] = this.#ray.intersectObjects(this.#now.meshes, false);

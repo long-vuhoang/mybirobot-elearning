@@ -3,6 +3,7 @@ import { type BlockName, Blockly, buildToolbox, generateCode, registerBlocks } f
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Icon } from 'ui';
 import { assignGroups, blocklyTheme } from './blockColors.ts';
+import { blockSounds } from './blockSounds.ts';
 import { BLOCKLY_TEXT, TEXT } from './text.ts';
 
 export interface BlockProgram { /** Các khối dưới dạng dữ liệu, để lưu nháp và nộp. */ workspace: unknown; code: string; count: number }
@@ -11,6 +12,8 @@ export interface BlockProgram { /** Các khối dưới dạng dữ liệu, đ�
 const countOf = (workspace: Blockly.Workspace): number => workspace.getAllBlocks(false).filter((block) => !block.isShadow()).length;
 /** Bề rộng tối thiểu của chỗ ghép khối, cạnh cột khối. */
 const ROOM = 300;
+/** Dưới khối cuối còn chừng này để ghép tiếp, và để thùng rác không đè lên khối. */
+const BELOW = 170;
 /** Phông phải có trước, vì Blockly đo bề rộng chữ đúng một lần khi vẽ khối. */
 const FONT = document.fonts.load('600 16px "Be Vietnam Pro"').catch(() => undefined);
 
@@ -34,13 +37,20 @@ export default function BlockEditor({ blocks, object, start, code, onChange, onS
       // Bản nháp có thể hỏng hoặc dùng khối mà bài này không còn: khi đó bắt đầu lại từ khung trống.
       if (initial.current) try { Blockly.serialization.workspaces.load(initial.current as Record<string, unknown>, workspace); } catch { workspace.clear(); }
       const report = (): void => changed.current({ workspace: Blockly.serialization.workspaces.save(workspace), code: generateCode(workspace), count: countOf(workspace) });
-      workspace.addChangeListener((event) => { if (!event.isUiEvent) report(); });
+      // Màn hẹp thì khung cao theo cột khối và theo chương trình đang ghép, xem --blocks-height trong css.
+      const grow = (): void => {
+        const { scale } = workspace, column = workspace.getFlyout()?.getWorkspace(), listed = column?.getMetricsManager().getContentMetrics(), used = workspace.getMetricsManager().getContentMetrics(), below = used.height ? used.top + used.height - Math.min(0, used.top) : 0;
+        area.style.setProperty('--blocks-height', `${Math.round(Math.max((listed?.height ?? 0) + 40, below + BELOW * scale))}px`);
+      };
+      workspace.addChangeListener((event) => { if (!event.isUiEvent) { report(); if (!workspace.isDragging()) grow(); } });
+      const quiet = blockSounds(workspace);
       report();
+      grow();
       shown.current();
       const size = new ResizeObserver(() => Blockly.svgResize(workspace)), theme = new MutationObserver(() => workspace.setTheme(blocklyTheme()));
       size.observe(area);
       theme.observe(document.documentElement, { attributeFilter: ['data-theme'] });
-      close = () => { size.disconnect(); theme.disconnect(); workspace.dispose(); };
+      close = () => { size.disconnect(); theme.disconnect(); quiet(); workspace.dispose(); };
     });
     return () => { left = true; close(); };
   }, [blocks, object]);

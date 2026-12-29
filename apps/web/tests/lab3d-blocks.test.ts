@@ -42,6 +42,32 @@ const expectCode = async (page: Page, code: string): Promise<void> => {
 const codeOf = (page: Page): Promise<string> => page.locator('.bot-generated pre').evaluate((pre) => pre.textContent!);
 
 describe('ghép khối', { concurrency: 4 }, () => {
+  test('tiếng của khối: kéo thì xẹt theo tay, ghép thì khớp, tách thì bóc, bỏ thùng rác thì vò giấy; đứng tay và mở lại bản nháp thì im', async () => {
+    const page = await openLab(FLAG);
+    // Nhận ra từng tiếng bằng nốt riêng của nó. Nhát xẹt là tiếng ồn, nên đếm nguồn ồn khi không có nốt nào đi kèm.
+    await page.evaluate(() => { const w = window as any; w.notes = []; w.noise = 0; const tone = OscillatorNode.prototype.start, clip = AudioBufferSourceNode.prototype.start; OscillatorNode.prototype.start = function (when) { w.notes.push(Math.round(this.frequency.value)); return tone.call(this, when); }; AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, ...rest: number[]) { w.noise++; return clip.apply(this, rest as [number]); }; });
+    const heard = async (): Promise<{ notes: number[]; noise: number }> => { await page.waitForTimeout(250); return page.evaluate(() => { const w = window as any, got = { notes: w.notes as number[], noise: w.noise as number }; w.notes = []; w.noise = 0; return got; }); };
+    await dragBlock(page, 'robot_start');
+    const dragged = await heard();
+    assert.ok(dragged.noise >= 4, 'kéo một đoạn dài thì phải nghe nhiều nhát xẹt');
+    assert.deepEqual(dragged.notes, [], 'thả vào chỗ trống thì chưa ghép với gì');
+    await dragBlock(page, 'robot_move');
+    assert.deepEqual((await heard()).notes, [520, 780], 'ghép vào nhau thì khớp một tiếng');
+    await settled(page);
+    const child = page.locator(`${CANVAS} .robot_move`).last(), box = (await child.boundingBox())!, grab = [box.x + 10, box.y + 12] as const;
+    await page.mouse.move(...grab);
+    await page.mouse.down();
+    await page.mouse.move(grab[0] + 70, grab[1] + 90, { steps: 8 });
+    assert.deepEqual((await heard()).notes, [640], 'gỡ ra thì bóc một tiếng');
+    await page.waitForTimeout(300);
+    assert.equal((await heard()).noise, 0, 'giữ khối mà đứng tay thì im');
+    const bin = (await page.locator('.blocklyTrash').boundingBox())!;
+    await page.mouse.move(bin.x + bin.width / 2, bin.y + bin.height / 2, { steps: 8 });
+    await page.mouse.up();
+    assert.deepEqual((await heard()).notes, [170], 'vào thùng rác thì vò giấy');
+    await page.reload(); await ready(page);
+    await page.context().close();
+  });
   test('bài 1.3: kéo khối bằng chuột, chưa tới thì sửa số, được ba sao, nộp rồi làm lại khối vẫn còn', async () => {
     const page = await openLab(FLAG);
     assert.equal(await button(page, 'Chạy').isDisabled(), true, 'chưa có khối thì chưa chạy được');
