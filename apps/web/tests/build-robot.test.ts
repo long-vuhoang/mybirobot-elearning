@@ -233,6 +233,44 @@ describe('lắp robot', { concurrency: 4 }, () => {
     await page.getByRole('heading', { name: 'Chọn robot để chơi' }).waitFor();
     await page.context().close();
   });
+  test('bàn tay làm mẫu ở cả hai bàn: kéo khối từ khay tới bàn, lặp mãi, rê chuột thì vẫn chạy, bấm vào màn hình mới dừng; đã lắp dở thì không hiện', async () => {
+    const tables = [
+      { saved: { ...SHELL, spots: {} }, item: '[data-link="hip_pitch"] img', target: '.lap-stage', off: [0, -0.05] },
+      { saved: { step: 'boards', spots: WHOLE, have: [] }, item: '[data-board="switch"] svg', target: '[data-place="switch"]', off: [0, 0] },
+    ] as const;
+    for (const { saved, item: from, target, off } of tables) {
+      const page = await visit(saved), hand = page.locator('.lap-guide > svg');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await hand.waitFor({ state: 'attached' });
+      await page.locator('.walk').waitFor({ state: 'detached' });
+      // Đầu và cuối đường đi, so với khối trong khay và chỗ thả.
+      const gaps = await page.evaluate(async ([from, target, [ox, oy]]) => {
+        const guide = document.querySelector('.lap-guide')!, moving = guide.getAnimations()[0]!, middle = (one: Element, dx = 0, dy = 0): [number, number] => { const { left, top, width, height } = one.getBoundingClientRect(); return [left + width * (0.5 + dx), top + height * (0.5 + dy)]; }, now = (): [number, number] => { const { left, top } = guide.getBoundingClientRect(); return [left, top]; };
+        const far = ([x0, y0]: [number, number], [x1, y1]: [number, number]): number => Math.hypot(x1 - x0, y1 - y0);
+        const forever = moving.effect!.getTiming().iterations;
+        moving.pause();
+        moving.currentTime = 0;
+        const start = far(now(), middle(document.querySelector(from)!));
+        moving.currentTime = 2200;
+        const end = far(now(), middle(document.querySelector(target)!, ox, oy));
+        moving.play();
+        return { start: Math.round(start), end: Math.round(end), forever: forever === Infinity };
+      }, [from, target, off] as const);
+      assert.deepEqual(gaps, { start: 0, end: 0, forever: true });
+      await page.mouse.move(300, 300);
+      await page.mouse.move(500, 200, { steps: 4 });
+      await page.keyboard.press('Shift');
+      await page.waitForTimeout(3500);
+      assert.equal(await hand.count(), 1, 'qua hơn một vòng vẫn còn');
+      await page.locator('.lap h1').click();
+      await hand.waitFor({ state: 'detached' });
+      await page.context().close();
+    }
+    const half = await visit({ step: 'boards', spots: WHOLE, have: ['switch'] });
+    await place(half, 'buck').waitFor();
+    assert.equal(await half.locator('.lap-guide').count(), 0);
+    await half.context().close();
+  });
   test('lắp pin: kêu tách đúng lúc pin vào khớp, máy quay còn ở sau lưng, không đợi quay về xong mới kêu', async () => {
     const page = await visit({ step: 'boards', spots: WHOLE, have: ALL });
     await button(page, 'Bỏ mạch vào robot').click();
