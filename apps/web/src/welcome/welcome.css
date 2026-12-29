@@ -11,7 +11,7 @@
 .welcome figcaption { position: absolute; left: 14px; bottom: 14px; padding: 6px 16px; border-radius: 40px; background: color-mix(in srgb, var(--surface-raised) 88%, transparent); color: var(--text); font-weight: 700; }
 .welcome-text { text-align: center; animation: welcome-up .45s .1s ease-out both; }
 .welcome-text h1 { font-size: 44px; line-height: 1.2; font-weight: 800; text-wrap: balance; } .welcome-text p { margin-top: 8px; font-size: 21px; color: var(--text-muted); text-wrap: balance; }
-.welcome-chapter, .welcome-soon { display: inline-block; margin-bottom: 10px; padding: 4px 16px; border-radius: 40px; font-weight: 700; background: var(--hue-tint, var(--brand-tint)); color: var(--hue-text, var(--brand-text)); } .welcome-soon { background: color-mix(in srgb, var(--star) 28%, var(--bg)); color: var(--text); }
+.welcome-chapter { display: inline-block; margin-bottom: 10px; padding: 4px 16px; border-radius: 40px; font-weight: 700; background: var(--hue-tint, var(--brand-tint)); color: var(--hue-text, var(--brand-text)); }
 .welcome-source { margin-top: -12px; color: var(--text-faint); font-size: 13px; text-align: center; }
 .welcome-foot { flex: none; padding: 20px 20px 34px; display: flex; justify-content: center; gap: 12px; } .welcome-foot .primary { min-width: 260px; }
 @keyframes welcome-in { from { transform: translateY(40px) scale(.94); opacity: 0; } } @keyframes welcome-up { from { transform: translateY(18px); opacity: 0; } }

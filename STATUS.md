@@ -151,6 +151,13 @@ Chủ dự án yêu cầu ngày 2026-12-29. Mỗi ticket một nhánh, chưa g�
 |---|---|---|---|
 | H1 | Trang chủ: mũi tên, hàng chấm, phím mũi tên và vuốt ngang để lướt thẻ của từng chương. Nút Xem các bài mở đúng chương đó ở danh sách bên dưới | `web/screens/home` | Xong mã ở nhánh `viec/luot-chuong`, chờ duyệt |
 | P7 | Playground: phím mũi tên và WASD, nút trên màn có ghi phím và sáng theo phím. Máy cảm ứng thì hiện cần gạt ảo và nút Chạy. Đẩy nhẹ rẽ ít, đẩy mạnh rẽ nhiều | `game/play` | Xong mã ở nhánh `viec/joystick`, chờ duyệt |
+| N6 | Slide Playground trong phần chào: phim quay từ chính trò Thi chạy, Sân bóng, Trượt patin, bỏ nhãn "Sắp mở". Quay lại phim: `node apps/web/tests/playground-films.ts` | `web/welcome` | Xong mã ở nhánh `viec/phim-playground`, chờ duyệt |
+| L1 | Lắp robot: ảnh thiết kế các màn lắp vỏ, lắp mạch, bật thử. Ảnh ở `test-results/lap-robot/anh`, chỉ có trên máy này | Không sửa mã | Đã vẽ, chờ duyệt |
+| L2 | Luật của phần lắp ráp: thứ tự, chỗ hút vào, mạch thiếu gì thì ra kết quả nào. Hàm thuần, có kiểm thử | `game/build` mới, `rules` | Đề xuất, chưa duyệt |
+| L3 | Bước 1, lắp vỏ: kéo khối 3D, thẻ thông tin, bản vẽ | `game/build`, `web/scene3d` | Đề xuất, chưa duyệt |
+| L4 | Bước 2, lắp mạch và bỏ mạch vào robot | `game/build` | Đề xuất, chưa duyệt |
+| L5 | Bước 3, pin và bật thử: đứng vững, ngã, nổ, tay cầm. Ngã và bước đi dùng mô phỏng thật | `game/build`, `game/sim`, `web/celebrate` | Đề xuất, chưa duyệt |
+| L6 | Nhớ ở tài khoản là đã lắp xong, khóa phần trang trí và Playground cho tới lúc đó | `contracts`, `api`, `web/data`, `game/play`, `rules` | Đề xuất, chưa duyệt |
 
 ## Việc tiếp theo cho AI viết mã
 

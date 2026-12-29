@@ -40,7 +40,6 @@ function Show({ slides, kid, onDone }: { slides: Slide[]; kid: boolean; onDone()
         </div>
         <div className="welcome-text" aria-live="polite">
           {slide.chapter && <span className="welcome-chapter">{TEXT.chapter(slide.chapter)}</span>}
-          {slide.soon && <span className="welcome-soon">{TEXT.soon}</span>}
           <h1>{slide.title}</h1>
           {slide.line && <p>{slide.line}</p>}
         </div>
