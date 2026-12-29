@@ -5,7 +5,7 @@ import type { BrowserContextOptions, Locator, Page } from 'playwright-core';
 import { button, seriousIssues, withStage } from './helpers.ts';
 
 const { open, checkQuiet } = withStage();
-const SMALL = { width: 1000, height: 640 }, LINKS = ['hip_pitch', 'hip_roll', 'hip_yaw', 'knee', 'ankle'], WHOLE = Object.fromEntries(LINKS.map((link) => [link, { slot: `left_${link}`, at: [0, 0, 0] }])), SHELL = { step: 'shell', spots: {}, have: [] as string[] }, ALL = ['switch', 'buck', 'brain', 'imu', 'can', 'radio'];
+const SMALL = { width: 1000, height: 640 }, LINKS = ['hip_pitch', 'hip_roll', 'hip_yaw', 'knee', 'ankle'], JOINTS: Record<string, string> = { rs02a: 'hip_pitch', rs02b: 'hip_roll', rs05a: 'hip_yaw', rs00a: 'knee', rs00b: 'ankle' }, at = (joint: string) => ({ slot: `left_${joint}`, at: [0, 0, 0] }), MOTORS = Object.fromEntries(Object.entries(JOINTS).map(([piece, joint]) => [piece, at(joint)])), WHOLE = { ...MOTORS, ...Object.fromEntries(LINKS.map((link) => [link, at(link)])) }, SHELL = { step: 'shell', spots: {}, have: [] as string[] }, ALL = ['switch', 'buck', 'brain', 'imu', 'can', 'radio'];
 /** Học sinh chưa lắp xong, đang lắp dở tới saved. */
 async function visit(saved: object = SHELL, theme: 'dark' | 'light' = 'dark', options: BrowserContextOptions = {}, path = '/playground', student: 'hamy.8a' | 'minhan.5a' = 'hamy.8a', large = false): Promise<Page> {
   const page = await open('/tai-khoan', student, theme, { viewport: SMALL, reducedMotion: 'reduce', ...options });
@@ -14,7 +14,7 @@ async function visit(saved: object = SHELL, theme: 'dark' | 'light' = 'dark', op
   await page.goto(new URL(path, page.url()).href);
   return page;
 }
-const item = (page: Page, nth: number): Locator => page.locator('.lap-tray li .lap-item').nth(nth);
+const item = (page: Page, nth: number): Locator => page.locator('.lap-tray ul:not(.lap-motors) .lap-item').nth(nth), motor = (page: Page, kind: string): Locator => page.locator(`.lap-motors [data-kind="${kind}"]`);
 const say = (page: Page, text: string): Promise<void> => page.locator('.lap-say').getByText(text).waitFor();
 const tray = (page: Page, name: string): Locator => page.locator('.lap-boards').getByRole('button', { name, exact: true });
 const middle = async (one: Locator): Promise<[number, number]> => { const { x, y, width, height } = (await one.boundingBox())!; return [x + width / 2, y + height / 2]; };
@@ -32,8 +32,9 @@ describe('lắp robot', { concurrency: 4 }, () => {
     await page.context().close();
   });
   test('lắp vỏ: thả đâu cũng được, kể cả sai; chưa đủ khối thì chưa kiểm tra được; kiểm tra sai thì chặn và nói khối nào; tải lại vẫn còn', async () => {
-    const page = await visit(), out = page.locator('.lap-item[data-out]'), check = button(page, 'Kiểm tra');
+    const page = await visit({ ...SHELL, spots: MOTORS }), out = page.locator('.lap-tray ul:not(.lap-motors) .lap-item[data-out]'), check = button(page, 'Kiểm tra');
     await item(page, 0).waitFor();
+    assert.ok(await page.locator('.lap-tray').evaluate((tray) => tray.scrollHeight <= tray.clientHeight), 'màn thấp mà khay phải cuộn thì không kéo được khối dưới cùng');
     const stage = (await page.locator('.lap-canvas').boundingBox())!, carryTo = async (nth: number, x: number, y: number): Promise<void> => { const [x0, y0] = await middle(item(page, nth)); await page.mouse.move(x0, y0); await page.mouse.down(); await page.mouse.move(stage.x + stage.width * x, stage.y + stage.height * y, { steps: 4 }); await page.mouse.up(); };
     await carryTo(3, 0.9, 0.2);
     await say(page, 'Cẳng chân chưa chạm vào chỗ gắn nào');
@@ -47,7 +48,7 @@ describe('lắp robot', { concurrency: 4 }, () => {
     // Bàn phím: mỗi lần Enter là sang chỗ gắn còn trống kế tiếp. Lắp ngược thứ tự thì sai hết trừ khối giữa.
     for (const nth of [4, 3, 2, 1, 0]) { assert.equal(await check.isDisabled(), true); await item(page, nth).focus(); await page.keyboard.press('Enter'); await item(page, nth).and(page.locator('[data-out]')).waitFor(); }
     await check.click();
-    await page.getByRole('dialog', { name: 'Còn 4 khối chưa đúng' }).getByText('Khối này là phần duy nhất chạm đất.').waitFor();
+    await page.getByRole('dialog', { name: 'Còn 4 mảnh chưa đúng' }).getByText('Khối này là phần duy nhất chạm đất.').waitFor();
     assert.equal(await page.locator('.lap-mistakes li').count(), 4);
     await button(page, 'Xem lại robot').click();
     assert.equal(await button(page, 'Sang lắp mạch').count(), 0, 'sai thì chưa được đi tiếp');
@@ -60,8 +61,8 @@ describe('lắp robot', { concurrency: 4 }, () => {
     const page = await visit(), spots = (): Promise<Record<string, { slot: string | null; at: number[] }>> => page.evaluate(() => JSON.parse(localStorage.getItem('mybirobot.lap-robot.hamy.8a')!).spots), names = LINKS;
     await item(page, 0).waitFor();
     const stage = (await page.locator('.lap-canvas').boundingBox())!;
-    // Chỗ thấp nhất của từng khối khi lắp đúng chỗ, mét. Hạ xuống quá mức đó là đã chui qua sàn.
-    const lowest: Record<string, number> = { hip_pitch: 0.402, hip_roll: 0.376, hip_yaw: 0.221, knee: 0.07, ankle: 0.034 };
+    // Tâm mỗi khối phải cao hơn sàn ít nhất chừng này, mét, vì phần dưới tâm còn dài hơn thế.
+    const half: Record<string, number> = { hip_pitch: 0.04, hip_roll: 0.045, hip_yaw: 0.08, knee: 0.1, ankle: 0.035 };
     for (const [nth, x] of [[4, 0.1], [3, 0.35], [2, 0.6], [1, 0.8], [0, 0.95]] as const) {
       const [x0, y0] = await middle(item(page, nth)), link = names[nth]!;
       await page.mouse.move(x0, y0);
@@ -71,7 +72,7 @@ describe('lắp robot', { concurrency: 4 }, () => {
       await page.waitForFunction((one) => JSON.parse(localStorage.getItem('mybirobot.lap-robot.hamy.8a')!).spots[one], link);
       const { slot, at } = (await spots())[link]!;
       assert.equal(slot, null);
-      assert.ok(at[2]! >= -lowest[link]!, `${link} xuống tới ${at[2]}`);
+      assert.ok(at[2]! >= half[link]!, `${link} xuống tới ${at[2]}`);
     }
     // Con trỏ ra sát mép thì khối dừng trong lề nên vẫn thấy trọn. Nắm lại chỗ đó, kéo về khay.
     await page.mouse.move(stage.x + stage.width * 0.35, stage.y + stage.height * 0.8);
@@ -79,8 +80,8 @@ describe('lắp robot', { concurrency: 4 }, () => {
     await page.mouse.move(...await middle(item(page, 3)), { steps: 5 });
     await page.mouse.up();
     await say(page, 'Cẳng chân đã về khay');
-    const seen = async (): Promise<string> => (await page.locator('.lap-canvas canvas').screenshot()).toString('base64');
-    await page.evaluate((links) => localStorage.setItem('mybirobot.lap-robot.hamy.8a', JSON.stringify({ step: 'shell', have: [], spots: { [links[3]!]: { slot: null, at: [1.6, -1.9, -1.5] } } })), LINKS);
+    const seen = async (): Promise<string> => (await page.locator('.lap-canvas canvas').screenshot({ style: '.lap-say, .lap-check { visibility: hidden !important; }' })).toString('base64');
+    await page.evaluate((links) => localStorage.setItem('mybirobot.lap-robot.hamy.8a', JSON.stringify({ step: 'shell', have: [], spots: { [links[3]!]: { slot: null, at: [1.6, -1.9, -1.2] } } })), LINKS);
     await page.reload();
     await item(page, 0).waitFor();
     const lost = await seen();
@@ -100,6 +101,43 @@ describe('lắp robot', { concurrency: 4 }, () => {
     await page.keyboard.press('Enter');
     await button(page, 'Kiểm tra').waitFor();
     assert.equal(await button(page, 'Sang lắp mạch').count(), 0);
+    await page.context().close();
+  });
+  test('động cơ: kéo vào khớp thì hút vào, đếm số còn lại; nhầm loại thì báo yếu quá và to quá, vỏ trong mờ để thấy chỗ sai; sửa rồi thì qua', async () => {
+    const page = await visit({ ...SHELL, spots: { ...WHOLE, rs05a: at('knee'), rs00a: at('hip_yaw') } }), check = button(page, 'Kiểm tra'), report = page.getByRole('dialog'), shot = async (): Promise<string> => (await page.locator('.lap-canvas canvas').screenshot({ style: '.lap-say, .lap-check { visibility: hidden !important; }' })).toString('base64');
+    await motor(page, 'rs02').waitFor();
+    const solid = await shot();
+    await check.click();
+    await report.getByText('Đang ở khớp gối. Khớp này nặng việc, động cơ này không đủ khỏe.').waitFor();
+    await report.getByText('Đang ở khớp xoay đùi. Khớp này không cần khỏe tới vậy').waitFor();
+    await button(page, 'Xem lại robot').click();
+    assert.notEqual(await shot(), solid, 'vỏ phải trong mờ để thấy động cơ đỏ bên trong');
+    // Trả hai loại sai về khay rồi lắp lại theo thứ tự từ trên xuống.
+    for (const kind of ['rs05', 'rs00']) { await motor(page, kind).focus(); await page.keyboard.press('Enter'); }
+    await motor(page, 'rs05').getByText('còn 1').waitFor();
+    await motor(page, 'rs00').getByText('còn 2').waitFor();
+    await motor(page, 'rs05').focus();
+    await page.keyboard.press('Enter');
+    await motor(page, 'rs00').focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    const fixed = await shot();
+    await page.reload();
+    await motor(page, 'rs02').waitFor();
+    assert.equal(await shot(), fixed, 'sửa hết thì vỏ đặc trở lại, tải lại trang vẫn y như vậy');
+    await check.click();
+    await button(page, 'Sang lắp mạch').waitFor();
+    // Kéo bằng chuột: động cơ ra khỏi khay, thả cạnh hông thì gắn vào.
+    await page.evaluate(() => localStorage.setItem('mybirobot.lap-robot.hamy.8a', JSON.stringify({ step: 'shell', spots: {}, have: [] })));
+    await page.reload();
+    await motor(page, 'rs02').waitFor();
+    const stage = (await page.locator('.lap-canvas').boundingBox())!;
+    await page.mouse.move(...await middle(motor(page, 'rs02')));
+    await page.mouse.down();
+    await page.mouse.move(stage.x + stage.width * 0.58, stage.y + stage.height * 0.34, { steps: 5 });
+    await page.mouse.up();
+    await say(page, 'Đã gắn động cơ RS02');
+    await motor(page, 'rs02').getByText('còn 1').waitFor();
     await page.context().close();
   });
   test('bản vẽ: bấm vào thì phóng to giữa màn, bấm ra ngoài hoặc phím Esc thì thu về', async () => {
@@ -235,7 +273,9 @@ describe('lắp robot', { concurrency: 4 }, () => {
       await item(page, 0).waitFor();
       const check = async (where: string): Promise<void> => { assert.deepEqual(await seriousIssues(page), [], `${where} ở ${viewport.width}`); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight), `${where} tràn màn ở ${viewport.width}`); };
       await item(page, 0).click();
-      await page.getByText('Động cơ nặng').waitFor();
+      await page.getByText('Cần động cơ').waitFor();
+      await motor(page, 'rs05').click();
+      await page.getByText('Nặng', { exact: true }).waitFor();
       assert.equal(await page.getByText('Lực xoay lớn nhất').count(), 0);
       await check('lắp vỏ');
       await page.evaluate((half) => localStorage.setItem('mybirobot.lap-robot.minhan.5a', half), JSON.stringify({ step: 'boards', spots: WHOLE, have: ['brain', 'imu', 'switch'] }));

@@ -162,6 +162,7 @@ Chủ dự án yêu cầu ngày 2026-12-29. Ảnh mẫu và phạm vi module c�
 | L8 | Đổi pin: pin cũ ra khỏi màn, pin mới là cục khác hẳn. Tách tay cầm và bàn phím thành hai phần | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
 | L9 | Giá đỡ: chân đế sắt vuông dài hơn, bốn bánh xe lăn thật. Thả khối quanh hông thì vào đúng chỗ của nó | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
 | L10 | Khối đang kéo không chui qua sàn, không ra khỏi tầm nhìn | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
+| L11 | Lắp cả năm động cơ của chân trái vào đúng khớp, lưới thật của RS02, RS00, RS05. Vỏ trong mờ khi cần thấy động cơ | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
 
 ## Việc tiếp theo cho AI viết mã
 
@@ -276,7 +277,7 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 
 ## Đang chờ chủ dự án
 
-- **Số liệu cho phần lắp robot:** bộ phận nào in 3D, bộ phận nào CNC, vật liệu gì; pin loại gì, dung lượng bao nhiêu; cẳng chân có đúng chứa cả động cơ gối lẫn cổ chân không. Có thì thêm vào `game/build/src/text.ts`.
+- **Số liệu cho phần lắp robot:** bộ phận nào in 3D, bộ phận nào CNC, vật liệu gì; pin loại gì, dung lượng bao nhiêu. Có thì thêm vào `game/build/src/text.ts`.
 - **Đối chiếu số liệu động cơ Robstride** trong `game/build/src/parts.ts` với tài liệu của hãng.
 - **Thử phòng 3D trên một laptop yếu và một máy tính bảng thật.** Bấm Chạy rồi ghi lại số hình mỗi giây ở góc khung 3D. Thử luôn kéo khối bằng tay. Đây là tiêu chí còn thiếu của giai đoạn 3.
 - **Đo phòng 2D trên cùng hai máy đó:** mở `thpt.c4.b3`, chọn 64 nơ-ron và 300 ván, bấm Huấn luyện rồi bấm giờ. Cần dưới 30 giây.

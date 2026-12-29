@@ -314,7 +314,8 @@ async function build(page: Page): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`${origin}/playground`);
   // Mỗi lần bấm Enter là khối sang chỗ gắn còn trống kế tiếp, nên lần lượt từ trên xuống thì khối nào cũng vào đúng chỗ.
-  for (let i = 0; i < 5; i++) { const item = page.locator('.lap-tray li .lap-item').nth(i); await item.waitFor({ timeout: 20_000 }); await item.focus(); await page.keyboard.press('Enter'); await item.and(page.locator('[data-out]')).waitFor(); }
+  for (const kind of ['rs02', 'rs02', 'rs05', 'rs00', 'rs00']) { const motor = page.locator(`.lap-motors [data-kind="${kind}"]`); await motor.waitFor({ timeout: 20_000 }); const left = await motor.locator('small').innerText(); await motor.focus(); await page.keyboard.press('Enter'); await page.waitForFunction(([one, before]) => document.querySelector(`.lap-motors [data-kind="${one}"] small`)!.textContent !== before, [kind, left] as const); }
+  for (let i = 0; i < 5; i++) { const item = page.locator('.lap-tray ul:not(.lap-motors) .lap-item').nth(i); await item.waitFor({ timeout: 20_000 }); await item.focus(); await page.keyboard.press('Enter'); await item.and(page.locator('[data-out]')).waitFor(); }
   await button(page, 'Kiểm tra').click();
   await button(page, 'Sang lắp mạch').click();
   for (const [name, id] of [['Công tắc', 'switch'], ['Mạch hạ áp', 'buck'], ['Radxa 5B+', 'brain'], ['IMU', 'imu'], ['USB2CAN', 'can'], ['USB tay cầm', 'radio']] as const) { await page.locator('.lap-boards').getByRole('button', { name, exact: true }).focus(); await page.keyboard.press('Enter'); await page.locator(`[data-place="${id}"]`).focus(); await page.keyboard.press('Enter'); await page.locator(`[data-place="${id}"][data-here]`).waitFor(); }

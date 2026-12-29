@@ -564,3 +564,7 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Sàn nhấp nháy khi robot đi | Gộp gạch, bóng và phần mờ xa vào một tấm, tấm trôi liên tục còn hoa văn trôi ngược lại | Trước đây hai lớp chồng nhau giành chỗ. Đo lại: hai khung hình liền nhau lệch 0 trên 255 |
 | Tắt điện khi robot đã đi xa | Dời cả sàn lẫn robot về gốc đúng chẵn ô gạch rồi mới nhấc lên giá | Sàn lặp lại từng ô nên mắt không thấy, giá không phải chạy đi tìm robot |
 | Hai chỗ gắn ở hông sát nhau | Thả quanh hông trái thì ưu tiên chỗ đúng của khối đó | Đo: trên màn hai chỗ chồng vùng hút lên nhau, thả đúng vùng vẫn hay vào nhầm. Đó không phải là điều học sinh cần học |
+| Lưới và chỗ gắn động cơ | Lấy từ kho `mybipedal_rl_lab`, giảm còn 2.600 tam giác mỗi loại, tệp 70 KB. Đóng gói bằng `game/build/tools/motors.py` | Là lưới CAD thật của đúng robot 10 khớp, nên lắp vào là nằm trọn trong vỏ |
+| Học sinh lắp động cơ thế nào | Là mảnh rời như khối vỏ, không bắt lắp trước hay sau | Chủ dự án yêu cầu ngày 2026-12-29. Bắt thứ tự thì phải gỡ cả chân ra mới sửa được một động cơ |
+| Thẻ khối vỏ không ghi tên động cơ | Chỉ ghi khớp đó cần loại khỏe nhất, khỏe vừa hay nhỏ nhẹ | Ghi tên thì chỉ còn là ghép chữ với chữ. Đây là chỗ học sinh nối lực xoay với việc của khớp |
+| Cẳng chân mang mấy động cơ | Hai: gối và cổ chân | Theo xml của `mybipedal_rl_lab`. Trước đây đang chờ hỏi chủ dự án |

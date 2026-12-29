@@ -1,34 +1,45 @@
 import { COMMON, formatNumber, type Voice } from '../../../apps/web/src/lang/index.ts';
-import { type BoardId, liftOf, type Link, MOTOR_OF, MOTORS, SAFE_VOLTS, type Side, type Volts } from './parts.ts';
+import { type BoardId, isMotor, kindOf, liftOf, type Link, type MotorKind, MOTOR_OF, MOTORS, type Piece, SAFE_VOLTS, type Side, type Volts } from './parts.ts';
 import { mainOf, type Mistake, type Verdict, type WireKind } from './rules.ts';
 import type { Stage } from './workbench.ts';
 
 export interface Fact { name: string; value: string; /** Số kỹ thuật, lớp 5 chưa cần. */ hard?: boolean }
 export interface Info { title: string; about: string; facts: Fact[]; tip?: string }
 
-/** clue: gợi ý khi lắp sai chỗ, để học sinh tự tìm ra chứ không chỉ thẳng. */
-const LINK: Record<Link, { name: string; about: string; clue: string }> = {
-  hip_pitch: { name: 'Hông trước sau', about: 'Nối thân với cả cái chân. Khớp này đưa chân ra trước và ra sau khi bước, nên cần động cơ khỏe nhất.', clue: 'Khối này gắn thẳng vào lỗ tròn bên hông thân.' },
-  hip_roll: { name: 'Hông sang bên', about: 'Dạng chân sang hai bên. Nhờ nó robot dồn được người sang một chân để nhấc chân kia lên.', clue: 'Khối này nằm ngoài cùng, ôm lấy khối gắn vào thân.' },
-  hip_yaw: { name: 'Đùi', about: 'Xoay cả cái chân để đổi hướng đi. Việc này nhẹ nên dùng động cơ nhỏ nhất.', clue: 'Khối này nằm giữa hông và gối, đầu dưới to tròn.' },
-  knee: { name: 'Cẳng chân', about: 'Khớp gối ở đầu trên gập lại khi bước, và nhún xuống khi chân chạm đất.', clue: 'Khối này nằm giữa đùi và bàn chân, hai đầu đều tròn.' },
-  ankle: { name: 'Bàn chân', about: 'Chạm đất và đẩy robot đi. Khớp cổ chân nghiêng bàn chân cho vừa với mặt đường.', clue: 'Khối này là phần duy nhất chạm đất.' },
+/** clue: gợi ý khi lắp sai chỗ, để học sinh tự tìm ra chứ không chỉ thẳng. joint: khớp mà động cơ của khối này xoay. */
+const LINK: Record<Link, { name: string; about: string; clue: string; joint: string }> = {
+  hip_pitch: { name: 'Hông trước sau', joint: 'khớp hông trước sau', about: 'Nối thân với cả cái chân. Khớp này đưa cả chân ra trước và ra sau khi bước, nên cần loại động cơ khỏe nhất.', clue: 'Khối này gắn thẳng vào lỗ tròn bên hông thân.' },
+  hip_roll: { name: 'Hông sang bên', joint: 'khớp hông sang bên', about: 'Dạng cả chân sang hai bên, và giữ cho robot khỏi đổ khi đứng một chân. Việc này cũng cần loại động cơ khỏe nhất.', clue: 'Khối này nằm ngoài cùng, ôm lấy khối gắn vào thân.' },
+  hip_yaw: { name: 'Đùi', joint: 'khớp xoay đùi', about: 'Xoay cái chân để đổi hướng đi. Việc này nhẹ, nên chỉ cần loại động cơ nhỏ nhất.', clue: 'Khối này nằm giữa hông và gối, đầu dưới to tròn.' },
+  knee: { name: 'Cẳng chân', joint: 'khớp gối', about: 'Mang hai động cơ ở hai đầu: đầu trên gập gối, đầu dưới gập cổ chân. Cả hai khớp cần loại động cơ khỏe vừa.', clue: 'Khối này nằm giữa đùi và bàn chân, hai đầu đều tròn.' },
+  ankle: { name: 'Bàn chân', joint: 'khớp cổ chân', about: 'Chạm đất và đẩy robot đi. Khớp cổ chân nghiêng bàn chân cho vừa với mặt đường, cần loại động cơ khỏe vừa.', clue: 'Khối này là phần duy nhất chạm đất.' },
 };
 const SIDE: Record<Side, string> = { left: 'trái', right: 'phải' };
-const linkInfo = (link: Link): Info => {
-  const motor = MOTORS[MOTOR_OF[link]];
+/** Khớp cần động cơ cỡ nào. Không nói tên loại, để học sinh tự so rồi chọn. */
+const NEED: Record<MotorKind, string> = { rs02: 'khỏe nhất', rs00: 'khỏe vừa', rs05: 'nhỏ nhẹ' };
+const linkInfo = (link: Link): Info => ({ title: LINK[link].name, about: LINK[link].about, facts: [{ name: 'Khớp', value: LINK[link].joint.replace('khớp ', '') }, { name: 'Cần động cơ', value: NEED[MOTOR_OF[link]] }] });
+const MOTOR_ABOUT: Record<MotorKind, string> = {
+  rs02: 'To, dẹt và khỏe nhất trong ba loại. Hợp với khớp phải nhấc hoặc giữ cả cái chân.',
+  rs00: 'Cỡ vừa. Đủ sức gập chân và đẩy đất, mà không nặng chân quá.',
+  rs05: 'Nhỏ và nhẹ nhất. Hợp với khớp chỉ cần xoay, không phải nhấc gì nặng.',
+};
+const motorInfo = (kind: MotorKind): Info => {
+  const motor = MOTORS[kind];
   return {
-    title: LINK[link].name, about: LINK[link].about,
+    title: `Động cơ ${motor.name.replace('Robstride ', '')}`, about: MOTOR_ABOUT[kind],
     facts: [
-      { name: 'Động cơ kéo khớp', value: motor.name },
       { name: 'Lực xoay lớn nhất', value: `${formatNumber(motor.torque)} N·m`, hard: true },
-      { name: 'Động cơ nặng', value: `${motor.weight} g` },
+      { name: 'Nặng', value: `${motor.weight} g` },
+      { name: 'Cỡ', value: `rộng ${motor.size[0]} mm, dày ${motor.size[1]} mm` },
       { name: 'Điện áp', value: `${motor.volts[0]} tới ${motor.volts[1]} V`, hard: true },
-      { name: 'Cả robot có', value: `${motor.count} động cơ loại này` },
+      { name: 'Cả robot có', value: `${motor.count} cái` },
     ],
     tip: `Động cơ này đủ sức nhấc khoảng ${formatNumber(liftOf(motor))} kg ở đầu một thanh dài 30 cm.`,
   };
 };
+/** Viết thường chữ đầu để đặt giữa câu, tên loại động cơ giữ nguyên. */
+const low = (name: string): string => name.charAt(0).toLowerCase() + name.slice(1);
+const nameOf = (piece: Piece): string => (isMotor(piece) ? `Động cơ ${MOTORS[kindOf(piece)].name.replace('Robstride ', '')}` : LINK[piece].name);
 
 /** hint: chữ trên chỗ trống, nói việc cần làm chứ không nói tên khối, để học sinh tự đoán. */
 const BOARD: Record<BoardId, Info & { short: string; hint: string }> = {
@@ -68,33 +79,47 @@ export const TEXT = {
   card: 'Thông tin và lựa chọn',
   stage: 'Robot trên giá lắp',
 
-  linkInfo, link: (link: Link): string => LINK[link].name,
+  info: (piece: Piece): Info => (isMotor(piece) ? motorInfo(kindOf(piece)) : linkInfo(piece)),
+  piece: nameOf,
+  motors3: 'Động cơ',
+  shells: 'Khối vỏ',
+  motorShort: (kind: MotorKind): string => MOTORS[kind].name.replace('Robstride ', ''),
+  left: (n: number) => (n ? `còn ${n}` : 'hết'),
+  need: (link: Link): string => `Động cơ ${NEED[MOTOR_OF[link]]}`,
+  motorKeys: 'Enter để lấy ra, mũi tên xuống để sang chỗ khác. Hết thì Enter trả cả về khay',
   tray: (side: Side) => `Khay chân ${SIDE[side]}`,
-  motorShort: (link: Link): string => MOTORS[MOTOR_OF[link]].name.replace('Robstride ', ''),
-  battery: 'Pin',
-  batteryLater: 'Lắp mạch xong mới mở',
-  pick: 'Kéo khối từ khay ra, tự tìm chỗ cho nó',
-  attached: (link: Link) => `Đã gắn ${LINK[link].name.toLowerCase()}`,
-  floating: (link: Link) => `${LINK[link].name} chưa chạm vào chỗ gắn nào`,
-  returned: (link: Link) => `${LINK[link].name} đã về khay`,
+battery: 'Pin',
+  pick: 'Kéo động cơ và khối vỏ từ khay ra, tự tìm chỗ',
+  attached: (piece: Piece) => `Đã gắn ${low(nameOf(piece))}`,
+  floating: (piece: Piece) => `${nameOf(piece)} chưa chạm vào chỗ gắn nào`,
+  returnedAll: (kind: MotorKind) => `Các động cơ ${MOTORS[kind].name.replace('Robstride ', '')} đã về khay`,
+  returned: (piece: Piece) => `${nameOf(piece)} đã về khay`,
   /** Cho trình đọc màn hình và người dùng bàn phím: đang ở chỗ thứ mấy. */
-  spot: (link: Link, nth: number, all: number) => `${LINK[link].name}: chỗ gắn ${nth} trên ${all}`,
+  spot: (piece: Piece, nth: number, all: number) => `${nameOf(piece)}: chỗ gắn ${nth} trên ${all}`,
   onRobot: 'đang ở trên robot',
   check: 'Kiểm tra',
-  checkNote: 'Đủ năm khối rồi. Kiểm tra xem đúng chưa',
+  checkNote: 'Đủ mười mảnh rồi. Kiểm tra xem đúng chưa',
   mirror: 'Đúng hết rồi! Chân phải lắp y như vậy, robot làm giúp nhé',
   shellDone: 'Đủ hai chân rồi!',
   toBoards: 'Sang lắp mạch',
   blueprint: 'Bản vẽ, nhìn thẳng và nhìn ngang',
   zoom: 'Phóng to bản vẽ',
   faces: { front: 'Nhìn thẳng', side: 'Nhìn ngang' },
-  shellWrong: (n: number) => (n === 1 ? 'Còn một khối chưa đúng' : `Còn ${n} khối chưa đúng`),
-  shellMissing: (links: readonly Link[]) => `Chưa lắp: ${links.map((link) => LINK[link].name.toLowerCase()).join(', ')}.`,
+  shellWrong: (n: number) => (n === 1 ? 'Còn một mảnh chưa đúng' : `Còn ${n} mảnh chưa đúng`),
+  shellMissing: (pieces: readonly Piece[]) => `Chưa lắp: ${pieces.map((piece) => low(nameOf(piece))).join(', ')}.`,
+  shellMore: (n: number) => `và ${n} mảnh nữa`,
   shellCode: 'V01',
-  mistake: ({ link, why }: Mistake) => `${{ loose: 'Khối này còn lơ lửng, chưa gắn vào đâu.', otherLeg: 'Khối này của chân trái mà đang nằm bên chân phải.', swapped: 'Khối này đang nằm ở chỗ của khối khác.' }[why]} ${why === 'otherLeg' ? 'Robot quay mặt về phía mình, nên chân trái của nó nằm bên phải màn hình.' : LINK[link].clue}`,
-  redHint: 'Các khối cần xem lại đang có màu đỏ. Mở bản vẽ ra so nhé.',
+  mistake({ piece, why, at }: Mistake): string {
+    const joint = at && LINK[at].joint;
+    if (why === 'loose') return `Mảnh này còn lơ lửng, chưa gắn vào đâu.${isMotor(piece) ? '' : ` ${LINK[piece].clue}`}`;
+    if (why === 'otherLeg') return 'Mảnh này của chân trái mà đang nằm bên chân phải. Robot quay mặt về phía mình, nên chân trái của nó nằm bên phải màn hình.';
+    if (why === 'weak') return `Đang ở ${joint}. Khớp này nặng việc, động cơ này không đủ khỏe.`;
+    if (why === 'strong') return `Đang ở ${joint}. Khớp này không cần khỏe tới vậy, gắn vào chỉ thêm to và nặng.`;
+    return `Khối này đang nằm ở chỗ của khối khác. ${isMotor(piece) ? '' : LINK[piece].clue}`;
+  },
+  redHint: 'Các mảnh cần xem lại đang có màu đỏ. Mở bản vẽ ra so nhé.',
   lookAgain: 'Xem lại robot',
-  shellIntro: { title: 'MyBipedal còn trên giá', about: 'Robot có thân và hai chân, mỗi chân năm khối. Khối nào cũng có một động cơ lo một khớp. Xem bản vẽ rồi tự tìm chỗ cho từng khối.', facts: [], tip: 'Đây là các khối của chân trái. Robot quay mặt về phía mình, nên chân trái của nó nằm bên phải màn hình.' } as Info,
+  shellIntro: { title: 'MyBipedal còn trên giá', about: 'Robot có thân và hai chân, mỗi chân năm khớp. Khớp nào cũng cần một động cơ và một khối vỏ. Bấm vào từng mảnh để đọc xem nó hợp với chỗ nào.', facts: [], tip: 'Đây là các mảnh của chân trái. Robot quay mặt về phía mình, nên chân trái của nó nằm bên phải màn hình.' } as Info,
 
   shellDoneInfo: { title: 'Đủ hai chân rồi!', about: 'Robot đã có thân, hai chân và mười động cơ. Nhưng chưa có bộ não và chưa có điện nên nó chưa nhúc nhích được.', facts: [], tip: 'Tiếp theo: nối bộ não, cảm biến và nguồn điện lại với nhau.' } as Info,
 

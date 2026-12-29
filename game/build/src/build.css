@@ -17,18 +17,21 @@
 .lap-tray { width: 256px; }
 .lap-tray .lap-item { position: relative; }
 .lap-card { width: 344px; }
-.lap-tray ul { display: flex; flex-direction: column; gap: 9px; }
+.lap-tray ul { display: flex; flex-direction: column; gap: 7px; }
+.lap-tray .lap-motors { flex-direction: row; gap: 7px; }
+.lap-motors li { flex: 1; min-width: 0; }
+.lap-motors .lap-item { padding: 4px 2px 6px; flex-direction: column; gap: 0; text-align: center; }
+.lap-motors .lap-item img { width: 100%; height: 58px; }
 .lap-item { width: 100%; padding: 6px 12px 6px 6px; display: flex; align-items: center; gap: 10px; border: 2px solid var(--line-strong); border-radius: 16px; background: none; color: inherit; text-align: left; touch-action: none; cursor: grab; }
-.lap-item > span:not(.lap-pack) { flex: 1; }
+.lap-item > span { flex: 1; }
 .lap-item b { display: block; font-size: 15px; line-height: 1.25; }
 .lap-item small { font-size: 13px; color: var(--text-muted); }
-.lap-item:not(:disabled, [data-later]):hover { border-color: var(--star); }
+.lap-item:not(:disabled):hover { border-color: var(--star); }
 .lap-item[aria-pressed="true"] { border-color: var(--star); background: var(--brand-tint); }
-.lap-item img { width: 64px; height: 64px; flex: none; object-fit: contain; pointer-events: none; }
+.lap-item img { width: 56px; height: 56px; flex: none; object-fit: contain; pointer-events: none; }
 /* Khối đang ở trên robot thì ô trong khay mờ đi, vẫn kéo tiếp được. */
 .lap-item[data-out] { border-style: dashed; }
 .lap-item[data-out] img { opacity: .3; }
-.lap-item[data-later] { margin-top: auto; border-style: dashed; color: var(--text-muted); cursor: default; }
 /* Giấy bản vẽ: nền xanh kẻ ô ở cả hai nền sáng tối, nét nằm trong ảnh. */
 .lap-print { padding: 10px; display: flex; gap: 6px; border: 0; border-radius: 16px; background: linear-gradient(rgb(255 255 255 / .08) 1px, transparent 1px) 0 0 / 14px 14px, linear-gradient(90deg, rgb(255 255 255 / .08) 1px, transparent 1px) 0 0 / 14px 14px, rgb(23 69 122); color: white; }
 .lap-print figure { flex: 1; min-width: 0; min-height: 0; margin: 0; display: flex; flex-direction: column; }
@@ -40,7 +43,6 @@ button.lap-print[data-open] { visibility: hidden; }
 .lap-print[data-big] { position: relative; width: min(1000px, 92vw); height: min(780px, 84dvh); padding: 24px; border-radius: 28px; background-size: 28px 28px, 28px 28px, auto; }
 .lap-print[data-big] figcaption { font-size: 17px; }
 .lap-print[data-big] .icon-button { position: absolute; top: 12px; right: 12px; background: white; color: black; }
-.lap-pack { width: 58px; height: 40px; flex: none; border-radius: 9px; border-top: 9px solid crimson; background: rgb(33 39 44); opacity: .5; }
 .lap-stage, .lap-desk { position: relative; flex: 1; min-width: 0; min-height: 0; border: 2px solid var(--line-strong); border-radius: 24px; overflow: hidden; background: radial-gradient(70% 60% at 50% 45%, var(--brand-tint), var(--stage)); }
 .lap-canvas { position: absolute; inset: 0; }
 .lap-canvas canvas { display: block; }
@@ -156,6 +158,19 @@ button.lap-print[data-open] { visibility: hidden; }
 .lap-mistakes p { font-size: 15px; text-wrap: pretty; }
 .lap-mistakes b { display: block; }
 @media (max-width: 1060px) { .lap-tray { width: 208px; } .lap-card { width: 300px; } .lap ol li:not([data-state="now"]) > span:not(.sr-only) { display: none; } .lap ol li:not([data-state="now"]) { padding: 6px; } }
+/* Laptop màn thấp: khay phải thấy đủ mười mảnh mà không cuộn, vì đang kéo thì không cuộn được. */
+@media (min-width: 761px) and (max-height: 760px) {
+  .lap-tray { padding: 10px 12px; gap: 5px; }
+  .lap-tray h2 { font-size: 17px; }
+  .lap-tray h3 { font-size: 13px; }
+  .lap-tray ul { gap: 5px; }
+  .lap-item { padding: 2px 8px 2px 4px; gap: 8px; }
+  .lap-item img { width: 42px; height: 42px; }
+  .lap-motors .lap-item { padding: 2px 2px 4px; }
+  .lap-motors .lap-item img { height: 40px; }
+  .lap-item b { font-size: 14px; }
+  .lap-item small { display: block; font-size: 12px; line-height: 1.2; }
+}
 @media (max-width: 760px) {
   .lap > header { min-height: 56px; padding: 6px 10px; gap: 8px; }
   .lap h1 { font-size: 16px; }
@@ -166,9 +181,9 @@ button.lap-print[data-open] { visibility: hidden; }
   .lap-body { flex-direction: column; padding: 8px; gap: 8px; }
   .lap-stage { order: -1; }
   .lap-tray, .lap-card { width: auto; padding: 10px; border-radius: 20px; }
-  .lap-tray h2, .lap-item[data-later], .lap-tray .lap-item > svg { display: none; }
+  .lap-tray h2, .lap-tray h3 { display: none; }
   /* Tên khối chỉ ẩn khỏi mắt, trình đọc màn hình vẫn đọc. */
-  .lap-tray .lap-item > span:not(.lap-pack) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lap-tray .lap-item > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .lap-tray ul { flex-direction: row; gap: 6px; }
   .lap-tray li { flex: 1; min-width: 0; }
   .lap-tray .lap-item { padding: 4px; justify-content: center; }

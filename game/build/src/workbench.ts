@@ -1,22 +1,27 @@
 /** Khung 3D của phần lắp ráp: thân robot treo trên giá, các khối kéo thả tự do, pin đẩy vào từ sau lưng, giá lùi ra rồi robot rơi xuống sàn theo mô phỏng. */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { Bench, BARE } from '../../../apps/web/src/scene3d/index.ts';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { BARE, Bench } from '../../../apps/web/src/scene3d/index.ts';
+import { readModel } from '../../../apps/web/src/scene3d/robots.ts';
 import { blueprint, type Face } from './blueprint.ts';
-import { belongs, type Link, LINKS, PACKS, type Side, VOLTS, type Volts } from './parts.ts';
-import { freeSlots, type Slot, SLOTS, type Spot, type Spots } from './rules.ts';
+import { isMotor, kindOf, type Link, LINKS, MOTOR_OF, MOTOR_PIECES, type MotorKind, MOUNTS, PACKS, type Piece, PIECES, VOLTS, type Volts } from './parts.ts';
+import { fits, freeSlots, type Slot, SLOTS, type Spot, type Spots } from './rules.ts';
 
 export interface Hands {
-  /** Bắt đầu cầm một khối, từ khay hoặc nắm thẳng vào khối trong khung 3D. */
-  picked(link: Link): void;
+  /** Bắt đầu cầm một mảnh, từ khay hoặc nắm thẳng vào khối trong khung 3D. */
+  picked(piece: Piece): void;
   /** Buông khối ở đâu. null: trả về khay. */
-  placed(link: Link, spot: Spot | null): void;
+  placed(piece: Piece, spot: Spot | null): void;
 }
 /** Chỗ của từng thân khi robot treo trên giá, do mô phỏng tính. */
 export interface Rig { bodies: readonly string[]; hang: Float32Array }
 export type Stage = 'robot' | 'sim' | 'pictures' | 'print' | 'graphics';
 type Triple = [number, number, number];
 interface Group { meshes: Bench['meshes']; homes: THREE.Vector3[]; colors: number[]; center: THREE.Vector3; /** Điểm thấp nhất khi ở đúng chỗ, mét. */ low: number; shift: THREE.Vector3 }
+type MotorMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+/** Một mảnh kéo được: khối vỏ hay động cơ. Khung 3D chỉ cần biết chừng này để kéo, hút, tô màu. */
+interface Movable { meshes: readonly MotorMesh[]; colors: readonly number[]; center(): THREE.Vector3; /** Đặt tâm vào đây. Động cơ thì xoay theo trục của khớp slot. */ put(center: THREE.Vector3, slot: Slot | null): void; /** Tâm cách điểm thấp nhất bao xa, mét. */ reach(): number; /** Tâm của chỗ gắn slot dành cho mảnh này. */ at(slot: Slot): THREE.Vector3 }
 interface Tween { began: number; ms: number; run(share: number): void; done(): void }
 interface Puff { mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>; speed: THREE.Vector3; born: number }
 
@@ -28,7 +33,9 @@ const FRONT = new THREE.Vector3(Math.cos(-0.62), Math.sin(-0.62), 0.22).normaliz
 /** Một ô gạch, mét. Phải bằng TILE của simulation-build. */
 const TILE = 0.25, FLOOR = 9;
 const SETTLE_MS = 700, SIM_MS = 20, PUFF_MS = 1500, RACK_AWAY = 2.6;
-const HELD = 0xf6be45, WRONG = 0xe5533d, STEEL = 0x8a98a5, RUBBER = 0x1d2226, FIRE = [0xf08a2c, 0xf6be45, 0x5b6670, 0x8b969e];
+const HELD = 0xf6be45, WRONG = 0xe5533d, MOTOR_COLOR = 0x2f373d, STEEL = 0x8a98a5, RUBBER = 0x1d2226, FIRE = [0xf08a2c, 0xf6be45, 0x5b6670, 0x8b969e];
+const MOTORS_FILE = new URL('./motors.bin', import.meta.url).href;
+const Y = new THREE.Vector3(0, 1, 0);
 const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Nhường trình duyệt một nhịp giữa hai việc nặng, để thanh tải còn chạy. */
 const breathe = (): Promise<void> => new Promise((resolve) => { setTimeout(resolve); });
@@ -53,10 +60,11 @@ function packLabel(text: string, color: string, ratio: number): THREE.CanvasText
 
 export class Workbench {
   /** Hình từng khối cho khay, và bản vẽ hai mặt. Có sau khi load xong. */
-  readonly pictures = {} as Record<Link, string>;
+  readonly pictures = {} as Record<Link | MotorKind, string>;
   readonly prints = {} as Record<Face, string>;
   /** Chỉ ở bước lắp vỏ mới kéo được khối trong khung. */
-  editable = true;
+  get editable(): boolean { return this.#editable; }
+  set editable(on: boolean) { this.#editable = on; if (!this.#bench) return; this.#paintParts(); this.#seat(!on); }
   readonly #box: HTMLElement;
   readonly #hands: Hands;
   readonly #renderer: THREE.WebGLRenderer;
@@ -76,13 +84,19 @@ export class Workbench {
   readonly #resize: ResizeObserver;
   readonly #themeWatch: MutationObserver;
   readonly #quit = new AbortController();
+  /** Động cơ của chân trái theo từng mảnh, của chân phải theo chỗ gắn. */
+  readonly #movables = new Map<Piece, Movable>();
+  readonly #others = new Map<Slot, MotorMesh>();
+  /** Tâm từng chỗ gắn động cơ, tính trong cảnh khi robot treo trên giá. */
+  readonly #mounts = new Map<Slot, { center: THREE.Vector3; turn: THREE.Quaternion }>();
+  #editable = true;
   #bench: Bench | null = null;
   #rig: Rig | null = null;
   #spots: Spots = {};
-  #wrong: readonly Link[] = [];
+  #wrong: readonly Piece[] = [];
   /** Khối do chính tay học sinh vừa thả trong khung này, chắc chắn đang trong tầm nhìn. */
-  readonly #dropped = new Set<Link>();
-  #held: { link: Link; group: Group; grip: THREE.Vector3; slot: Slot | null; from: { x: number; y: number }; moved: boolean } | null = null;
+  readonly #dropped = new Set<Piece>();
+  #held: { piece: Piece; part: Movable; grip: THREE.Vector3; slot: Slot | null; from: { x: number; y: number }; moved: boolean } | null = null;
   /** Mỗi loại pin một lưới và các nhãn riêng, dựng sẵn lúc tải. */
   readonly #packs = new Map<Volts, { shape: THREE.BufferGeometry; labels: THREE.Mesh[] }>();
   #puffs: Puff[] = [];
@@ -130,22 +144,25 @@ export class Workbench {
     const building = Bench.build('biped');
     building.then(() => progress('robot'), () => undefined);
     rig.then(() => progress('sim'), () => undefined);
-    const [bench, hung] = await Promise.all([building, rig]);
-    if (this.#disposed) { bench.dispose(); return false; }
+    const [bench, hung, motors] = await Promise.all([building, rig, this.#fetchMotors()]);
+    if (this.#disposed) { bench.dispose(); for (const shape of Object.values(motors)) shape.dispose(); return false; }
     this.#bench = bench;
     this.#rig = hung;
     bench.dress(BARE);
     this.#scene.add(bench.root);
     bench.follow(hung.bodies, hung.hang);
     bench.root.updateMatrixWorld(true);
-    for (const slot of SLOTS) { const [side, link] = [slot.startsWith('left') ? 'left' : 'right', slot.replace(/^(left|right)_/, '')] as [Side, Link]; this.#groups.set(slot, this.#gather((name) => belongs(name, side, link))); }
+    // Mô hình gốc chỉ tách riêng một động cơ mỗi chân. Ở đây động cơ nào cũng là mảnh rời, nên giấu cái có sẵn đi.
+    for (const mesh of bench.meshes) if (/_motor$/.test(bench.partOf(mesh))) mesh.visible = false;
+    for (const slot of SLOTS) this.#groups.set(slot, this.#gather((name) => name === slot));
     this.#groups.set('battery', this.#gather((name) => name === 'battery'));
+    this.#buildMotors(motors, bench.meshes[0]!.position.clone().sub(new THREE.Vector3(...bench.model.meshes[0]!.offset.slice(0, 3) as Triple)));
     this.#buildRack();
     this.#buildPacks();
     await breathe();
-    for (const face of ['front', 'side'] as const) { if (this.#disposed) return false; this.prints[face] = blueprint(bench.meshes, face, 760, 1000); await breathe(); }
+    for (const face of ['front', 'side'] as const) { if (this.#disposed) return false; this.prints[face] = blueprint(bench.meshes.filter((mesh) => mesh.visible), [...this.#others.values(), ...LINKS.map((link) => this.#sample(link))], face, 760, 1000); await breathe(); }
     progress('print');
-    for (const link of LINKS) { if (this.#disposed) return false; this.pictures[link] = this.#photograph(link); await breathe(); }
+    for (const piece of PIECES) { if (this.#disposed) return false; this.pictures[isMotor(piece) ? kindOf(piece) : piece] ??= this.#photograph(this.#movables.get(piece)!); await breathe(); }
     progress('pictures');
     if (this.#disposed) return false;
     // Đưa mọi lưới và chất liệu lên card đồ họa bằng một lần vẽ có đủ mặt, rồi mới ẩn các khối đi.
@@ -153,58 +170,73 @@ export class Workbench {
     this.#fit();
     this.#renderer.render(this.#scene, this.#camera);
     for (const group of this.#groups.values()) this.#show(group, false);
+    for (const { meshes: [mesh] } of this.#movables.values()) mesh!.visible = false;
+    for (const mesh of this.#others.values()) mesh.visible = false;
     progress('graphics');
     this.#wake();
     return true;
   }
 
   // ───────────── Lắp vỏ ─────────────
-  /** Bày các khối của chân trái đúng như đã thả. right: hiện chân phải tới khối thứ mấy. fly: khối cuối bay vào. */
+  /** Bày các mảnh của chân trái đúng như đã thả. right: chân phải có tới khớp thứ mấy. fly: khớp cuối bay vào. */
   arrange(spots: Spots, right: number, fly = false): void {
+    this.#seat(false);
     this.#spots = spots;
+    for (const piece of PIECES) {
+      const part = this.#movables.get(piece)!, spot = spots[piece];
+      if (this.#held?.piece === piece) continue;
+      for (const mesh of part.meshes) mesh.visible = !!spot;
+      if (!spot) continue;
+      if (spot.slot) part.put(part.at(spot.slot), spot.slot);
+      else { part.put(new THREE.Vector3(...spot.at), null); if (!this.#dropped.has(piece)) this.#keepSeen(part); }
+    }
     LINKS.forEach((link, i) => {
-      const left = this.#groups.get(`left_${link}`)!, other = this.#groups.get(`right_${link}`)!, spot = spots[link];
-      if (this.#held?.link !== link) { this.#show(left, !!spot); if (spot) { left.shift.set(...(spot.at as Triple)); if (!spot.slot && !this.#dropped.has(link)) this.#keepSeen(left); this.#place(left); } }
-      this.#show(other, i < right);
-      if (fly && i === right - 1) this.#slide(other, `right_${link}`, new THREE.Vector3(0, -0.3, 0.05), new THREE.Vector3(), 420);
+      const slot: Slot = `right_${link}`, group = this.#groups.get(slot)!, motor = this.#others.get(slot)!;
+      this.#show(group, i < right);
+      motor.visible = i < right;
+      if (!fly || i !== right - 1) return;
+      const home = this.#mounts.get(slot)!.center, away = new THREE.Vector3(0, -0.3, 0.05);
+      void this.#slide(group, slot, away, new THREE.Vector3(), 420);
+      void this.#tween(`motor ${slot}`, 260, (share) => { motor.position.copy(home).addScaledVector(away, 1 - smooth(share)); });
     });
-    this.#paintGroups();
+    this.#paintParts();
+    if (!this.#editable) this.#seat(true);
     this.#wake();
   }
-  /** Tô đỏ những khối lắp chưa đúng. */
-  accuse(links: readonly Link[]): void { this.#wrong = links; this.#paintGroups(); this.#wake(); }
-  /** Cầm một khối từ khay. Khối chỉ hiện ra trong khung khi con trỏ đã vào khung. */
-  take(link: Link, clientX: number, clientY: number): void { const group = this.#groups.get(`left_${link}`)!; this.#held = { link, group, grip: new THREE.Vector3(), slot: null, from: { x: clientX, y: clientY }, moved: false }; this.#paintGroups(); }
+  /** Tô đỏ những mảnh lắp chưa đúng. */
+  accuse(pieces: readonly Piece[]): void { this.#wrong = pieces; this.#paintParts(); this.#wake(); }
+  /** Học sinh vừa dời mảnh này, nên thôi tô đỏ nó. Các mảnh sai khác vẫn đỏ. */
+  forgive(piece: Piece): void { this.accuse(this.#wrong.filter((one) => one !== piece)); }
+  /** Cầm một mảnh từ khay. Mảnh chỉ hiện ra trong khung khi con trỏ đã vào khung. */
+  take(piece: Piece, clientX: number, clientY: number): void { this.#held = { piece, part: this.#movables.get(piece)!, grip: new THREE.Vector3(), slot: null, from: { x: clientX, y: clientY }, moved: false }; this.#paintParts(); }
   drag(clientX: number, clientY: number): void {
     const held = this.#held;
     if (!held || !this.#bench) return;
     if (!held.moved && Math.hypot(clientX - held.from.x, clientY - held.from.y) < 5) return;
     held.moved = true;
-    const { group, link } = held, inside = this.#inside(clientX, clientY), at = this.#onGlass(...(inside ? this.#within(clientX, clientY) : [clientX, clientY] as const));
-    this.#show(group, inside || !!this.#spots[link]);
+    const { part, piece } = held, inside = this.#inside(clientX, clientY), at = this.#onGlass(...(inside ? this.#within(clientX, clientY) : [clientX, clientY] as const));
+    for (const mesh of part.meshes) mesh.visible = inside || !!this.#spots[piece];
     if (!at) return;
-    group.shift.copy(at).add(held.grip).sub(group.center);
-    // Gần một chỗ gắn thì khối tự hút vào, dù đúng hay sai. Kéo xa ra là lại rời.
-    held.slot = inside ? this.#near(group, link) : null;
-    if (held.slot) group.shift.copy(this.#groups.get(held.slot)!.center).sub(group.center);
-    else this.#ontoFloor(group);
-    this.#place(group);
+    const center = at.add(held.grip);
+    // Gần một chỗ gắn thì mảnh tự hút vào, dù đúng hay sai. Kéo xa ra là lại rời.
+    held.slot = inside ? this.#near(part, center, piece) : null;
+    if (held.slot) part.put(part.at(held.slot), held.slot); else { part.put(center, null); this.#ontoFloor(part); }
     this.#wake();
   }
   drop(clientX: number, clientY: number): void {
     const held = this.#held;
     if (!held) return;
     this.#held = null;
-    this.#paintGroups();
+    this.#paintParts();
     this.#wake();
-    if (!held.moved) { if (!this.#spots[held.link]) this.#show(held.group, false); return; }
-    this.#dropped.add(held.link);
-    this.#hands.placed(held.link, this.#inside(clientX, clientY) ? { slot: held.slot, at: held.group.shift.toArray() as Triple } : null);
+    if (!held.moved) { if (!this.#spots[held.piece]) for (const mesh of held.part.meshes) mesh.visible = false; return; }
+    this.#dropped.add(held.piece);
+    this.#hands.placed(held.piece, this.#inside(clientX, clientY) ? { slot: held.slot, at: held.part.center().toArray() as Triple } : null);
   }
-  /** Cho bàn phím: đưa khối sang chỗ gắn còn trống kế tiếp. Hết chỗ thì trả về khay. */
-  nudge(link: Link): Spot | null {
-    const free = freeSlots(this.#spots, link), now = this.#spots[link]?.slot, next = free[now ? free.indexOf(now) + 1 : 0];
-    return next ? { slot: next, at: this.#groups.get(next)!.center.clone().sub(this.#groups.get(`left_${link}`)!.center).toArray() as Triple } : null;
+  /** Cho bàn phím: đưa mảnh sang chỗ gắn còn trống kế tiếp. Hết chỗ thì trả về khay. */
+  nudge(piece: Piece): Spot | null {
+    const free = freeSlots(this.#spots, piece), now = this.#spots[piece]?.slot, next = free[now ? free.indexOf(now) + 1 : 0];
+    return next ? { slot: next, at: this.#movables.get(piece)!.at(next).toArray() as Triple } : null;
   }
 
   // ───────────── Pin và giá đỡ ─────────────
@@ -286,6 +318,8 @@ export class Workbench {
     this.#controls.dispose();
     for (const puff of this.#puffs) this.#sweep(puff);
     for (const { shape, labels } of this.#packs.values()) { shape.dispose(); for (const label of labels) (label.material as THREE.MeshStandardMaterial).map?.dispose(); }
+    const shapes = new Set([...this.#movables.values()].flatMap(({ meshes }) => meshes.map(({ geometry }) => geometry)));
+    for (const shape of shapes) shape.dispose();
     this.#bench?.dispose();
     this.#floor.material.map?.dispose();
     this.#floor.material.alphaMap?.dispose();
@@ -302,8 +336,49 @@ export class Workbench {
   }
   #show(group: Group, on: boolean): void { for (const mesh of group.meshes) mesh.visible = on; }
   #place(group: Group): void { group.meshes.forEach((mesh, i) => { mesh.position.copy(group.homes[i]!).add(group.shift); }); }
-  /** Khối đang cầm tô vàng, khối sai tô đỏ, động cơ rời giữ màu tối. */
-  #paintGroups(): void { for (const link of LINKS) { const group = this.#groups.get(`left_${link}`)!, own = this.#held?.link === link ? HELD : this.#wrong.includes(link) ? WRONG : null; group.meshes.forEach(({ material }, i) => { material.color.set(own !== null && i === 0 ? own : group.colors[i]!); }); } }
+  /** Vỏ che kín động cơ, nên lúc đang cầm một động cơ hay còn động cơ sai thì vỏ và thân trong mờ. */
+  get #seeThrough(): boolean { return this.#editable && ((!!this.#held && isMotor(this.#held.piece)) || this.#wrong.some(isMotor)); }
+  /** Mảnh đang cầm tô vàng, mảnh sai tô đỏ. */
+  #paintParts(): void {
+    const clear = this.#seeThrough, wrongMeshes = new Set(this.#wrong.flatMap((piece) => [...(this.#movables.get(piece)?.meshes ?? [])]));
+    for (const mesh of this.#bench!.meshes) { const faint = clear && !wrongMeshes.has(mesh); if (mesh.material.transparent !== faint) { mesh.material.transparent = faint; mesh.material.needsUpdate = true; } mesh.material.opacity = faint ? 0.28 : 1; mesh.material.depthWrite = !faint; }
+    for (const [piece, { meshes, colors }] of this.#movables) { const own = this.#held?.piece === piece ? HELD : this.#wrong.includes(piece) ? WRONG : null; meshes.forEach(({ material }, i) => { material.color.set(own ?? colors[i]!); }); }
+  }
+
+  async #fetchMotors(): Promise<Record<MotorKind, THREE.BufferGeometry>> {
+    const response = await fetch(MOTORS_FILE);
+    if (!response.ok || response.headers.get('content-type')?.includes('html')) throw new Error('Không tải được động cơ');
+    return Object.fromEntries(readModel(await response.arrayBuffer()).meshes.map(({ part, vertices, indices }) => { const raw = new THREE.BufferGeometry(); raw.setAttribute('position', new THREE.BufferAttribute(vertices, 3)); raw.setIndex(new THREE.BufferAttribute(indices, 1)); const shape = toCreasedNormals(raw, Math.PI / 5); raw.dispose(); return [part, shape]; })) as Record<MotorKind, THREE.BufferGeometry>;
+  }
+  /** Dựng mười động cơ, và gói mọi mảnh của chân trái thành thứ kéo được. torso: gốc của thân robot trong cảnh. */
+  #buildMotors(shapes: Record<MotorKind, THREE.BufferGeometry>, torso: THREE.Vector3): void {
+    for (const slot of SLOTS) {
+      const { center: [x, y, z], axis: [ax, ay, az] } = MOUNTS[slot.replace(/^(left|right)_/, '') as Link], side = slot.startsWith('left') ? 1 : -1;
+      this.#mounts.set(slot, { center: new THREE.Vector3(x, side * y, z).multiplyScalar(0.001).add(torso), turn: new THREE.Quaternion().setFromUnitVectors(Y, new THREE.Vector3(ax, side * ay, az)) });
+    }
+    const make = (kind: MotorKind): MotorMesh => { const mesh = new THREE.Mesh(shapes[kind], new THREE.MeshStandardMaterial({ color: MOTOR_COLOR, roughness: 0.42, metalness: 0.35 })); mesh.castShadow = mesh.receiveShadow = true; this.#scene.add(mesh); return mesh; };
+    for (const piece of MOTOR_PIECES) {
+      const kind = kindOf(piece), mesh = make(kind), at = (slot: Slot): THREE.Vector3 => this.#mounts.get(slot)!.center.clone(), lying = this.#mounts.get('left_knee')!.turn, box = new THREE.Box3().setFromBufferAttribute(shapes[kind].getAttribute('position') as THREE.BufferAttribute), size = box.getSize(new THREE.Vector3());
+      this.#movables.set(piece, { meshes: [mesh], colors: [MOTOR_COLOR], at, center: () => mesh.position.clone(), put: (center, slot) => { mesh.position.copy(center); mesh.quaternion.copy(slot ? this.#mounts.get(slot)!.turn : lying); }, reach: () => size.x / 2 });
+    }
+    for (const link of LINKS) {
+      const group = this.#groups.get(`left_${link}`)!;
+      this.#movables.set(link, { meshes: group.meshes, colors: group.colors, at: (slot) => this.#groups.get(slot)!.center.clone(), center: () => group.center.clone().add(group.shift), put: (center) => { group.shift.copy(center).sub(group.center); this.#place(group); }, reach: () => group.center.z - group.low });
+      const slot: Slot = `right_${link}`, mesh = make(MOTOR_OF[link]), { center, turn } = this.#mounts.get(slot)!;
+      mesh.position.copy(center);
+      mesh.quaternion.copy(turn);
+      this.#others.set(slot, mesh);
+    }
+  }
+  /** Động cơ của khớp này bên chân trái, đặt đúng chỗ, để vẽ vào bản vẽ. */
+  #sample(link: Link): MotorMesh { const slot: Slot = `left_${link}`, piece = MOTOR_PIECES.find((one) => kindOf(one) === MOTOR_OF[link])!, mesh = this.#movables.get(piece)!.meshes[0]!.clone(), { center, turn } = this.#mounts.get(slot)!; mesh.position.copy(center); mesh.quaternion.copy(turn); return mesh; }
+  /** Ở bước bật thử, động cơ phải đi theo khối mang nó khi chân gập. on: gắn vào khối. off: thả ra cảnh để kéo được. Gọi lúc robot đang treo yên trên giá. */
+  #seat(on: boolean): void {
+    const carrier = (slot: Slot): THREE.Object3D => { const [, side, link] = /^(left|right)_(.+)$/.exec(slot)!, { on: holder } = MOUNTS[link as Link]; return holder === 'base' ? this.#bench!.meshes.find((mesh) => this.#bench!.partOf(mesh) === 'base')! : this.#groups.get(`${side as 'left' | 'right'}_${holder}`)!.meshes[0]!; };
+    if (!this.#bench || !this.#movables.size) return;
+    const all: [MotorMesh, Slot | null | undefined][] = [...MOTOR_PIECES.map((piece): [MotorMesh, Slot | null | undefined] => [this.#movables.get(piece)!.meshes[0]!, this.#spots[piece]?.slot]), ...[...this.#others].map(([slot, mesh]): [MotorMesh, Slot] => [mesh, slot])];
+    for (const [mesh, slot] of all) { if (on && slot) carrier(slot).attach(mesh); else if (mesh.parent !== this.#scene) this.#scene.attach(mesh); }
+  }
 
   #tween(key: string, ms: number, run: (share: number) => void): Promise<void> {
     this.#tweens.get(key)?.done();
@@ -403,25 +478,24 @@ export class Workbench {
   }
   #wearPack(volts: Volts): void { this.#battery.meshes[0]!.geometry = this.#packs.get(volts)!.shape; for (const [one, { labels }] of this.#packs) for (const label of labels) label.visible = one === volts; }
 
-  /** Chụp riêng một khối trên nền trong suốt cho khay. */
-  #photograph(link: Link): string {
-    const group = this.#groups.get(`left_${link}`)!, around = new THREE.Box3(), size = new THREE.Vector3(), camera = new THREE.OrthographicCamera(), shown = this.#scene.children.map((one) => one.visible), parts = this.#bench!.meshes.map((mesh) => mesh.visible);
-    for (const mesh of group.meshes) around.expandByObject(mesh);
+  /** Chụp riêng một mảnh trên nền trong suốt cho khay. Mọi mảnh cùng một tỉ lệ thì động cơ to nhỏ thấy ngay, nên động cơ chụp chung một khuôn. */
+  #photograph(part: Movable): string {
+    const around = new THREE.Box3(), size = new THREE.Vector3(), camera = new THREE.OrthographicCamera(), motor = !part.meshes.some((mesh) => (this.#bench!.meshes as readonly THREE.Object3D[]).includes(mesh));
+    if (motor) part.put(new THREE.Vector3(0, 0, 0.3), null);
+    for (const mesh of part.meshes) { mesh.updateMatrixWorld(true); around.expandByObject(mesh); }
     around.getSize(size);
-    const half = 0.56 * Math.max(size.x, size.y, size.z), ratio = this.#renderer.getPixelRatio();
+    const middle = around.getCenter(new THREE.Vector3()), half = motor ? 0.054 : 0.56 * Math.max(size.x, size.y, size.z), ratio = this.#renderer.getPixelRatio(), all: THREE.Object3D[] = [this.#floor, this.#rack, ...this.#bench!.meshes, ...[...this.#movables.values()].flatMap(({ meshes }) => meshes), ...this.#others.values()], shown = all.map((one) => one.visible);
     Object.assign(camera, { left: -half, right: half, top: half, bottom: -half, near: 0.01, far: 4 });
     camera.updateProjectionMatrix();
     camera.up.copy(Z);
-    camera.position.copy(group.center).addScaledVector(new THREE.Vector3(0.9, 0.75, 0.42).normalize(), 1.5);
-    camera.lookAt(group.center);
-    this.#floor.visible = this.#rack.visible = false;
-    for (const mesh of this.#bench!.meshes) mesh.visible = group.meshes.includes(mesh);
+    camera.position.copy(middle).addScaledVector(new THREE.Vector3(0.9, 0.75, 0.42).normalize(), 1.5);
+    camera.lookAt(middle);
+    for (const one of all) one.visible = (part.meshes as readonly THREE.Object3D[]).includes(one);
     this.#renderer.setPixelRatio(1);
     this.#renderer.setSize(200, 200, false);
     this.#renderer.render(this.#scene, camera);
     const picture = this.#renderer.domElement.toDataURL('image/png');
-    this.#scene.children.forEach((one, i) => { one.visible = shown[i]!; });
-    this.#bench!.meshes.forEach((mesh, i) => { mesh.visible = parts[i]!; });
+    all.forEach((one, k) => { one.visible = shown[k]!; });
     this.#renderer.setPixelRatio(ratio);
     return picture;
   }
@@ -432,27 +506,30 @@ export class Workbench {
   #within(x: number, y: number): readonly [number, number] { const { left, top, width, height } = this.#renderer.domElement.getBoundingClientRect(), clamp = THREE.MathUtils.clamp; return [clamp(x, left + 0.1 * width, left + 0.9 * width), clamp(y, top + 0.12 * height, top + 0.78 * height)]; }
   /** Điểm dưới con trỏ, trên một tấm kính đứng giữa robot và đối diện người xem. */
   #onGlass(x: number, y: number): THREE.Vector3 | null { if (!this.#box.clientWidth) return null; return this.#ray(x, y).ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(this.#camera.getWorldDirection(new THREE.Vector3()).negate(), this.#controls.target), new THREE.Vector3()); }
-  /** Chỗ gắn còn trống nằm gần khối nhất khi nhìn trên màn. Hai chỗ che nhau thì lấy chỗ gần người xem.
+  /** Chỗ gắn còn trống nằm gần mảnh nhất khi nhìn trên màn. Hai chỗ che nhau thì lấy chỗ gần người xem.
    *  Hai chỗ gắn ở hông chỉ cách nhau vài xăng ti mét, mắt khó phân biệt, nên ở vùng đó ưu tiên chỗ đúng. Thả sang vùng khác vẫn sai như thường. */
-  #near(group: Group, link: Link): Slot | null {
-    const toward = this.#camera.getWorldDirection(new THREE.Vector3()), here = group.center.clone().add(group.shift), flat = (point: THREE.Vector3): THREE.Vector3 => point.clone().addScaledVector(toward, -point.clone().sub(here).dot(toward));
-    const found = freeSlots(this.#spots, link).map((slot) => { const { center } = this.#groups.get(slot)!; return { slot, away: flat(center).distanceTo(here), deep: center.clone().sub(this.#camera.position).dot(toward) }; }).filter(({ away }) => away < SNAP);
-    const favor = ({ slot, away }: { slot: Slot; away: number }): number => away - (slot === `left_${link}` ? CLOSE_BY : 0);
+  #near(part: Movable, here: THREE.Vector3, piece: Piece): Slot | null {
+    const toward = this.#camera.getWorldDirection(new THREE.Vector3()), flat = (point: THREE.Vector3): THREE.Vector3 => point.clone().addScaledVector(toward, -point.clone().sub(here).dot(toward));
+    const found = freeSlots(this.#spots, piece).map((slot) => { const center = part.at(slot); return { slot, away: flat(center).distanceTo(here), deep: center.clone().sub(this.#camera.position).dot(toward) }; }).filter(({ away }) => away < SNAP);
+    const favor = ({ slot, away }: { slot: Slot; away: number }): number => away - (fits(piece, slot) ? CLOSE_BY : 0);
     return found.sort((a, b) => (Math.abs(favor(a) - favor(b)) < 0.012 ? a.deep - b.deep : favor(a) - favor(b)))[0]?.slot ?? null;
   }
-  /** Khối không được chui qua sàn. Kéo nó dọc theo tia nhìn về phía người xem tới khi vừa chạm sàn, nên trên màn nó vẫn nằm đúng dưới con trỏ. */
-  #ontoFloor(group: Group): void {
-    const under = REST_ABOVE - group.low - group.shift.z;
+  /** Mảnh không được chui qua sàn. Kéo nó dọc theo tia nhìn về phía người xem tới khi vừa chạm sàn, nên trên màn nó vẫn nằm đúng dưới con trỏ. */
+  #ontoFloor(part: Movable): void {
+    const here = part.center(), least = part.reach() + REST_ABOVE, under = least - here.z;
     if (under <= 0) return;
-    const here = group.center.clone().add(group.shift), toEye = this.#camera.position.clone().sub(here);
-    group.shift.addScaledVector(toEye, Math.min(0.8, under / toEye.z));
-    group.shift.z = Math.max(group.shift.z, REST_ABOVE - group.low);
+    const toEye = this.#camera.position.clone().sub(here);
+    here.addScaledVector(toEye, Math.min(0.8, under / toEye.z));
+    here.z = Math.max(here.z, least);
+    part.put(here, null);
   }
-  /** Khối thả lơ lửng từ lần trước, có khi trên màn rộng hơn: đưa về trong tầm nhìn và lên khỏi sàn. */
-  #keepSeen(group: Group): void {
-    const reach = 0.85 * this.#far * Math.tan(THREE.MathUtils.degToRad(this.#camera.fov / 2)) * Math.min(1, this.#camera.aspect), away = group.center.clone().add(group.shift).sub(TARGET);
-    if (away.length() > reach) group.shift.copy(away.setLength(reach)).add(TARGET).sub(group.center);
-    group.shift.z = Math.max(group.shift.z, REST_ABOVE - group.low);
+  /** Mảnh thả lơ lửng từ lần trước, có khi trên màn rộng hơn: đưa về trong tầm nhìn và lên khỏi sàn. */
+  #keepSeen(part: Movable): void {
+    const reach = 0.85 * this.#far * Math.tan(THREE.MathUtils.degToRad(this.#camera.fov / 2)) * Math.min(1, this.#camera.aspect), away = part.center().sub(TARGET);
+    if (away.length() > reach) away.setLength(reach);
+    away.add(TARGET);
+    away.z = Math.max(away.z, part.reach() + REST_ABOVE);
+    part.put(away, null);
   }
   #sweep({ mesh }: Puff): void { mesh.removeFromParent(); mesh.geometry.dispose(); mesh.material.dispose(); }
 
@@ -545,16 +622,18 @@ export class Workbench {
     let finger: number | null = null;
     canvas.style.touchAction = 'none';
     canvas.addEventListener('pointerdown', (event) => {
-      if (!event.isPrimary || !this.editable || !this.#bench || this.#held || !LINKS.some((link) => this.#spots[link])) return;
-      const mine = LINKS.filter((link) => this.#spots[link]), hit = this.#ray(event.clientX, event.clientY).intersectObjects(this.#bench.meshes.filter(({ visible }) => visible), false)[0], link = hit && mine.find((one) => (this.#groups.get(`left_${one}`)!.meshes as THREE.Object3D[]).includes(hit.object)), at = this.#onGlass(event.clientX, event.clientY);
-      if (!link || !at) return;
+      if (!event.isPrimary || !this.#editable || !this.#bench || this.#held) return;
+      const mine = PIECES.filter((piece) => this.#spots[piece]);
+      if (!mine.length) return;
+      // Thân robot và giá che phía trước thì không nắm xuyên qua được. Động cơ nằm trong vỏ cũng vậy, trừ khi vỏ đang trong mờ.
+      const seen: THREE.Object3D[] = [...this.#bench.meshes, ...mine.flatMap((piece) => this.#movables.get(piece)!.meshes)], hits = this.#ray(event.clientX, event.clientY).intersectObjects([...new Set(seen)].filter(({ visible }) => visible), false), hit = (this.#seeThrough && hits.find(({ object }) => !((object as MotorMesh).material.transparent))) || hits[0], piece = hit && mine.find((one) => (this.#movables.get(one)!.meshes as readonly THREE.Object3D[]).includes(hit.object)), at = this.#onGlass(event.clientX, event.clientY);
+      if (!piece || !at) return;
       this.#controls.enabled = false;
       canvas.setPointerCapture(event.pointerId);
       finger = event.pointerId;
-      this.take(link, event.clientX, event.clientY);
-      const { group } = this.#held!;
-      this.#held!.grip.copy(group.center).add(group.shift).sub(at);
-      this.#hands.picked(link);
+      this.take(piece, event.clientX, event.clientY);
+      this.#held!.grip.copy(this.#held!.part.center()).sub(at);
+      this.#hands.picked(piece);
     }, { capture: true, signal });
     canvas.addEventListener('pointermove', (event) => { if (event.pointerId === finger) this.drag(event.clientX, event.clientY); }, { signal });
     const release = (event: PointerEvent): void => { if (event.pointerId !== finger) return; finger = null; this.#controls.enabled = true; this.drop(event.clientX, event.clientY); };

@@ -1,5 +1,5 @@
 /** Lắp dở thì lần sau làm tiếp. Chỉ nằm trong máy này. Việc đã lắp xong thì nhớ ở tài khoản, trên máy chủ. */
-import { type BoardId, BOARDS, LINKS } from './parts.ts';
+import { type BoardId, BOARDS, PIECES } from './parts.ts';
 import { checkShell, SLOTS, type Spots } from './rules.ts';
 
 export type Step = 'shell' | 'boards' | 'power';
@@ -12,7 +12,7 @@ export function readSaved(raw: string | null): Saved {
     const { step, spots, have } = JSON.parse(raw ?? '') as Partial<Saved>;
     if (!spots || typeof spots !== 'object' || !Array.isArray(have)) return FRESH;
     const kept: Spots = {};
-    for (const link of LINKS) { const spot = spots[link]; if (spot && (spot.slot === null || SLOTS.includes(spot.slot)) && Array.isArray(spot.at) && spot.at.length === 3 && spot.at.every((one) => Number.isFinite(one) && Math.abs(one) < 2)) kept[link] = { slot: spot.slot, at: spot.at }; }
+    for (const piece of PIECES) { const spot = spots[piece]; if (spot && (spot.slot === null || SLOTS.includes(spot.slot)) && Array.isArray(spot.at) && spot.at.length === 3 && spot.at.every((one) => Number.isFinite(one) && Math.abs(one) < 2)) kept[piece] = { slot: spot.slot, at: spot.at }; }
     return { spots: kept, have: BOARDS.filter((id) => have.includes(id)), step: checkShell(kept).good && (step === 'boards' || step === 'power') ? 'boards' : 'shell' };
   } catch { return FRESH; }
 }

@@ -7,7 +7,7 @@ import { BoardPicture, SIZE } from './boards.tsx';
 import { BoardStep, type Flying } from './BoardStep.tsx';
 import type { Stick } from './Driver.tsx';
 import { LockIcon } from './icons.tsx';
-import { type BoardId, type Link, LINKS, type Volts } from './parts.ts';
+import { type BoardId, isMotor, kindOf, LINKS, type MotorKind, type MotorPiece, type Piece, PIECES, type Volts } from './parts.ts';
 import { type Busy, PowerCard, PowerReport } from './PowerStep.tsx';
 import { checkShell, powerOn, type ShellCheck, SLOTS, type Spots, type Verdict } from './rules.ts';
 import { FRESH, load, save, type Step } from './saved.ts';
@@ -29,18 +29,18 @@ const lessMotion = (): boolean => document.documentElement.dataset.motion === 'r
 export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xong một lần, giờ lắp lại cho vui. */ again: boolean; onDone(): void; onExit(): void }) {
   const { username } = me, kid = me.class?.level === 'lop5', [start] = useState(() => (again ? FRESH : load(username)));
   const [step, setStep] = useState<Step>(start.step), [spots, setSpots] = useState<Spots>(start.spots), [right, setRight] = useState(start.step === 'shell' ? 0 : ALL), [passed, setPassed] = useState(start.step !== 'shell'), [have, setHave] = useState<BoardId[]>(start.have), [wanted, setWanted] = useState<BoardId[]>([]);
-  const [bench, setBench] = useState<Workbench | null>(null), [stages, setStages] = useState<Stage[]>([]), [trouble, setTrouble] = useState<'broken' | 'noWebgl' | null>(null), [picked, setPicked] = useState<Link | null>(null), [note, setNote] = useState<string>(TEXT.pick), [report, setReport] = useState<ShellCheck | null>(null);
+  const [bench, setBench] = useState<Workbench | null>(null), [stages, setStages] = useState<Stage[]>([]), [trouble, setTrouble] = useState<'broken' | 'noWebgl' | null>(null), [picked, setPicked] = useState<Piece | null>(null), [note, setNote] = useState<string>(TEXT.pick), [report, setReport] = useState<ShellCheck | null>(null);
   const [volts, setVolts] = useState<Volts | null>(null), [on, setOn] = useState(false), [busy, setBusy] = useState<Busy>('idle'), [verdict, setVerdict] = useState<Verdict | null>(null), [told, setTold] = useState(true), [boom, setBoom] = useState(false), [flying, setFlying] = useState<Flying[]>([]);
-  const box = useRef<HTMLDivElement>(null), stage = useRef<HTMLElement>(null), lights = useRef<HTMLParagraphElement>(null), foot = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null), worker = useRef<Worker | null>(null), hung = useRef<(() => void) | null>(null), hanging = useRef(true), latest = useRef({ picked: (_: Link): void => undefined, placed: (_: Link, __: Spots[Link] | null): void => undefined });
+  const box = useRef<HTMLDivElement>(null), stage = useRef<HTMLElement>(null), lights = useRef<HTMLParagraphElement>(null), foot = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null), worker = useRef<Worker | null>(null), hung = useRef<(() => void) | null>(null), hanging = useRef(true), latest = useRef({ picked: (_: Piece): void => undefined, placed: (_: Piece, __: Spots[Piece] | null): void => undefined });
   /** Mỗi lần đổi ý là một lượt mới. Cảnh đang diễn dở thấy lượt đã qua thì tự dừng. */
   const turn = useRef(0);
-  const shellDone = passed && right === ALL, full = LINKS.every((link) => spots[link]);
+  const shellDone = passed && right === ALL, full = PIECES.every((piece) => spots[piece]);
 
   // ───────────── Tải hết một lần ─────────────
   // Layout effect: phải dọn khi khung vẽ còn nằm trong trang, cùng lý do với Lab3d.
   useLayoutEffect(() => {
     let made: Workbench;
-    try { made = new Workbench(box.current!, { picked: (link) => latest.current.picked(link), placed: (link, spot) => latest.current.placed(link, spot) }); } catch { setTrouble('noWebgl'); return; }
+    try { made = new Workbench(box.current!, { picked: (piece) => latest.current.picked(piece), placed: (piece, spot) => latest.current.placed(piece, spot) }); } catch { setTrouble('noWebgl'); return; }
     const one = new Worker(new URL('./simulation-build.ts', import.meta.url), { type: 'module', name: 'simulation-build' }), rig = new Promise<Rig>((ready, fail) => {
       one.onerror = () => fail(new Error('Không mở được mô phỏng'));
       one.onmessage = ({ data }: MessageEvent<Tell>) => {
@@ -62,20 +62,21 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
   useEffect(() => { bench?.arrange(spots, right, right > 0 && !shellDone); }, [bench, spots, right, shellDone]);
   useEffect(() => { if (bench) bench.editable = step === 'shell'; }, [bench, step]);
   latest.current = {
-    picked: (link) => setPicked(link),
-    placed: (link, spot) => {
-      const { [link]: _, ...rest } = spots, next: Spots = spot ? { ...rest, [link]: spot } : rest;
+    picked: (piece) => setPicked(piece),
+    placed: (piece, spot) => {
+      const { [piece]: _, ...rest } = spots, next: Spots = spot ? { ...rest, [piece]: spot } : rest;
       // Đụng vào chân trái là phải kiểm tra lại, chân phải lắp theo nên cũng tháo ra.
-      setSpots(next); setPassed(false); setRight(0); bench?.accuse([]);
+      setSpots(next); setPassed(false); setRight(0); bench?.forgive(piece);
       if (spot?.slot) tapSound();
-      setNote(!spot ? TEXT.returned(link) : LINKS.every((one) => next[one]) ? TEXT.checkNote : spot.slot ? TEXT.attached(link) : TEXT.floating(link));
+      setNote(!spot ? TEXT.returned(piece) : PIECES.every((one) => next[one]) ? TEXT.checkNote : spot.slot ? TEXT.attached(piece) : TEXT.floating(piece));
     },
   };
-  const nudge = (link: Link): void => { setPicked(link); const spot = bench!.nudge(link); latest.current.placed(link, spot); if (spot?.slot) setNote(TEXT.spot(link, SLOTS.indexOf(spot.slot) + 1, SLOTS.length)); };
+  const nudge = (piece: Piece): void => { setPicked(piece); const spot = bench!.nudge(piece); latest.current.placed(piece, spot); if (spot?.slot) setNote(TEXT.spot(piece, SLOTS.indexOf(spot.slot) + 1, SLOTS.length)); };
+  const giveBack = (kind: MotorKind): void => { setSpots(Object.fromEntries(Object.entries(spots).filter(([piece]) => !isMotor(piece as Piece) || kindOf(piece as MotorPiece) !== kind)) as Spots); setPassed(false); setRight(0); bench?.accuse([]); setNote(TEXT.returnedAll(kind)); };
   const check = (): void => {
     const result = checkShell(spots);
-    if (!result.good) { popSound(); bench?.accuse(result.mistakes.map(({ link }) => link)); setReport(result); return; }
-    chime(); setPicked(null); setPassed(true); setNote(TEXT.mirror);
+    if (!result.good) { popSound(); bench?.accuse(result.mistakes.map(({ piece }) => piece)); setReport(result); return; }
+    chime(); bench?.accuse([]); setPicked(null); setPassed(true); setNote(TEXT.mirror);
   };
   useEffect(() => {
     if (!passed || right >= ALL) return;
@@ -154,7 +155,7 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
       {trouble && <section className="lap-trouble scalable" role="alert"><h2>{trouble === 'broken' ? TEXT.broken : TEXT.noWebgl}</h2><p>{trouble === 'broken' ? TEXT.brokenNote : TEXT.noWebglNote}</p>{trouble === 'broken' && <Button onClick={() => location.reload()}>{TEXT.retry}</Button>}</section>}
       {!bench && !trouble && <section className="lap-load scalable"><h2>{TEXT.loading}</h2><div role="progressbar" aria-label={TEXT.loading} aria-valuenow={Math.round(loaded * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${Math.max(6, loaded * 100)}%` }} /></div><p className="muted">{waitingFor && TEXT.stages[waitingFor]}</p></section>}
       <div className="lap-body" hidden={!!trouble} data-loading={!bench || undefined} inert={!bench}>
-        {bench && step === 'shell' && <ShellTray bench={bench} spots={spots} picked={picked} onPick={setPicked} onNudge={nudge} />}
+        {bench && step === 'shell' && <ShellTray bench={bench} spots={spots} picked={picked} onPick={setPicked} onNudge={nudge} onReturn={giveBack} />}
         <section ref={stage} className="lap-stage" hidden={step === 'boards'}>
           <div ref={box} className="lap-canvas" role="img" aria-label={TEXT.stage} />
           {bench && step === 'shell' && <p className="lap-say" role="status">{note}</p>}

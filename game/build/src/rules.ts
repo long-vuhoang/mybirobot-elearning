@@ -1,21 +1,31 @@
 /** Luật của phần lắp ráp: khối nào lắp được lúc nào, dây nào hiện ra, và bật điện thì chuyện gì xảy ra. Hàm thuần. */
-import { BOARDS, type BoardId, type Link, LINKS, SAFE_VOLTS, type Side, type Volts } from './parts.ts';
+import { BOARDS, type BoardId, isMotor, kindOf, type Link, LINKS, MOTOR_OF, MOTORS, type Piece, PIECES, SAFE_VOLTS, type Side, type Volts } from './parts.ts';
 
-/** Một chỗ gắn trên thân robot. Học sinh gắn khối nào vào chỗ nào cũng được, kể cả sang chân bên kia. */
+/** Một chỗ gắn trên robot. Mỗi khớp có hai chỗ: một cho động cơ, một cho khối vỏ. Học sinh gắn mảnh nào vào khớp nào cũng được, kể cả sang chân bên kia. */
 export type Slot = `${Side}_${Link}`;
 export const SLOTS: readonly Slot[] = (['left', 'right'] as const).flatMap((side) => LINKS.map((link): Slot => `${side}_${link}`));
-/** Khối đang nằm đâu. slot null: thả lơ lửng, chưa gắn vào đâu. at: lệch bao nhiêu so với chỗ đúng, mét. */
+/** Mảnh đang nằm đâu. slot null: thả lơ lửng, chưa gắn vào đâu. at: tâm của mảnh trong cảnh, mét. */
 export interface Spot { slot: Slot | null; at: readonly [number, number, number] }
-export type Spots = Partial<Record<Link, Spot>>;
-/** loose: chưa gắn vào đâu. otherLeg: đúng khối mà sang chân phải. swapped: gắn vào chỗ của khối khác. */
-export interface Mistake { link: Link; why: 'loose' | 'otherLeg' | 'swapped' }
-export interface ShellCheck { good: boolean; missing: Link[]; mistakes: Mistake[] }
+export type Spots = Partial<Record<Piece, Spot>>;
+/** Mảnh này gắn vào đây có đúng không. Hai động cơ cùng loại dùng thay nhau được. */
+export const fits = (piece: Piece, slot: Slot): boolean => slot.startsWith('left_') && (isMotor(piece) ? MOTOR_OF[slot.slice(5) as Link] === kindOf(piece) : slot === `left_${piece}`);
+/** loose: chưa gắn vào đâu. otherLeg: nằm bên chân phải. swapped: vỏ gắn vào chỗ của khối khác. weak, strong: động cơ yếu quá hay to quá so với khớp at. */
+export interface Mistake { piece: Piece; why: 'loose' | 'otherLeg' | 'swapped' | 'weak' | 'strong'; at?: Link }
+export interface ShellCheck { good: boolean; missing: Piece[]; mistakes: Mistake[] }
 export function checkShell(spots: Spots): ShellCheck {
-  const missing = LINKS.filter((link) => !spots[link]), mistakes = LINKS.flatMap((link): Mistake[] => { const spot = spots[link]; if (!spot || spot.slot === `left_${link}`) return []; return [{ link, why: !spot.slot ? 'loose' : spot.slot.startsWith('right') ? 'otherLeg' : 'swapped' }]; });
+  const missing = PIECES.filter((piece) => !spots[piece]);
+  const mistakes = PIECES.flatMap((piece): Mistake[] => {
+    const spot = spots[piece];
+    if (!spot || (spot.slot && fits(piece, spot.slot))) return [];
+    if (!spot.slot) return [{ piece, why: 'loose' }];
+    if (spot.slot.startsWith('right_')) return [{ piece, why: 'otherLeg' }];
+    const at = spot.slot.slice(5) as Link;
+    return [isMotor(piece) ? { piece, why: MOTORS[kindOf(piece)].torque < MOTORS[MOTOR_OF[at]].torque ? 'weak' : 'strong', at } : { piece, why: 'swapped', at }];
+  });
   return { good: !missing.length && !mistakes.length, missing, mistakes };
 }
-/** Hai khối không nằm chung một chỗ. */
-export const freeSlots = (spots: Spots, mine: Link): Slot[] => { const taken = LINKS.filter((link) => link !== mine).map((link) => spots[link]?.slot); return SLOTS.filter((slot) => !taken.includes(slot)); };
+/** Chỗ còn trống cho mảnh này. Động cơ và vỏ không tranh chỗ của nhau. */
+export const freeSlots = (spots: Spots, mine: Piece): Slot[] => { const taken = PIECES.filter((piece) => piece !== mine && isMotor(piece) === isMotor(mine)).map((piece) => spots[piece]?.slot); return SLOTS.filter((slot) => !taken.includes(slot)); };
 
 export type WireKind = 'power' | 'usb' | 'can';
 export type End = BoardId | 'battery' | 'motors';
