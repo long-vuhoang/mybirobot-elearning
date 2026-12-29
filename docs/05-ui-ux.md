@@ -78,7 +78,7 @@ Cùng khung với màn Đăng nhập: "Đặt mật khẩu của riêng em", M�
 ### Chào học sinh mới
 Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện một lần, ngay sau khi đặt mật khẩu lần đầu. Xem lại từ Tài khoản, ở địa chỉ `/chao`.
 
-- Mười hai slide: chào bằng tên, robot nhảy múa và đá bóng, robot chạy và đấm bốc, MyBipedal, MyBimanual, câu hỏi "Em có thích không?", mỗi chương một slide, Playground.
+- Mười ba slide: chào bằng tên, robot nhảy múa và đá bóng, robot chạy và đấm bốc, MyBipedal, MyBimanual, câu hỏi "Em có thích không?", mỗi chương một slide, tự tay lắp robot, Playground.
 - Mỗi slide một tới ba phim ngắn tự lặp, một tiêu đề, nhiều nhất một câu. Slide chương mang màu của chương, phim quay từ chính bài học bằng `apps/web/tests/welcome-films.ts`.
 - Phim của người khác thì ghi nguồn ngay dưới slide. Danh sách nguồn và tình trạng xin phép ở `apps/web/src/welcome/films/sources.json`.
 - Nút Bỏ qua luôn ở góc phải trên. Bớt chuyển động thì phim đứng yên, bấm mới chạy.
@@ -100,7 +100,7 @@ Chủ dự án duyệt ảnh mẫu ngày 2026-12-29. Hiện ra khi học sinh v�
 - **Bản vẽ:** bấm vào thì phóng to ra giữa màn, bấm ra ngoài hoặc phím Esc thì thu về chỗ cũ.
 - **Lắp mạch:** khay nằm ngay dưới bàn lắp, trong cùng một khung. Mỗi chỗ trống ghi việc cần làm chứ không ghi tên khối. Đủ hai đầu thì dây tự hiện ra: đỏ là nguồn, xanh là USB, vàng là CAN. Kéo khối ra khỏi chỗ thì về khay. Thiếu khối vẫn bỏ vào robot được. Khối bay vào thân, nhỏ dần rồi biến mất.
 - **Pin:** chọn pin thì máy quay vòng ra sau lưng, pin từ ngoài màn trượt từ từ vào khoang, rồi máy quay trở lại góc đầu. Đổi pin thì pin cũ ra khỏi màn và biến mất hẳn, pin mới mới vào. Ba loại khác nhau về cỡ, màu và số vôn in trên thân: 12 V nhỏ xanh, 36 V vừa đỏ, 72 V dài cam.
-- **Bật thử:** có điện thì chân khuỵu xuống, giá lùi về sau nhanh dần và mờ đi, rồi robot rơi xuống sàn. Tắt điện thì giá từ xa trở lại, chậm dần, nhấc robot lên và chân duỗi thẳng. Rơi, ngã, đứng và bước đi đều là mô phỏng thật. Sàn là một tấm duy nhất ở mọi cảnh.
+- **Bật thử:** có điện thì chân khuỵu xuống, giá lùi về sau nhanh dần và mờ đi, rồi robot rơi xuống sàn. Tắt điện thì giá từ xa trở lại, chậm dần, nhấc robot lên và chân duỗi thẳng. Rơi, ngã, đứng và bước đi đều là mô phỏng thật. Sàn là một tấm duy nhất ở mọi cảnh. Giá có chân đế sắt vuông dài quá mũi bàn chân, bốn bánh xe lăn đúng theo quãng giá chạy.
 - **Bảng lỗi** lớn dần ra giữa màn: mã lỗi, vì sao, hình khối còn thiếu, và nút đi sửa. Quay lại bàn mạch thì chỗ còn thiếu sáng cam.
 - **Lái:** hai phần riêng, mỗi phần một hàng: tay cầm có cần gạt kéo được, và cụm phím W A S D sáng theo phím thật. Điện thoại chỉ có tay cầm.
 - **Bước trước:** có ở bước hai và bước ba, bấm lúc nào cũng được.

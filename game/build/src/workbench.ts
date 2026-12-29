@@ -21,14 +21,14 @@ interface Tween { began: number; ms: number; run(share: number): void; done(): v
 interface Puff { mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>; speed: THREE.Vector3; born: number }
 
 /** Thả cách một chỗ gắn ít hơn chừng này thì khối tự hút vào, mét. */
-const SNAP = 0.06;
+const SNAP = 0.06, /** Hai chỗ gắn cách nhau ít hơn chừng này trên màn thì coi như mắt không phân biệt được. */ CLOSE_BY = 0.045;
 const Z = new THREE.Vector3(0, 0, 1), TARGET = new THREE.Vector3(0, 0, 0.31);
 /** Góc nhìn đầu tiên: chếch từ trước mặt. Lúc lắp pin thì nhìn từ sau lưng. */
 const FRONT = new THREE.Vector3(Math.cos(-0.62), Math.sin(-0.62), 0.22).normalize(), BACK = new THREE.Vector3(Math.cos(Math.PI + 0.55), Math.sin(Math.PI + 0.55), 0.34).normalize();
 /** Một ô gạch, mét. Phải bằng TILE của simulation-build. */
 const TILE = 0.25, FLOOR = 9;
 const SETTLE_MS = 700, SIM_MS = 20, PUFF_MS = 1500, RACK_AWAY = 2.6;
-const HELD = 0xf6be45, WRONG = 0xe5533d, STEEL = 0x8a98a5, FIRE = [0xf08a2c, 0xf6be45, 0x5b6670, 0x8b969e];
+const HELD = 0xf6be45, WRONG = 0xe5533d, STEEL = 0x8a98a5, RUBBER = 0x1d2226, FIRE = [0xf08a2c, 0xf6be45, 0x5b6670, 0x8b969e];
 const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Nhường trình duyệt một nhịp giữa hai việc nặng, để thanh tải còn chạy. */
 const breathe = (): Promise<void> => new Promise((resolve) => { setTimeout(resolve); });
@@ -68,6 +68,9 @@ export class Workbench {
   readonly #floor = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR, FLOOR), new THREE.MeshStandardMaterial({ roughness: 1, transparent: true, depthWrite: false }));
   readonly #rack = new THREE.Group();
   readonly #steel = new THREE.MeshStandardMaterial({ color: STEEL, metalness: 0.5, roughness: 0.4, transparent: true });
+  readonly #rubber = new THREE.MeshStandardMaterial({ color: RUBBER, roughness: 0.9, transparent: true });
+  readonly #wheels: THREE.Group[] = [];
+  #wheelRadius = 1;
   readonly #groups = new Map<Slot | 'battery', Group>();
   readonly #tweens = new Map<string, Tween>();
   readonly #resize: ResizeObserver;
@@ -324,18 +327,40 @@ export class Workbench {
 
   /** away: 0 là đang giữ robot, 1 là đã khuất hẳn. */
   #rackAt(away: number): void {
-    this.#rack.position.set(-RACK_AWAY * away, 0, 0.05 * Math.min(1, away * 8));
-    this.#steel.opacity = away < 0.35 ? 1 : Math.max(0, 1 - (away - 0.35) / 0.6);
+    // Giá có bánh nên lăn trên sàn chứ không nhấc lên. Móc tuột khỏi đỉnh thân theo hướng lùi.
+    this.#rack.position.x = -RACK_AWAY * away;
+    for (const one of this.#wheels) one.rotation.y = this.#rack.position.x / this.#wheelRadius;
+    this.#steel.opacity = this.#rubber.opacity = away < 0.35 ? 1 : Math.max(0, 1 - (away - 0.35) / 0.6);
     this.#rack.visible = away < 0.99;
   }
-  /** Giá hình cổng: hai cột sau lưng, xà ngang, tay với ra trước và móc giữ đỉnh thân. Chừa giữa hai cột cho pin đi vào. */
+  /** Giá hình cổng: hai cột sau lưng, xà ngang, tay với ra trước và móc giữ đỉnh thân. Chừa giữa hai cột cho pin đi vào.
+   *  Chân đế là hai thanh sắt vuông chạy dài ra quá mũi bàn chân robot cho khỏi đổ, dưới có bốn bánh xe. */
   #buildRack(): void {
-    const body = new THREE.Box3().setFromObject(this.#bench!.meshes.find((mesh) => this.#bench!.partOf(mesh) === 'base')!), middle = (body.min.x + body.max.x) / 2, back = body.min.x - 0.17, top = body.max.z + 0.07, side = 0.21;
-    const bar = (a: Triple, b: Triple, thick = 0.011): void => { const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b), one = new THREE.Mesh(new THREE.CylinderGeometry(thick, thick, from.distanceTo(to), 16), this.#steel); one.position.copy(from).add(to).multiplyScalar(0.5); one.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.sub(from).normalize()); one.castShadow = true; this.#rack.add(one); };
-    for (const y of [-side, side]) { bar([back, y, 0.012], [back, y, top]); bar([back - 0.12, y, 0.012], [back + 0.12, y, 0.012]); }
+    const body = new THREE.Box3().setFromObject(this.#bench!.meshes.find((mesh) => this.#bench!.partOf(mesh) === 'base')!), middle = (body.min.x + body.max.x) / 2, back = body.min.x - 0.17, top = body.max.z + 0.07, side = 0.23, square = 0.026, wheel = 0.024, beam = 2 * wheel + 0.012 + square / 2, rear = back - 0.17, front = body.max.x + 0.2;
+    const add = (shape: THREE.BufferGeometry, at: Triple, material: THREE.Material = this.#steel, into: THREE.Object3D = this.#rack): THREE.Mesh => { const one = new THREE.Mesh(shape, material); one.position.set(...at); one.castShadow = true; into.add(one); return one; };
+    const bar = (a: Triple, b: Triple, thick = 0.011): void => { const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b), one = add(new THREE.CylinderGeometry(thick, thick, from.distanceTo(to), 16), [0, 0, 0]); one.position.copy(from).add(to).multiplyScalar(0.5); one.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.sub(from).normalize()); };
+    for (const y of [-side, side]) {
+      add(new THREE.BoxGeometry(front - rear, square, square), [(front + rear) / 2, y, beam]);
+      bar([back, y, beam], [back, y, top]);
+      for (const x of [rear + 0.03, front - 0.03]) {
+        add(new THREE.BoxGeometry(0.034, square, 0.012), [x, y, 2 * wheel + 0.006]);
+        for (const cheek of [-1, 1]) add(new THREE.BoxGeometry(0.014, 0.003, wheel + 0.008), [x, y + cheek * 0.0115, 1.5 * wheel + 0.002]);
+        // Lốp đen, mâm sáng có nan để thấy bánh đang lăn.
+        const turning = new THREE.Group();
+        turning.position.set(x, y, wheel);
+        this.#rack.add(turning);
+        add(new THREE.CylinderGeometry(wheel, wheel, 0.016, 28), [0, 0, 0], this.#rubber, turning);
+        add(new THREE.CylinderGeometry(wheel * 0.52, wheel * 0.52, 0.019, 20), [0, 0, 0], this.#steel, turning);
+        for (const spoke of [0, Math.PI / 2]) add(new THREE.BoxGeometry(wheel * 1.5, 0.018, 0.004), [0, 0, 0], this.#steel, turning).rotation.y = spoke;
+        this.#wheels.push(turning);
+      }
+    }
+    // Thanh giằng phía sau nối hai chân đế.
+    add(new THREE.BoxGeometry(square, 2 * side, square), [rear + 0.013, 0, beam]);
     bar([back, -side - 0.01, top], [back, side + 0.01, top]);
     bar([back, 0, top], [middle, 0, top]);
     bar([middle, 0, top + 0.004], [middle, 0, body.max.z - 0.02], 0.007);
+    this.#wheelRadius = wheel;
   }
 
   /** Lùi thẳng ra sau lưng bao xa thì khối ra khỏi hẳn khung nhìn. Màn rộng hẹp khác nhau nên phải đo, không ghi số cứng. */
@@ -401,11 +426,13 @@ export class Workbench {
   #ray(x: number, y: number): THREE.Raycaster { const { left, top, width, height } = this.#renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(((x - left) / width) * 2 - 1, 1 - ((y - top) / height) * 2), this.#camera); return ray; }
   /** Điểm dưới con trỏ, trên một tấm kính đứng giữa robot và đối diện người xem. */
   #onGlass(x: number, y: number): THREE.Vector3 | null { if (!this.#box.clientWidth) return null; return this.#ray(x, y).ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(this.#camera.getWorldDirection(new THREE.Vector3()).negate(), this.#controls.target), new THREE.Vector3()); }
-  /** Chỗ gắn còn trống nằm gần khối nhất khi nhìn trên màn. Hai chỗ che nhau thì lấy chỗ gần người xem. */
+  /** Chỗ gắn còn trống nằm gần khối nhất khi nhìn trên màn. Hai chỗ che nhau thì lấy chỗ gần người xem.
+   *  Hai chỗ gắn ở hông chỉ cách nhau vài xăng ti mét, mắt khó phân biệt, nên ở vùng đó ưu tiên chỗ đúng. Thả sang vùng khác vẫn sai như thường. */
   #near(group: Group, link: Link): Slot | null {
     const toward = this.#camera.getWorldDirection(new THREE.Vector3()), here = group.center.clone().add(group.shift), flat = (point: THREE.Vector3): THREE.Vector3 => point.clone().addScaledVector(toward, -point.clone().sub(here).dot(toward));
     const found = freeSlots(this.#spots, link).map((slot) => { const { center } = this.#groups.get(slot)!; return { slot, away: flat(center).distanceTo(here), deep: center.clone().sub(this.#camera.position).dot(toward) }; }).filter(({ away }) => away < SNAP);
-    return found.sort((a, b) => (Math.abs(a.away - b.away) < 0.012 ? a.deep - b.deep : a.away - b.away))[0]?.slot ?? null;
+    const favor = ({ slot, away }: { slot: Slot; away: number }): number => away - (slot === `left_${link}` ? CLOSE_BY : 0);
+    return found.sort((a, b) => (Math.abs(favor(a) - favor(b)) < 0.012 ? a.deep - b.deep : favor(a) - favor(b)))[0]?.slot ?? null;
   }
   #sweep({ mesh }: Puff): void { mesh.removeFromParent(); mesh.geometry.dispose(); mesh.material.dispose(); }
 
@@ -451,7 +478,7 @@ export class Workbench {
     this.#camera.updateProjectionMatrix();
     // Chừa hai bên để thả khối, và phía trên cho dòng gợi ý.
     const half = Math.tan(THREE.MathUtils.degToRad(this.#camera.fov / 2)), old = this.#far;
-    this.#far = Math.max(0.42 / half, 0.4 / (half * this.#camera.aspect));
+    this.#far = Math.max(0.46 / half, 0.42 / (half * this.#camera.aspect));
     Object.assign(this.#controls, { minDistance: this.#far * 0.45, maxDistance: this.#far * 1.5 });
     if (this.#camera.position.lengthSq() < 1e-6) this.#aim(FRONT); else this.#camera.position.sub(this.#controls.target).multiplyScalar(this.#far / old).add(this.#controls.target);
     this.#wake();
