@@ -5,6 +5,10 @@
  "sources": [],
  "sdkLesson": "3.4",
  "task": "Bộ điều khiển cho sẵn dừng trước đích. Xem đồ thị rồi tìm nguyên nhân.",
+ "hints": [
+  "Vận tốc tỉ lệ với khoảng cách, nên gần đích thì lệnh rất nhỏ. Thử cho robot chạy với 0,1 m/s xem nó có bước không.",
+  "Đừng để vận tốc nhỏ dần về 0. Giữ một mức đủ lớn cho tới khi cách đích dưới 0,2 m rồi mới dừng, và xoay về phía đích trước khi đi."
+ ],
  "stars": [
   [
    {

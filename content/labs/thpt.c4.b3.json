@@ -11,6 +11,10 @@
  "env": "pendulum",
  "mode": "code",
  "task": "Động cơ yếu, không đẩy thẳng lên được. Hãy đặt phần thưởng để con lắc tự tìm cách lên đỉnh và đứng yên.",
+ "hints": [
+  "Huấn luyện hàm cho sẵn trước. Sau đó mỗi lần chỉ đổi một hệ số, để biết hệ số đó làm thay đổi điều gì.",
+  "Hàm cho sẵn đang thưởng cho quay nhanh. Đổi phần thưởng đó thành phạt nhẹ, rồi xem mô-men trung bình ở cả ba seed."
+ ],
  "seeds": [
   1,
   2,

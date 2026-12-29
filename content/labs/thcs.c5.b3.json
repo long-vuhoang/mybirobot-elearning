@@ -5,6 +5,10 @@
  "sources": [],
  "sdkLesson": "2.7",
  "task": "Đoán trước robot ngã ở mức nào. Mỗi lần chỉ đổi một thứ, ghi lại kết quả.",
+ "hints": [
+  "Cho robot đi vài giây rồi mới dừng, để kịp thấy ảnh hưởng của từng thanh trượt.",
+  "Mỗi lần chỉ đổi một thanh, rồi kéo nó về chỗ cũ trước khi thử thanh khác. Ghi lại mức đầu tiên làm robot ngã."
+ ],
  "stars": [
   [
    {

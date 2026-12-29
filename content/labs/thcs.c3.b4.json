@@ -5,6 +5,10 @@
  "sources": [],
  "sdkLesson": "2.5",
  "task": "Robot này đi bị lệch. Ghép vòng lặp để nó tự nhìn cờ, tự sửa hướng và tới đích.",
+ "hints": [
+  "Trong vòng lặp, robot hỏi: cờ đang lệch bên nào? Lệch nhiều thì xoay, gần thẳng rồi thì đi tới.",
+  "Cần đủ ba trường hợp: lệch trái, lệch phải, và gần thẳng. Mỗi vòng chờ khoảng 0,2 giây rồi nhìn lại, tới gần cờ thì dừng."
+ ],
  "stars": [
   [
    {

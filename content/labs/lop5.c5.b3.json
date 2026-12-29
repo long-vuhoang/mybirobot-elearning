@@ -11,6 +11,10 @@
  "env": "pendulum",
  "mode": "cards",
  "task": "Chọn điều em muốn thưởng, rồi xem con lắc học được gì.",
+ "hints": [
+  "Con lắc chỉ làm điều được thưởng. Em muốn nó làm gì thì thưởng đúng điều đó.",
+  "Em đang muốn đầu con lắc ở đâu? Tìm thẻ nói về hướng đó."
+ ],
  "seeds": [
   1
  ],

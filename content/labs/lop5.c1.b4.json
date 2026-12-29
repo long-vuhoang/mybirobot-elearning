@@ -5,6 +5,10 @@
  "sources": [],
  "sdkLesson": "T1",
  "task": "Cho robot vẫy tay chào em. Thử tay trái, tay phải, rồi cả hai tay.",
+ "hints": [
+  "Khởi động robot trước, rồi mới bảo nó vẫy tay.",
+  "Trong khối vẫy tay có ô chọn tay. Bấm vào ô đó để đổi sang tay khác hoặc cả hai tay."
+ ],
  "stars": [
   [
    {

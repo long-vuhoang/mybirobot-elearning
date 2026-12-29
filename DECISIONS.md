@@ -579,3 +579,7 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Lúc nào kêu tách khi lắp pin | Khi pin trượt được chín phần mười thời gian, máy quay còn ở sau lưng | Chủ dự án yêu cầu ngày 2026-12-29. Đoạn cuối pin gần như đứng yên, đợi hết đường trượt thì tai nghe trễ hơn mắt |
 | Bàn tay làm mẫu kéo thả hiện lúc nào | Mỗi lần mở bàn lắp vỏ hay lắp mạch mà chưa lắp khối nào. Lặp mãi, bấm vào màn hình mới dừng, rê chuột thì không | Chủ dự án yêu cầu ngày 2026-12-29. Đã lắp dở thì học sinh biết kéo rồi |
 | Bàn tay thả khối vỏ ở đâu | Dưới thân robot, không trỏ vào khớp nào. Bàn mạch thì thả công tắc đúng chỗ của nó | Bàn vỏ phải để học sinh tự tìm chỗ. Bàn mạch có chữ ghi sẵn việc của từng chỗ, một khối làm mẫu không lộ gì thêm |
+| Gợi ý ở bài thực hành có trừ sao hay XP không | Không | Chủ dự án chọn ngày 2026-12-29. Sao do kết quả chạy quyết định, và gợi ý không phải lời giải |
+| Gợi ý nằm ở đâu | Trường `hints` trong tệp bài, bắt buộc đúng hai câu | Người soạn bài sửa được mà không đụng mã. SDK không có sẵn gợi ý |
+| Nút Qua bài | Bài được tính là xong mà không có sao | Đi giới thiệu chỉ cần đi tiếp. Máy chủ thật không có tài khoản demo nên không ai qua bài kiểu này được |
+| Màn hẹp dưới 370 px trong phòng thực hành | Ẩn nút đổi nền, nhường chỗ cho bóng đèn | Đổi nền còn có ở Tài khoản và mọi màn khác |

@@ -5,6 +5,10 @@
  "sources": [],
  "sdkLesson": "1.5",
  "task": "Cho robot đi tới khi gần lá cờ thì dừng. Chương trình phải đúng cả khi cờ bị dời chỗ.",
+ "hints": [
+  "Cờ có thể bị dời đi, nên đừng đếm sẵn số bước. Hãy để robot tự nhìn xem còn cách cờ bao xa.",
+  "Dùng khối lặp cho tới khi khoảng cách tới cờ nhỏ hơn 30. Bên trong, mỗi lần chỉ cho robot đi một đoạn ngắn."
+ ],
  "stars": [
   [
    {

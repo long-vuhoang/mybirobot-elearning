@@ -12,6 +12,6 @@ export function Lab({ id, ...rest }: LessonPlayerProps) {
 }
 
 function LabRoom({ lesson, kid, again }: { lesson: Lab2dLesson; kid: boolean; again: boolean }) {
-  const { onStars, theme: _, ...wiring } = useLabWiring(lesson.id, again), voice = useVoice();
+  const { onStars, theme: _, ...wiring } = useLabWiring(lesson, again), voice = useVoice();
   return <Lab2d lesson={lesson} kid={kid} voice={voice} onTrained={onStars} {...wiring} />;
 }

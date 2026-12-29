@@ -5,6 +5,10 @@
  "sources": [],
  "sdkLesson": "3.1",
  "task": "Chương trình cho sẵn thiếu await ở một chỗ. Tìm và sửa, rồi cho robot đi hết hình vuông cạnh 50 cm.",
+ "hints": [
+  "Lệnh nào điều khiển robot cũng cần thời gian để làm xong. Từ khóa nào bảo chương trình đứng chờ? Soát từng dòng xem dòng nào thiếu.",
+  "Chương trình cho sẵn mới đi một cạnh. Đặt lệnh đi và lệnh xoay vào một vòng for lặp bốn lần."
+ ],
  "stars": [
   [
    {

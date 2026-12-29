@@ -81,10 +81,12 @@ export type Quantity = 'force' | 'distance' | 'torque';
 // ───────────── Bài thực hành ─────────────
 /** Ba nhóm điều kiện cho sao 1, 2, 3. Cộng dồn: sao 3 cần đạt cả ba nhóm. */
 export type StarRules<R> = [R[], R[], R[]];
+/** Hai gợi ý mở lần lượt: câu đầu chỉ hướng nghĩ, câu sau cụ thể hơn. Không câu nào là lời giải. Mở gợi ý không ảnh hưởng tới sao hay XP. */
+export type LabHints = [string, string];
 
 export interface Lab2dLesson extends LessonBase {
   kind: 'lab2d'; env: 'pendulum' | 'cartpole'; mode: 'cards' | 'sliders' | 'code' | 'manual' | 'pd';
-  task: string; seeds: number[];
+  task: string; hints: LabHints; seeds: number[];
   start: { card?: string; weights?: { up: number; spin: number; force: number }; code?: string; /** Có thì học sinh thấy ba núm chỉnh. Không có thì dùng mặc định và không hiện núm. */ network?: NetworkSettings };
   stars: StarRules<Lab2dRule>;
 }
@@ -99,6 +101,7 @@ export interface Lab3dLesson extends LessonBase {
   /** Mã bài trong packages/lessons của SDK. Cảnh, khối, code cho sẵn và checks đọc từ đó, không chép lại. */
   sdkLesson: string;
   task: string;
+  hints: LabHints;
   stars: StarRules<Lab3dRule>;
 }
 export type Lab3dRule =
@@ -109,7 +112,7 @@ export type Lab3dRule =
   | { rule: 'passesWithFaults'; faults: Partial<Record<'delayMs' | 'kpScale' | 'torqueScale' | 'extraMass' | 'friction' | 'sensorNoise', number>> };
 
 export interface VerifyLesson extends LessonBase {
-  kind: 'verify'; policyId: string; task: string;
+  kind: 'verify'; policyId: string; task: string; hints: LabHints;
   weakest: { question: string; options: string[]; choice: number; correct: string; wrong: string };
   stars: StarRules<VerifyRule>;
 }

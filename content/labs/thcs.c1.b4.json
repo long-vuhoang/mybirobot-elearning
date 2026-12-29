@@ -5,6 +5,10 @@
  "sources": [],
  "sdkLesson": "T5",
  "task": "Tự nghĩ ra một tư thế cho robot hai tay bằng cách xoay từng khớp.",
+ "hints": [
+  "Bắt đầu bằng một khớp vai, chạy thử xem tay đi đâu, rồi mới thêm khớp khác.",
+  "Đổi dấu của góc thì tay xoay ngược lại. Muốn hai tay đối xứng, thử đặt hai vai trái dấu nhau."
+ ],
  "stars": [
   [
    {

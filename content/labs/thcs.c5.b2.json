@@ -11,6 +11,10 @@
  "env": "pendulum",
  "mode": "sliders",
  "task": "Động cơ yếu, không đẩy thẳng lên được. Hãy đặt phần thưởng để con lắc tự tìm cách lên đỉnh và đứng yên.",
+ "hints": [
+  "Lúc đầu em đang thưởng cho quay nhanh nhiều nhất, nên con lắc cứ quay mãi. Điều em thật sự muốn là gì?",
+  "Cho hướng lên trên phần thưởng lớn nhất, giảm hẳn phần quay nhanh. Muốn ít tốn lực thì thêm một chút phạt ở ô dùng nhiều lực."
+ ],
  "seeds": [
   1
  ],

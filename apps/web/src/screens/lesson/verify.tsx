@@ -14,6 +14,6 @@ export function VerifyRoom({ id, again, opened }: LessonPlayerProps) {
 }
 
 function CheckRoom({ lesson, packs, mine, asked, again, opened }: { lesson: VerifyTask; packs: PolicyPack[]; mine: PolicyPack; asked: PolicyReport; again: boolean; opened: boolean }) {
-  const { onStars: _, onSubmit, ...wiring } = useLabWiring(lesson.id, again), voice = useVoice(), [shownId, show] = useState(mine.id), shown = packs.find(({ id }) => id === shownId) ?? mine, { data: report } = usePolicyReport(shown);
+  const { onStars: _, onSubmit, ...wiring } = useLabWiring(lesson, again), voice = useVoice(), [shownId, show] = useState(mine.id), shown = packs.find(({ id }) => id === shownId) ?? mine, { data: report } = usePolicyReport(shown);
   return <Verify lesson={lesson} packs={packs} shown={shown} report={report} asked={asked} onShow={show} opened={opened} voice={voice} loadShapes={getPolicyShapes} loadReplay={getReplay} onSubmit={(payload) => onSubmit(payload, resultOfVerify)} {...wiring} />;
 }

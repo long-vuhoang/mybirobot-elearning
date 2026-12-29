@@ -15,6 +15,10 @@
  "env": "cartpole",
  "mode": "code",
  "task": "Mỗi bước, xe chỉ biết đẩy sang trái hoặc sang phải. Cấu hình cho sẵn làm gậy đổ gần như ngay. Chỉnh mạng, số ván tập và hàm phần thưởng để cả ba seed đều giữ được gậy.",
+ "hints": [
+  "Phần thưởng cho sẵn không sai: mỗi bước còn đứng được 1 điểm. Hãy nghi ngờ mạng và số ván tập trước.",
+  "Bốn nơ-ron là quá ít, 50 ván là quá ngắn. Tăng từng núm một rồi xem số bước giữ được ở từng seed."
+ ],
  "seeds": [
   1,
   2,

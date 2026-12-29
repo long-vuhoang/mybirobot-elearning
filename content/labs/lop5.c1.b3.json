@@ -5,6 +5,10 @@
  "sources": [],
  "sdkLesson": "1.2",
  "task": "Khởi động robot, rồi cho nó đi tới một đoạn.",
+ "hints": [
+  "Robot phải được khởi động trước rồi mới nghe lệnh. Khối nào nói về việc đó?",
+  "Nối khối đi tới ngay dưới khối khởi động. Chỉ cần hai khối là đủ ba sao."
+ ],
  "stars": [
   [
    {

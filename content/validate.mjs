@@ -16,6 +16,7 @@ const RULES = {
 /** Con lắc chấm bằng số lần đứng vững và mô-men, xe đẩy chấm bằng số bước. */
 const ENV_RULES = { pendulum: ['winsAtLeast', 'meanTorqueAtMost'], cartpole: ['meanStepsAtLeast'] };
 const MIN_BANK = 16, MAX_BONUS = 2;
+const MAX_HINT = 200;
 
 /** Khung mô tả ở Trang chủ: hai câu ngắn, và hình động nếu có. */
 const MAX_BRIEF = 120, MAX_DEMO_KB = 1500, usedDemos = new Set();
@@ -83,6 +84,10 @@ function checkLesson(ref, siblings) {
     if (lesson.stars?.length !== 3) fail('stars phải có đúng ba nhóm.');
     if (!lesson.stars?.[0]?.length) fail('sao 1 phải có ít nhất một điều kiện.');
     for (const r of lesson.stars?.flat() ?? []) if (!RULES[ref.kind].includes(r.rule)) fail(`không có điều kiện "${r.rule}" cho ${ref.kind}.`);
+    // Gợi ý là câu chỉ đường, dài quá thì học sinh không đọc.
+    const { hints } = lesson;
+    if (hints?.length !== 2 || hints.some((hint) => !hint?.trim() || hint.length > MAX_HINT) || hints[0] === hints[1]) fail(`hints phải có đúng hai câu khác nhau, mỗi câu tối đa ${MAX_HINT} ký tự.`);
+    else for (const hint of hints) if (ref.id.startsWith('thpt') ? /(^|[^\p{L}])em([^\p{L}]|$)/iu.test(hint) : /(^|[^\p{L}])bạn([^\p{L}]|$)/iu.test(hint)) fail('hints xưng hô sai cấp học.');
     if (ref.kind === 'lab2d') {
       for (const r of lesson.stars?.flat() ?? []) if (RULES.lab2d.includes(r.rule) && !ENV_RULES[lesson.env]?.includes(r.rule)) fail(`điều kiện "${r.rule}" không dùng cho ${lesson.env}.`);
       if (lesson.start.network && !isNetworkFor(lesson.env, lesson.start.network)) fail(`start.network có số nằm ngoài các mức của ${lesson.env}, xem packages/contracts/src/network.ts.`);

@@ -5,6 +5,10 @@
  "sources": [],
  "sdkLesson": "T2",
  "task": "Đưa tay robot tới một điểm trên bàn, kẹp lại, rồi mở ra.",
+ "hints": [
+  "Làm theo đúng thứ tự trong đề bài: đưa tay tới, kẹp, rồi mở.",
+  "Nhớ chọn cùng một tay ở cả ba khối. Tay này tới mà tay kia kẹp thì không được."
+ ],
  "stars": [
   [
    {

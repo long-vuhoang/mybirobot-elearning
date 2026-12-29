@@ -5,6 +5,10 @@
  "sources": [],
  "sdkLesson": "2.4",
  "task": "Đặt vận tốc 50 cm/s và tính số giây để đi 2 m. Chạy thử, đo sai số, rồi chỉnh lại.",
+ "hints": [
+  "Thời gian bằng quãng đường chia cho vận tốc. Đổi 2 m ra cm trước khi chia.",
+  "Robot cần một lúc để tăng tốc và dừng, nên kết quả lệch so với phép tính. Đo xem lệch bao nhiêu rồi chỉnh số giây từng chút một, mỗi lần khoảng 0,1."
+ ],
  "stars": [
   [
    {

@@ -4,12 +4,13 @@ import { useLocation } from 'wouter';
 import { chime } from '../../celebrate/index.ts';
 import { readDraft, saveDraft, useMe, useSubmitLab } from '../../data/index.ts';
 import type { LabResult } from '../../lab2d/index.ts';
-import { ThemeButton } from '../../shell/index.ts';
 import { ExitButton } from './ExitButton.tsx';
+import { type LabLesson, LabTools } from './LabTools.tsx';
 import type { ResultState } from './Result.tsx';
 
 /** Phần nối giống nhau của các phòng thực hành: bản nháp, tiếng ting ting, nộp bài, sang màn Kết quả. */
-export function useLabWiring(id: string, again: boolean) {
+export function useLabWiring(lesson: LabLesson, again: boolean) {
+  const { id } = lesson;
   const [, navigate] = useLocation(), { mutate, reset, isPending, isError } = useSubmitLab(id), me = useMe().data, sound = me?.settings.sound !== 'off', username = me?.username ?? '';
   // Nộp xong thì tiến độ đổi trước khi sang màn Kết quả, nên giữ lại trạng thái lúc mở bài.
   // Từ màn Kết quả bấm Làm lại thì mang theo XP đã được cộng, để màn kết thúc báo đủ.
@@ -19,7 +20,7 @@ export function useLabWiring(id: string, again: boolean) {
   return {
     draft: opened.draft, theme: me?.settings.theme ?? 'dark',
     submission: isPending ? 'sending' as const : isError ? 'failed' as const : 'ready' as const,
-    exit: <ExitButton note="draft" />, tools: <ThemeButton />,
+    exit: <ExitButton note="draft" />, tools: <LabTools lesson={lesson} username={username} again={again} />,
     onDraft: useCallback((payload: unknown) => saveDraft(username, id, payload), [username, id]),
     // Có kết quả mới thì lỗi của lần nộp trước không còn đúng nữa.
     onStars: useCallback((stars: number) => { reset(); if (stars > 0 && sound) chime(); }, [reset, sound]),

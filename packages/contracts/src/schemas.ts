@@ -62,6 +62,7 @@ export const theoryLessonSchema = z.strictObject({ ...lessonBase, kind: z.litera
 // ───────────── Bài thực hành ─────────────
 const weightsSchema = z.strictObject({ up: z.number().min(0).max(1), spin: z.number().min(-1).max(1), force: z.number().min(0).max(1) });
 export const networkSettingsSchema = z.strictObject({ hidden: z.literal([4, 8, 16, 32, 48, 64]), learningRate: z.literal([0.0001, 0.001, 0.0025, 0.005, 0.05]), games: z.literal([30, 50, 60, 100, 150, 200, 300, 400]) });
+export const labHintsSchema = z.tuple([text, text]);
 export const lab2dRuleSchema = z.discriminatedUnion('rule', [
   z.strictObject({ rule: z.literal('winsAtLeast'), wins: count }),
   z.strictObject({ rule: z.literal('meanTorqueAtMost'), nm: z.number() }),
@@ -69,7 +70,7 @@ export const lab2dRuleSchema = z.discriminatedUnion('rule', [
 ]);
 export const lab2dLessonSchema = z.strictObject({
   ...lessonBase, kind: z.literal('lab2d'), env: z.enum(['pendulum', 'cartpole']), mode: z.enum(['cards', 'sliders', 'code', 'manual', 'pd']),
-  task: text, seeds: z.array(z.number().int()),
+  task: text, hints: labHintsSchema, seeds: z.array(z.number().int()),
   start: z.strictObject({ card: text.optional(), weights: weightsSchema.optional(), code: text.optional(), network: networkSettingsSchema.optional() }),
   stars: starRules(lab2dRuleSchema),
 });
@@ -83,14 +84,14 @@ export const lab3dRuleSchema = z.discriminatedUnion('rule', [
     faults: z.partialRecord(z.enum(['delayMs', 'kpScale', 'torqueScale', 'extraMass', 'friction', 'sensorNoise']), z.number()),
   }),
 ]);
-export const lab3dLessonSchema = z.strictObject({ ...lessonBase, kind: z.literal('lab3d'), sdkLesson: id, task: text, stars: starRules(lab3dRuleSchema) });
+export const lab3dLessonSchema = z.strictObject({ ...lessonBase, kind: z.literal('lab3d'), sdkLesson: id, task: text, hints: labHintsSchema, stars: starRules(lab3dRuleSchema) });
 export const verifyRuleSchema = z.discriminatedUnion('rule', [
   z.strictObject({ rule: z.literal('weakestFound') }),
   z.strictObject({ rule: z.literal('allThresholdsFound') }),
   z.strictObject({ rule: z.literal('teacherAccepted') }),
 ]);
 export const verifyLessonSchema = z.strictObject({
-  ...lessonBase, kind: z.literal('verify'), policyId: id, task: text,
+  ...lessonBase, kind: z.literal('verify'), policyId: id, task: text, hints: labHintsSchema,
   weakest: z.strictObject({ question: text, options: z.array(text), choice: count, correct: text, wrong: text }),
   stars: starRules(verifyRuleSchema),
 });

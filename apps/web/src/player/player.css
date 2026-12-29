@@ -24,6 +24,7 @@
 .pad-button[aria-pressed="true"] { background: var(--force); color: var(--on-force); }
 /* Bóng đèn gợi ý. Nền sáng thì viền sẫm hơn, vì vàng tươi trên nền trắng khó thấy. */
 .hint-button { position: absolute; right: 12px; top: 12px; z-index: 3; --bulb-edge: var(--star); transition: filter .2s, opacity .2s; }
+.hint-button[data-inline] { position: static; }
 :root[data-theme="light"] .hint-button { --bulb-edge: var(--star-deep); }
 .hint-button path { stroke: var(--bulb-edge); }
 .hint-button .hint-bulb { fill: var(--star); }

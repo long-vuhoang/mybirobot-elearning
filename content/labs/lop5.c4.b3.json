@@ -5,6 +5,10 @@
  "sources": [],
  "sdkLesson": "1.4",
  "task": "Cho robot đi một vòng theo hình vuông rồi về chỗ cũ. Dùng khối lặp để chương trình thật ngắn.",
+ "hints": [
+  "Hình vuông có bốn cạnh bằng nhau. Mỗi cạnh, robot làm đúng hai việc giống nhau.",
+  "Đặt khối đi và khối rẽ vào trong khối lặp. Rẽ góc vuông là 90 độ, lặp bao nhiêu lần thì đủ bốn cạnh?"
+ ],
  "stars": [
   [
    {

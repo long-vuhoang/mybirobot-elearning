@@ -522,5 +522,21 @@
     "reason": "Bàn tay làm mẫu kéo thả khi lắp robot, và một dòng mô tả trong docs/05",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/goi-y-thuc-hanh",
+    "modules": [
+      "web/screens/lesson",
+      "web/player",
+      "web/data",
+      "contracts",
+      "rules",
+      "content/lop5",
+      "content/thcs",
+      "content/thpt"
+    ],
+    "reason": "Nút Qua bài cho tài khoản demo, bóng đèn gợi ý hai nấc cho 22 bài thực hành, không trừ sao hay XP",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]
