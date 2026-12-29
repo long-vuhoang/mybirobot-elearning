@@ -554,7 +554,7 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Chữ trên chỗ trống của mạch | Ghi việc cần làm, như "Đo độ nghiêng" | Ghi luôn tên khối thì chỉ là ghép chữ với chữ |
 | Thiếu nhiều thứ cùng lúc | Lời giải thích nói nguyên nhân chính, rồi kể đủ khối còn thiếu | Học sinh sửa một lần là xong, không phải thử từng khối |
 | Thiếu công tắc mà pin 72 V | Không nổ, chỉ báo điện không vào được | Điện chưa qua công tắc thì chưa tới khối nào |
-| Vật liệu vỏ và loại pin | Chưa ghi trên thẻ thông tin | Chưa có số liệu thật. Chủ dự án cho biết thì thêm vào `text.ts` |
+| Vật liệu vỏ và loại pin | Vỏ: nhựa ABS in 3D. Pin: lithium-ion 36 V, 5 Ah | Chủ dự án cho biết ngày 2026-12-29. Pin 12 V và 72 V chỉ để thử cho biết nên không ghi dung lượng |
 | Cân nặng, điện áp động cơ | Lấy từ bài của OpenELab, ghi nguồn trong `parts.ts` | Chưa đối chiếu với tài liệu của hãng |
 | Bản vẽ | Chiếu từ chính lưới 3D, vẽ một lần thành ảnh lúc tải | Lúc nào cũng khớp với robot, đổi mô hình không phải vẽ lại |
 | Gợi ý chỗ lắp vỏ | Bỏ viền xanh. Lắp sai thoải mái, bấm Kiểm tra mới báo | Chủ dự án yêu cầu ngày 2026-12-29: phải để học sinh tự tìm |

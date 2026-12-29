@@ -17,7 +17,7 @@ interface Fixes { onVolts(volts: Volts | null): void; onBoards(): void }
 
 export function PowerCard({ volts, on, busy, verdict, onVolts, onPower, onStick, onBoards, onFinish }: Fixes & { volts: Volts | null; on: boolean; busy: Busy; verdict: Verdict | null; onPower(on: boolean): void; onStick(stick: Stick): void; onFinish(): void }) {
   const voice = useVoice(), standing = verdict?.ending === 'good' || verdict?.ending === 'deaf', still = busy === 'idle';
-  const said = busy === 'sliding' ? { title: TEXT.sliding, text: TEXT.slidingNote } : busy === 'dropping' ? { title: TEXT.dropping, text: TEXT.droppingNote } : verdict && volts ? TEXT.verdict(verdict, volts, voice) : volts ? { title: TEXT.ready, text: TEXT.readyNote } : { title: TEXT.chooseBattery, text: TEXT.chooseBatteryNote(voice) };
+  const said = busy === 'sliding' ? { title: TEXT.sliding, text: TEXT.slidingNote } : busy === 'dropping' ? { title: TEXT.dropping, text: TEXT.droppingNote } : verdict && volts ? TEXT.verdict(verdict, volts, voice) : volts ? { title: TEXT.ready, text: TEXT.readyNote(volts) } : { title: TEXT.chooseBattery, text: TEXT.chooseBatteryNote(voice) };
   return (
     <Card>
       <div className="lap-verdict" data-ending={still ? verdict?.ending : undefined}>
