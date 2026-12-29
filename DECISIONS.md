@@ -548,3 +548,24 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Chỗ đặt bóng | Lệch 20 cm sang bên | Đặt gần giữa thì chỉ cần giữ nút chạy là bóng vào sau 4,3 giây, không cần lái |
 | Đường gồ ghề và chỗ đặt bóng | Lần nào cũng như nhau | Kết quả mới so được với nhau |
 | Vượt địa hình mà ngã | Vẫn tính quãng đã đi | Đường càng xa càng khó nên ai cũng sẽ ngã. Trò này đo xem đi được bao xa |
+| Phải lắp robot trước khi trang trí và chơi | Mọi học sinh lắp một lần, kể cả em đã trang trí rồi. Đồ trang trí giữ nguyên | Chủ dự án duyệt ngày 2026-12-29. Có lắp thì mới hiểu robot gồm những gì |
+| Nhớ đã lắp xong ở đâu | Ở tài khoản, dùng chung cột `users.seen` với giá trị `build`. Phần lắp dở nằm trong máy | Máy trường dùng chung. Không phải thêm cột hay API mới |
+| Học sinh lắp mấy khối | Năm khối của chân trái, chân phải tự lắp theo | Chủ dự án duyệt ngày 2026-12-29. Mười lần kéo giống nhau thì lớp 5 dễ nản |
+| Chữ trên chỗ trống của mạch | Ghi việc cần làm, như "Đo độ nghiêng" | Ghi luôn tên khối thì chỉ là ghép chữ với chữ |
+| Thiếu nhiều thứ cùng lúc | Lời giải thích nói nguyên nhân chính, rồi kể đủ khối còn thiếu | Học sinh sửa một lần là xong, không phải thử từng khối |
+| Thiếu công tắc mà pin 72 V | Không nổ, chỉ báo điện không vào được | Điện chưa qua công tắc thì chưa tới khối nào |
+| Vật liệu vỏ và loại pin | Chưa ghi trên thẻ thông tin | Chưa có số liệu thật. Chủ dự án cho biết thì thêm vào `text.ts` |
+| Cân nặng, điện áp động cơ | Lấy từ bài của OpenELab, ghi nguồn trong `parts.ts` | Chưa đối chiếu với tài liệu của hãng |
+| Bản vẽ | Chiếu từ chính lưới 3D, vẽ một lần thành ảnh lúc tải | Lúc nào cũng khớp với robot, đổi mô hình không phải vẽ lại |
+| Gợi ý chỗ lắp vỏ | Bỏ viền xanh. Lắp sai thoải mái, bấm Kiểm tra mới báo | Chủ dự án yêu cầu ngày 2026-12-29: phải để học sinh tự tìm |
+| Khối hút vào chỗ sai cũng kêu như chỗ đúng | Có | Kêu khác nhau thì học sinh dò bằng tai, không cần nghĩ |
+| Độ cao treo trên giá | Bàn chân cách sàn 6 cm | Đo: rơi từ 2 tới 8 cm policy đều đứng vững. 6 cm thì mắt thấy rõ là đang treo |
+| Thả robot mất điện | Gối gập sẵn 0,08 rad | Chân thẳng tuyệt đối thì robot chống như cây gậy rồi lộn ngược, trông không thật |
+| Sàn nhấp nháy khi robot đi | Gộp gạch, bóng và phần mờ xa vào một tấm, tấm trôi liên tục còn hoa văn trôi ngược lại | Trước đây hai lớp chồng nhau giành chỗ. Đo lại: hai khung hình liền nhau lệch 0 trên 255 |
+| Tắt điện khi robot đã đi xa | Dời cả sàn lẫn robot về gốc đúng chẵn ô gạch rồi mới nhấc lên giá | Sàn lặp lại từng ô nên mắt không thấy, giá không phải chạy đi tìm robot |
+| Hai chỗ gắn ở hông sát nhau | Thả quanh hông trái thì ưu tiên chỗ đúng của khối đó | Đo: trên màn hai chỗ chồng vùng hút lên nhau, thả đúng vùng vẫn hay vào nhầm. Đó không phải là điều học sinh cần học |
+| Lưới và chỗ gắn động cơ | Lấy từ kho `mybipedal_rl_lab`, giảm còn 2.600 tam giác mỗi loại, tệp 70 KB. Đóng gói bằng `game/build/tools/motors.py` | Là lưới CAD thật của đúng robot 10 khớp, nên lắp vào là nằm trọn trong vỏ |
+| Học sinh lắp động cơ thế nào | Là mảnh rời như khối vỏ, không bắt lắp trước hay sau | Chủ dự án yêu cầu ngày 2026-12-29. Bắt thứ tự thì phải gỡ cả chân ra mới sửa được một động cơ |
+| Thẻ khối vỏ không ghi tên động cơ | Chỉ ghi khớp đó cần loại khỏe nhất, khỏe vừa hay nhỏ nhẹ | Ghi tên thì chỉ còn là ghép chữ với chữ. Đây là chỗ học sinh nối lực xoay với việc của khớp |
+| Cẳng chân mang mấy động cơ | Hai: gối và cổ chân | Theo xml của `mybipedal_rl_lab`. Trước đây đang chờ hỏi chủ dự án |
+| Lúc đang tải phần lắp robot | Không vẽ khung 3D, và ẩn hẳn 188 đốm lửa khói khi chưa cháy | Đo trên máy không có card đồ họa: trước quá 50 giây chưa tải xong, sau còn 2,5 giây và 17 ms mỗi khung |

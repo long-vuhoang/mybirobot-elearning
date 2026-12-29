@@ -2,7 +2,7 @@
 
 Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Đang tạm dừng** theo ý chủ dự án ngày 2026-12-29. Mọi việc đã làm đều nằm ở `dev`, không có gì dở dang. Phần học sinh mới, Robot của em và Playground bảy trò đã xong.
+**Đang chờ chủ dự án duyệt** phần lắp robot ở nhánh `viec/lap-robot`, xem mục "Ticket: lướt chương, joystick, lắp ráp robot". Lướt chương, cần gạt ảo và phim Playground đã gộp vào `dev`.
 
 ## Bắt đầu phiên sau từ đây
 
@@ -153,11 +153,18 @@ Chủ dự án yêu cầu ngày 2026-12-29. Ảnh mẫu và phạm vi module c�
 | P7 | Playground: phím mũi tên và WASD, nút trên màn có ghi phím và sáng theo phím. Máy cảm ứng thì hiện cần gạt ảo và nút Chạy. Đẩy nhẹ rẽ ít, đẩy mạnh rẽ nhiều | `game/play` | Xong, đã duyệt |
 | N6 | Slide Playground trong phần chào: phim quay từ chính trò Thi chạy, Sân bóng, Trượt patin, bỏ nhãn "Sắp mở". Quay lại phim: `node apps/web/tests/playground-films.ts` | `web/welcome` | Xong, đã duyệt |
 | L1 | Lắp robot: ảnh thiết kế các màn lắp vỏ, lắp mạch, bật thử. Ảnh ở `test-results/lap-robot/anh`, chỉ có trên máy này | Không sửa mã | Xong, đã duyệt |
-| L2 | Luật của phần lắp ráp: thứ tự, chỗ hút vào, mạch thiếu gì thì ra kết quả nào. Hàm thuần, có kiểm thử | `game/build` mới, `rules` | Đang làm |
-| L3 | Bước 1, lắp vỏ: kéo khối 3D, thẻ thông tin, bản vẽ | `game/build`, `web/scene3d` | Đang làm |
-| L4 | Bước 2, lắp mạch và bỏ mạch vào robot | `game/build` | Đang làm |
-| L5 | Bước 3, pin và bật thử: đứng vững, ngã, nổ, tay cầm. Ngã và bước đi dùng mô phỏng thật | `game/build`, `game/sim`, `web/celebrate` | Đang làm |
-| L6 | Nhớ ở tài khoản là đã lắp xong, khóa phần trang trí và Playground cho tới lúc đó | `contracts`, `api`, `web/data`, `game/play`, `rules` | Đang làm |
+| L2 | Luật của phần lắp ráp: thứ tự, chỗ hút vào, mạch thiếu gì thì ra kết quả nào. Hàm thuần, có kiểm thử | `game/build` mới, `rules` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
+| L3 | Bước 1, lắp vỏ: kéo khối 3D, thẻ thông tin, bản vẽ | `game/build`, `web/scene3d` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
+| L4 | Bước 2, lắp mạch và bỏ mạch vào robot | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
+| L5 | Bước 3, pin và bật thử: đứng vững, ngã, nổ, tay cầm. Ngã và bước đi dùng mô phỏng thật | `game/build`, `game/sim`, `web/celebrate` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
+| L6 | Nhớ ở tài khoản là đã lắp xong, khóa phần trang trí và Playground cho tới lúc đó | `contracts`, `api`, `web/data`, `game/play`, `rules` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
+| L7 | Góp ý ngày 2026-12-29 sau khi thử: tải trước một lần, khay hình 3D, tự tìm chỗ và được lắp sai, bản vẽ phóng to, khay mạch trong khung, pin vào từ sau lưng, nút Bước trước, bảng lỗi giữa màn, sàn hết nhấp nháy, cảnh giá đỡ, phím WASD. Mục 1.5 chủ dự án viết dở, đang chờ nói rõ | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
+| L8 | Đổi pin: pin cũ ra khỏi màn, pin mới là cục khác hẳn. Tách tay cầm và bàn phím thành hai phần | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
+| L9 | Giá đỡ: chân đế sắt vuông dài hơn, bốn bánh xe lăn thật. Thả khối quanh hông thì vào đúng chỗ của nó | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
+| L10 | Khối đang kéo không chui qua sàn, không ra khỏi tầm nhìn | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
+| L11 | Lắp cả năm động cơ của chân trái vào đúng khớp, lưới thật của RS02, RS00, RS05. Vỏ trong mờ khi cần thấy động cơ | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
+| L12 | Giá đỡ có hai thanh chống xiên. Nổ xong thì lửa cháy, khói bốc cho tới khi robot được nhấc lên | `game/build` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
+| L13 | Màn chuyển từ lắp ráp sang trang trí: robot bước đi trên thanh tải | `game/play` | Xong mã ở nhánh `viec/lap-robot`, chờ duyệt |
 
 ## Việc tiếp theo cho AI viết mã
 
@@ -272,6 +279,8 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 
 ## Đang chờ chủ dự án
 
+- **Số liệu cho phần lắp robot:** bộ phận nào in 3D, bộ phận nào CNC, vật liệu gì; pin loại gì, dung lượng bao nhiêu. Có thì thêm vào `game/build/src/text.ts`.
+- **Đối chiếu số liệu động cơ Robstride** trong `game/build/src/parts.ts` với tài liệu của hãng.
 - **Thử phòng 3D trên một laptop yếu và một máy tính bảng thật.** Bấm Chạy rồi ghi lại số hình mỗi giây ở góc khung 3D. Thử luôn kéo khối bằng tay. Đây là tiêu chí còn thiếu của giai đoạn 3.
 - **Đo phòng 2D trên cùng hai máy đó:** mở `thpt.c4.b3`, chọn 64 nơ-ron và 300 ván, bấm Huấn luyện rồi bấm giờ. Cần dưới 30 giây.
 - **Chơi thử Playground trên cùng hai máy đó,** xem có giật không. Hai máy cùng mạng Wi-Fi thì mở `http://<IP máy chạy web>:4173`.
@@ -296,4 +305,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 224, `npm run test:build` đạt 331, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 238, `npm run test:build` đạt 346, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

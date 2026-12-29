@@ -23,7 +23,8 @@ export type Student = 'minhan.5a' | 'hamy.8a' | 'quanghuy.11b';
 export async function pageOf(stage: Stage, student: Student | null, theme: 'dark' | 'light' = 'dark', options: BrowserContextOptions = {}, learned?: object): Promise<Page> {
   const context = await stage.browser.newContext({ viewport: { width: 1280, height: 860 }, ...options });
   const settings = student ? { [student]: { theme, textSize: 'normal', motion: 'full' } } : {};
-  const saved = JSON.stringify({ user: student, settings, learned: learned && student ? { [student]: learned } : {} });
+  // Coi như đã lắp xong robot, để vào thẳng được Playground.
+  const saved = JSON.stringify({ user: student, settings, seen: student ? { [student]: ['welcome', 'tour', 'build'] } : {}, learned: learned && student ? { [student]: learned } : {} });
   // Chỉ đặt lần đầu, để thử được việc tải lại trang vẫn còn tiến độ.
   await context.addInitScript(([value, last]) => { if (!localStorage.getItem('mybirobot.ban-duyet')) { localStorage.setItem('mybirobot.ban-duyet', value!); localStorage.setItem('mybirobot.nen', last!); } }, [saved, theme]);
   // Hỏng thì báo sớm, không chờ đủ 30 giây mặc định.

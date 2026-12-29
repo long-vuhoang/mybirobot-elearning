@@ -76,13 +76,14 @@ export class World {
   /** Tính lại mọi thứ suy ra từ vị trí và vận tốc, sau khi đặt lại chúng bằng tay. */
   refresh(): void { this.#force.fill(0); this.#mj.mj_forward(this.model, this.data); }
 
-  /** Tiến 20 ms, kéo các khớp về phía góc đặt. */
-  step(target: readonly number[]): void {
+  /** Tiến 20 ms, kéo các khớp về phía góc đặt. null: động cơ mất điện, robot mềm nhũn. */
+  step(target: readonly number[] | null): void {
     const { model, data, robot } = this, mj = this.#mj;
     for (let k = 0; k < this.#substeps; k++) {
       // Các mảng này trỏ thẳng vào bộ nhớ của MuJoCo. Bộ nhớ có thể dời chỗ sau mỗi lần tính, nên lần nào cũng lấy lại.
       const { qpos, qvel, ctrl } = data;
-      for (let i = 0; i < target.length; i++) {
+      if (!target) ctrl.fill(0);
+      else for (let i = 0; i < target.length; i++) {
         const torque = robot.kp[i]! * (target[i]! - qpos[this.#qpos[i]!]) - robot.kd[i]! * qvel[this.#qvel[i]!], most = robot.effort[i]!;
         ctrl[this.#motor[i]!] = Math.max(-most, Math.min(most, torque));
       }
