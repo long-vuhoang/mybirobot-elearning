@@ -153,6 +153,18 @@ describe('playground', { concurrency: 4 }, () => {
     }
     await page.context().close();
   });
+  test('bấm phím đúng lúc ván vừa bắt đầu thì phím vẫn được giữ, máy chậm cũng vậy', async () => {
+    const page = await visit('/tai-khoan', 'dark');
+    await spy(page);
+    await withoutDrawing(page);
+    // Bấm ngay khi trang vừa đổi sang lúc chơi, trước cả lần vẽ kế tiếp.
+    await page.addInitScript(() => new MutationObserver((_, watcher) => { if (!document.querySelector('.pg-play[data-stage="play"]')) return; watcher.disconnect(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' })); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-stage'] }));
+    await page.goto(new URL('/playground/choi/race', page.url()).href);
+    await play(page);
+    await page.waitForTimeout(300);
+    assert.deepEqual(await page.evaluate(() => (window as unknown as { moves: object[] }).moves), [{ act: 'gas', on: true }]);
+    await page.context().close();
+  });
   test('trượt patin: chọn mức, tới đích thì cộng giây cho cổng trượt', async () => {
     const page = await visit('/playground/choi/skate');
     await stage(page, 'intro');

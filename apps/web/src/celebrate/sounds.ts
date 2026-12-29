@@ -69,8 +69,6 @@ const G5 = 784, C6 = 1046.5, D6 = 1174.7, E6 = 1318.5, G6 = 1568, A6 = 1760, C7 
 
 /** Sao sau sáng lên chậm hơn sao trước chừng này. Hình sao dùng chung số này nên nốt nào cũng trúng lúc sao của nó bật ra. */
 export const STAR_GAP_MS = 220;
-/** Pháo giấy bung ra rồi mới vỗ tay. */
-export const APPLAUSE_AFTER_MS = 100;
 
 export const SOUNDS = {
   /** Chọn đáp án: một tiếng "tạch" khẽ. */
@@ -88,6 +86,10 @@ export const SOUNDS = {
   chime(context, start, nth) {
     const [gap, notes] = ([[0.12, [C6, E6]], [0.12, [D6, G6]], [0.08, [E6, G6, A6]], [0.06, [C6, E6, G6, C7]]] as const)[Math.min(nth, 3)]!;
     notes.forEach((pitch, i) => bell(context, start + i * gap, pitch, 0.13, 0.36));
+  },
+  /** Lên hạng: "ting ting", đúng hai nốt của bản đầu tiên. */
+  climb(context, start) {
+    for (const [at, pitch] of [[0, E6], [0.13, A6]] as const) for (const [overtone, loudness] of [[1, 0.16], [2.76, 0.04]] as const) tone(context, start + at, pitch * overtone, pitch * overtone, loudness, 0.5 / overtone, 'sine', 0.008);
   },
   /** Sai: một tiếng "bụp" mềm, trầm xuống, như bong bóng nhỏ. */
   pop(context, start) {
@@ -230,7 +232,7 @@ type Name = keyof typeof SOUNDS | 'applause';
 export const MIX: Record<Name, { rank: 0 | 1 | 2; seconds: number }> = {
   tap: { rank: 0, seconds: 0.05 }, snap: { rank: 0, seconds: 0.18 }, domino: { rank: 0, seconds: 0.05 }, drop: { rank: 0, seconds: 0.13 }, sticker: { rank: 0, seconds: 0.18 }, shell: { rank: 0, seconds: 0.06 }, motor: { rank: 0, seconds: 0.3 }, land: { rank: 0, seconds: 0.15 }, slide: { rank: 0, seconds: 0.68 }, scratch: { rank: 0, seconds: 0.09 }, join: { rank: 1, seconds: 0.13 }, part: { rank: 1, seconds: 0.1 }, trash: { rank: 1, seconds: 0.42 },
   chime: { rank: 1, seconds: 0.45 }, pop: { rank: 1, seconds: 0.13 }, pass: { rank: 1, seconds: 0.12 }, stars: { rank: 1, seconds: 1.1 }, sparkle: { rank: 1, seconds: 0.6 }, count: { rank: 1, seconds: 0.4 }, gate: { rank: 1, seconds: 0.35 }, oops: { rank: 1, seconds: 0.8 }, ting: { rank: 1, seconds: 0.6 },
-  flame: { rank: 2, seconds: 0.9 }, finish: { rank: 2, seconds: 1.3 }, rise: { rank: 2, seconds: 1.1 }, unlock: { rank: 2, seconds: 1.1 }, goal: { rank: 2, seconds: 1.2 }, boom: { rank: 2, seconds: 0.8 }, applause: { rank: 2, seconds: 1 },
+  flame: { rank: 2, seconds: 0.9 }, finish: { rank: 2, seconds: 1.3 }, rise: { rank: 2, seconds: 1.1 }, unlock: { rank: 2, seconds: 1.1 }, goal: { rank: 2, seconds: 1.2 }, boom: { rank: 2, seconds: 0.8 }, climb: { rank: 2, seconds: 0.63 }, applause: { rank: 2, seconds: 2.2 },
 };
 /** Nhường loa: nhỏ còn chừng này chứ không tắt hẳn, hạ xuống và trả lại từ từ để không nghe thấy chỗ ngắt. */
 const DUCKED = 0.22, DUCK_SECONDS = 0.12, BACK_SECONDS = 0.3;
@@ -300,10 +302,10 @@ export const tapSound = (): void => play('tap');
 export const snapSound = (): void => play('snap');
 /** Tiếng chuông: trả lời đúng. inRow: trước câu này đã đúng liền mấy câu. */
 export const chime = (inRow = 0): void => play('chime', inRow);
-/** Lên hạng: một giây vỗ tay, sau khi pháo giấy bung 0,1 giây. */
-export const applauseSound = (): void => clap(1, 1, APPLAUSE_AFTER_MS / 1000);
+/** Lên hạng, cùng lúc pháo giấy bung. */
+export const climbSound = (): void => play('climb');
 export const finishSound = (): void => play('finish');
-/** Nộp bài ôn chương: mộc cầm, rồi vỗ tay khẽ phía sau. */
+/** Nộp bài ôn chương: mộc cầm, rồi vỗ tay khẽ phía sau. Đây là chỗ duy nhất vỗ tay. */
 export const reviewSound = (): void => { play('rise'); clap(2.2, 0.6, 0.45); };
 export const unlockSound = (): void => play('unlock');
 export const stickerSound = (): void => play('sticker');

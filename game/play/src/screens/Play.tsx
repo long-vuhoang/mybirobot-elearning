@@ -1,6 +1,6 @@
 /** Màn chơi: sân chiếm hết màn, bảng và nút nổi lên trên. Luật nằm ở rules, ở đây chỉ vẽ và chuyển cú bấm. */
 import type { Me, RobotLook } from 'contracts';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Icon, Slider } from 'ui';
 import { Link } from 'wouter';
 import { MailButton, UpLink } from '../../../../apps/web/src/shell/index.ts';
@@ -66,7 +66,8 @@ export function Play({ me, game, look }: { me: Me; game: Game; look: RobotLook }
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); };
   }, []);
   // Hết ván hay chuyển cửa sổ giữa lúc đang giữ phím thì không bao giờ nhận được lúc nhả.
-  useEffect(() => {
+  // Layout effect: nhả ngay cùng lúc màn đổi. Muộn hơn một nhịp thì trên máy chậm sẽ nhả mất phím vừa bấm.
+  useLayoutEffect(() => {
     const letGo = (): void => { for (const key of ['left', 'right', 'gas'] as const) latest.current.hold(key, false); latest.current.tilt(REST); };
     if (stage !== 'play' || !busy) letGo();
     window.addEventListener('blur', letGo);

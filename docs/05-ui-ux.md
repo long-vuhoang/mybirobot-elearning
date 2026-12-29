@@ -274,7 +274,7 @@ Một cột rộng 640 px: "Xếp hạng lớp 8A", một dòng nói cách tính
 
 ### Màn lên hạng
 Hiện sau màn XP, và sau màn chuỗi ngày nếu có, khi bài vừa rồi đưa học sinh vượt lên trong lớp. Cùng khung với màn kết thúc nhưng không có hình: "Lên hạng 5!", một dòng nói hạng cũ, rồi một đoạn của bảng xếp hạng.
-- Dòng của mình đứng ở chỗ cũ 0,8 giây rồi trượt lên từng bậc, khung nhìn lia theo. Mỗi bạn vượt qua là một tiếng vút cao dần, tới nơi thì pháo giấy bung, 0,1 giây sau vỗ tay một giây. Cả đoạn không quá khoảng 3,5 giây.
+- Dòng của mình đứng ở chỗ cũ 0,8 giây rồi trượt lên từng bậc, khung nhìn lia theo. Mỗi bạn vượt qua là một tiếng vút cao dần, tới nơi thì pháo giấy bung cùng tiếng "ting ting". Cả đoạn không quá khoảng 3,5 giây.
 - Tới hạng mới: pháo giấy tung ra từ dòng của mình, hào quang vàng `--star` lấp lánh quanh dòng khoảng 2 giây rồi vụt tắt, và hiện câu "Em rất cừ, tiếp tục cố gắng nhé!". Bớt chuyển động thì chỉ còn câu cổ vũ.
 - Không vượt ai thì không có màn này.
 
@@ -298,10 +298,10 @@ Chủ dự án nghe thử và duyệt từng tiếng ngày 2026-12-30. Tạo b�
 | | Tách khỏi khối khác | Bóc giấy, một nốt trầm hơn |
 | | Bỏ vào thùng rác | Vò giấy rồi rơi xuống |
 | Sau bài học | XP chạy xong | Mộc cầm ba nốt trên nền ấm |
-| | Nộp bài ôn chương | Mộc cầm chạy lên, vỗ tay khẽ phía sau |
+| | Nộp bài ôn chương | Mộc cầm chạy lên, vỗ tay khẽ phía sau. Đây là chỗ duy nhất vỗ tay |
 | | Ngọn lửa chuỗi ngày sáng | Lửa bùng, hợp âm ấm |
 | | Vượt một bạn trên bảng xếp hạng | Tiếng vút, bạn sau cao hơn bạn trước |
-| | Lên hạng | Vỗ tay một giây, không hú, sau khi pháo giấy bung 0,1 giây. Đây là chỗ duy nhất vỗ tay, ngoài bài ôn chương |
+| | Lên hạng | "Ting ting" hai nốt cao, cùng lúc pháo giấy bung |
 | Lộ trình | Đường chảy tới nơi, bài mới sáng lên | "Ting" một cái. Sao rơi và pháo giấy thì im |
 | Chào và hướng dẫn | Tiếp tục, Quay lại, Bỏ qua, Đã hiểu | Búng tay, như Tiếp tục trong bài |
 | Mời vào chơi | Hộp mời hiện ra | Ổ khóa bật, rồi lấp lánh |

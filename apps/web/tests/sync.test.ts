@@ -65,9 +65,10 @@ describe('tiếng đi cùng hình', { concurrency: 2 }, () => {
     if (await page.locator('.climb').waitFor({ timeout: 1500 }).then(() => true, () => false)) {
       await page.locator('.finish-cheer[data-shown]').waitFor();
       await page.waitForTimeout(1200);
-      const { heard, shown } = await marks(), burst = shown.find(({ what }) => what === 'confetti')!, claps = heard.filter(({ clap }) => clap);
-      assert.equal(claps.length, 1, 'lên hạng thì vỗ tay một lần');
-      near(claps[0]!.at - burst.at, 100, 45, 'vỗ tay sau pháo giấy 0,1 giây');
+      const { heard, shown } = await marks(), burst = shown.find(({ what }) => what === 'confetti')!, tings = heard.filter(({ pitch }) => pitch === 1318.5 || pitch === 1760);
+      assert.equal(heard.filter(({ clap }) => clap).length, 0, 'lên hạng không vỗ tay');
+      assert.deepEqual(tings.map(({ pitch }) => pitch), [1318.5, 1760], 'lên hạng thì "ting ting" một lần');
+      near(tings[0]!.at, burst.at, 45, 'ting và pháo giấy');
       await button(page, 'Tiếp tục').click();
     } else assert.fail('bài đầu tiên phải làm em lên hạng');
     await page.waitForURL('**/lo-trinh');

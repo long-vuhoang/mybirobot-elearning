@@ -196,6 +196,9 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 | V19 | Hòm thư góp ý ở mọi màn, gửi qua Cloudflare | `web/shell`, `mailbox` mới, `contracts` và các màn | Xong mã, chưa gửi thư thật lần nào vì cần tài khoản Cloudflare và tên miền của chủ dự án |
 | V20 | Tiếng giấy xẹt khi kéo khối lệnh, tiếng ghép, tách và bỏ thùng rác | `web/lab3d`, `web/celebrate` | Xong mã, chờ chủ dự án nghe |
 | V21 | iPhone không mở được Playground và phòng 3D | `game/sim`, `game/build`, `game/play`, `web/lab3d` | Xong mã. Đã tái hiện bằng cách đóng giả giới hạn bộ nhớ của iPhone. **Chưa thử trên iPhone thật**, cần đăng lại bản mới rồi mở thử |
+| V22 | Lên hạng: bỏ vỗ tay, trở lại "ting ting". Biểu tượng thẻ trình duyệt thành chữ M | `web/celebrate`, `web/screens/lesson`, `rules` | Xong mã, chờ chủ dự án thử |
+| V23 | Bỏ logo trong trang, tên web bằng Space Grotesk cỡ to | `ui`, `web/shell`, `web/screens/login` | Chủ dự án chưa duyệt sửa `ui` |
+| V24 | Playground: phím bấm đúng lúc ván bắt đầu không còn bị nhả mất trên máy chậm | `game/play` | Xong mã, chờ chủ dự án thử |
 
 ## Triển khai
 
@@ -304,7 +307,7 @@ Phần còn lại của giai đoạn 5 và giai đoạn 6 theo `docs/09`.
 - **Thử Safari mà không cần cài thư viện:** ảnh Docker `mcr.microsoft.com/playwright:v1.66.1-noble` có sẵn WebKit. Nó không có các giới hạn bộ nhớ của iPhone, nên mở được ở đó chưa chắc iPhone mở được.
 - **Vẽ 3D trong máy kiểm thử rất chậm** vì chạy bằng CPU. Kiểm thử về luồng học nên tắt WebGL, xem `apps/web/tests/robot-lab.ts`.
 - **Đừng chạy việc nặng khác trong lúc chạy `test:build`,** kể cả `npm test`. Các trang 3D mở quá giờ và báo lỗi oan. Bài nào chỉ đo chữ và nút ở màn 3D thì tắt phần tô hình, xem `withoutDrawing` trong `apps/web/tests/game.test.ts`.
-- **Bài "kéo thanh trượt vẫn mượt" trong `lab2d.test.ts` và các bài trong `sync.test.ts` đo thời gian thật** nên thỉnh thoảng trượt vài chục mili giây khi cả bộ chạy cùng lúc. Chạy riêng mà đạt thì không phải lỗi.
+- **`sync.test.ts` và `lab2d.test.ts` đo thời gian thật** nên `test:build` chạy chúng sau cùng, từng tệp một. Viết kiểm thử mới có đo thời gian thì xếp vào đợt đó.
 - **Đóng một màn thì dùng `UpLink` hoặc `leaveTo` của `web/shell`,** đừng dùng `navigate` hay `Link` thường, nếu không bấm Quay lại sẽ mở lại màn vừa đóng. `back.test.ts` bắt lỗi này.
 - **Làm trò chơi thì đo trước, đặt luật sau.** Cho người chơi giả lái chậm tay chừng 0,2 giây, và thử cả cách lười nhất. Cách đó đã bắt được trò bóng cứ giữ nút là ghi bàn, và cổng patin đặt gần quá không ai qua nổi.
 - **`docs/**` và `modules.json` thuộc `rules`.** Việc nào có sửa tài liệu thì xin duyệt `rules` luôn từ đầu.
@@ -357,4 +360,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 250, `npm run test:build` đạt 443, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 250, `npm run test:build` đạt 444 (hai đợt cộng lại), `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

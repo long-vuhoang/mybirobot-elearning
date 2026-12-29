@@ -79,9 +79,9 @@ describe('có tiếng khi bật, im khi tắt', { concurrency: 2 }, () => {
     assert.ok(await heard() > 0, 'xong bài phải có nhạc');
     await onward(page);
     const claps = await page.evaluate(() => (window as any).claps as number[]);
-    assert.ok(claps.length <= 1 && claps.every((seconds) => seconds === 1), 'nhiều nhất một lần vỗ tay, lúc lên hạng');
+    assert.deepEqual(claps, [], 'lên hạng không vỗ tay');
     await page.waitForTimeout(600);
-    assert.equal(await page.evaluate(() => (window as any).claps.length), claps.length, 'ở Lộ trình không vỗ tay thêm');
+    assert.equal(await page.evaluate(() => (window as any).claps.length), 0, 'ở Lộ trình không vỗ tay');
     await page.reload();
     await page.locator('.path-star').first().waitFor();
     await page.waitForTimeout(500);
