@@ -40,6 +40,8 @@ const Y = new THREE.Vector3(0, 1, 0);
 const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Nhường trình duyệt một nhịp giữa hai việc nặng, để thanh tải còn chạy. */
 const breathe = (): Promise<void> => new Promise((resolve) => { setTimeout(resolve); });
+/** Pin trượt vào chậm dần, tới đây thì mắt đã thấy nó nằm yên trong khớp. Kêu ở cuối đường trượt thì tai nghe trễ. */
+const SEATED = 0.9;
 const smooth = (share: number): number => share * share * (3 - 2 * share), speedUp = (share: number): number => share ** 2.4, slowDown = (share: number): number => 1 - (1 - share) ** 2.4;
 
 /** Nhãn trên thân pin: dải màu và số vôn. */
@@ -257,8 +259,8 @@ export class Workbench {
 
   // ───────────── Pin và giá đỡ ─────────────
   get #battery(): Group { return this.#groups.get('battery')!; }
-  /** Quay ra sau lưng, kéo pin cũ ra khỏi màn cho biến mất hẳn, đưa pin mới từ ngoài màn vào, rồi quay về góc nhìn đầu. */
-  async loadBattery(volts: Volts): Promise<void> {
+  /** Quay ra sau lưng, kéo pin cũ ra khỏi màn cho biến mất hẳn, đưa pin mới từ ngoài màn vào, rồi quay về góc nhìn đầu. seated gọi đúng lúc pin vào khớp, khi máy quay còn ở sau lưng. */
+  async loadBattery(volts: Volts, seated: () => void): Promise<void> {
     const battery = this.#battery, inside = new THREE.Vector3();
     await this.#look(BACK, 850);
     if (battery.meshes[0]!.visible) {
@@ -268,7 +270,8 @@ export class Workbench {
     }
     this.#wearPack(volts);
     this.#show(battery, true);
-    await this.#slide(battery, 'battery', this.#beyond(battery), inside, 1700, slowDown);
+    let clicked = false;
+    await this.#slide(battery, 'battery', this.#beyond(battery), inside, 1700, (share) => { if (share >= SEATED && !clicked) { clicked = true; seated(); } return slowDown(share); });
     await this.#wait(250);
     await this.#look(FRONT, 850);
   }

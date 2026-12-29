@@ -110,9 +110,8 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
     if (!await rise() || !next) return;
     const mine = ++turn.current;
     setBusy('sliding');
-    await bench!.loadBattery(next);
+    await bench!.loadBattery(next, () => { if (turn.current === mine) snapSound(); });
     if (turn.current !== mine) return;
-    snapSound();
     setBusy('idle');
   };
   const power = async (next: boolean): Promise<void> => {

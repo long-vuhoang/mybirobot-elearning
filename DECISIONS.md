@@ -576,3 +576,4 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Bấm nút demo | Xóa tiến độ, robot và phần lắp dở của đúng học sinh demo đó | Buổi sau luôn bắt đầu như nhau. Học sinh mẫu khác không bị đụng tới |
 | Chủ đề của bài nằm ở đâu | Bảng riêng trong `web/screens/home` | Chỉ Trang chủ dùng. Đưa vào nội dung thì phải sửa khuôn bài học và cả ba bộ nội dung |
 | Chuyển động của màn chờ Playground | Chỉ dùng transform | Trang chính bận dựng 3D thì card đồ họa vẫn tự chạy, robot không khựng. Trước đây dùng background-position và biến CSS nên đứng hình theo |
+| Lúc nào kêu tách khi lắp pin | Khi pin trượt được chín phần mười thời gian, máy quay còn ở sau lưng | Chủ dự án yêu cầu ngày 2026-12-29. Đoạn cuối pin gần như đứng yên, đợi hết đường trượt thì tai nghe trễ hơn mắt |
