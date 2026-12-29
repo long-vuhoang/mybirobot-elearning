@@ -1,6 +1,6 @@
 import type { Me } from 'contracts';
 import { type ReactNode, useEffect } from 'react';
-import { Icon, IconButton, Logo } from 'ui';
+import { Icon, IconButton } from 'ui';
 import { Link, useLocation, useRoute } from 'wouter';
 import { useMe, usePlaygroundLock, useProgress, useSaveSettings, useVoice, useWaiting } from '../data/index.ts';
 import { MailButton } from './Mailbox.tsx';
@@ -53,7 +53,7 @@ export function TopBar({ me }: { me: Me }) {
   return (
     <header className="topbar">
       <div className="topbar-inner">
-        <Link href="/" replace={here === '/'} className="logo" aria-label={TEXT.brandHome}><Logo /><strong className="wide-only">{TEXT.brand}</strong></Link>
+        <Link href="/" replace={here === '/'} className="site-name" data-home aria-label={TEXT.brandHome}>{TEXT.brand}</Link>
         <nav aria-label={TEXT.mainNav}><NavLink href="/" icon={<Icon name="home" size={17} />} label={TEXT.home} /><NavLink href="/lo-trinh" icon={<Icon name="path" size={17} />} label={TEXT.path} tour="path" /><NavLink href="/xep-hang" icon={<Podium />} label={TEXT.rank} tour="rank" /><NavLink href="/playground" icon={<RobotHead />} label={TEXT.playground} within locked={locked} tour="playground" /></nav>
         <div className="topbar-end">
           <WaitingChip />

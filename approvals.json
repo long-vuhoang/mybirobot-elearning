@@ -559,5 +559,12 @@
     "reason": "Bản vẽ ghi mã động cơ, bàn xoay đổi robot, bàn tay làm mẫu tô màu, âm thanh mới sau khi chủ dự án duyệt danh sách, đồng bộ âm thanh với hiệu ứng, bàn tay dẫn đường dùng chung, hòm thư góp ý gửi qua Cloudflare, sửa lỗi iPhone không mở được bộ mô phỏng",
     "approvedBy": "chủ dự án",
     "date": "2026-12-30"
+  },
+  {
+    "branch": "viec/ten-web",
+    "modules": ["ui", "web/shell", "web/screens/login", "rules"],
+    "reason": "Bỏ hình logo, tên web bằng Space Grotesk cỡ to",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-30"
   }
 ]

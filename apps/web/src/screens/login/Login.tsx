@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Button, Field, Logo } from 'ui';
+import { Button, Field } from 'ui';
 import { DEMO_ENTRY, DEMO_PASSWORD, DEMO_SCHOOL, DEMO_USERS, SHOW_DRAFTS, TOUR_USERS, useLogin } from '../../data/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
 import { MailButton } from '../../shell/index.ts';
@@ -16,7 +16,7 @@ export function Login() {
       <div className="login-inner">
         <img src={pictureUrl('robot')} alt={TEXT.loginRobot} />
         <form onSubmit={submit}>
-          <span className="logo"><Logo size={30} /><strong>{TEXT.brand}</strong></span>
+          <strong className="site-name" data-big>{TEXT.brand}</strong>
           <div><h1>{TEXT.loginTitle}</h1><p className="muted">{TEXT.loginNote}</p></div>
           <Field label={TEXT.schoolCode} autoComplete="organization" required {...bind('schoolCode')} />
           <Field label={TEXT.username} autoComplete="username" autoCapitalize="none" spellCheck={false} required {...bind('username')} />

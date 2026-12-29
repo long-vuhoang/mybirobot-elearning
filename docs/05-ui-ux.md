@@ -36,6 +36,7 @@ Nút chính luôn là màu thương hiệu ở cả hai nền. Các cặp chữ 
 
 | Dùng cho | Cỡ, dòng, độ đậm |
 |---|---|
+| Tên web | Space Grotesk 24, 700. Màn đăng nhập: 38. Không có hình logo |
 | Tiêu đề trang | 24 / 30, 700 |
 | Tên bài ở thẻ đang học | 26, 700. Lớp 5: 30 |
 | Tiêu đề mục | 20 / 25, 700 |
@@ -53,7 +54,7 @@ Khoảng cách theo bội số của 4. Bo góc: ô nhập 8, bảng nhỏ 12, l
 | Nút chính | Cao 48, bo 54, nền `--brand`, bóng dưới 4 px `--brand-deep`. Bấm: lún 3 px, mất bóng. Khóa: nền `--track`, chữ `--text-faint` |
 | Nút phụ | Cao 48, viền 2 px `--line-strong`, bóng dưới 3 px |
 | Nút tròn | 44 × 44, chỉ có biểu tượng, luôn có `aria-label` |
-| Thanh trên | Cao 64, dính trên cùng. Trái: logo, Trang chủ, Lộ trình, Xếp hạng, Playground. Phải: ngọn lửa chuỗi ngày học, lớp, Tài khoản, nút sáng/tối, theo đúng thứ tự này. Mục đang mở có gạch dưới 3 px. Playground chưa mở thì biểu tượng có thêm ổ khóa nhỏ, vẫn bấm vào được |
+| Thanh trên | Cao 64, dính trên cùng. Trái: tên web, Trang chủ, Lộ trình, Xếp hạng, Playground. Phải: ngọn lửa chuỗi ngày học, lớp, Tài khoản, nút sáng/tối, theo đúng thứ tự này. Mục đang mở có gạch dưới 3 px. Playground chưa mở thì biểu tượng có thêm ổ khóa nhỏ, vẫn bấm vào được |
 | Thẻ lọc bài | Hàng trên lọc theo loại bài. Hàng dưới lọc theo chủ đề: Học tăng cường, Lập trình, Lực và động cơ, Thăng bằng, Điều khiển, Khớp và cơ thể. Chỉ hiện chủ đề mà cấp đó có bài. Hai hàng ghép được với nhau, bấm lần nữa thì bỏ lọc. Bài nào thuộc chủ đề nào ở `web/screens/home/topics.ts` |
 | Thẻ chương | Viền 2 px, bo 24. Bấm cả dòng để mở hoặc đóng. Mỗi lúc mở một chương |
 | Dòng bài | Cao tối thiểu 74, bo 22, nền `--hue-tint`. Đã xong có dấu tích và nút Ôn lại, đang học có nút Học tiếp, chưa mở thì hình mờ một nửa |
@@ -351,10 +352,10 @@ Template là bản mẫu để duyệt hình, nên có những chỗ giả. Bả
 |---|---|
 | Trên 1000 px | Như ảnh |
 | 721 đến 1000 px | Phòng thực hành và kiểm định xếp dọc, trang cuộn. Các màn khác giữ nguyên |
-| Từ 1040 px trở xuống | Thanh trên ẩn chữ MyBiRobot, tên lớp và chữ Tài khoản, giữ biểu tượng |
+| Từ 1100 px trở xuống | Thanh trên ẩn tên lớp và chữ Tài khoản, giữ biểu tượng |
 | Từ 720 px trở xuống | Lộ trình xếp dọc |
-| Từ 810 px trở xuống | Bốn mục bên trái thanh trên chỉ còn biểu tượng |
-| Từ 480 px trở xuống | Thanh trên bỏ logo. Dưới 375 px bỏ thêm nút sáng/tối |
+| Từ 930 px trở xuống | Bốn mục bên trái thanh trên chỉ còn biểu tượng |
+| Từ 580 px trở xuống | Thanh trên bỏ tên web. Dưới 375 px bỏ thêm nút sáng/tối |
 
 Không màn nào được tràn ngang ở bề rộng 390 px.
 

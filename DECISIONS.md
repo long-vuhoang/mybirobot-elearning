@@ -623,3 +623,5 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Thanh trên cùng bị khóa ngoài màn trên iPhone | Tắt việc tự phóng to khi chạm ô chữ, về đầu trang khi sang màn học, và ghim thanh trên cùng | Chưa tái hiện được trên máy này, vì Chrome không tự phóng to. Đây là hai lý do có thật của Safari khớp với mô tả, và ghim thanh thì đúng trong mọi trường hợp |
 | Cột khối vẽ đè lên khung robot khi cuộn | Khung lập trình có lớp vẽ riêng | Blockly đặt cột khối ở lớp 20, cao hơn khung robot đang dính |
 | Chạy chưa đạt cũng cuộn tới dải kết quả | Có | Lời nhận xét vì sao chưa đạt nằm ở đó, trước đây phải tự cuộn mới thấy |
+| Tên web thay logo | Space Grotesk 700, 24 px ở thanh trên, 38 px ở màn đăng nhập. Chữ khác vẫn là Be Vietnam Pro | Chủ dự án yêu cầu và duyệt sửa `ui` ngày 2026-12-30. Chỉ tải một độ đậm, bộ chữ Latin |
+| Các mốc thu gọn của thanh trên | 1100, 930 và 580 px, trước là 1040, 810 và 480 | Tên web rộng hơn hình logo cũ. Đo từ 481 tới 1400 px với chuỗi 365 ngày và tên lớp dài: không chỗ nào tràn |

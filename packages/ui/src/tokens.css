@@ -172,6 +172,7 @@
 :root {
   --font: 'Be Vietnam Pro', system-ui, sans-serif;
   --font-code: 'JetBrains Mono', ui-monospace, monospace;
+  --font-name: 'Space Grotesk', var(--font);     /* chỉ dùng cho tên web */
   --radius-field: 8px; --radius-panel: 12px; --radius-option: 16px; --radius-row: 22px; --radius-card: 24px; --radius-dock: 36px; --radius-pill: 54px;
   --shadow-button: 0 4px 0 var(--brand-deep); --shadow-button-quiet: 0 3px 0 var(--line-strong);
 }

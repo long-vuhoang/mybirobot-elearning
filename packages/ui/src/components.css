@@ -65,7 +65,8 @@
 .small { font-size: 14px; }
 .form-error { color: var(--retry-text); }
 .card { border: 2px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
-.logo { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+.site-name { display: inline-flex; align-items: center; font: 700 24px/1 var(--font-name); letter-spacing: -.02em; white-space: nowrap; }
+.site-name[data-big] { font-size: 38px; }
 .course-progress { display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--text-muted); }
 @keyframes earn { from { transform: scale(.5) rotate(-40deg); opacity: .3; } }
 @media (max-width: 720px) {

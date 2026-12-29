@@ -22,14 +22,6 @@ export function Icon({ name, size = 20, className }: { name: keyof typeof ICONS;
   return <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{body}</svg>;
 }
 
-export function Logo({ size = 28 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke="var(--brand-text)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="9" y="3" width="14" height="11" rx="3" /><path d="M11 14 8 21l3 7H7M21 14l3 7-3 7h4" />
-    </svg>
-  );
-}
-
 const STAR = 'M50 15L60.9 36L84.2 39.9L67.6 56.7L71.2 80.1L50 69.5L28.8 80.1L32.4 56.7L15.8 39.9L39.1 36Z';
 /** Ngôi sao mốc học. Màu theo trạng thái nằm trong CSS. */
 export function MilestoneStar({ state, size }: { state: 'done' | 'current' | 'locked'; size: number }) {
