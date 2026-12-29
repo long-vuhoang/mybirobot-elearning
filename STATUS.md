@@ -189,7 +189,7 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 | V13 | Bản vẽ ghi mã động cơ và mũi tên chỉ chỗ lắp | `game/build` | Xong mã, chờ chủ dự án thử |
 | V14 | Bàn xoay đổi robot ở màn trang trí, có mũi tên hai bên | `web/screens/robot`, `web/scene3d` | Xong mã, chờ chủ dự án thử |
 | V15 | Bàn tay làm mẫu tô màu | `web/screens/robot`, `web/shell` | Xong mã, chờ chủ dự án thử |
-| V16 | Âm thanh mới: hoan hô khi có pháo giấy, và 21 nhóm tiếng khác | `web/celebrate` và các màn phát tiếng | Chờ chủ dự án nghe thử `test-results/am-thanh/nghe-thu.html`, chỉ có trên máy này. Làm kèm: tắt âm thanh trong Tài khoản thì phần lắp robot và Playground vẫn kêu, phải sửa |
+| V16 | Âm thanh mới ở 17 chỗ, vỗ tay thật khi có pháo giấy, và sửa lỗi tắt âm thanh mà phần lắp robot, Playground vẫn kêu | `web/celebrate` và các màn phát tiếng | Xong mã, chủ dự án đã nghe và chọn từng tiếng, chờ thử trong web |
 
 ## Triển khai
 
@@ -351,4 +351,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 248, `npm run test:build` đạt 403, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 248, `npm run test:build` đạt 412, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

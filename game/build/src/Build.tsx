@@ -2,7 +2,7 @@
 import type { Me } from 'contracts';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Icon } from 'ui';
-import { boomSound, chime, confetti, popSound, snapSound, tapSound } from '../../../apps/web/src/celebrate/index.ts';
+import { applauseSound, boomSound, chime, confetti, motorSound, popSound, shellSound, snapSound, tapSound } from '../../../apps/web/src/celebrate/index.ts';
 import { BoardPicture, SIZE } from './boards.tsx';
 import { BoardStep, type Flying } from './BoardStep.tsx';
 import type { Stick } from './Driver.tsx';
@@ -67,7 +67,7 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
       const { [piece]: _, ...rest } = spots, next: Spots = spot ? { ...rest, [piece]: spot } : rest;
       // Đụng vào chân trái là phải kiểm tra lại, chân phải lắp theo nên cũng tháo ra.
       setSpots(next); setPassed(false); setRight(0); bench?.forgive(piece);
-      if (spot?.slot) tapSound();
+      if (spot?.slot) (isMotor(piece) ? motorSound : shellSound)();
       setNote(!spot ? TEXT.returned(piece) : PIECES.every((one) => next[one]) ? TEXT.checkNote : spot.slot ? TEXT.attached(piece) : TEXT.floating(piece));
     },
   };
@@ -80,7 +80,7 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
   };
   useEffect(() => {
     if (!passed || right >= ALL) return;
-    const timer = setTimeout(() => { tapSound(); setRight(right + 1); if (right + 1 === ALL) setNote(TEXT.shellDone); }, lessMotion() ? 0 : right ? MIRROR_MS : 900);
+    const timer = setTimeout(() => { shellSound(); setRight(right + 1); if (right + 1 === ALL) setNote(TEXT.shellDone); }, lessMotion() ? 0 : right ? MIRROR_MS : 900);
     return () => clearTimeout(timer);
   }, [passed, right]);
 
@@ -133,7 +133,7 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
     if (stale()) return;
     setVerdict(outcome); setBusy('idle'); setBoom(false); setTold(outcome.ending === 'good'); setWanted(outcome.missing);
     if (!standing) setOn(false);
-    if (outcome.ending === 'good') { chime(); if (stage.current) confetti(stage.current); } else popSound();
+    if (outcome.ending === 'good') { applauseSound(); if (stage.current) confetti(stage.current); } else popSound();
   };
   const drive = ({ x, y }: Stick): void => { if (verdict?.ending === 'good') ask({ ask: 'drive', speed: y * (y > 0 ? FORWARD : BACKWARD), turn: -x * TURN }); };
   /** Đọc xong bảng lỗi: robot đang nằm thì nhấc lên giá. Đang đứng thì để đó cho học sinh thử tay cầm. */

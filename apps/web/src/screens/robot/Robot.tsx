@@ -2,6 +2,7 @@
 import type { RobotLook, RobotLooks, RobotName } from 'contracts';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Icon, IconButton } from 'ui';
+import { dropSound, sparkleSound, stickerSound, turntableSound } from '../../celebrate/index.ts';
 import { useRobots, useSaveRobots, useVoice } from '../../data/index.ts';
 import { BARE, PAINTS, type Hands, STICKERS, Studio, withSticker, withStrokes } from '../../scene3d/index.ts';
 import { Guide, LoadFailed, ThemeButton } from '../../shell/index.ts';
@@ -15,6 +16,7 @@ const NAMES: readonly RobotName[] = ['biped', 'arms'];
 const other = (name: RobotName): RobotName => (name === 'biped' ? 'arms' : 'biped');
 /** Đơn vị mét trên robot. */
 const DEMO_PAINT = 7;
+const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STICKER_SIZES = [0.045, 0.075, 0.12] as const, BRUSH_SIZES = [0.006, 0.013, 0.026] as const, ERASER = 1.6;
 
 interface Ways { /** Học sinh bấm Thoát và mọi thứ đã lưu xong. */ onExit(): void; /** Bấm Vào chơi. Chỉ bấm được khi đã lưu. */ onPlay(): void }
@@ -33,12 +35,13 @@ function Workshop({ saved, onExit, onPlay }: Ways & { saved: RobotLooks }) {
   const [kept, setKept] = useState<Record<RobotName, RobotLook>>(() => ({ biped: saved.biped ?? BARE, arms: saved.arms ?? BARE }));
   const unsaved = Object.fromEntries(NAMES.filter((one) => looks[one] !== kept[one]).map((one) => [one, looks[one]])) as Partial<Record<RobotName, RobotLook>>, dirty = Object.keys(unsaved).length > 0;
   const put = (next: RobotLook | null): void => { setFull(!next); if (next) change(next); };
+  const stick = (next: RobotLook | null): void => { if (next) stickerSound(); put(next); };
 
   const hands: Hands = {
     tap: ({ part, at, normal }) => {
       if (tool === 'color') put({ ...look, colors: { ...look.colors, [part]: choice.color } });
       // Nghiêng nhẹ mỗi cái một kiểu, cho giống dán tay.
-      if (tool === 'sticker') put(withSticker(look, { kind: choice.sticker, part, at, normal, size: STICKER_SIZES[choice.stickerSize]!, spin: (Math.random() - 0.5) / 2 }));
+      if (tool === 'sticker') stick(withSticker(look, { kind: choice.sticker, part, at, normal, size: STICKER_SIZES[choice.stickerSize]!, spin: (Math.random() - 0.5) / 2 }));
     },
     brush: () => (tool === 'brush' ? { color: choice.erasing ? null : choice.color, size: BRUSH_SIZES[choice.brushSize]! * (choice.erasing ? ERASER : 1) } : null),
     stroke: (strokes) => {
@@ -96,10 +99,10 @@ function Workshop({ saved, onExit, onPlay }: Ways & { saved: RobotLooks }) {
     if (!dirty || warned) { closed.current = true; onExit(); return; }
     save.mutate(unsaved, { onSuccess: () => { closed.current = true; onExit(); }, onError: () => setWarned(true) });
   };
-  const onSave = (): void => save.mutate(unsaved, { onSuccess: () => { setKept((now) => ({ ...now, ...unsaved })); setWarned(false); if (studio.current?.perform()) setShowing(true); } });
+  const onSave = (): void => save.mutate(unsaved, { onSuccess: () => { sparkleSound(); setKept((now) => ({ ...now, ...unsaved })); setWarned(false); if (studio.current?.perform()) setShowing(true); } });
   // Còn đồ chưa lưu thì chưa cho đi, để không mất công trang trí.
   const playable = !dirty && !save.isPending && (save.isSuccess || NAMES.some((one) => saved[one]));
-  const turnTo = (one: RobotName): void => { setName(one); setOver(null); setFull(false); };
+  const turnTo = (one: RobotName): void => { if (one !== name && idle && !lessMotion()) turntableSound(); setName(one); setOver(null); setFull(false); };
   // Bàn tay làm mẫu: chọn màu rồi bấm vào robot. Robot đã có đồ thì học sinh biết cách rồi.
   const [guiding, setGuiding] = useState(!saved.biped && !saved.arms), screen = useRef<HTMLDivElement>(null);
   const torso = (): { x: number; y: number } | null => { const at = box.current?.getBoundingClientRect(); return at?.width ? { x: at.left + at.width * 0.5, y: at.top + at.height * 0.36 } : null; };
@@ -123,7 +126,7 @@ function Workshop({ saved, onExit, onPlay }: Ways & { saved: RobotLooks }) {
             <div className="deco-turn"><IconButton label={TEXT.turnLeft} onClick={() => studio.current?.spin(-0.8)}><TurnIcon /></IconButton><IconButton label={TEXT.turnRight} onClick={() => studio.current?.spin(0.8)}><TurnIcon flip /></IconButton></div>
           </>}
         </section>
-        <Toolbox name={name} parts={parts} look={look} choice={choice} disabled={!idle} choose={(part) => { setChoice({ ...choice, ...part }); if (part.tool) studio.current?.glow(null); }} change={put} glow={(part) => studio.current?.glow(part)}>
+        <Toolbox name={name} parts={parts} look={look} choice={choice} disabled={!idle} choose={(part) => { if (part.color) dropSound(); setChoice({ ...choice, ...part }); if (part.tool) studio.current?.glow(null); }} change={put} glow={(part) => studio.current?.glow(part)}>
           {save.isError && <p className="form-error" role="alert">{TEXT.saveFailed}{warned && ` ${TEXT.leaveAnyway}`}</p>}
           <div className="deco-go">
             <Button kind={playable ? 'quiet' : 'primary'} disabled={!idle || save.isPending} onClick={onSave}>{save.isPending ? TEXT.saving : save.isSuccess && !dirty ? TEXT.saved : TEXT.save[name]}</Button>

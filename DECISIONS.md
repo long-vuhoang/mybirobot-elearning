@@ -588,3 +588,7 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Rời màn trang trí bằng nút Quay lại | Tự lưu ngầm. Mất mạng đúng lúc đó thì không báo được | Bấm X đã tự lưu từ trước. Không lưu thì mất công học sinh |
 | Mã động cơ trên bản vẽ | Ghi cho chân trái ở cả ba cấp, chân phải thì không | Chủ dự án yêu cầu ngày 2026-12-30, thay cho cách cũ là để học sinh tự so. Chân phải tự lắp theo nên không cần |
 | Bấm mũi tên đổi robot giữa lúc đang quay | Đưa ngay về đúng chỗ rồi quay tiếp | Bấm dồn không bị kẹt giữa chừng, và chỗ tô luôn trúng |
+| Tiếng vỗ tay | Bản thu thật, phạm vi công cộng, cắt còn 2,2 giây và phát một giây | Chủ dự án nghe bản giả lập rồi bỏ. Đây là tệp âm thanh duy nhất, mọi tiếng khác vẫn tạo bằng mã |
+| Tải tiếng vỗ tay lúc nào | Từ tiếng đầu tiên của phiên học. Chưa kịp thì im | Không làm chậm lúc mở trang, và không vỗ tay muộn |
+| Tắt âm thanh | Phần lắp robot, trang trí và Playground tắt chung một chỗ, ở cửa vào Playground | Trước đây các phần đó vẫn kêu dù đã tắt trong Tài khoản |
+| Tiếng tiếp đất | Trọng tài báo khi cả hai chân đã rời đất từ 0,12 giây rồi chạm lại | Đo: khớp đúng nhịp mô phỏng lúc chân chạm đất. Bước đi thường thì chân không rời đất lâu tới vậy |

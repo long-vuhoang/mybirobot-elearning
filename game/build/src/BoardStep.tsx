@@ -1,7 +1,7 @@
 /** Bước hai: khay mạch nằm ngay trong khung lắp ráp, kéo từng khối lên đúng chỗ trống. Đủ hai đầu thì dây tự hiện ra. Thiếu khối vẫn bỏ vào robot được, để học sinh thấy chuyện gì xảy ra. */
 import { type PointerEvent, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from 'ui';
-import { popSound, tapSound } from '../../../apps/web/src/celebrate/index.ts';
+import { popSound, shellSound } from '../../../apps/web/src/celebrate/index.ts';
 import { Guide } from '../../../apps/web/src/shell/index.ts';
 import { Board, BoardPicture, LAYOUTS, pathOf, SIZE } from './boards.tsx';
 import { Card } from './Card.tsx';
@@ -23,7 +23,7 @@ export function BoardStep({ have, wanted, onHave, onBack, onInsert, kid }: { hav
   const [picked, setPicked] = useState<BoardId | null>(null), [drag, setDrag] = useState<{ id: BoardId; x: number; y: number; scale: number } | null>(null), [note, setNote] = useState<string>(wanted.length ? TEXT.wanted : TEXT.boardPick), [fresh, setFresh] = useState<BoardId | null>(null), [wrong, setWrong] = useState<BoardId | null>(null);
   const [guiding, setGuiding] = useState(!have.length), tray = useRef<HTMLUListElement>(null);
   const waiting = BOARDS.filter((id) => !have.includes(id)), placeOf = (id: BoardId): HTMLElement => area.current!.querySelector<HTMLElement>(`[data-place="${id}"]`)!;
-  const put = (id: BoardId): void => { grab.current = null; setDrag(null); setFresh(id); setWrong(null); setPicked(id); setNote(TEXT.boardFits(id)); tapSound(); onHave([...have.filter((one) => one !== id), id]); };
+  const put = (id: BoardId): void => { grab.current = null; setDrag(null); setFresh(id); setWrong(null); setPicked(id); setNote(TEXT.boardFits(id)); shellSound(); onHave([...have.filter((one) => one !== id), id]); };
   const refuse = (slot: BoardId): void => { setWrong(slot); setNote(TEXT.boardWrong(slot)); popSound(); };
   const takeOut = (id: BoardId): void => { onHave(have.filter((one) => one !== id)); setPicked(null); setNote(TEXT.boardPick); };
 

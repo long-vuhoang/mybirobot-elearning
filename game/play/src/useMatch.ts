@@ -1,7 +1,7 @@
 /** Một ván chơi nhìn từ giao diện: nối khung 3D với Worker mô phỏng, và biết đang ở đoạn nào. */
 import type { RobotLook } from 'contracts';
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { chime, popSound, snapSound, tapSound } from '../../../apps/web/src/celebrate/index.ts';
+import { applauseSound, chime, countSound, gateSound, goalSound, landSound, oopsSound, popSound, tapSound } from '../../../apps/web/src/celebrate/index.ts';
 import { Arena } from './arena/Arena.ts';
 import type { Game } from './games.ts';
 import { keep } from './records.ts';
@@ -25,15 +25,16 @@ export interface MatchView {
 /** onLive được gọi 50 lần mỗi giây, nên nơi gọi tự ghi thẳng vào trang chứ không đặt state. */
 export function useMatch(game: Game, username: string, look: RobotLook, finishName: string, box: RefObject<HTMLDivElement | null>, onLive: (live: Live) => void): MatchView {
   const [stage, setStage] = useState<Stage>('loading'), [count, setCount] = useState(COUNT_FROM), [tries, setTries] = useState<MatchView['tries']>([]), [gates, setGates] = useState<boolean[]>([]), [outcome, setOutcome] = useState<Outcome | null>(null), [busy, setBusy] = useState(false), [setting, setSetting] = useState<number>(isTuned(game.id) ? rangeOf(game.id).first : 0), [robotHere, setRobotHere] = useState(false), [simReady, setSimReady] = useState(false);
-  const arena = useRef<Arena | null>(null), worker = useRef<Worker | null>(null), latest = useRef({ onLive, call: (_: Call): void => undefined }), best = useRef(0), later = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const arena = useRef<Arena | null>(null), worker = useRef<Worker | null>(null), latest = useRef({ onLive, call: (_: Call): void => undefined }), best = useRef(0), /** Lượt vừa rồi hỏng và đã kêu rồi, hết ván khỏi kêu lần nữa. */ fell = useRef(false), /** Qua mấy cổng liền. */ inRow = useRef(0), later = useRef<ReturnType<typeof setTimeout>>(undefined);
   const ask = useCallback((one: Ask): void => worker.current?.postMessage(one), []);
 
   latest.current = {
     onLive,
     call: (call) => {
-      if (call.call === 'try') { setTries((all) => [...all, { value: call.value, fell: call.fell }]); setBusy(false); best.current = Math.max(best.current, call.value); arena.current?.mark(best.current); if (!call.value) popSound(); else tapSound(); }
-      if (call.call === 'gate') { setGates((all) => [...all, call.hit]); arena.current?.gate(call.nth, call.hit); if (call.hit) tapSound(); else popSound(); }
-      if (call.call === 'done') { const { value, why } = call, kept = value === null ? null : keep(username, game, value); later.current = setTimeout(() => { setOutcome({ value, why, kept }); setStage('result'); if (value === null) popSound(); else chime(); }, RESULT_MS); }
+      if (call.call === 'try') { setTries((all) => [...all, { value: call.value, fell: call.fell }]); setBusy(false); best.current = Math.max(best.current, call.value); arena.current?.mark(best.current); fell.current = !call.value; if (fell.current) oopsSound(); else tapSound(); }
+      if (call.call === 'land') landSound();
+      if (call.call === 'gate') { setGates((all) => [...all, call.hit]); arena.current?.gate(call.nth, call.hit); if (call.hit) gateSound(inRow.current++); else { inRow.current = 0; popSound(); } }
+      if (call.call === 'done') { const { value, why } = call, kept = value === null ? null : keep(username, game, value); later.current = setTimeout(() => { setOutcome({ value, why, kept }); setStage('result'); if (value !== null) { const best = kept === 'first' || kept === 'record'; if (game.id === 'ball') goalSound(); else if (!best) chime(); if (best) applauseSound(); } else if (!fell.current) oopsSound(); }, RESULT_MS); }
     },
   };
   // Layout effect: phải dọn khi khung vẽ còn nằm trong trang, cùng lý do với Lab3d.
@@ -64,12 +65,12 @@ export function useMatch(game: Game, username: string, look: RobotLook, finishNa
   useEffect(() => { if (robotHere && simReady) setStage((now) => (now === 'loading' ? 'intro' : now)); }, [robotHere, simReady]);
   useEffect(() => {
     if (stage !== 'count') return;
-    snapSound();
-    const timer = setTimeout(() => { if (count > 1) setCount(count - 1); else { ask({ ask: 'go' }); setStage('play'); } }, COUNT_MS);
+    countSound(count);
+    const timer = setTimeout(() => { if (count > 1) setCount(count - 1); else { countSound(0); ask({ ask: 'go' }); setStage('play'); } }, COUNT_MS);
     return () => clearTimeout(timer);
   }, [stage, count, ask]);
 
-  const countDown = (): void => { setCount(COUNT_FROM); setStage('count'); };
+  const countDown = (): void => { fell.current = false; inRow.current = 0; setCount(COUNT_FROM); setStage('count'); };
   return {
     stage, count, tries, gates, outcome, busy, setting,
     start: (pace) => { ask({ ask: 'pace', pace }); countDown(); },

@@ -6,7 +6,7 @@
 
 1. Mỗi màn có một việc chính và một nút chính.
 2. Phản hồi hiện ngay tại chỗ, ở dải dưới cùng, không dùng hộp thoại che màn hình.
-3. Sai là chuyện bình thường: màu cam ấm, không dùng màu đỏ báo lỗi, không trừ điểm. Sai thì chỉ có tiếng bụp mềm, trầm, không giật mình. Đúng thì có tiếng ting ting ngắn.
+3. Sai là chuyện bình thường: màu cam ấm, không dùng màu đỏ báo lỗi, không trừ điểm. Sai thì chỉ có tiếng bụp mềm, trầm, không giật mình. Đúng thì có tiếng chuông ngắn.
 4. Màu có nghĩa. Một đại lượng hoặc một chương giữ một màu ở mọi nơi.
 5. Trong bài lý thuyết, các lựa chọn luôn trung tính. Màu không được gợi ra đáp án.
 6. Hình dạng, chữ và màu phải là của MyBiRobot. Bố cục có tham khảo Brilliant, nhưng không dùng logo, phông, hình vẽ, bảng màu hay câu chữ của họ.
@@ -230,16 +230,7 @@ Toàn màn hình. Trên cùng: nút thoát, vạch bước, nút sáng/tối. Kh
 - Bấm Tiếp tục: câu cũ mờ đi trong 0,28 giây, rồi câu mới trượt từ mép phải vào trong 0,55 giây.
 - Bấm thoát, Quay lại hoặc tải lại trang thì hỏi lại. Đồng ý thì về Lộ trình, giữ bước đang dở.
 
-Âm thanh trong bài, tạo bằng Web Audio ở `web/celebrate`, tắt được trong Tài khoản:
-
-| Thao tác | Tiếng |
-|---|---|
-| Chọn đáp án | "Tạch" khẽ |
-| Bóng đèn, Kiểm tra | Nút không có tiếng |
-| Đúng | Hai nốt chuông |
-| Sai | "Bụp" mềm và trầm |
-| Tiếp tục, Em chưa biết, vào bài | Búng tay nhẹ và trầm |
-| XP tăng thêm 1 | Một quân domino, bắt đầu sau khi chuông kêu xong |
+Âm thanh ở mục "Âm thanh" cuối phần Từng màn.
 
 ### Thực hành 2D
 Trái: hình con lắc hoặc xe đẩy như Gymnasium, dòng ghi đích, 10 vòng tròn nhỏ cho 10 lần thử. Phải: phần thưởng, ba núm của mạng nơ-ron (chỉ THPT), nút Huấn luyện, đường cong học, đường sai số (chỉ THPT). Đáy: ba sao, nhận xét, nút Nộp bài khi có ít nhất một sao. Ba cách đặt phần thưởng:
@@ -283,12 +274,44 @@ Một cột rộng 640 px: "Xếp hạng lớp 8A", một dòng nói cách tính
 
 ### Màn lên hạng
 Hiện sau màn XP, và sau màn chuỗi ngày nếu có, khi bài vừa rồi đưa học sinh vượt lên trong lớp. Cùng khung với màn kết thúc nhưng không có hình: "Lên hạng 5!", một dòng nói hạng cũ, rồi một đoạn của bảng xếp hạng.
-- Dòng của mình đứng ở chỗ cũ 0,8 giây rồi trượt lên từng bậc, khung nhìn lia theo. Mỗi bạn vượt qua là một tiếng vút cao dần, tới nơi thì có tiếng chuông. Cả đoạn không quá khoảng 3,5 giây.
+- Dòng của mình đứng ở chỗ cũ 0,8 giây rồi trượt lên từng bậc, khung nhìn lia theo. Mỗi bạn vượt qua là một tiếng vút cao dần, tới nơi thì vỗ tay một giây. Cả đoạn không quá khoảng 3,5 giây.
 - Tới hạng mới: pháo giấy tung ra từ dòng của mình, hào quang vàng `--star` lấp lánh quanh dòng khoảng 2 giây rồi vụt tắt, và hiện câu "Em rất cừ, tiếp tục cố gắng nhé!". Bớt chuyển động thì chỉ còn câu cổ vũ.
 - Không vượt ai thì không có màn này.
 
 ### Tài khoản
 Tab Tài khoản: họ tên, lớp, trường, tên đăng nhập (chỉ xem), đổi mật khẩu, đăng xuất. Tab Màn hình học: nền, cỡ chữ, chuyển động, âm thanh.
+
+### Âm thanh
+Chủ dự án nghe thử và duyệt từng tiếng ngày 2026-12-30. Tạo bằng Web Audio ở `web/celebrate`, riêng tiếng vỗ tay là bản thu thật nặng 18 KB. Tắt trong Tài khoản thì im ở mọi nơi. Tiếng chỉ kêu khi học sinh làm được một việc hoặc vừa bấm, không kêu khi rê chuột, chuyển màn hay chờ tải.
+
+| Ở đâu | Khi nào | Tiếng |
+|---|---|---|
+| Trong bài | Chọn đáp án | "Tạch" khẽ |
+| | Đúng | Chuông. Đúng liền mấy câu thì giai điệu cao dần, bốn bản. Sai thì về bản đầu, câu bỏ qua không tính |
+| | Sai | "Bụp" mềm và trầm |
+| | Tiếp tục, Em chưa biết, vào bài | Búng tay nhẹ và trầm |
+| | XP tăng thêm 1 | Một quân domino, bắt đầu sau khi chuông kêu xong |
+| | Bóng đèn, Kiểm tra | Nút không có tiếng |
+| Phòng thực hành | Chạy xong và có sao | Mỗi sao một nốt, ba sao có thêm lấp lánh |
+| Sau bài học | XP chạy xong | Mộc cầm ba nốt trên nền ấm |
+| | Nộp bài ôn chương | Mộc cầm chạy lên, vỗ tay khẽ phía sau |
+| | Ngọn lửa chuỗi ngày sáng | Lửa bùng, hợp âm ấm |
+| | Vượt một bạn trên bảng xếp hạng | Tiếng vút, bạn sau cao hơn bạn trước |
+| Có pháo giấy | Lên hạng, sao rơi ở Lộ trình, robot đứng vững, kỷ lục Playground | Vỗ tay một giây, không hú |
+| Mời vào chơi | Hộp mời hiện ra | Ổ khóa bật, rồi lấp lánh |
+| Lắp robot | Gắn khối vỏ, đặt mạch | Nhựa khớp vào nhau |
+| | Gắn động cơ | Kim loại, ngân nhẹ |
+| | Pin vào khoang | Búng tay |
+| | Lắp sai điện áp | Nổ kiểu hoạt hình |
+| Trang trí | Chọn màu | Giọt nước |
+| | Dán sticker | Miết giấy rồi "bụp" êm |
+| | Bấm mũi tên đổi robot | Gió xoay, dừng thì "cụp" |
+| | Lưu xong | Lấp lánh |
+| Playground | Đếm ngược | Ba tiếng "tút", rồi một tiếng dài |
+| | Qua cổng patin | Mỗi cổng liền nhau một nốt cao hơn |
+| | Chân chạm đất sau cú nhảy | "Bịch" trầm, êm |
+| | Ghi bàn | Bóng chạm lưới, mộc cầm |
+| | Ngã hoặc chưa đạt | Ba nốt trầm xuống |
 
 ## Khác biệt có chủ đích giữa template và bản thật
 

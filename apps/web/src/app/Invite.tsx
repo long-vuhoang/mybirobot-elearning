@@ -3,6 +3,7 @@ import type { Me } from 'contracts';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from 'ui';
 import { useLocation } from 'wouter';
+import { unlockSound } from '../celebrate/index.ts';
 import { useMarkSeen, usePlaygroundLock, useVoice } from '../data/index.ts';
 import { pictureUrl } from '../pictures/index.ts';
 import { TEXT } from './text.ts';
@@ -18,7 +19,9 @@ export function Invite({ me }: { me: Me }) {
     const timer = setTimeout(() => setOpen(true), lessMotion() ? 0 : WAIT_MS);
     return () => clearTimeout(timer);
   }, [wanted]);
-  useEffect(() => { if (open && wanted) box.current?.showModal(); }, [open, wanted]);
+  const sound = me.settings.sound !== 'off';
+  // biome-ignore lint/correctness/useExhaustiveDependencies: chỉ kêu lúc hộp mở ra, đổi cài đặt sau đó thì không kêu lại
+  useEffect(() => { if (!open || !wanted) return; box.current?.showModal(); if (sound && navigator.userActivation?.hasBeenActive !== false) unlockSound(); }, [open, wanted]);
   if (!open || !wanted) return null;
   const later = (): void => markSeen('playground');
   // Nhớ ngay lúc bấm Esc: sự kiện close tới sau khi hộp đã khuất, tải lại trang đúng lúc đó là bị mời lần nữa.

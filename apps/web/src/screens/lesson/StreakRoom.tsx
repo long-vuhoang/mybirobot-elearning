@@ -2,7 +2,7 @@
 import type { Streak } from 'contracts';
 import { useEffect, useState } from 'react';
 import { Button, Icon } from 'ui';
-import { chime } from '../../celebrate/index.ts';
+import { flameSound } from '../../celebrate/index.ts';
 import { dayOf, useMe, weekdaysTo } from '../../data/index.ts';
 import { FinishFrame } from './FinishFrame.tsx';
 import { lessMotion } from './motion.ts';
@@ -15,7 +15,7 @@ export function StreakRoom({ streak: { days, week }, kid, onward }: { streak: St
   const [lit, setLit] = useState(lessMotion), sound = useMe().data?.settings.sound !== 'off', names = weekdaysTo(dayOf(new Date()));
   useEffect(() => {
     if (lit) return;
-    const timer = setTimeout(() => { setLit(true); if (sound && navigator.userActivation?.hasBeenActive !== false) chime(); }, WAIT_MS);
+    const timer = setTimeout(() => { setLit(true); if (sound && navigator.userActivation?.hasBeenActive !== false) flameSound(); }, WAIT_MS);
     return () => clearTimeout(timer);
   }, [lit, sound]);
   return (

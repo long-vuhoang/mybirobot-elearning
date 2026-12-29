@@ -38,9 +38,10 @@ describe('luật bảy trò', () => {
   });
   test('nhảy cao: ba lượt, lực mạnh hơn thì cao hơn, lấy lượt cao nhất, bấm liên tục không thêm lượt', async () => {
     const match = await open('hop'), powers = [0.1, 0.5, 0.3], calls: Call[] = [];
-    for (let i = 0; i < 600 && calls.at(-1)?.call !== 'done'; i++) { if (i > 20) match.move({ act: 'jump', power: powers[calls.length]! }); calls.push(...await match.tick()); }
+    for (let i = 0; i < 600 && calls.at(-1)?.call !== 'done'; i++) { if (i > 20) match.move({ act: 'jump', power: powers[calls.filter((one) => one.call === 'try').length]! }); calls.push(...await match.tick()); }
     const tries = calls.filter((one) => one.call === 'try').map((one) => (one as { value: number }).value);
     assert.equal(tries.length, TRIES);
+    assert.deepEqual(calls.map((one) => one.call), ['land', 'try', 'land', 'try', 'land', 'try', 'done'], 'mỗi cú nhảy đúng một lần tiếp đất, báo trước kết quả');
     assert.equal(done(calls).value, Math.max(...tries));
     assert.ok(tries.every((value) => value > 4 && value < 20) && tries[0]! < tries[1]!, String(tries));
     match.player.dispose();
@@ -49,10 +50,11 @@ describe('luật bảy trò', () => {
     const match = await open('gap') as Tuned, calls: Call[] = [];
     assert.deepEqual(await play(match, () => undefined, 2), [], 'chưa bấm thì đứng chờ');
     for (const cm of [20, 50, 30]) { await tune(engine, 'gap', match, cm); match.move({ act: 'leap' }); for (let i = 0; i < 300 && calls.filter((one) => one.call === 'try').length < [20, 50, 30].indexOf(cm) + 1; i++) calls.push(...await match.tick()); }
-    assert.deepEqual(calls, [{ call: 'try', value: 20, fell: false }, { call: 'try', value: 0, fell: true }, { call: 'try', value: 30, fell: false }, { call: 'done', value: 30, why: 'finish' }]);
+    assert.equal(calls[0]!.call, 'land', 'qua khe rồi chạm đất thì báo');
+    assert.deepEqual(calls.filter((one) => one.call !== 'land'), [{ call: 'try', value: 20, fell: false }, { call: 'try', value: 0, fell: true }, { call: 'try', value: 30, fell: false }, { call: 'done', value: 30, why: 'finish' }]);
     match.reset();
     match.move({ act: 'leap' });
-    assert.deepEqual((await play(match, () => undefined, 4)).map((one) => one.call), ['try'], 'chơi lại thì đếm lượt từ đầu');
+    assert.deepEqual((await play(match, () => undefined, 4)).map((one) => one.call).filter((one) => one !== 'land'), ['try'], 'chơi lại thì đếm lượt từ đầu');
     match.player.dispose();
   });
   for (const [pace, least] of [['calm', 5], ['fast', 4]] as [Pace, number][]) test(`trượt patin mức ${pace}: người chậm tay hai phần mười giây vẫn qua được ít nhất ${least} cổng`, async () => {

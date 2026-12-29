@@ -46,8 +46,11 @@ function TheoryPlayer({ lesson, picture, kid, again, startAt, skipped }: { lesso
   }, [id]);
   /** Vì sao chưa hoàn thành được bài. */
   const [trouble, setTrouble] = useState<'unsaved' | 'signedOut' | null>(null);
+  /** Đã đúng liền mấy câu trong lần học này. */
+  const inRow = useRef(0);
   const onAttempt = useCallback((attempt: StepAttempt) => {
-    if (sound && attempt.answer !== null) (attempt.correct ? chime : popSound)();
+    // Câu bỏ qua không tính là đúng hay sai, nên không cắt chuỗi.
+    if (attempt.answer !== null) { if (sound) { if (attempt.correct) chime(inRow.current); else popSound(); } inRow.current = attempt.correct ? inRow.current + 1 : 0; }
     unsent.current.push(attempt);
     // Hỏng giữa bài thì chưa báo, học sinh vẫn học tiếp được. Câu sau hoặc lúc hoàn thành sẽ gửi lại.
     send().catch(() => undefined);

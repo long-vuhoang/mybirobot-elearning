@@ -1,9 +1,10 @@
 /** Màn kết thúc, dùng cho mọi loại bài: XP chạy lên rồi hiện một câu cổ vũ. Bài đã có XP từ trước thì nói rõ, không chạy số. */
 import type { Level } from 'contracts';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Icon } from 'ui';
 import { Redirect, useLocation } from 'wouter';
 import { useHistoryState } from 'wouter/use-browser-location';
+import { finishSound } from '../../celebrate/index.ts';
 import { findLesson, firstStreakToday, useCourse, useMe, useRank, useVoice } from '../../data/index.ts';
 import { climbOf } from '../../rank/index.ts';
 import { leaveTo, LoadFailed } from '../../shell/index.ts';
@@ -49,7 +50,9 @@ export function Finish({ id, level }: { id: string; level: Level }) {
 function FinishRoom({ picture, title, kid, gained, first, onward }: { picture: string; title: string; kid: boolean; gained: number; first: boolean; onward(): void }) {
   const voice = useVoice(), sound = useMe().data?.settings.sound !== 'off';
   // Máy chủ có thể chấm xong giữa lúc số đang chạy và cho ít hơn.
-  const shown = Math.min(gained, useCountUp(gained, sound, stepFor(gained))), [cheer] = useState(() => TEXT.cheers[Math.floor(Math.random() * TEXT.cheers.length)]!);
+  const shown = Math.min(gained, useCountUp(gained, sound, stepFor(gained))), [cheer] = useState(() => TEXT.cheers[Math.floor(Math.random() * TEXT.cheers.length)]!), counted = gained > 0 && shown >= gained;
+  // Kêu đúng lúc XP chạy xong và câu cổ vũ hiện ra. Tải lại trang thì chưa có cú bấm nào nên im.
+  useEffect(() => { if (counted && sound && navigator.userActivation?.hasBeenActive !== false) finishSound(); }, [counted, sound]);
   return (
     <FinishFrame picture={picture} title={first ? TEXT.finished : TEXT.practised} kid={kid}
       // Chọn sẵn nút để học bằng bàn phím thì bấm Enter là đi tiếp.
