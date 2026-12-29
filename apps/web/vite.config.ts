@@ -23,11 +23,24 @@ const csp: Plugin = {
   },
 };
 
+/** Cấu hình cho Cloudflare Pages, nơi đặt bản demo. Hai luật cùng khớp thì Cloudflare ghép giá trị lại, và trình duyệt áp cả hai CSP cùng lúc.
+ *  Vì vậy hai thư mục Worker phải gỡ CSP chung ra (dấu !) rồi mới đặt CSP riêng, và phải đứng sau luật chung. */
+const FOREVER = '  Cache-Control: public, max-age=31536000, immutable';
+const own = (policy: string): string[] => ['  ! Content-Security-Policy', `  Content-Security-Policy: ${policy}`, FOREVER];
+const PAGES_HEADERS = [
+  // Bản demo không để máy tìm kiếm lưu lại.
+  '/*', `  Content-Security-Policy: ${CSP}`, '  X-Content-Type-Options: nosniff', '  Referrer-Policy: same-origin', '  X-Robots-Tag: noindex',
+  '/student/*', ...own(STUDENT_CSP), '/simulation/*', ...own(SIMULATION_CSP),
+  // Tên tệp có mã băm hoặc số phiên bản, đổi nội dung là ra địa chỉ mới.
+  '/assets/*', FOREVER, '/content/*', FOREVER, '',
+].join('\n');
+const pagesHeaders: Plugin = { name: 'mybirobot-pages', generateBundle() { this.emitFile({ type: 'asset', fileName: '_headers', source: PAGES_HEADERS }); } };
+
 /** Bản may-chu và bản phát hành gọi API cùng địa chỉ với trang, như khi triển khai thật. */
 const proxy = { '/api': process.env.API_URL ?? 'http://127.0.0.1:3001' };
 
-export default defineConfig({
-  plugins: [react(), csp, contentPlugin(fileURLToPath(new URL('../../content', import.meta.url)))],
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), csp, ...(mode === 'duyet' ? [pagesHeaders] : []), contentPlugin(fileURLToPath(new URL('../../content', import.meta.url)))],
   server: { proxy },
   preview: { proxy },
   worker: {
@@ -39,4 +52,4 @@ export default defineConfig({
   build: { target: 'es2022', assetsInlineLimit: 0 },
   // Hai gói này tự tìm tệp .wasm nằm cạnh mình, nên không được gộp trước.
   optimizeDeps: { exclude: ['@mujoco/mujoco', 'onnxruntime-web'] },
-});
+}));
