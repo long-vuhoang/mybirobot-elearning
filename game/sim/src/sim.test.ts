@@ -96,6 +96,16 @@ describe('ba policy của mybipedal_rl_lab3', () => {
     assert.ok(world.position[0] >= 2 && world.position[2] > 0.5, `lên cao dần: ${world.position}`);
     player.dispose();
   });
+  test('mất điện: robot mềm nhũn rồi sụp xuống trong ba giây; đặt lại và có điện thì đứng vững, bước được', async () => {
+    const player = await engine.play('walk'), { world } = player, start = { height: ROBOTS.biped.outfits.feet.standHeight, quat: [1, 0, 0, 0], joints: ROBOTS.biped.stand };
+    player.reset(start);
+    for (let i = 0; i < 150; i++) world.step(null);
+    assert.ok(world.bodyDown() && world.position[2] < 0.2, `còn cao ${world.position[2]} m`);
+    player.reset(start);
+    for (let i = 0; i < 250; i++) { await player.step([Math.min(0.5, i * 0.015), 0, 0]); assert.equal(world.bodyDown(), false); }
+    assert.ok(world.upright > 0.95 && world.position[0] > 1);
+    player.dispose();
+  });
   test('không có bục phía trước thì rơi, và máy đo biết là ngã', async () => {
     const trial = TRIALS.find(({ skill }) => skill === 'gapJump')!, player = await engine.play('gapJump', { bare: true, boxes: trial.scene!.boxes!.slice(0, 1) });
     const { success, fell } = await runTrial(player, trial, seeded(1));

@@ -92,8 +92,27 @@ Hiện một lần trên Trang chủ, ngay sau phần chào. Xem lại lời ch�
 - Muốn chỉ vào chỗ khác thì đặt `data-tour` lên phần tử đó và thêm một dòng trong `web/tour/text.ts`.
 - Cuối cùng chỉ có nút Vào học. Không mời trang trí robot ở đây: vừa chơi xong mà vào bài lý thuyết thì học sinh dễ hụt hẫng.
 
+### Tự tay lắp robot
+Chủ dự án duyệt ảnh mẫu ngày 2026-12-29. Hiện ra khi học sinh vào Playground lần đầu. Chưa lắp xong thì mọi địa chỉ trong Playground đều ra màn này. Lắp dở thì lần sau làm tiếp. Lắp xong rồi vẫn mở lại được bằng "Tháo ra lắp lại từ đầu". Mã ở `game/build`, luật ở `game/build/src/rules.ts`.
+
+- **Lắp vỏ:** thân robot treo trên giá. Khay bên trái có năm khối của chân trái, mỗi khối kèm một động cơ. Kéo khối tới gần chỗ viền xanh thì tự hút vào. Phải lắp từ hông xuống, sai thứ tự thì nói cần lắp khối nào trước. Đủ chân trái thì chân phải tự lắp theo. Bên phải là thẻ thông tin và bản vẽ hai mặt, khối đang cầm sáng vàng.
+- **Lắp mạch:** sáu khối, mỗi chỗ trống ghi việc cần làm chứ không ghi tên khối. Đủ hai đầu thì dây tự hiện ra: đỏ là nguồn, xanh là USB, vàng là CAN. Thiếu khối vẫn bỏ vào robot được. Khối bay vào thân, nhỏ dần rồi biến mất.
+- **Pin và bật thử:** pin 12, 36 hoặc 72 V, công tắc, đèn xanh đỏ, tay cầm. Ngã và bước đi là mô phỏng thật.
+- **Lớp 5** không thấy các dòng số kỹ thuật như N·m. Bàn phím làm được mọi việc: chọn khối, bấm lần nữa là lắp.
+- Điện thoại: khung ở trên, khay và thẻ ở dưới, ẩn bản vẽ lớn.
+
+| Lúc gạt công tắc | Kết quả |
+|---|---|
+| Đủ sáu khối, pin 36 V | Đứng vững, đèn xanh, cần gạt lái được, mở phần trang trí |
+| Thiếu USB tay cầm | Đứng vững, cần gạt không có tác dụng |
+| Thiếu IMU, máy tính hoặc USB2CAN | Ngã |
+| Pin 72 V, hoặc thiếu mạch hạ áp | Nổ kiểu hoạt hình rồi ngã |
+| Pin 12 V, hoặc thiếu công tắc | Không đủ điện, ngã |
+
+Kết quả nào chưa đạt cũng nói rõ vì sao và kể đủ mọi khối còn thiếu.
+
 ### Robot của em
-Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện ra khi học sinh vào Playground lần đầu, trước khi chơi. Không có đường vào từ phần học. Các lần sau mở lại bằng nút Trang trí trong Playground. Chỉ là phần vẽ: không đưa vào mô phỏng, không ảnh hưởng tới policy hay điểm.
+Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện ra khi học sinh vào Playground lần đầu, ngay sau khi tự tay lắp xong robot. Không có đường vào từ phần học. Các lần sau mở lại bằng nút Trang trí trong Playground. Chỉ là phần vẽ: không đưa vào mô phỏng, không ảnh hưởng tới policy hay điểm.
 
 - **Trái:** robot trên bục, kéo để xoay. Trên đầu có một dòng gợi ý theo mục đang chọn, dưới đáy có Hoàn tác, Làm lại từ đầu và hai nút xoay.
 - **Phải:** bốn mục. Màu: 16 màu, ô chọn màu bất kỳ, danh sách bộ phận, bốn bộ phối sẵn. Phụ kiện: mắt kính, sừng, mũ, tóc, râu, mỗi loại 3 tới 5 món, mỗi loại đeo một món. Sticker: 5 hình, 3 cỡ. Cọ vẽ: 3 cỡ nét, cục tẩy.

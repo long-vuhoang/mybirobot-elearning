@@ -10,6 +10,7 @@ export const TEXT = {
   ...COMMON,
   soon: 'Sắp mở',
   decorate: 'Trang trí',
+  rebuild: 'Tháo ra lắp lại từ đầu',
   ranking: 'Xếp hạng',
   back: 'Quay lại',
   chooseRobot: 'Chọn robot để chơi',

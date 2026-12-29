@@ -309,9 +309,24 @@ test('kiểm định policy: máy chủ chấm bằng đáp án thật, đáp á
   await page.context().close();
 });
 
-test('robot của em: lưu trên máy này, sang máy khác vẫn còn; mất mạng lúc lưu thì báo và bấm lại là được; bạn khác vào sau không thấy', async () => {
+/** Lắp xong robot bằng bàn phím, từ khối đầu tiên tới lúc robot đứng vững. */
+async function build(page: Page): Promise<void> {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${origin}/playground`);
+  for (let i = 0; i < 5; i++) { const item = page.locator('.lap-tray li .lap-item').nth(i); await item.and(page.locator(':enabled')).waitFor({ timeout: 20_000 }); await item.focus(); await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await item.and(page.locator('[data-done]')).waitFor(); }
+  await button(page, 'Sang lắp mạch').click();
+  for (const [name, id] of [['Công tắc', 'switch'], ['Mạch hạ áp', 'buck'], ['Radxa 5B+', 'brain'], ['IMU', 'imu'], ['USB2CAN', 'can'], ['USB tay cầm', 'radio']] as const) { await page.locator('.lap-boards').getByRole('button', { name, exact: true }).focus(); await page.keyboard.press('Enter'); await page.locator(`[data-place="${id}"]`).focus(); await page.keyboard.press('Enter'); await page.locator(`[data-place="${id}"][data-here]`).waitFor(); }
+  await button(page, 'Bỏ mạch vào robot').click();
+  await button(page, 'Pin 36 V').click();
+  await page.locator('.lap-switch:enabled').click({ timeout: 20_000 });
+  await button(page, 'Sang trang trí robot').click();
+  await page.locator('.deco-hint').waitFor({ timeout: 20_000 });
+}
+
+test('robot của em: lắp xong trên máy này thì sang máy khác không phải lắp lại; lưu trên máy này, sang máy khác vẫn còn; mất mạng lúc lưu thì báo và bấm lại là được; bạn khác vào sau không thấy', async () => {
   const wear = (page: Page, name: string) => page.getByRole('button', { name, exact: true }), shop = async (page: Page): Promise<void> => { await page.goto(`${origin}/playground/trang-tri`); await page.locator('.deco-hint').waitFor({ timeout: 20_000 }); await page.getByRole('tab', { name: 'Phụ kiện' }).click(); };
   const page = await signedIn(MY);
+  await build(page);
   await shop(page);
   await wear(page, 'Mũ Noel').click();
   await page.context().setOffline(true);
@@ -324,6 +339,7 @@ test('robot của em: lưu trên máy này, sang máy khác vẫn còn; mất m�
   await shop(other);
   assert.equal(await wear(other, 'Mũ Noel').getAttribute('aria-pressed'), 'true');
   const friend = await signedIn(AN);
+  await build(friend);
   await shop(friend);
   assert.equal(await wear(friend, 'Mũ Noel').getAttribute('aria-pressed'), 'false');
   for (const one of [page, other, friend]) await one.context().close();

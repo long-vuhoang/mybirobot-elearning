@@ -36,7 +36,7 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `POST /auth/logout` | Đã đăng nhập | Xóa phiên |
 | `GET /me` | Đã đăng nhập | `Me` |
 | `PATCH /me/settings` | Đã đăng nhập | Nền, cỡ chữ, chuyển động, âm thanh |
-| `POST /me/seen` | Đã đăng nhập | Nhận `{ intro }`: `welcome` là phần chào, `tour` là phần hướng dẫn. Nhớ ở tài khoản, trả lại trong `Me.seen` |
+| `POST /me/seen` | Đã đăng nhập | Nhận `{ intro }`: `welcome` là phần chào, `tour` là phần hướng dẫn, `build` là đã tự tay lắp xong robot. Nhớ ở tài khoản, trả lại trong `Me.seen` |
 | `POST /me/password` | Đã đăng nhập | Mật khẩu cũ và mới, tối thiểu 8 ký tự. Hủy các phiên khác |
 | `GET /me/robots` | Học sinh | `RobotLooks`: bộ trang trí của robot chân và robot tay, null là chưa trang trí |
 | `PUT /me/robots/:name` | Học sinh | Nhận `RobotLook`, thay bộ cũ. Giới hạn ở `ROBOT_LIMITS` trong `contracts` |

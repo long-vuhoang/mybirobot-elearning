@@ -74,7 +74,8 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/screens/robot` | Riêng | Màn Robot của em: trang trí hai robot | `contracts`, `ui`, `web/data`, `web/lang`, `web/scene3d`, `web/shell` |
 | `web/screens/login` | Riêng | Màn Đăng nhập | `ui`, `web/data`, `web/lang`, `web/pictures` |
 | `web/app` | Riêng | Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn | `game/play`, `ui`, `web/data`, `web/lang`, `web/screens/account`, `web/screens/home`, `web/screens/lesson`, `web/screens/login`, `web/screens/path`, `web/screens/rank`, `web/shell`, `web/tour`, `web/welcome` |
-| `game/play` | Riêng | MyBiRobot Playground: chọn robot, bốn trò chơi, luật chơi, sân 3D, bảng xếp hạng mẫu | `contracts`, `game/sim`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/scene3d`, `web/screens/robot`, `web/shell` |
+| `game/play` | Riêng | MyBiRobot Playground: chọn robot, bốn trò chơi, luật chơi, sân 3D, bảng xếp hạng mẫu | `contracts`, `game/build`, `game/sim`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/scene3d`, `web/screens/robot`, `web/shell` |
+| `game/build` | Riêng | Tự tay lắp robot trước khi vào Playground: lắp vỏ, lắp mạch, pin và bật thử | `contracts`, `game/sim`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/scene3d` |
 | `game/sim` | Riêng | Bộ mô phỏng của Playground: robot, cảnh và policy trên MuJoCo. Tách hẳn SDK bài học | Không |
 | `api` | Riêng | Máy chủ API và cơ sở dữ liệu: đăng nhập, tiến độ, XP, xếp hạng, nhận bài nộp | `contracts`, `rules`, `scoring` |
 | `grader` | Riêng | Máy chấm: lấy bài nộp từ hàng đợi, chạy lại trong container và tự đo số sao | `contracts`, `grading`, `lab2d`, `scoring`, `sdk` |
@@ -122,6 +123,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | Thêm hay đổi âm thanh | `web/celebrate/sounds.ts`; nơi gọi là `web/screens/lesson` | Không, nếu chỉ sửa một module |
 | Thêm loại bài có màn riêng, ví dụ con lắc 2D | Module mới, một dòng trong `web/screens/lesson/players.tsx`, thêm loại vào `BUILT_KINDS` ở `web/data` và ở `apps/api/src/content.ts` | `rules`, `web/data`, `web/screens/lesson`, `api` |
 | Thêm màn mới | Module mới dưới `screens/`, một dòng trong `web/app/App.tsx` | `rules`, `web/app` |
+| Sửa phần lắp robot | Khối và số liệu ở `game/build/src/parts.ts`, kết quả khi bật điện ở `rules.ts`, chỗ của khối mạch và đường dây ở `boards.tsx`, câu chữ ở `text.ts` | Không, nếu chỉ sửa một module |
 | Thêm trò cho Playground | Luật mới trong `game/play/src/rules`, một mục trong `games.ts`, cảnh trong `arena/scenery.ts`, câu chữ trong `text.ts` | Không, nếu chỉ sửa một module |
 | Thêm policy hay robot cho Playground | Tệp trong `game/sim/assets`, một mục trong `skills.ts` hoặc `robots.ts` của `game/sim` | Không, nếu chỉ sửa một module |
 | Thêm một lệnh API | `apps/api`, `docs/03`; ở web là `api.ts`, `remote.ts` và `fake.ts` của `web/data` | `web/data`, `rules` |

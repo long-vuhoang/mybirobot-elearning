@@ -71,6 +71,12 @@ export const SOUNDS = {
     tone(context, start, 392 * pitch, 587 * pitch, 0.11, 0.12, 'triangle', 0.01);
     noise(context, start, 'bandpass', 900 * pitch, 2200 * pitch, 1.2, 0.05, 0.11, 0.03);
   },
+  /** Nổ kiểu hoạt hình: "bùm" tròn và trầm, rồi một tiếng lò xo "boing" cho vui, để học sinh cười chứ không giật mình. */
+  boom(context, start) {
+    noise(context, start, 'lowpass', 900, 90, 0.8, 0.5, 0.42, 0.004);
+    tone(context, start, 150, 42, 0.42, 0.4, 'sine', 0.004);
+    for (let i = 0; i < 5; i++) tone(context, start + 0.34 + i * 0.085, 300 - i * 22, 470 - i * 34, 0.11 * 0.78 ** i, 0.08, 'triangle', 0.008);
+  },
 } satisfies Record<string, Draw>;
 
 let audio: AudioContext | undefined;
@@ -89,6 +95,8 @@ export const snapSound = (): void => play('snap');
 export const chime = (): void => play('chime');
 /** Trả lời sai. */
 export const popSound = (): void => play('pop');
+/** Nổ khi lắp sai điện áp ở phần lắp robot. */
+export const boomSound = (): void => play('boom');
 /** Quân domino thứ nth. */
 export const dominoSound = (nth: number): void => play('domino', nth);
 /** Vượt qua bạn thứ nth. */

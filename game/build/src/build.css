@@ -1,0 +1,146 @@
+.lap { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.lap > header { min-height: 68px; flex: none; padding: 8px 16px; display: flex; align-items: center; gap: 12px; background: var(--surface-raised); border-bottom: 1px solid var(--line-strong); }
+.lap h1 { font-size: 20px; font-weight: 800; outline: none; }
+.lap h2 { font-size: 21px; font-weight: 800; line-height: 1.25; }
+.lap h3 { font-size: 15px; font-weight: 700; color: var(--text-muted); }
+.lap ol, .lap ul { margin: 0; padding: 0; list-style: none; }
+.lap ol { margin-left: auto; display: flex; gap: 8px; }
+.lap ol li { padding: 6px 14px 6px 7px; display: flex; align-items: center; gap: 8px; border-radius: 40px; font-size: 15px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.lap ol i { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; font-style: normal; background: var(--track); }
+.lap ol [data-state="now"] { background: var(--brand-tint); color: var(--text); }
+.lap ol [data-state="now"] i { background: var(--brand); color: var(--on-brand); }
+.lap ol [data-state="done"] i { background: var(--ok-bg); color: var(--ok-text); }
+.lap-body { flex: 1; min-height: 0; padding: 14px; display: flex; gap: 14px; }
+.lap-body[hidden], .lap-stage[hidden] { display: none; }
+.lap-trouble { margin: auto; padding: 24px; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+.lap-tray, .lap-card { flex: none; min-height: 0; padding: 16px; display: flex; flex-direction: column; gap: 10px; border: 2px solid var(--line-strong); border-radius: 24px; background: var(--surface); overflow-y: auto; }
+.lap-tray { width: 256px; }
+.lap-tray .lap-item { position: relative; }
+.lap-card { width: 344px; }
+.lap-tray ul { display: flex; flex-direction: column; gap: 9px; }
+.lap-item { width: 100%; padding: 6px 12px 6px 6px; display: flex; align-items: center; gap: 10px; border: 2px solid var(--line-strong); border-radius: 16px; background: none; color: inherit; text-align: left; touch-action: none; cursor: grab; }
+.lap-item > span:not(.lap-paper, .lap-pack) { flex: 1; }
+.lap-item b { display: block; font-size: 15px; line-height: 1.25; }
+.lap-item small { font-size: 13px; color: var(--text-muted); }
+.lap-item:not(:disabled, [data-later]):hover { border-color: var(--star); }
+.lap-item[aria-pressed="true"] { border-color: var(--star); background: var(--brand-tint); }
+.lap-item[data-done] { cursor: default; border-color: var(--line); }
+.lap-item[data-done] .lap-paper { opacity: .45; }
+.lap-item[data-done] > svg { color: var(--ok-text); }
+.lap-item[data-later] { margin-top: auto; border-style: dashed; color: var(--text-muted); cursor: default; }
+/* Giấy bản vẽ: nền xanh, nét trắng, ở cả hai nền sáng tối. */
+.lap-paper, .lap-print { --ink: lightcyan; --ink-fill: rgb(38 92 148); --ink-mark: gold; --ink-mark-fill: rgb(134 112 30); background-color: rgb(23 69 122); color: white; }
+.lap-paper { width: 58px; height: 74px; flex: none; display: block; border-radius: 11px; }
+.lap-pack { width: 58px; height: 40px; flex: none; border-radius: 9px; border-top: 9px solid crimson; background: rgb(33 39 44); opacity: .5; }
+.lap-stage, .lap-desk { position: relative; flex: 1; min-width: 0; min-height: 0; border: 2px solid var(--line-strong); border-radius: 24px; overflow: hidden; background: radial-gradient(70% 60% at 50% 45%, var(--brand-tint), var(--stage)); }
+.lap-canvas { position: absolute; inset: 0; }
+.lap-canvas canvas { display: block; }
+.lap-say { position: relative; z-index: 1; width: fit-content; max-width: calc(100% - 24px); margin: 14px auto 0; padding: 9px 20px; border-radius: 40px; background: var(--surface-raised); font-size: 15px; font-weight: 600; text-align: center; box-shadow: 0 3px 0 color-mix(in srgb, black 14%, transparent); pointer-events: none; }
+.lap-info { display: flex; flex-direction: column; gap: 9px; }
+.lap-info p { font-size: 15px; text-wrap: pretty; }
+.lap-info dl { margin: 0; display: grid; gap: 4px; font-size: 15px; }
+.lap-info dl div { display: flex; justify-content: space-between; gap: 12px; }
+.lap-info dt { color: var(--text-muted); }
+.lap-info dd { margin: 0; font-weight: 700; text-align: right; }
+.lap-info .lap-tip { padding: 10px 14px; border-radius: 14px; background: var(--brand-tint); }
+.lap-print { flex: 1 0 210px; max-height: 290px; margin: auto 0 0; padding: 10px; display: flex; flex-direction: column; border-radius: 16px; background-image: linear-gradient(rgb(255 255 255 / .08) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .08) 1px, transparent 1px); background-size: 14px 14px; font-size: 13px; font-weight: 600; }
+.lap-print > div { flex: 1; min-height: 0; display: flex; }
+.lap-print .lap-paper { flex: 1; width: 0; height: 100%; background: none; }
+
+/* Bàn lắp mạch */
+.lap-desk { display: flex; flex-direction: column; }
+.lap-area { flex: 1; min-height: 0; margin: 8px; display: grid; place-items: center; container-type: size; }
+.lap-area > div { position: relative; width: min(100cqw, 100cqh * var(--ratio)); }
+.lap-area svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lap-slot rect { fill: var(--surface); stroke: var(--brand); stroke-width: 3; stroke-dasharray: 9 8; }
+.lap-slot[data-wrong] rect { stroke: var(--force); stroke-width: 5; }
+.lap-word { fill: var(--text-muted); font-size: 14px; font-weight: 700; text-anchor: middle; }
+.lap-end { fill: crimson; }
+.lap-end[data-kind="can"] { fill: goldenrod; }
+.lap-wire { --wire: crimson; }
+.lap-wire[data-kind="usb"] { --wire: dodgerblue; }
+.lap-wire[data-kind="can"] { --wire: goldenrod; }
+.lap-wire path { fill: none; stroke: var(--wire); stroke-width: 7; stroke-linejoin: round; stroke-dasharray: 1; }
+.lap-wire path[data-shade] { stroke: rgb(0 0 0 / .16); stroke-width: 11; transform: translateY(4px); }
+.lap-wire[data-fresh] path { animation: lap-wire .55s ease-out; }
+@keyframes lap-wire { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.lap-place { position: absolute; padding: 2px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--text-muted); font-size: 14px; font-weight: 700; line-height: 1.2; }
+.lap-place[data-picked] { outline: 3px solid var(--star); outline-offset: 3px; }
+.lap-foot { padding: 0 16px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; }
+.lap-foot > span { max-width: 330px; font-size: 15px; font-weight: 600; text-wrap: balance; }
+.lap-boards { display: flex; flex-wrap: wrap; gap: 8px; }
+.lap-boards button { min-width: 48px; min-height: 48px; padding: 7px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 14px; background: none; touch-action: none; cursor: grab; }
+.lap-boards button:hover, .lap-boards [aria-pressed="true"] { border-color: var(--star); }
+.lap-boards [data-gone] svg { opacity: .2; }
+.lap-legend { margin-top: auto; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+.lap .lap-legend { margin-top: auto; }
+.lap-legend li { display: flex; align-items: center; gap: 6px; }
+.lap-legend i { width: 20px; height: 7px; border-radius: 4px; background: crimson; }
+.lap-legend [data-kind="usb"] { background: dodgerblue; }
+.lap-legend [data-kind="can"] { background: goldenrod; }
+.lap-dragged { position: fixed; z-index: 20; transform: translate(-50%, -50%) rotate(-2deg); pointer-events: none; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .3)); }
+.lap-flight { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+.lap-flight > div { position: absolute; }
+
+/* Pin và bật thử */
+.lap-verdict { padding: 14px; display: flex; flex-direction: column; gap: 10px; border-radius: 18px; background: var(--brand-tint); }
+.lap-verdict p { margin-top: 4px; font-size: 15px; text-wrap: pretty; }
+.lap-verdict[data-ending="good"] { background: var(--ok-bg); }
+.lap-verdict:is([data-ending="deaf"], [data-ending="fall"], [data-ending="boom"]) { background: var(--retry-bg); }
+.lap-packs { display: flex; gap: 8px; }
+.lap-packs button { flex: 1; min-width: 0; padding: 8px 2px; display: grid; justify-items: center; gap: 2px; border: 2px solid var(--line-strong); border-radius: 16px; background: none; color: inherit; }
+.lap-packs [aria-pressed="true"] { border-color: var(--brand); background: var(--brand-tint); }
+.lap-packs button:disabled:not([aria-pressed="true"]) svg { opacity: .4; }
+.lap-switch { min-height: 48px; padding: 0; display: flex; align-items: center; gap: 12px; border: 0; background: none; color: inherit; font-weight: 700; }
+.lap-switch i { position: relative; width: 84px; height: 44px; border-radius: 30px; background: var(--line-strong); transition: background .15s; }
+.lap-switch i::after { content: ''; position: absolute; left: 5px; top: 5px; width: 34px; height: 34px; border-radius: 50%; background: white; box-shadow: 0 2px 4px rgb(0 0 0 / .35); transition: left .15s; }
+.lap-switch[aria-checked="true"] i { background: mediumseagreen; }
+.lap-switch[aria-checked="true"] i::after { left: 45px; }
+.lap-switch:disabled { color: var(--text-muted); }
+.lap-switch:disabled:not([aria-checked="true"]) i { opacity: .5; }
+.lap-pad { width: 100%; max-height: 116px; flex: none; opacity: .45; touch-action: none; }
+.lap-pad[data-live] { opacity: 1; cursor: grab; }
+.lap-knob { fill: turquoise; }
+.lap-lights { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); padding: 10px 20px; display: flex; align-items: center; gap: 10px; border-radius: 40px; background: var(--surface-raised); font-weight: 700; white-space: nowrap; }
+.lap-lights i { width: 20px; height: 20px; border-radius: 50%; background: var(--track); border: 2px solid var(--line-strong); }
+.lap-lights[data-light="good"] i:first-child { background: limegreen; box-shadow: 0 0 14px 4px color-mix(in srgb, limegreen 60%, transparent); }
+.lap-lights[data-light="bad"] i:nth-child(2) { background: crimson; box-shadow: 0 0 14px 4px color-mix(in srgb, crimson 60%, transparent); }
+.lap-boom { position: absolute; left: 50%; top: 12%; font-size: clamp(56px, 9vw, 104px); font-weight: 900; line-height: 1; color: gold; -webkit-text-stroke: 12px black; paint-order: stroke fill; transform: translateX(-50%) rotate(-7deg); animation: lap-boom .5s cubic-bezier(.2, 1.6, .4, 1); pointer-events: none; }
+@keyframes lap-boom { from { opacity: 0; transform: translateX(-50%) rotate(12deg) scale(.2); } }
+
+@media (max-width: 1060px) { .lap-tray { width: 208px; } .lap-card { width: 300px; } .lap ol li:not([data-state="now"]) > span:not(.sr-only) { display: none; } .lap ol li:not([data-state="now"]) { padding: 6px; } }
+@media (max-width: 760px) {
+  .lap > header { min-height: 56px; padding: 6px 10px; gap: 8px; }
+  .lap h1 { font-size: 16px; }
+  .lap ol { gap: 2px; }
+  .lap ol li, .lap ol li:not([data-state="now"]) { padding: 4px; font-size: 0; gap: 0; }
+  .lap ol i { font-size: 14px; }
+  .lap ol svg:not(i svg) { display: none; }
+  .lap-body { flex-direction: column; padding: 8px; gap: 8px; }
+  .lap-stage { order: -1; }
+  .lap-tray, .lap-card { width: auto; padding: 10px; border-radius: 20px; }
+  .lap-tray h2, .lap-item[data-later], .lap-tray .lap-item > svg, .lap-print { display: none; }
+  /* Tên khối chỉ ẩn khỏi mắt, trình đọc màn hình vẫn đọc. */
+  .lap-tray .lap-item > span:not(.lap-paper) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lap-tray ul { flex-direction: row; gap: 6px; }
+  .lap-tray li { flex: 1; min-width: 0; }
+  .lap-tray .lap-item { padding: 4px; justify-content: center; }
+  .lap-paper { width: 44px; height: 54px; }
+  .lap-card { max-height: 38%; }
+  /* Bàn mạch cần nhiều chỗ nhất, vì chữ nằm trong từng khối. */
+  .lap[data-step="boards"] .lap-card { max-height: 31%; }
+  .lap[data-step="power"] .lap-card { max-height: 62%; }
+  .lap[data-step="power"] .lap-card h3 { display: none; }
+  .lap-packs svg { width: 58px; }
+  .lap-packs button { padding: 4px 2px; }
+  .lap-verdict { padding: 12px; }
+  .lap-lights { top: 10px; bottom: auto; padding: 7px 16px; font-size: 14px; }
+  .lap-lights i { width: 16px; height: 16px; }
+  .lap-pad { max-height: 92px; }
+  .lap-say { margin-top: 8px; font-size: 14px; padding: 7px 14px; }
+  .lap-area { margin: 6px; }
+  .lap-place { padding: 0; font-size: 11px; line-height: 1.1; }
+  .lap-word { font-size: 19px; }
+  .lap-legend, .lap-foot > span { display: none; }
+  .lap-foot { padding: 0 10px 10px; }
+}

@@ -548,3 +548,12 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Chỗ đặt bóng | Lệch 20 cm sang bên | Đặt gần giữa thì chỉ cần giữ nút chạy là bóng vào sau 4,3 giây, không cần lái |
 | Đường gồ ghề và chỗ đặt bóng | Lần nào cũng như nhau | Kết quả mới so được với nhau |
 | Vượt địa hình mà ngã | Vẫn tính quãng đã đi | Đường càng xa càng khó nên ai cũng sẽ ngã. Trò này đo xem đi được bao xa |
+| Phải lắp robot trước khi trang trí và chơi | Mọi học sinh lắp một lần, kể cả em đã trang trí rồi. Đồ trang trí giữ nguyên | Chủ dự án duyệt ngày 2026-12-29. Có lắp thì mới hiểu robot gồm những gì |
+| Nhớ đã lắp xong ở đâu | Ở tài khoản, dùng chung cột `users.seen` với giá trị `build`. Phần lắp dở nằm trong máy | Máy trường dùng chung. Không phải thêm cột hay API mới |
+| Học sinh lắp mấy khối | Năm khối của chân trái, chân phải tự lắp theo | Chủ dự án duyệt ngày 2026-12-29. Mười lần kéo giống nhau thì lớp 5 dễ nản |
+| Chữ trên chỗ trống của mạch | Ghi việc cần làm, như "Đo độ nghiêng" | Ghi luôn tên khối thì chỉ là ghép chữ với chữ |
+| Thiếu nhiều thứ cùng lúc | Lời giải thích nói nguyên nhân chính, rồi kể đủ khối còn thiếu | Học sinh sửa một lần là xong, không phải thử từng khối |
+| Thiếu công tắc mà pin 72 V | Không nổ, chỉ báo điện không vào được | Điện chưa qua công tắc thì chưa tới khối nào |
+| Vật liệu vỏ và loại pin | Chưa ghi trên thẻ thông tin | Chưa có số liệu thật. Chủ dự án cho biết thì thêm vào `text.ts` |
+| Cân nặng, điện áp động cơ | Lấy từ bài của OpenELab, ghi nguồn trong `parts.ts` | Chưa đối chiếu với tài liệu của hãng |
+| Bản vẽ | Chiếu từ chính lưới 3D | Lúc nào cũng khớp với robot, đổi mô hình không phải vẽ lại |
