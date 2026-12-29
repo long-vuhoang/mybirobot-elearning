@@ -1,17 +1,19 @@
 /** Lắp dở thì lần sau làm tiếp. Chỉ nằm trong máy này. Việc đã lắp xong thì nhớ ở tài khoản, trên máy chủ. */
 import { type BoardId, BOARDS, LINKS } from './parts.ts';
+import { checkShell, SLOTS, type Spots } from './rules.ts';
 
 export type Step = 'shell' | 'boards' | 'power';
-export interface Saved { step: Step; /** Số khối đã lắp ở mỗi chân. */ placed: number; have: BoardId[] }
-export const FRESH: Saved = { step: 'shell', placed: 0, have: [] };
+export interface Saved { step: Step; spots: Spots; have: BoardId[] }
+export const FRESH: Saved = { step: 'shell', spots: {}, have: [] };
 const keyOf = (username: string): string => `mybirobot.lap-robot.${username}`;
 /** Dữ liệu cũ hay hỏng thì bắt đầu lại, không để học sinh kẹt. */
 export function readSaved(raw: string | null): Saved {
   try {
-    const { step, placed, have } = JSON.parse(raw ?? '') as Partial<Saved>;
-    if (typeof placed !== 'number' || !Number.isInteger(placed) || placed < 0 || placed > LINKS.length || !Array.isArray(have)) return FRESH;
-    const whole = placed === LINKS.length;
-    return { placed, have: BOARDS.filter((id) => have.includes(id)), step: whole && (step === 'boards' || step === 'power') ? 'boards' : 'shell' };
+    const { step, spots, have } = JSON.parse(raw ?? '') as Partial<Saved>;
+    if (!spots || typeof spots !== 'object' || !Array.isArray(have)) return FRESH;
+    const kept: Spots = {};
+    for (const link of LINKS) { const spot = spots[link]; if (spot && (spot.slot === null || SLOTS.includes(spot.slot)) && Array.isArray(spot.at) && spot.at.length === 3 && spot.at.every((one) => Number.isFinite(one) && Math.abs(one) < 2)) kept[link] = { slot: spot.slot, at: spot.at }; }
+    return { spots: kept, have: BOARDS.filter((id) => have.includes(id)), step: checkShell(kept).good && (step === 'boards' || step === 'power') ? 'boards' : 'shell' };
   } catch { return FRESH; }
 }
 export function load(username: string): Saved { try { return readSaved(localStorage.getItem(keyOf(username))); } catch { return FRESH; } }

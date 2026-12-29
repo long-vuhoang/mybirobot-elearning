@@ -95,19 +95,28 @@ Hiện một lần trên Trang chủ, ngay sau phần chào. Xem lại lời ch�
 ### Tự tay lắp robot
 Chủ dự án duyệt ảnh mẫu ngày 2026-12-29. Hiện ra khi học sinh vào Playground lần đầu. Chưa lắp xong thì mọi địa chỉ trong Playground đều ra màn này. Lắp dở thì lần sau làm tiếp. Lắp xong rồi vẫn mở lại được bằng "Tháo ra lắp lại từ đầu". Mã ở `game/build`, luật ở `game/build/src/rules.ts`.
 
-- **Lắp vỏ:** thân robot treo trên giá. Khay bên trái có năm khối của chân trái, mỗi khối kèm một động cơ. Kéo khối tới gần chỗ viền xanh thì tự hút vào. Phải lắp từ hông xuống, sai thứ tự thì nói cần lắp khối nào trước. Đủ chân trái thì chân phải tự lắp theo. Bên phải là thẻ thông tin và bản vẽ hai mặt, khối đang cầm sáng vàng.
-- **Lắp mạch:** sáu khối, mỗi chỗ trống ghi việc cần làm chứ không ghi tên khối. Đủ hai đầu thì dây tự hiện ra: đỏ là nguồn, xanh là USB, vàng là CAN. Thiếu khối vẫn bỏ vào robot được. Khối bay vào thân, nhỏ dần rồi biến mất.
-- **Pin và bật thử:** pin 12, 36 hoặc 72 V, công tắc, đèn xanh đỏ, tay cầm. Ngã và bước đi là mô phỏng thật.
-- **Lớp 5** không thấy các dòng số kỹ thuật như N·m. Bàn phím làm được mọi việc: chọn khối, bấm lần nữa là lắp.
-- Điện thoại: khung ở trên, khay và thẻ ở dưới, ẩn bản vẽ lớn.
+- **Tải trước:** mọi thứ nặng tải và tính một lần, có thanh tải: robot, bộ mô phỏng, hình các khối, bản vẽ, card đồ họa. Sau đó không chỗ nào phải chờ.
+- **Lắp vỏ:** thân robot treo trên giá, chân duỗi thẳng vì chưa có điện. Khay có hình 3D năm khối của chân trái. Học sinh tự tìm chỗ: không hiện viền gợi ý, gắn vào chỗ nào cũng được, kể cả sai hay sang chân bên kia, thả gần một chỗ gắn thì khối tự hút vào. Khối đã thả nắm kéo tiếp được, kéo ra ngoài khung là về khay. Đủ năm khối thì bấm **Kiểm tra**. Sai thì chặn, tô đỏ khối sai và gợi ý, không chỉ thẳng chỗ đúng. Đúng thì chân phải tự lắp theo.
+- **Bản vẽ:** bấm vào thì phóng to ra giữa màn, bấm ra ngoài hoặc phím Esc thì thu về chỗ cũ.
+- **Lắp mạch:** khay nằm ngay dưới bàn lắp, trong cùng một khung. Mỗi chỗ trống ghi việc cần làm chứ không ghi tên khối. Đủ hai đầu thì dây tự hiện ra: đỏ là nguồn, xanh là USB, vàng là CAN. Kéo khối ra khỏi chỗ thì về khay. Thiếu khối vẫn bỏ vào robot được. Khối bay vào thân, nhỏ dần rồi biến mất.
+- **Pin:** chọn pin thì máy quay vòng ra sau lưng, pin trượt từ từ vào khoang, rồi máy quay trở lại góc đầu.
+- **Bật thử:** có điện thì chân khuỵu xuống, giá lùi về sau nhanh dần và mờ đi, rồi robot rơi xuống sàn. Tắt điện thì giá từ xa trở lại, chậm dần, nhấc robot lên và chân duỗi thẳng. Rơi, ngã, đứng và bước đi đều là mô phỏng thật. Sàn là một tấm duy nhất ở mọi cảnh.
+- **Bảng lỗi** lớn dần ra giữa màn: mã lỗi, vì sao, hình khối còn thiếu, và nút đi sửa. Quay lại bàn mạch thì chỗ còn thiếu sáng cam.
+- **Lái:** cần gạt vẽ, hoặc cụm phím W A S D trên màn, phím sáng theo phím thật.
+- **Bước trước:** có ở bước hai và bước ba, bấm lúc nào cũng được.
+- **Lớp 5** không thấy các dòng số kỹ thuật như N·m. Bàn phím làm được mọi việc: mỗi lần Enter thì khối sang chỗ gắn kế tiếp.
+- Điện thoại: khung ở trên, khay và thẻ ở dưới.
 
-| Lúc gạt công tắc | Kết quả |
-|---|---|
-| Đủ sáu khối, pin 36 V | Đứng vững, đèn xanh, cần gạt lái được, mở phần trang trí |
-| Thiếu USB tay cầm | Đứng vững, cần gạt không có tác dụng |
-| Thiếu IMU, máy tính hoặc USB2CAN | Ngã |
-| Pin 72 V, hoặc thiếu mạch hạ áp | Nổ kiểu hoạt hình rồi ngã |
-| Pin 12 V, hoặc thiếu công tắc | Không đủ điện, ngã |
+| Lúc gạt công tắc | Kết quả | Mã |
+|---|---|---|
+| Đủ sáu khối, pin 36 V | Đứng vững, đèn xanh, lái được, mở phần trang trí | |
+| Thiếu công tắc | Không có điện, ngã | E01 |
+| Pin 72 V | Nổ kiểu hoạt hình rồi ngã | E02 |
+| Pin 12 V | Không đủ điện, ngã | E03 |
+| Thiếu mạch hạ áp | Nổ kiểu hoạt hình rồi ngã | E04 |
+| Thiếu máy tính, IMU, USB2CAN | Ngã | E05, E06, E07 |
+| Thiếu USB tay cầm | Đứng vững, lái không có tác dụng | E08 |
+| Vỏ lắp chưa đúng | Chưa cho sang bước lắp mạch | V01 |
 
 Kết quả nào chưa đạt cũng nói rõ vì sao và kể đủ mọi khối còn thiếu.
 

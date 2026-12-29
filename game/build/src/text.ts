@@ -1,16 +1,18 @@
 import { COMMON, formatNumber, type Voice } from '../../../apps/web/src/lang/index.ts';
-import { type BoardId, liftOf, type Link, LINKS, MOTOR_OF, MOTORS, SAFE_VOLTS, type Side, type Volts } from './parts.ts';
-import type { Verdict, WireKind } from './rules.ts';
+import { type BoardId, liftOf, type Link, MOTOR_OF, MOTORS, SAFE_VOLTS, type Side, type Volts } from './parts.ts';
+import { mainOf, type Mistake, type Verdict, type WireKind } from './rules.ts';
+import type { Stage } from './workbench.ts';
 
 export interface Fact { name: string; value: string; /** Số kỹ thuật, lớp 5 chưa cần. */ hard?: boolean }
 export interface Info { title: string; about: string; facts: Fact[]; tip?: string }
 
-const LINK: Record<Link, { name: string; about: string }> = {
-  hip_pitch: { name: 'Hông trước sau', about: 'Nối thân với cả cái chân. Khớp này đưa chân ra trước và ra sau khi bước, nên cần động cơ khỏe nhất.' },
-  hip_roll: { name: 'Hông sang bên', about: 'Dạng chân sang hai bên. Nhờ nó robot dồn được người sang một chân để nhấc chân kia lên.' },
-  hip_yaw: { name: 'Đùi', about: 'Xoay cả cái chân để đổi hướng đi. Việc này nhẹ nên dùng động cơ nhỏ nhất.' },
-  knee: { name: 'Cẳng chân', about: 'Khớp gối ở đầu trên gập lại khi bước, và nhún xuống khi chân chạm đất.' },
-  ankle: { name: 'Bàn chân', about: 'Chạm đất và đẩy robot đi. Khớp cổ chân nghiêng bàn chân cho vừa với mặt đường.' },
+/** clue: gợi ý khi lắp sai chỗ, để học sinh tự tìm ra chứ không chỉ thẳng. */
+const LINK: Record<Link, { name: string; about: string; clue: string }> = {
+  hip_pitch: { name: 'Hông trước sau', about: 'Nối thân với cả cái chân. Khớp này đưa chân ra trước và ra sau khi bước, nên cần động cơ khỏe nhất.', clue: 'Khối này gắn thẳng vào lỗ tròn bên hông thân.' },
+  hip_roll: { name: 'Hông sang bên', about: 'Dạng chân sang hai bên. Nhờ nó robot dồn được người sang một chân để nhấc chân kia lên.', clue: 'Khối này nằm ngoài cùng, ôm lấy khối gắn vào thân.' },
+  hip_yaw: { name: 'Đùi', about: 'Xoay cả cái chân để đổi hướng đi. Việc này nhẹ nên dùng động cơ nhỏ nhất.', clue: 'Khối này nằm giữa hông và gối, đầu dưới to tròn.' },
+  knee: { name: 'Cẳng chân', about: 'Khớp gối ở đầu trên gập lại khi bước, và nhún xuống khi chân chạm đất.', clue: 'Khối này nằm giữa đùi và bàn chân, hai đầu đều tròn.' },
+  ankle: { name: 'Bàn chân', about: 'Chạm đất và đẩy robot đi. Khớp cổ chân nghiêng bàn chân cho vừa với mặt đường.', clue: 'Khối này là phần duy nhất chạm đất.' },
 };
 const SIDE: Record<Side, string> = { left: 'trái', right: 'phải' };
 const linkInfo = (link: Link): Info => {
@@ -54,7 +56,10 @@ export const TEXT = {
   stepsLabel: 'Các bước lắp robot',
   locked: 'chưa mở',
   done: 'đã xong',
-  loading: 'Đang mang robot ra…',
+  loading: 'Đang dọn bàn lắp ráp…',
+  stages: { robot: 'Mang robot và động cơ ra', sim: 'Mở bộ mô phỏng', print: 'Trải bản vẽ', pictures: 'Xếp các khối vào khay', graphics: 'Bật đèn xưởng' } satisfies Record<Stage, string>,
+  back: 'Bước trước',
+  close: 'Đóng',
   broken: 'Chưa mở được xưởng lắp ráp',
   brokenNote: 'Kiểm tra mạng rồi thử lại.',
   noWebgl: 'Máy này không mở được khung 3D',
@@ -68,26 +73,38 @@ export const TEXT = {
   motorShort: (link: Link): string => MOTORS[MOTOR_OF[link]].name.replace('Robstride ', ''),
   battery: 'Pin',
   batteryLater: 'Lắp mạch xong mới mở',
-  pick: 'Kéo một khối từ khay vào robot',
-  drag: 'Kéo lại gần chỗ viền xanh, khối tự hút vào',
-  waits: (link: Link) => `Lắp ${LINK[link].name.toLowerCase()} trước đã`,
-  fits: (link: Link) => `Vừa khít! Đã lắp ${LINK[link].name.toLowerCase()}`,
-  mirror: 'Chân phải lắp y như vậy, robot làm giúp nhé',
+  pick: 'Kéo khối từ khay ra, tự tìm chỗ cho nó',
+  attached: (link: Link) => `Đã gắn ${LINK[link].name.toLowerCase()}`,
+  floating: (link: Link) => `${LINK[link].name} chưa chạm vào chỗ gắn nào`,
+  returned: (link: Link) => `${LINK[link].name} đã về khay`,
+  /** Cho trình đọc màn hình và người dùng bàn phím: đang ở chỗ thứ mấy. */
+  spot: (link: Link, nth: number, all: number) => `${LINK[link].name}: chỗ gắn ${nth} trên ${all}`,
+  onRobot: 'đang ở trên robot',
+  check: 'Kiểm tra',
+  checkNote: 'Đủ năm khối rồi. Kiểm tra xem đúng chưa',
+  mirror: 'Đúng hết rồi! Chân phải lắp y như vậy, robot làm giúp nhé',
   shellDone: 'Đủ hai chân rồi!',
   toBoards: 'Sang lắp mạch',
   blueprint: 'Bản vẽ, nhìn thẳng và nhìn ngang',
-  blueprintOf: (link: Link) => `Bản vẽ khối ${LINK[link].name.toLowerCase()}`,
-  shellIntro: { title: 'MyBipedal còn trên giá', about: 'Robot có thân và hai chân, mỗi chân năm khối. Khối nào cũng có một động cơ lo một khớp.', facts: [], tip: `Lắp từ trên xuống: ${LINKS.map((link) => LINK[link].name.toLowerCase()).join(', ')}.` } as Info,
+  zoom: 'Phóng to bản vẽ',
+  faces: { front: 'Nhìn thẳng', side: 'Nhìn ngang' },
+  shellWrong: (n: number) => (n === 1 ? 'Còn một khối chưa đúng' : `Còn ${n} khối chưa đúng`),
+  shellMissing: (links: readonly Link[]) => `Chưa lắp: ${links.map((link) => LINK[link].name.toLowerCase()).join(', ')}.`,
+  shellCode: 'V01',
+  mistake: ({ link, why }: Mistake) => `${{ loose: 'Khối này còn lơ lửng, chưa gắn vào đâu.', otherLeg: 'Khối này của chân trái mà đang nằm bên chân phải.', swapped: 'Khối này đang nằm ở chỗ của khối khác.' }[why]} ${why === 'otherLeg' ? 'Robot quay mặt về phía mình, nên chân trái của nó nằm bên phải màn hình.' : LINK[link].clue}`,
+  redHint: 'Các khối cần xem lại đang có màu đỏ. Mở bản vẽ ra so nhé.',
+  lookAgain: 'Xem lại robot',
+  shellIntro: { title: 'MyBipedal còn trên giá', about: 'Robot có thân và hai chân, mỗi chân năm khối. Khối nào cũng có một động cơ lo một khớp. Xem bản vẽ rồi tự tìm chỗ cho từng khối.', facts: [], tip: 'Đây là các khối của chân trái. Robot quay mặt về phía mình, nên chân trái của nó nằm bên phải màn hình.' } as Info,
 
   shellDoneInfo: { title: 'Đủ hai chân rồi!', about: 'Robot đã có thân, hai chân và mười động cơ. Nhưng chưa có bộ não và chưa có điện nên nó chưa nhúc nhích được.', facts: [], tip: 'Tiếp theo: nối bộ não, cảm biến và nguồn điện lại với nhau.' } as Info,
 
   board: BOARD,
   boardTray: 'Khay mạch',
   boardTrayEmpty: `Hết rồi, đủ cả ${Object.keys(BOARD).length} khối.`,
-  boardPick: 'Kéo từng khối mạch vào chỗ của nó',
+  boardPick: 'Kéo từng khối từ khay lên chỗ của nó',
   boardWrong: (id: BoardId) => `Chỗ này cần một khối khác: ${BOARD[id].hint.toLowerCase()}`,
   boardFits: (id: BoardId) => `Đúng chỗ rồi! Đã lắp ${BOARD[id].short}`,
-  boardCount: (n: number) => `Đã có ${n} trên ${Object.keys(BOARD).length} khối. Thiếu vẫn bỏ vào được, thử xem robot ra sao`,
+  boardCount: (n: number) => `Đã có ${n} trên ${Object.keys(BOARD).length} khối. Thiếu vẫn thử được`,
   boardOut: (id: BoardId) => `Tháo ${BOARD[id].short}`,
   boardArea: 'Bàn lắp mạch',
   slot: (id: BoardId) => `Chỗ trống: ${BOARD[id].hint}`,
@@ -101,14 +118,23 @@ export const TEXT = {
   chooseBatteryNote: (v: Voice) => `Động cơ của robot chạy được từ ${SAFE_VOLTS[0]} tới ${SAFE_VOLTS[1]} V. ${v.You} chọn pin rồi gạt công tắc.`,
   ready: 'Pin đã vào chỗ',
   readyNote: 'Gạt công tắc để bật thử robot.',
+  sliding: 'Đang đưa pin vào',
+  slidingNote: 'Pin trượt vào khoang sau lưng robot.',
+  dropping: 'Bật điện…',
+  droppingNote: 'Giá đỡ lùi ra, robot tự lo lấy thân mình.',
+  code: (code: string) => `Lỗi ${code}`,
+  missingTitle: 'Còn thiếu',
+  keysLabel: 'Phím lái robot',
+  keys: { w: 'Tiến', a: 'Rẽ trái', s: 'Lùi', d: 'Rẽ phải' },
+  wanted: 'Chỗ sáng cam là chỗ còn thiếu',
   batteries: { 12: 'Nhỏ', 36: 'Vừa', 72: 'To' } satisfies Record<Volts, string>,
   volts: (volts: Volts) => `${volts} V`,
   power: 'Công tắc',
   on: 'Đang bật',
   off: 'Đang tắt',
-  lights: { off: 'Chưa có điện', good: 'Có điện, đang chạy', bad: 'Có lỗi' },
+  lights: { off: 'Chưa có điện', start: 'Đang khởi động', good: 'Có điện, đang chạy', bad: 'Có lỗi' },
   pad: 'Tay cầm',
-  padUse: 'Kéo cần gạt, hoặc dùng phím mũi tên',
+  padUse: 'Kéo cần gạt, hoặc bấm W A S D',
   boom: 'BÙM!',
   backToBoards: 'Quay lại lắp mạch',
   otherBattery: 'Chọn pin khác',
@@ -121,7 +147,7 @@ export const TEXT = {
     if (cause === 'lowVolts') return { title: 'Pin yếu quá', text: `Động cơ cần ít nhất ${SAFE_VOLTS[0]} V mới chạy, pin này chỉ có ${volts} V. ${short}`.trim() };
     if (cause === 'noBuck') return { title: 'Úi, cháy máy tính rồi!', text: `Thiếu mạch hạ áp nên ${volts} V chạy thẳng vào bộ não, mà bộ não chỉ cần 12 V. ${short}` };
     if (cause === 'noSwitch') return { title: 'Điện không vào được', text: `Thiếu công tắc nên robot không có điện. ${short}` };
-    const first = missing.find((id) => WHY[id])!;
+    const first = mainOf(missing);
     return missing.length === 1 ? { title: `Robot thiếu ${BOARD[first].short}`, text: WHY[first]! } : { title: 'Robot còn thiếu vài khối', text: `${WHY[first]!} ${short}` };
   },
 } as const;

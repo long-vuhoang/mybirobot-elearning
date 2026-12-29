@@ -556,4 +556,10 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Thiếu công tắc mà pin 72 V | Không nổ, chỉ báo điện không vào được | Điện chưa qua công tắc thì chưa tới khối nào |
 | Vật liệu vỏ và loại pin | Chưa ghi trên thẻ thông tin | Chưa có số liệu thật. Chủ dự án cho biết thì thêm vào `text.ts` |
 | Cân nặng, điện áp động cơ | Lấy từ bài của OpenELab, ghi nguồn trong `parts.ts` | Chưa đối chiếu với tài liệu của hãng |
-| Bản vẽ | Chiếu từ chính lưới 3D | Lúc nào cũng khớp với robot, đổi mô hình không phải vẽ lại |
+| Bản vẽ | Chiếu từ chính lưới 3D, vẽ một lần thành ảnh lúc tải | Lúc nào cũng khớp với robot, đổi mô hình không phải vẽ lại |
+| Gợi ý chỗ lắp vỏ | Bỏ viền xanh. Lắp sai thoải mái, bấm Kiểm tra mới báo | Chủ dự án yêu cầu ngày 2026-12-29: phải để học sinh tự tìm |
+| Khối hút vào chỗ sai cũng kêu như chỗ đúng | Có | Kêu khác nhau thì học sinh dò bằng tai, không cần nghĩ |
+| Độ cao treo trên giá | Bàn chân cách sàn 6 cm | Đo: rơi từ 2 tới 8 cm policy đều đứng vững. 6 cm thì mắt thấy rõ là đang treo |
+| Thả robot mất điện | Gối gập sẵn 0,08 rad | Chân thẳng tuyệt đối thì robot chống như cây gậy rồi lộn ngược, trông không thật |
+| Sàn nhấp nháy khi robot đi | Gộp gạch, bóng và phần mờ xa vào một tấm, tấm trôi liên tục còn hoa văn trôi ngược lại | Trước đây hai lớp chồng nhau giành chỗ. Đo lại: hai khung hình liền nhau lệch 0 trên 255 |
+| Tắt điện khi robot đã đi xa | Dời cả sàn lẫn robot về gốc đúng chẵn ô gạch rồi mới nhấc lên giá | Sàn lặp lại từng ô nên mắt không thấy, giá không phải chạy đi tìm robot |

@@ -5,107 +5,144 @@ import { Button, Icon } from 'ui';
 import { boomSound, chime, confetti, popSound, snapSound, tapSound } from '../../../apps/web/src/celebrate/index.ts';
 import { BoardPicture, SIZE } from './boards.tsx';
 import { BoardStep, type Flying } from './BoardStep.tsx';
+import type { Stick } from './Driver.tsx';
 import { LockIcon } from './icons.tsx';
 import { type BoardId, type Link, LINKS, type Volts } from './parts.ts';
-import { PowerCard, type Stick } from './PowerStep.tsx';
-import { blockerOf, powerOn, type Verdict } from './rules.ts';
+import { type Busy, PowerCard, PowerReport } from './PowerStep.tsx';
+import { checkShell, powerOn, type ShellCheck, SLOTS, type Spots, type Verdict } from './rules.ts';
 import { FRESH, load, save, type Step } from './saved.ts';
-import { ShellCard, ShellTray } from './ShellStep.tsx';
+import { ShellCard, ShellReport, ShellTray } from './ShellStep.tsx';
 import type { Ask, Tell } from './simulation-build.ts';
 import { TEXT } from './text.ts';
-import { Workbench } from './workbench.ts';
+import { type Rig, type Stage, Workbench } from './workbench.ts';
 import './build.css';
 
 const ORDER: Step[] = ['shell', 'boards', 'power'];
+const ALL = LINKS.length;
 /** Chân phải tự lắp theo, mỗi khối cách nhau chừng này. */
 const MIRROR_MS = 380;
-/** Để học sinh xem robot ngã hay nổ xong rồi mới giải thích. */
-const SHOW_MS = { good: 900, deaf: 900, fall: 1500, boom: 2100 } as const;
+/** Để học sinh xem robot ngã hay đứng vững rồi mới nói. */
+const SHOW_MS = { good: 1100, deaf: 1100, fall: 1300, boom: 1300 } as const;
 const FORWARD = 0.6, BACKWARD = 0.3, TURN = 0.8;
 const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xong một lần, giờ lắp lại cho vui. */ again: boolean; onDone(): void; onExit(): void }) {
   const { username } = me, kid = me.class?.level === 'lop5', [start] = useState(() => (again ? FRESH : load(username)));
-  const [step, setStep] = useState<Step>(start.step), [placed, setPlaced] = useState(start.placed), [right, setRight] = useState(start.placed === LINKS.length ? LINKS.length : 0), [have, setHave] = useState<BoardId[]>(start.have);
-  const [bench, setBench] = useState<Workbench | null>(null), [trouble, setTrouble] = useState<'broken' | 'noWebgl' | null>(null), [picked, setPicked] = useState<Link | null>(null), [note, setNote] = useState<string>(TEXT.pick);
-  const [volts, setVolts] = useState<Volts | null>(null), [on, setOn] = useState(false), [busy, setBusy] = useState(false), [verdict, setVerdict] = useState<Verdict | null>(null), [flying, setFlying] = useState<Flying[]>([]), [simReady, setSimReady] = useState(false);
-  const box = useRef<HTMLDivElement>(null), stage = useRef<HTMLElement>(null), worker = useRef<Worker | null>(null), running = useRef(false), later = useRef<ReturnType<typeof setTimeout>>(undefined), title = useRef<HTMLHeadingElement>(null);
-  const shellDone = placed === LINKS.length && right === LINKS.length;
+  const [step, setStep] = useState<Step>(start.step), [spots, setSpots] = useState<Spots>(start.spots), [right, setRight] = useState(start.step === 'shell' ? 0 : ALL), [passed, setPassed] = useState(start.step !== 'shell'), [have, setHave] = useState<BoardId[]>(start.have), [wanted, setWanted] = useState<BoardId[]>([]);
+  const [bench, setBench] = useState<Workbench | null>(null), [stages, setStages] = useState<Stage[]>([]), [trouble, setTrouble] = useState<'broken' | 'noWebgl' | null>(null), [picked, setPicked] = useState<Link | null>(null), [note, setNote] = useState<string>(TEXT.pick), [report, setReport] = useState<ShellCheck | null>(null);
+  const [volts, setVolts] = useState<Volts | null>(null), [on, setOn] = useState(false), [busy, setBusy] = useState<Busy>('idle'), [verdict, setVerdict] = useState<Verdict | null>(null), [told, setTold] = useState(true), [boom, setBoom] = useState(false), [flying, setFlying] = useState<Flying[]>([]);
+  const box = useRef<HTMLDivElement>(null), stage = useRef<HTMLElement>(null), lights = useRef<HTMLParagraphElement>(null), foot = useRef<HTMLDivElement>(null), title = useRef<HTMLHeadingElement>(null), worker = useRef<Worker | null>(null), hung = useRef<(() => void) | null>(null), hanging = useRef(true), latest = useRef({ picked: (_: Link): void => undefined, placed: (_: Link, __: Spots[Link] | null): void => undefined });
+  /** Mỗi lần đổi ý là một lượt mới. Cảnh đang diễn dở thấy lượt đã qua thì tự dừng. */
+  const turn = useRef(0);
+  const shellDone = passed && right === ALL, full = LINKS.every((link) => spots[link]);
 
-  const snapped = useCallback((): void => { tapSound(); setPlaced((now) => now + 1); }, []);
+  // ───────────── Tải hết một lần ─────────────
   // Layout effect: phải dọn khi khung vẽ còn nằm trong trang, cùng lý do với Lab3d.
   useLayoutEffect(() => {
     let made: Workbench;
-    try { made = new Workbench(box.current!, { snapped }); } catch { setTrouble('noWebgl'); return; }
-    made.open().then((here) => { if (here) setBench(made); }, () => setTrouble('broken'));
-    return () => made.dispose();
-  }, [snapped]);
-  useEffect(() => { if (!again) save(username, { step, placed, have }); }, [again, username, step, placed, have]);
-
-  // Lắp vừa xong một khối thì mời khối kế tiếp. Đủ chân trái thì chân phải tự lắp theo.
-  const before = useRef(placed);
-  useEffect(() => {
-    if (!bench) return;
-    bench.shell(placed, right);
-    if (placed === before.current) return;
-    before.current = placed;
-    setNote(TEXT.fits(LINKS[placed - 1]!));
-  }, [bench, placed, right]);
-  useEffect(() => {
-    if (!bench || placed < LINKS.length || right >= LINKS.length) return;
-    setPicked(null);
-    const timer = setTimeout(() => { if (right === 0) setNote(TEXT.mirror); tapSound(); bench.shell(placed, right + 1, 'right'); setRight(right + 1); }, lessMotion() ? 0 : right ? MIRROR_MS : 900);
-    return () => clearTimeout(timer);
-  }, [bench, placed, right]);
-  useEffect(() => { if (shellDone && step === 'shell') setNote(TEXT.shellDone); }, [shellDone, step]);
-  const pick = (link: Link): void => { const blocker = blockerOf(link, placed); setPicked(link); bench?.hold(link, !blocker); setNote(blocker ? TEXT.waits(blocker) : TEXT.drag); };
-  const attach = (): void => { if (picked && !blockerOf(picked, placed)) bench?.attach(); else popSound(); };
-
-  // Bộ mô phỏng nặng vài MB, nên tải từ lúc lắp mạch để tới bước bật thử là có ngay.
-  const wantSim = step !== 'shell';
-  useEffect(() => {
-    if (!wantSim || !bench) return;
-    const one = new Worker(new URL('./simulation-build.ts', import.meta.url), { type: 'module', name: 'simulation-build' });
-    let bodies: string[] = [];
+    try { made = new Workbench(box.current!, { picked: (link) => latest.current.picked(link), placed: (link, spot) => latest.current.placed(link, spot) }); } catch { setTrouble('noWebgl'); return; }
+    const one = new Worker(new URL('./simulation-build.ts', import.meta.url), { type: 'module', name: 'simulation-build' }), rig = new Promise<Rig>((ready, fail) => {
+      one.onerror = () => fail(new Error('Không mở được mô phỏng'));
+      one.onmessage = ({ data }: MessageEvent<Tell>) => {
+        if (data.tell === 'ready') ready(data);
+        // Đang treo trên giá thì khung 3D tự giữ, lời nhắn tới muộn bỏ qua.
+        if (data.tell === 'step' && !hanging.current) made.follow(data.poses, data.moved);
+        if (data.tell === 'hung') hung.current?.();
+        if (data.tell === 'error') { fail(new Error(data.message)); setTrouble('broken'); }
+      };
+    });
     worker.current = one;
-    one.onerror = () => setTrouble('broken');
-    one.onmessage = ({ data }: MessageEvent<Tell>) => {
-      if (data.tell === 'ready') { bodies = data.bodies; setSimReady(true); }
-      if (data.tell === 'step' && running.current) bench.follow(bodies, data.poses);
-      if (data.tell === 'error') setTrouble('broken');
-    };
-    return () => { worker.current = null; running.current = false; setSimReady(false); one.terminate(); };
-  }, [wantSim, bench]);
-  useEffect(() => () => clearTimeout(later.current), []);
+    made.load(rig, (done) => setStages((all) => [...all, done])).then((here) => { if (here) setBench(made); }, () => setTrouble('broken'));
+    return () => { worker.current = null; turn.current++; one.terminate(); made.dispose(); };
+  }, []);
   const ask = (one: Ask): void => worker.current?.postMessage(one);
-  const calm = (): void => { clearTimeout(later.current); running.current = false; ask({ ask: 'stop' }); bench?.rest(); setOn(false); setBusy(false); setVerdict(null); };
+  useEffect(() => { if (!again) save(username, { step, spots, have }); }, [again, username, step, spots, have]);
 
-  const goTo = (next: Step): void => { calm(); setVolts(null); bench?.battery(false); bench?.hold(null); setPicked(null); setStep(next); title.current?.focus(); };
-  const insert = (from: Flying[]): void => { goTo('power'); setFlying(lessMotion() ? [] : from); };
-  const chooseVolts = (next: Volts | null): void => { calm(); setVolts(next); bench?.battery(false); if (next) { bench?.battery(true); snapSound(); } };
-  const power = (next: boolean): void => {
-    if (!next || !volts) { calm(); return; }
-    const outcome = powerOn(have, volts), standing = outcome.ending === 'good' || outcome.ending === 'deaf';
-    calm();
-    setOn(true);
-    setBusy(true);
-    running.current = true;
-    ask({ ask: 'run', how: standing ? 'stand' : 'limp' });
-    if (outcome.ending === 'boom') { boomSound(); bench?.boom(); } else tapSound();
-    setBoom(outcome.ending === 'boom');
-    later.current = setTimeout(() => {
-      setVerdict(outcome);
-      setBusy(false);
-      setBoom(false);
-      if (!standing) setOn(false);
-      if (outcome.ending === 'good') { chime(); if (stage.current) confetti(stage.current); } else popSound();
-    }, SHOW_MS[outcome.ending]);
+  // ───────────── Bước một ─────────────
+  useEffect(() => { bench?.arrange(spots, right, right > 0 && !shellDone); }, [bench, spots, right, shellDone]);
+  useEffect(() => { if (bench) bench.editable = step === 'shell'; }, [bench, step]);
+  latest.current = {
+    picked: (link) => setPicked(link),
+    placed: (link, spot) => {
+      const { [link]: _, ...rest } = spots, next: Spots = spot ? { ...rest, [link]: spot } : rest;
+      // Đụng vào chân trái là phải kiểm tra lại, chân phải lắp theo nên cũng tháo ra.
+      setSpots(next); setPassed(false); setRight(0); bench?.accuse([]);
+      if (spot?.slot) tapSound();
+      setNote(!spot ? TEXT.returned(link) : LINKS.every((one) => next[one]) ? TEXT.checkNote : spot.slot ? TEXT.attached(link) : TEXT.floating(link));
+    },
   };
-  const [boom, setBoom] = useState(false);
+  const nudge = (link: Link): void => { setPicked(link); const spot = bench!.nudge(link); latest.current.placed(link, spot); if (spot?.slot) setNote(TEXT.spot(link, SLOTS.indexOf(spot.slot) + 1, SLOTS.length)); };
+  const check = (): void => {
+    const result = checkShell(spots);
+    if (!result.good) { popSound(); bench?.accuse(result.mistakes.map(({ link }) => link)); setReport(result); return; }
+    chime(); setPicked(null); setPassed(true); setNote(TEXT.mirror);
+  };
+  useEffect(() => {
+    if (!passed || right >= ALL) return;
+    const timer = setTimeout(() => { tapSound(); setRight(right + 1); if (right + 1 === ALL) setNote(TEXT.shellDone); }, lessMotion() ? 0 : right ? MIRROR_MS : 900);
+    return () => clearTimeout(timer);
+  }, [passed, right]);
+
+  // ───────────── Bước ba ─────────────
+  const wait = (ms: number): Promise<void> => new Promise((done) => { setTimeout(done, ms); });
+  /** Về giá ngay, không diễn. Dùng khi rời bước ba. */
+  const reset = (): void => { turn.current++; ask({ ask: 'hang' }); hanging.current = true; bench?.hung(true); bench?.arrange(spots, right); bench?.clearBattery(); setOn(false); setBusy('idle'); setVerdict(null); setTold(true); setBoom(false); setVolts(null); };
+  /** Tắt điện: giá từ xa trở lại, rồi nhấc robot lên. Trả về false nếu giữa chừng học sinh đã làm việc khác. */
+  const rise = async (): Promise<boolean> => {
+    if (hanging.current) return true;
+    const mine = ++turn.current, up = new Promise<void>((done) => { hung.current = done; });
+    setOn(false); setBusy('rising'); setBoom(false);
+    await bench!.rackBack();
+    if (turn.current !== mine) return false;
+    ask({ ask: 'lift' });
+    await up;
+    if (turn.current !== mine) return false;
+    hanging.current = true;
+    bench!.hung();
+    snapSound();
+    setBusy('idle');
+    return true;
+  };
+  const chooseVolts = async (next: Volts | null): Promise<void> => {
+    setVerdict(null); setTold(true); setVolts(next);
+    if (!await rise() || !next) return;
+    const mine = ++turn.current;
+    setBusy('sliding');
+    await bench!.loadBattery();
+    if (turn.current !== mine) return;
+    snapSound();
+    setBusy('idle');
+  };
+  const power = async (next: boolean): Promise<void> => {
+    if (!next || !volts) { setVerdict(null); await rise(); return; }
+    setVerdict(null);
+    if (!await rise()) return;
+    const mine = ++turn.current, outcome = powerOn(have, volts), standing = outcome.ending === 'good' || outcome.ending === 'deaf', stale = (): boolean => turn.current !== mine;
+    setOn(true); setBusy('dropping'); tapSound();
+    // Có điện thì chân khuỵu xuống trước khi giá buông tay.
+    if (standing) { hanging.current = false; ask({ ask: 'bend' }); }
+    if (outcome.ending === 'boom') { boomSound(); bench!.boom(); setBoom(true); void bench!.shake(); }
+    await wait(lessMotion() ? 0 : standing ? 420 : outcome.ending === 'boom' ? 700 : 200);
+    if (stale()) return;
+    await bench!.rackAway();
+    if (stale()) return;
+    hanging.current = false;
+    ask({ ask: 'run', how: standing ? 'stand' : 'limp' });
+    await wait(SHOW_MS[outcome.ending]);
+    if (stale()) return;
+    setVerdict(outcome); setBusy('idle'); setBoom(false); setTold(outcome.ending === 'good'); setWanted(outcome.missing);
+    if (!standing) setOn(false);
+    if (outcome.ending === 'good') { chime(); if (stage.current) confetti(stage.current); } else popSound();
+  };
   const drive = ({ x, y }: Stick): void => { if (verdict?.ending === 'good') ask({ ask: 'drive', speed: y * (y > 0 ? FORWARD : BACKWARD), turn: -x * TURN }); };
+  /** Đọc xong bảng lỗi: robot đang nằm thì nhấc lên giá. Đang đứng thì để đó cho học sinh thử tay cầm. */
+  const closeReport = (): void => { setTold(true); if (verdict?.ending === 'fall' || verdict?.ending === 'boom') void rise(); };
+
+  const goTo = (next: Step): void => { reset(); setPicked(null); setStep(next); if (next === 'shell') setNote(TEXT.shellDone); title.current?.focus(); };
+  const insert = (from: Flying[]): void => { goTo('power'); setWanted([]); setFlying(lessMotion() ? [] : from); };
   const finish = (): void => { if (!again) save(username, null); onDone(); };
   const landed = useCallback((): void => { setFlying([]); snapSound(); }, []);
-  const light = verdict ? (on ? 'good' : 'bad') : boom ? 'bad' : 'off';
+  const light = boom || verdict?.ending === 'fall' || verdict?.ending === 'boom' ? 'bad' : on ? (verdict ? 'good' : 'start') : 'off', loaded = stages.length / Object.keys(TEXT.stages).length, waitingFor = (Object.keys(TEXT.stages) as Stage[]).find((one) => !stages.includes(one));
 
   return (
     <main className="lap" data-step={step}>
@@ -114,20 +151,24 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
         <h1 ref={title} tabIndex={-1}>{TEXT.title}</h1>
         <ol aria-label={TEXT.stepsLabel}>{TEXT.steps.map((name, i) => { const at = ORDER.indexOf(step), state = i < at ? 'done' : i === at ? 'now' : 'later'; return <li key={name} data-state={state} aria-current={state === 'now' ? 'step' : undefined}><i aria-hidden="true">{state === 'done' ? <Icon name="check" size={16} /> : i + 1}</i><span>{name}</span>{i === 3 && !again && <><LockIcon /><span className="sr-only">, {TEXT.locked}</span></>}{state === 'done' && <span className="sr-only">, {TEXT.done}</span>}</li>; })}</ol>
       </header>
-      {trouble ? <section className="lap-trouble scalable" role="alert"><h2>{trouble === 'broken' ? TEXT.broken : TEXT.noWebgl}</h2><p>{trouble === 'broken' ? TEXT.brokenNote : TEXT.noWebglNote}</p>{trouble === 'broken' && <Button onClick={() => location.reload()}>{TEXT.retry}</Button>}</section> : null}
-      <div className="lap-body" hidden={!!trouble}>
-        {step === 'shell' && <ShellTray bench={bench} placed={placed} picked={picked} onPick={pick} onAttach={attach} />}
+      {trouble && <section className="lap-trouble scalable" role="alert"><h2>{trouble === 'broken' ? TEXT.broken : TEXT.noWebgl}</h2><p>{trouble === 'broken' ? TEXT.brokenNote : TEXT.noWebglNote}</p>{trouble === 'broken' && <Button onClick={() => location.reload()}>{TEXT.retry}</Button>}</section>}
+      {!bench && !trouble && <section className="lap-load scalable"><h2>{TEXT.loading}</h2><div role="progressbar" aria-label={TEXT.loading} aria-valuenow={Math.round(loaded * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${Math.max(6, loaded * 100)}%` }} /></div><p className="muted">{waitingFor && TEXT.stages[waitingFor]}</p></section>}
+      <div className="lap-body" hidden={!!trouble} data-loading={!bench || undefined} inert={!bench}>
+        {bench && step === 'shell' && <ShellTray bench={bench} spots={spots} picked={picked} onPick={setPicked} onNudge={nudge} />}
         <section ref={stage} className="lap-stage" hidden={step === 'boards'}>
           <div ref={box} className="lap-canvas" role="img" aria-label={TEXT.stage} />
-          {!bench && <p className="lap-say" role="status">{TEXT.loading}</p>}
           {bench && step === 'shell' && <p className="lap-say" role="status">{note}</p>}
           {boom && <b className="lap-boom" aria-hidden="true">{TEXT.boom}</b>}
-          {step === 'power' && <p className="lap-lights" data-light={light}><i /><i /><span>{TEXT.lights[light]}</span></p>}
+          {step === 'power' && <p ref={lights} className="lap-lights" data-light={light}><i /><i /><span>{TEXT.lights[light]}</span></p>}
+          {step === 'power' && <div className="lap-back"><Button kind="quiet" onClick={() => goTo('boards')}>{TEXT.back}</Button></div>}
+          {bench && step === 'shell' && !passed && <div ref={foot} className="lap-check"><Button disabled={!full} onClick={check}>{TEXT.check}</Button></div>}
         </section>
-        {step === 'shell' && <ShellCard bench={bench} picked={picked} done={shellDone} kid={kid} onNext={() => goTo('boards')} />}
-        {step === 'boards' && <BoardStep have={have} onHave={setHave} onInsert={insert} kid={kid} />}
-        {step === 'power' && <PowerCard volts={volts} on={on} busy={busy || flying.length > 0} ready={simReady} verdict={verdict} onVolts={chooseVolts} onPower={power} onStick={drive} onBoards={() => goTo('boards')} onFinish={finish} />}
+        {bench && step === 'shell' && <ShellCard bench={bench} picked={picked} done={shellDone} kid={kid} onNext={() => goTo('boards')} />}
+        {step === 'boards' && <BoardStep have={have} wanted={wanted} onHave={setHave} onBack={() => goTo('shell')} onInsert={insert} kid={kid} />}
+        {step === 'power' && <PowerCard volts={volts} on={on} busy={flying.length ? 'sliding' : busy} verdict={verdict} onVolts={(next) => void chooseVolts(next)} onPower={(next) => void power(next)} onStick={drive} onBoards={() => goTo('boards')} onFinish={finish} />}
       </div>
+      {report && bench && <ShellReport bench={bench} check={report} from={() => foot.current?.getBoundingClientRect() ?? null} onClose={() => setReport(null)} />}
+      {verdict && volts && !told && <PowerReport verdict={verdict} volts={volts} from={() => lights.current?.getBoundingClientRect() ?? null} onVolts={() => void chooseVolts(null)} onBoards={() => goTo('boards')} onClose={closeReport} />}
       {flying.length > 0 && bench && <Flight pieces={flying} to={() => bench.torso()} onLand={landed} />}
     </main>
   );

@@ -1,49 +1,70 @@
-/** Khung 3D của phần lắp ráp: robot trên giá, khối đang cầm tự hút vào chỗ, pin rơi vào thân, và robot chạy theo mô phỏng khi bật điện. */
+/** Khung 3D của phần lắp ráp: thân robot treo trên giá, các khối kéo thả tự do, pin đẩy vào từ sau lưng, giá lùi ra rồi robot rơi xuống sàn theo mô phỏng. */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Bench, BARE } from '../../../apps/web/src/scene3d/index.ts';
+import { blueprint, type Face } from './blueprint.ts';
 import { belongs, type Link, LINKS, type Side } from './parts.ts';
+import { freeSlots, type Slot, SLOTS, type Spot, type Spots } from './rules.ts';
 
-export interface Hands { /** Khối đang cầm vừa hút vào chỗ. */ snapped(): void }
-interface Group { meshes: Bench['meshes']; homes: THREE.Vector3[]; colors: number[]; center: THREE.Vector3; shift: THREE.Vector3; move: Move | null }
-interface Move { from: THREE.Vector3; to: THREE.Vector3; began: number; ms: number; done?(): void }
+export interface Hands {
+  /** Bắt đầu cầm một khối, từ khay hoặc nắm thẳng vào khối trong khung 3D. */
+  picked(link: Link): void;
+  /** Buông khối ở đâu. null: trả về khay. */
+  placed(link: Link, spot: Spot | null): void;
+}
+/** Chỗ của từng thân khi robot treo trên giá, do mô phỏng tính. */
+export interface Rig { bodies: readonly string[]; hang: Float32Array }
+export type Stage = 'robot' | 'sim' | 'pictures' | 'print' | 'graphics';
+type Triple = [number, number, number];
+interface Group { meshes: Bench['meshes']; homes: THREE.Vector3[]; colors: number[]; center: THREE.Vector3; shift: THREE.Vector3 }
+interface Tween { began: number; ms: number; run(share: number): void; done(): void }
 interface Puff { mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>; speed: THREE.Vector3; born: number }
 
-/** Khối cách chỗ của nó ít hơn chừng này thì tự hút vào, mét. Robot cao khoảng nửa mét. */
+/** Thả cách một chỗ gắn ít hơn chừng này thì khối tự hút vào, mét. */
 const SNAP = 0.06;
-const VIEW = new THREE.Vector3(Math.cos(-0.62), Math.sin(-0.62), 0.24).normalize();
-const SETTLE_MS = 700, SIM_MS = 20, PUFF_MS = 1500;
-const HELD = 0xf6be45, GHOST = 0x13899c, STEEL = 0x8a98a5, FIRE = [0xf08a2c, 0xf6be45, 0x5b6670, 0x8b969e];
-const Z = new THREE.Vector3(0, 0, 1);
+const Z = new THREE.Vector3(0, 0, 1), TARGET = new THREE.Vector3(0, 0, 0.31);
+/** Góc nhìn đầu tiên: chếch từ trước mặt. Lúc lắp pin thì nhìn từ sau lưng. */
+const FRONT = new THREE.Vector3(Math.cos(-0.62), Math.sin(-0.62), 0.22).normalize(), BACK = new THREE.Vector3(Math.cos(Math.PI + 0.55), Math.sin(Math.PI + 0.55), 0.34).normalize();
+/** Một ô gạch, mét. Phải bằng TILE của simulation-build. */
+const TILE = 0.25, FLOOR = 9;
+const SETTLE_MS = 700, SIM_MS = 20, PUFF_MS = 1500, RACK_AWAY = 2.6;
+const HELD = 0xf6be45, WRONG = 0xe5533d, STEEL = 0x8a98a5, FIRE = [0xf08a2c, 0xf6be45, 0x5b6670, 0x8b969e];
 const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-const keyOf = (side: Side, link: Link): string => `${side}_${link}`;
+/** Nhường trình duyệt một nhịp giữa hai việc nặng, để thanh tải còn chạy. */
+const breathe = (): Promise<void> => new Promise((resolve) => { setTimeout(resolve); });
+const smooth = (share: number): number => share * share * (3 - 2 * share), speedUp = (share: number): number => share ** 2.4, slowDown = (share: number): number => 1 - (1 - share) ** 2.4;
 
 export class Workbench {
+  /** Hình từng khối cho khay, và bản vẽ hai mặt. Có sau khi load xong. */
+  readonly pictures = {} as Record<Link, string>;
+  readonly prints = {} as Record<Face, string>;
+  /** Chỉ ở bước lắp vỏ mới kéo được khối trong khung. */
+  editable = true;
   readonly #box: HTMLElement;
   readonly #hands: Hands;
   readonly #renderer: THREE.WebGLRenderer;
   readonly #scene = new THREE.Scene();
-  readonly #camera = new THREE.PerspectiveCamera(28, 1, 0.05, 40);
+  readonly #camera = new THREE.PerspectiveCamera(28, 1, 0.1, 30);
   readonly #controls: OrbitControls;
-  /** Mô phỏng tính theo tọa độ riêng. Dời cả robot để lúc bật điện robot không nhảy sang chỗ khác. */
-  readonly #carrier = new THREE.Group();
-  readonly #disc = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.44, 0.03, 64).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ roughness: 0.9 }));
-  readonly #grid = new THREE.GridHelper(24, 96).rotateX(Math.PI / 2);
-  /** Mặt đất trong suốt, chỉ để hứng bóng khi robot rời bục. */
-  readonly #ground = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.ShadowMaterial({ opacity: 0.22 }));
   readonly #sun = new THREE.DirectionalLight('white', 2.4);
+  /** Một mặt sàn duy nhất cho mọi cảnh: gạch, bóng và phần mờ dần ra xa nằm chung một lớp, nên không có hai lớp nào giành nhau mà nhấp nháy. */
+  readonly #floor = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR, FLOOR), new THREE.MeshStandardMaterial({ roughness: 1, transparent: true, depthWrite: false }));
   readonly #rack = new THREE.Group();
-  readonly #ghost = new THREE.Group();
-  readonly #groups = new Map<string, Group>();
+  readonly #steel = new THREE.MeshStandardMaterial({ color: STEEL, metalness: 0.5, roughness: 0.4, transparent: true });
+  readonly #groups = new Map<Slot | 'battery', Group>();
+  readonly #tweens = new Map<string, Tween>();
   readonly #resize: ResizeObserver;
   readonly #themeWatch: MutationObserver;
   readonly #quit = new AbortController();
   #bench: Bench | null = null;
-  #rootHome = new THREE.Vector3();
-  #held: { key: string; group: Group; dragging: boolean } | null = null;
+  #rig: Rig | null = null;
+  #spots: Spots = {};
+  #wrong: readonly Link[] = [];
+  #held: { link: Link; group: Group; grip: THREE.Vector3; slot: Slot | null; from: { x: number; y: number }; moved: boolean } | null = null;
   #puffs: Puff[] = [];
-  #sim: { bodies: readonly string[]; from: Float32Array; to: Float32Array; came: number } | null = null;
+  #sim: { from: Float32Array; to: Float32Array; came: number } | null = null;
   #walked = new THREE.Vector2();
+  #far = 2;
   #awakeUntil = 0;
   #disposed = false;
 
@@ -58,151 +79,166 @@ export class Workbench {
     this.#renderer.shadowMap.enabled = true;
     box.append(canvas);
     const sun = this.#sun, rim = new THREE.DirectionalLight('white', 1);
-    sun.position.set(2.4, -1.6, 3.6);
     rim.position.set(-2, 2, 1.6);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.normalBias = 0.01;
     Object.assign(sun.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2 });
-    this.#disc.position.z = -0.016;
-    this.#disc.receiveShadow = true;
-    this.#grid.visible = this.#ground.visible = false;
-    this.#ground.receiveShadow = true;
-    this.#grid.position.z = -0.002;
-    Object.assign(this.#grid.material, { transparent: true, opacity: 0.25 });
-    this.#scene.add(new THREE.HemisphereLight('white', 'slategray', 1.8), rim, sun, sun.target, this.#carrier, this.#disc, this.#grid, this.#ground, this.#rack, this.#ghost);
+    this.#floor.receiveShadow = true;
+    this.#floor.renderOrder = -1;
+    this.#scene.add(new THREE.HemisphereLight('white', 'slategray', 1.8), rim, sun, sun.target, this.#floor, this.#rack);
     this.#camera.up.copy(Z);
     this.#controls = new OrbitControls(this.#camera, canvas);
-    Object.assign(this.#controls, { enablePan: false, minPolarAngle: 0.5, maxPolarAngle: 1.62, enableDamping: true });
+    Object.assign(this.#controls, { enablePan: false, minPolarAngle: 0.5, maxPolarAngle: 1.5, enableDamping: true });
     this.#controls.addEventListener('change', () => this.#wake());
     this.#resize = new ResizeObserver(() => this.#fit());
     this.#resize.observe(box);
     this.#themeWatch = new MutationObserver(() => this.#restyle());
     this.#themeWatch.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    this.#floorTo(0, 0);
     this.#restyle();
     this.#listen(canvas);
     this.#renderer.setAnimationLoop(() => this.#tick());
   }
 
-  /** Trả về false khi khung đã đóng trong lúc chờ tải. */
-  async open(): Promise<boolean> {
-    const bench = await Bench.build('biped');
+  /** Tải và tính sẵn mọi thứ, để lúc lắp không còn chỗ nào phải chờ. Trả về false khi khung đã đóng giữa chừng. */
+  async load(rig: Promise<Rig>, progress: (stage: Stage) => void): Promise<boolean> {
+    const building = Bench.build('biped');
+    building.then(() => progress('robot'), () => undefined);
+    rig.then(() => progress('sim'), () => undefined);
+    const [bench, hung] = await Promise.all([building, rig]);
     if (this.#disposed) { bench.dispose(); return false; }
     this.#bench = bench;
+    this.#rig = hung;
     bench.dress(BARE);
-    this.#rootHome.copy(bench.root.position);
-    this.#carrier.add(bench.root);
-    for (const side of ['left', 'right'] as const) for (const link of LINKS) this.#groups.set(keyOf(side, link), this.#gather((name) => belongs(name, side, link)));
+    this.#scene.add(bench.root);
+    bench.follow(hung.bodies, hung.hang);
+    bench.root.updateMatrixWorld(true);
+    for (const slot of SLOTS) { const [side, link] = [slot.startsWith('left') ? 'left' : 'right', slot.replace(/^(left|right)_/, '')] as [Side, Link]; this.#groups.set(slot, this.#gather((name) => belongs(name, side, link))); }
     this.#groups.set('battery', this.#gather((name) => name === 'battery'));
     this.#buildRack();
-    this.#home();
+    await breathe();
+    for (const face of ['front', 'side'] as const) { if (this.#disposed) return false; this.prints[face] = blueprint(bench.meshes, face, 760, 1000); await breathe(); }
+    progress('print');
+    for (const link of LINKS) { if (this.#disposed) return false; this.pictures[link] = this.#photograph(link); await breathe(); }
+    progress('pictures');
+    if (this.#disposed) return false;
+    // Đưa mọi lưới và chất liệu lên card đồ họa bằng một lần vẽ có đủ mặt, rồi mới ẩn các khối đi.
+    // Không dùng compileAsync: nó còn hỏi thăm chất liệu sau khi học sinh đã thoát và chất liệu đã bị dọn, rồi ném lỗi.
+    this.#fit();
+    this.#renderer.render(this.#scene, this.#camera);
+    for (const group of this.#groups.values()) this.#show(group, false);
+    progress('graphics');
+    this.#wake();
     return true;
   }
-  /** Các lưới của robot, để vẽ bản vẽ. */
-  get bench(): Bench { return this.#bench!; }
 
-  /** Hiện đúng số khối đã lắp ở mỗi chân, đếm từ hông xuống. fly: khối cuối bay vào chứ không hiện ra ngay. */
-  shell(left: number, right: number, fly?: Side): void {
-    for (const [side, count] of [['left', left], ['right', right]] as const) LINKS.forEach((link, i) => {
-      const key = keyOf(side, link), group = this.#groups.get(key)!;
-      if (this.#held?.key === key) return;
-      this.#show(group, i < count);
-      if (fly === side && i === count - 1) { group.shift.set(0.02, side === 'left' ? 0.3 : -0.3, 0.06); this.#go(group, new THREE.Vector3(), 420); }
+  // ───────────── Lắp vỏ ─────────────
+  /** Bày các khối của chân trái đúng như đã thả. right: hiện chân phải tới khối thứ mấy. fly: khối cuối bay vào. */
+  arrange(spots: Spots, right: number, fly = false): void {
+    this.#spots = spots;
+    LINKS.forEach((link, i) => {
+      const left = this.#groups.get(`left_${link}`)!, other = this.#groups.get(`right_${link}`)!, spot = spots[link];
+      if (this.#held?.link !== link) { this.#show(left, !!spot); if (spot) { left.shift.set(...(spot.at as Triple)); this.#place(left); } }
+      this.#show(other, i < right);
+      if (fly && i === right - 1) this.#slide(other, `right_${link}`, new THREE.Vector3(0, -0.3, 0.05), new THREE.Vector3(), 420);
     });
+    this.#paintGroups();
     this.#wake();
   }
-  /** Cầm một khối của chân trái: khối chờ bên cạnh robot. ready: khối trước nó đã có, nên hiện viền xanh ở chỗ cần lắp. null: bỏ xuống. */
-  hold(link: Link | null, ready = false): void {
-    if (this.#held) { const { group } = this.#held; this.#tint(group, false); this.#show(group, false); group.shift.set(0, 0, 0); group.move = null; this.#place(group); this.#held = null; }
-    this.#clearGhost();
-    this.#wake();
-    if (!link) return;
-    const key = keyOf('left', link), group = this.#groups.get(key)!;
-    this.#held = { key, group, dragging: false };
-    this.#tint(group, true);
-    this.#show(group, true);
-    group.shift.copy(this.#waiting(group));
-    this.#place(group);
-    if (ready) this.#makeGhost(group);
-  }
-  /** Khối đang cầm chạy theo ngón tay. */
+  /** Tô đỏ những khối lắp chưa đúng. */
+  accuse(links: readonly Link[]): void { this.#wrong = links; this.#paintGroups(); this.#wake(); }
+  /** Cầm một khối từ khay. Khối chỉ hiện ra trong khung khi con trỏ đã vào khung. */
+  take(link: Link, clientX: number, clientY: number): void { const group = this.#groups.get(`left_${link}`)!; this.#held = { link, group, grip: new THREE.Vector3(), slot: null, from: { x: clientX, y: clientY }, moved: false }; this.#paintGroups(); }
   drag(clientX: number, clientY: number): void {
     const held = this.#held;
-    if (!held) return;
-    const { left, top, width, height } = this.#renderer.domElement.getBoundingClientRect(), { group } = held;
-    if (!width || !height) return;
-    held.dragging = true;
-    group.move = null;
-    // Kéo trên một mặt phẳng đi qua chỗ của khối và đối diện người xem, nên nhìn từ hướng nào cũng lắp vào được.
-    const ray = new THREE.Raycaster(), center = group.center.clone().add(this.#rootHome), plane = new THREE.Plane().setFromNormalAndCoplanarPoint(this.#camera.getWorldDirection(new THREE.Vector3()).negate(), center), point = new THREE.Vector3();
-    ray.setFromCamera(new THREE.Vector2(((clientX - left) / width) * 2 - 1, 1 - ((clientY - top) / height) * 2), this.#camera);
-    if (!ray.ray.intersectPlane(plane, point)) return;
-    group.shift.copy(point).sub(center);
+    if (!held || !this.#bench) return;
+    if (!held.moved && Math.hypot(clientX - held.from.x, clientY - held.from.y) < 5) return;
+    held.moved = true;
+    const { group, link } = held, inside = this.#inside(clientX, clientY), at = this.#onGlass(clientX, clientY);
+    this.#show(group, inside || !!this.#spots[link]);
+    if (!at) return;
+    group.shift.copy(at).add(held.grip).sub(group.center);
+    // Gần một chỗ gắn thì khối tự hút vào, dù đúng hay sai. Kéo xa ra là lại rời.
+    held.slot = inside ? this.#near(group, link) : null;
+    if (held.slot) group.shift.copy(this.#groups.get(held.slot)!.center).sub(group.center);
     this.#place(group);
     this.#wake();
-    if (this.#ghost.children.length && group.shift.length() < SNAP) this.attach();
   }
-  /** Buông tay khi chưa tới chỗ: khối trôi về bên cạnh robot. */
-  drop(): void { const held = this.#held; if (!held?.dragging) return; held.dragging = false; this.#go(held.group, this.#waiting(held.group), 260); }
-  /** Hút khối đang cầm vào chỗ. Dùng cả cho bàn phím. */
-  attach(): void {
+  drop(clientX: number, clientY: number): void {
     const held = this.#held;
     if (!held) return;
     this.#held = null;
-    this.#clearGhost();
-    this.#tint(held.group, false);
-    this.#go(held.group, new THREE.Vector3(), 170);
-    this.#hands.snapped();
+    this.#paintGroups();
+    this.#wake();
+    if (!held.moved) { if (!this.#spots[held.link]) this.#show(held.group, false); return; }
+    this.#hands.placed(held.link, this.#inside(clientX, clientY) ? { slot: held.slot, at: held.group.shift.toArray() as Triple } : null);
+  }
+  /** Cho bàn phím: đưa khối sang chỗ gắn còn trống kế tiếp. Hết chỗ thì trả về khay. */
+  nudge(link: Link): Spot | null {
+    const free = freeSlots(this.#spots, link), now = this.#spots[link]?.slot, next = free[now ? free.indexOf(now) + 1 : 0];
+    return next ? { slot: next, at: this.#groups.get(next)!.center.clone().sub(this.#groups.get(`left_${link}`)!.center).toArray() as Triple } : null;
   }
 
-  /** Pin rơi vào thân từ phía trên, hoặc lấy ra. */
-  battery(on: boolean): void { const group = this.#groups.get('battery')!; if (on && !group.meshes[0]!.visible) { group.shift.set(0, 0, 0.35); this.#show(group, true); this.#go(group, new THREE.Vector3(), 420); } else if (!on) this.#show(group, false); this.#wake(); }
+  // ───────────── Pin và giá đỡ ─────────────
+  get #battery(): Group { return this.#groups.get('battery')!; }
+  /** Quay ra sau lưng, đẩy pin vào thân từ từ, rồi quay về góc nhìn đầu. Đang có pin khác thì rút ra trước. */
+  async loadBattery(): Promise<void> {
+    const battery = this.#battery, outside = new THREE.Vector3(-0.42, 0, 0), inside = new THREE.Vector3(), had = battery.meshes[0]!.visible;
+    await this.#look(BACK, 850);
+    if (had) await this.#slide(battery, 'battery', inside, outside, 600);
+    this.#show(battery, true);
+    await this.#slide(battery, 'battery', outside, inside, 1500);
+    await this.#wait(250);
+    await this.#look(FRONT, 850);
+  }
+  clearBattery(): void { this.#tweens.delete('battery'); this.#show(this.#battery, false); this.#wake(); }
+  /** Giá lùi về sau, càng lúc càng nhanh, mờ dần rồi biến mất. */
+  rackAway(): Promise<void> { return this.#tween('rack', 850, (share) => this.#rackAt(speedUp(share))); }
+  /** Giá hiện ra từ xa, lao tới rồi chậm dần cho tới khi vào chỗ. */
+  rackBack(): Promise<void> { return this.#tween('rack', 850, (share) => this.#rackAt(1 - slowDown(share))); }
+  /** Rung nhẹ khi nổ lúc còn trên giá. */
+  shake(): Promise<void> { return this.#tween('shake', 420, (share) => { this.#bench!.root.rotation.z = share < 1 ? Math.sin(share * 40) * 0.05 * (1 - share) : 0; }); }
+  home(ms = 700): Promise<void> { return this.#look(FRONT, ms); }
+
   /** Giữa thân robot nằm ở đâu trên màn, để các khối mạch bay vào. */
   torso(): { x: number; y: number } {
-    const { left, top, width, height } = this.#renderer.domElement.getBoundingClientRect(), at = this.#groups.get('battery')!.center.clone().add(this.#rootHome).project(this.#camera);
+    const { left, top, width, height } = this.#renderer.domElement.getBoundingClientRect(), at = this.#battery.center.clone().project(this.#camera);
     return { x: left + ((at.x + 1) / 2) * width, y: top + ((1 - at.y) / 2) * height };
   }
 
-  /** Mô phỏng gửi chỗ đứng mới. Lần đầu thì cất giá đỡ, robot tự lo lấy thân mình. */
-  follow(bodies: readonly string[], poses: Float32Array): void {
+  /** Mô phỏng gửi chỗ đứng mới. */
+  follow(poses: Float32Array, moved?: readonly [number, number]): void {
     if (!this.#bench) return;
-    const first = !this.#sim;
-    this.#sim = { bodies, from: this.#sim?.to ?? poses, to: poses, came: performance.now() };
-    if (!first) return;
-    this.#rack.visible = this.#disc.visible = false;
-    this.#grid.visible = this.#ground.visible = true;
-    for (const group of this.#groups.values()) group.move = null;
-    this.#bench.follow(bodies, poses);
-    // Chỗ của pin trong mô phỏng trùng với chỗ của nó trên giá.
-    this.#carrier.position.set(0, 0, 0);
-    const battery = this.#groups.get('battery')!, now = new THREE.Box3().setFromObject(battery.meshes[0]!).getCenter(new THREE.Vector3()), was = battery.center.clone().add(this.#rootHome);
-    this.#carrier.position.set(was.x - now.x, was.y - now.y, 0);
+    if (moved) {
+      // Cả thế giới dời chẵn ô gạch cùng một lúc nên trên màn không thấy gì.
+      const by = new THREE.Vector3(moved[0], moved[1], 0);
+      this.#camera.position.sub(by);
+      this.#controls.target.sub(by);
+      this.#walked.x -= by.x; this.#walked.y -= by.y;
+      this.#floorTo(this.#walked.x, this.#walked.y);
+      this.#sim = null;
+      void this.home(900);
+    }
+    this.#sim = { from: this.#sim?.to ?? poses, to: poses, came: performance.now() };
   }
-  /** Đưa robot về giá, giữ các khối đã lắp. */
-  rest(): void {
-    if (!this.#bench) return;
+  /** Robot đã treo yên trên giá. now: đưa cả giá lẫn máy quay về chỗ ngay, không diễn. */
+  hung(now = false): void {
+    if (!this.#bench || !this.#rig) return;
     this.#sim = null;
-    this.#carrier.position.set(0, 0, 0);
-    this.#bench.root.position.copy(this.#rootHome);
-    this.#bench.pose(0);
-    for (const puff of this.#puffs) this.#sweep(puff);
-    this.#puffs = [];
-    this.#rack.visible = this.#disc.visible = true;
-    this.#grid.visible = this.#ground.visible = false;
-    const back = new THREE.Vector3(this.#walked.x, this.#walked.y, 0);
-    this.#camera.position.sub(back);
-    this.#controls.target.sub(back);
-    this.#walked.set(0, 0);
-    this.#floorTo(0, 0);
+    if (now) { for (const key of [...this.#tweens.keys()]) { const tween = this.#tweens.get(key)!; this.#tweens.delete(key); tween.done(); } this.#rackAt(0); for (const puff of this.#puffs) this.#sweep(puff); this.#puffs = []; this.#bench.root.rotation.z = 0; }
+    this.#bench.follow(this.#rig.bodies, this.#rig.hang);
+    for (const group of this.#groups.values()) { group.shift.set(0, 0, 0); this.#place(group); }
+    if (now) { this.#aim(FRONT); this.#floorTo(0, 0); }
     this.#wake();
   }
   /** Khói và tia lửa kiểu hoạt hình bung ra từ thân. */
   boom(): void {
     if (lessMotion()) return;
-    const from = this.#groups.get('battery')!.center.clone().add(this.#rootHome), born = performance.now();
+    const born = performance.now();
     for (let i = 0; i < 40; i++) {
       const round = i * 2.4, rise = 0.1 + 0.6 * ((i * 7) % 11) / 11, mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.014 + 0.026 * ((i * 13) % 5) / 5, 1), new THREE.MeshStandardMaterial({ color: FIRE[i % 4]!, emissive: FIRE[i % 4]!, emissiveIntensity: i % 4 < 2 ? 0.5 : 0, roughness: 1, transparent: true }));
-      mesh.position.copy(from);
+      mesh.position.copy(this.#battery.center);
       this.#scene.add(mesh);
       this.#puffs.push({ mesh, speed: new THREE.Vector3(Math.cos(round) * (0.25 + (i % 3) * 0.16), Math.sin(round) * (0.25 + (i % 3) * 0.16), rise), born });
     }
@@ -216,10 +252,11 @@ export class Workbench {
     this.#resize.disconnect();
     this.#themeWatch.disconnect();
     this.#controls.dispose();
-    this.#clearGhost();
     for (const puff of this.#puffs) this.#sweep(puff);
     this.#bench?.dispose();
-    this.#scene.traverse((one) => { if (one instanceof THREE.Mesh || one instanceof THREE.LineSegments) { one.geometry.dispose(); (one.material as THREE.Material).dispose(); } });
+    this.#floor.material.map?.dispose();
+    this.#floor.material.alphaMap?.dispose();
+    this.#scene.traverse((one) => { if (one instanceof THREE.Mesh) { one.geometry.dispose(); (one.material as THREE.Material).dispose(); } });
     this.#renderer.dispose();
     this.#renderer.forceContextLoss();
     this.#renderer.domElement.remove();
@@ -228,47 +265,121 @@ export class Workbench {
   #gather(wanted: (name: string) => boolean): Group {
     const meshes = this.#bench!.meshes.filter((mesh) => wanted(this.#bench!.partOf(mesh))), around = new THREE.Box3();
     for (const mesh of meshes) around.expandByObject(mesh);
-    const group: Group = { meshes, homes: meshes.map(({ position }) => position.clone()), colors: meshes.map(({ material }) => material.color.getHex()), center: around.getCenter(new THREE.Vector3()).sub(this.#rootHome), shift: new THREE.Vector3(), move: null };
-    this.#show(group, false);
-    return group;
+    return { meshes, homes: meshes.map(({ position }) => position.clone()), colors: meshes.map(({ material }) => material.color.getHex()), center: around.getCenter(new THREE.Vector3()), shift: new THREE.Vector3() };
   }
   #show(group: Group, on: boolean): void { for (const mesh of group.meshes) mesh.visible = on; }
   #place(group: Group): void { group.meshes.forEach((mesh, i) => { mesh.position.copy(group.homes[i]!).add(group.shift); }); }
-  /** Khối đang cầm tô vàng, động cơ giữ màu tối. */
-  #tint(group: Group, on: boolean): void { group.meshes.forEach(({ material }, i) => { material.color.set(on && i === 0 ? HELD : group.colors[i]!); }); }
-  #go(group: Group, to: THREE.Vector3, ms: number, done?: () => void): void { group.move = { from: group.shift.clone(), to, began: performance.now(), ms: lessMotion() ? 1 : ms, done }; this.#wake(); }
-  /** Chỗ chờ: bên phải robot theo hướng đang nhìn. */
-  #waiting(group: Group): THREE.Vector3 { const right = new THREE.Vector3().setFromMatrixColumn(this.#camera.matrixWorld, 0).normalize(), center = group.center.clone().add(this.#rootHome), middle = this.#controls.target; return right.multiplyScalar(0.27 - center.clone().sub(middle).dot(right)).add(new THREE.Vector3(0, 0, (middle.z - center.z) * 0.35)); }
-  #makeGhost(group: Group): void {
-    group.meshes.forEach((mesh, i) => {
-      const ghost = new THREE.Mesh(mesh.geometry, new THREE.MeshStandardMaterial({ color: GHOST, transparent: true, opacity: 0.22, depthWrite: false })), line = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 38), new THREE.LineBasicMaterial({ color: GHOST }));
-      for (const one of [ghost, line]) { one.position.copy(group.homes[i]!).add(this.#rootHome); one.quaternion.copy(mesh.quaternion); this.#ghost.add(one); }
+  /** Khối đang cầm tô vàng, khối sai tô đỏ, động cơ rời giữ màu tối. */
+  #paintGroups(): void { for (const link of LINKS) { const group = this.#groups.get(`left_${link}`)!, own = this.#held?.link === link ? HELD : this.#wrong.includes(link) ? WRONG : null; group.meshes.forEach(({ material }, i) => { material.color.set(own !== null && i === 0 ? own : group.colors[i]!); }); } }
+
+  #tween(key: string, ms: number, run: (share: number) => void): Promise<void> {
+    this.#tweens.get(key)?.done();
+    this.#wake();
+    return new Promise((done) => { this.#tweens.set(key, { began: performance.now(), ms: lessMotion() ? 1 : ms, run, done }); });
+  }
+  #wait(ms: number): Promise<void> { return this.#tween('wait', ms, () => undefined); }
+  #slide(group: Group, key: string, from: THREE.Vector3, to: THREE.Vector3, ms: number): Promise<void> { group.shift.copy(from); this.#place(group); return this.#tween(key, ms, (share) => { group.shift.lerpVectors(from, to, smooth(share)); this.#place(group); }); }
+  /** Quay máy quanh robot tới hướng mới, theo đường ngắn hơn, giữ nguyên độ cao dần đều. */
+  #look(toward: THREE.Vector3, ms: number): Promise<void> {
+    const target = this.#controls.target.clone(), start = new THREE.Spherical().setFromVector3(this.#camera.position.clone().sub(target).applyAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2)), end = new THREE.Spherical().setFromVector3(toward.clone().multiplyScalar(this.#far).applyAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2));
+    const round = Math.atan2(Math.sin(end.theta - start.theta), Math.cos(end.theta - start.theta)), now = new THREE.Spherical();
+    this.#controls.enabled = false;
+    return this.#tween('camera', ms, (share) => {
+      const eased = smooth(share);
+      now.set(start.radius + (end.radius - start.radius) * eased, start.phi + (end.phi - start.phi) * eased, start.theta + round * eased);
+      this.#controls.target.lerpVectors(target, TARGET, eased);
+      this.#camera.position.setFromSpherical(now).applyAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2).add(this.#controls.target);
+      this.#walked.set(this.#controls.target.x, this.#controls.target.y);
+      this.#floorTo(this.#walked.x, this.#walked.y);
+      if (share === 1) this.#controls.enabled = true;
     });
   }
-  /** Lưới của bóng mượn của robot, chỉ dọn phần dựng riêng. */
-  #clearGhost(): void { for (const one of [...this.#ghost.children]) { if (one instanceof THREE.LineSegments) one.geometry.dispose(); ((one as THREE.Mesh).material as THREE.Material).dispose(); one.removeFromParent(); } }
-  #sweep({ mesh }: Puff): void { mesh.removeFromParent(); mesh.geometry.dispose(); mesh.material.dispose(); }
+  #aim(toward: THREE.Vector3): void { this.#controls.target.copy(TARGET); this.#camera.position.copy(TARGET).addScaledVector(toward, this.#far); this.#camera.lookAt(TARGET); this.#camera.updateMatrixWorld(); this.#walked.set(0, 0); this.#controls.enabled = true; }
+
+  /** away: 0 là đang giữ robot, 1 là đã khuất hẳn. */
+  #rackAt(away: number): void {
+    this.#rack.position.set(-RACK_AWAY * away, 0, 0.05 * Math.min(1, away * 8));
+    this.#steel.opacity = away < 0.35 ? 1 : Math.max(0, 1 - (away - 0.35) / 0.6);
+    this.#rack.visible = away < 0.99;
+  }
+  /** Giá hình cổng: hai cột sau lưng, xà ngang, tay với ra trước và móc giữ đỉnh thân. Chừa giữa hai cột cho pin đi vào. */
   #buildRack(): void {
-    const { min } = this.#bench!.frame, body = new THREE.Box3().setFromObject(this.#bench!.meshes.find((mesh) => this.#bench!.partOf(mesh) === 'base')!), steel = new THREE.MeshStandardMaterial({ color: STEEL, metalness: 0.5, roughness: 0.4 }), middle = (body.min.x + body.max.x) / 2, back = min.x - 0.13, top = body.max.z + 0.07;
-    const bar = (a: THREE.Vector3, b: THREE.Vector3): void => { const one = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, a.distanceTo(b), 16), steel); one.position.copy(a).add(b).multiplyScalar(0.5); one.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); one.castShadow = true; this.#rack.add(one); };
-    const corner = new THREE.Vector3(back, 0, top), hook = new THREE.Vector3(middle, 0, top);
-    bar(new THREE.Vector3(back, 0, 0), corner);
-    bar(corner, hook);
-    bar(hook, new THREE.Vector3(middle, 0, body.max.z - 0.05));
+    const body = new THREE.Box3().setFromObject(this.#bench!.meshes.find((mesh) => this.#bench!.partOf(mesh) === 'base')!), middle = (body.min.x + body.max.x) / 2, back = body.min.x - 0.17, top = body.max.z + 0.07, side = 0.21;
+    const bar = (a: Triple, b: Triple, thick = 0.011): void => { const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b), one = new THREE.Mesh(new THREE.CylinderGeometry(thick, thick, from.distanceTo(to), 16), this.#steel); one.position.copy(from).add(to).multiplyScalar(0.5); one.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.sub(from).normalize()); one.castShadow = true; this.#rack.add(one); };
+    for (const y of [-side, side]) { bar([back, y, 0.012], [back, y, top]); bar([back - 0.12, y, 0.012], [back + 0.12, y, 0.012]); }
+    bar([back, -side - 0.01, top], [back, side + 0.01, top]);
+    bar([back, 0, top], [middle, 0, top]);
+    bar([middle, 0, top + 0.004], [middle, 0, body.max.z - 0.02], 0.007);
   }
 
+  /** Chụp riêng một khối trên nền trong suốt cho khay. */
+  #photograph(link: Link): string {
+    const group = this.#groups.get(`left_${link}`)!, around = new THREE.Box3(), size = new THREE.Vector3(), camera = new THREE.OrthographicCamera(), shown = this.#scene.children.map((one) => one.visible), parts = this.#bench!.meshes.map((mesh) => mesh.visible);
+    for (const mesh of group.meshes) around.expandByObject(mesh);
+    around.getSize(size);
+    const half = 0.56 * Math.max(size.x, size.y, size.z), ratio = this.#renderer.getPixelRatio();
+    Object.assign(camera, { left: -half, right: half, top: half, bottom: -half, near: 0.01, far: 4 });
+    camera.updateProjectionMatrix();
+    camera.up.copy(Z);
+    camera.position.copy(group.center).addScaledVector(new THREE.Vector3(0.9, 0.75, 0.42).normalize(), 1.5);
+    camera.lookAt(group.center);
+    this.#floor.visible = this.#rack.visible = false;
+    for (const mesh of this.#bench!.meshes) mesh.visible = group.meshes.includes(mesh);
+    this.#renderer.setPixelRatio(1);
+    this.#renderer.setSize(200, 200, false);
+    this.#renderer.render(this.#scene, camera);
+    const picture = this.#renderer.domElement.toDataURL('image/png');
+    this.#scene.children.forEach((one, i) => { one.visible = shown[i]!; });
+    this.#bench!.meshes.forEach((mesh, i) => { mesh.visible = parts[i]!; });
+    this.#renderer.setPixelRatio(ratio);
+    return picture;
+  }
+
+  #inside(x: number, y: number): boolean { const { left, top, right, bottom } = this.#renderer.domElement.getBoundingClientRect(); return x >= left && x <= right && y >= top && y <= bottom; }
+  #ray(x: number, y: number): THREE.Raycaster { const { left, top, width, height } = this.#renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(((x - left) / width) * 2 - 1, 1 - ((y - top) / height) * 2), this.#camera); return ray; }
+  /** Điểm dưới con trỏ, trên một tấm kính đứng giữa robot và đối diện người xem. */
+  #onGlass(x: number, y: number): THREE.Vector3 | null { if (!this.#box.clientWidth) return null; return this.#ray(x, y).ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(this.#camera.getWorldDirection(new THREE.Vector3()).negate(), this.#controls.target), new THREE.Vector3()); }
+  /** Chỗ gắn còn trống nằm gần khối nhất khi nhìn trên màn. Hai chỗ che nhau thì lấy chỗ gần người xem. */
+  #near(group: Group, link: Link): Slot | null {
+    const toward = this.#camera.getWorldDirection(new THREE.Vector3()), here = group.center.clone().add(group.shift), flat = (point: THREE.Vector3): THREE.Vector3 => point.clone().addScaledVector(toward, -point.clone().sub(here).dot(toward));
+    const found = freeSlots(this.#spots, link).map((slot) => { const { center } = this.#groups.get(slot)!; return { slot, away: flat(center).distanceTo(here), deep: center.clone().sub(this.#camera.position).dot(toward) }; }).filter(({ away }) => away < SNAP);
+    return found.sort((a, b) => (Math.abs(a.away - b.away) < 0.012 ? a.deep - b.deep : a.away - b.away))[0]?.slot ?? null;
+  }
+  #sweep({ mesh }: Puff): void { mesh.removeFromParent(); mesh.geometry.dispose(); mesh.material.dispose(); }
+
   #wake(): void { this.#awakeUntil = performance.now() + SETTLE_MS; }
-  #restyle(): void { this.#disc.material.color.set(getComputedStyle(this.#box).getPropertyValue('--track').trim()); this.#wake(); }
-  #home(): void {
-    if (!this.#bench) return;
-    const { min, max } = this.#bench.frame, target = this.#controls.target.set(0, 0, 0.27);
-    // Chừa hai bên cho khối đang chờ, và phía trên cho dòng gợi ý.
-    const wide = Math.max(max.y - min.y, 0.42) / 2 + 0.2, high = 0.41, half = Math.tan(THREE.MathUtils.degToRad(this.#camera.fov / 2)), far = Math.max(high / half, wide / (half * this.#camera.aspect));
-    this.#camera.position.copy(target).addScaledVector(VIEW, far);
-    Object.assign(this.#controls, { minDistance: far * 0.45, maxDistance: far * 1.5 });
-    this.#camera.updateMatrixWorld();
-    this.#walked.set(0, 0);
+  #restyle(): void {
+    const style = getComputedStyle(this.#box), tile = document.createElement('canvas'), fade = document.createElement('canvas'), pen = tile.getContext('2d')!, brush = fade.getContext('2d')!, { material } = this.#floor;
+    tile.width = tile.height = 128;
+    pen.fillStyle = style.getPropertyValue('--track').trim();
+    pen.fillRect(0, 0, 128, 128);
+    pen.globalAlpha = 0.22;
+    pen.strokeStyle = style.getPropertyValue('--text-muted').trim();
+    pen.lineWidth = 3;
+    pen.strokeRect(0, 0, 128, 128);
+    fade.width = fade.height = 256;
+    const round = brush.createRadialGradient(128, 128, 14, 128, 128, 124);
+    round.addColorStop(0, 'white'); round.addColorStop(0.35, 'gray'); round.addColorStop(1, 'black');
+    brush.fillStyle = round;
+    brush.fillRect(0, 0, 256, 256);
+    material.map?.dispose();
+    material.alphaMap?.dispose();
+    const map = new THREE.CanvasTexture(tile);
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(FLOOR / TILE, FLOOR / TILE);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = this.#renderer.capabilities.getMaxAnisotropy();
+    Object.assign(material, { map, alphaMap: new THREE.CanvasTexture(fade), needsUpdate: true });
+    this.#floorTo(this.#walked.x, this.#walked.y);
     this.#wake();
+  }
+  /** Sàn và mặt trời đi theo robot. Tấm sàn trôi liên tục còn hoa văn trôi ngược lại đúng bằng ấy, nên gạch đứng yên mà viền mờ không giật từng ô. */
+  #floorTo(x: number, y: number): void {
+    const { map } = this.#floor.material, part = (value: number): number => ((value / TILE) % 1 + 1) % 1;
+    this.#floor.position.set(x, y, 0);
+    map?.offset.set(part(x), part(y));
+    this.#sun.position.set(x + 2.4, y - 1.6, 3.6);
+    this.#sun.target.position.set(x, y, 0);
   }
   #fit(): void {
     const { clientWidth: width, clientHeight: height } = this.#box;
@@ -276,30 +387,34 @@ export class Workbench {
     this.#renderer.setSize(width, height);
     this.#camera.aspect = width / height;
     this.#camera.updateProjectionMatrix();
-    this.#home();
+    // Chừa hai bên để thả khối, và phía trên cho dòng gợi ý.
+    const half = Math.tan(THREE.MathUtils.degToRad(this.#camera.fov / 2)), old = this.#far;
+    this.#far = Math.max(0.42 / half, 0.4 / (half * this.#camera.aspect));
+    Object.assign(this.#controls, { minDistance: this.#far * 0.45, maxDistance: this.#far * 1.5 });
+    if (this.#camera.position.lengthSq() < 1e-6) this.#aim(FRONT); else this.#camera.position.sub(this.#controls.target).multiplyScalar(this.#far / old).add(this.#controls.target);
+    this.#wake();
     this.#tick();
   }
 
   #tick(): void {
     const now = performance.now();
-    if (this.#sim || this.#puffs.length || [...this.#groups.values()].some(({ move }) => move)) this.#wake();
-    if (now > this.#awakeUntil || !this.#box.clientWidth) return;
-    for (const group of this.#groups.values()) {
-      const { move } = group;
-      if (!move) continue;
-      const share = Math.min(1, (now - move.began) / move.ms);
-      group.shift.lerpVectors(move.from, move.to, 1 - (1 - share) ** 3);
-      this.#place(group);
-      if (share === 1) { group.move = null; move.done?.(); }
+    if (this.#sim || this.#puffs.length || this.#tweens.size) this.#wake();
+    if (now > this.#awakeUntil) return;
+    for (const [key, tween] of [...this.#tweens]) {
+      const share = Math.min(1, (now - tween.began) / tween.ms);
+      tween.run(share);
+      if (share === 1) { if (this.#tweens.get(key) === tween) this.#tweens.delete(key); tween.done(); }
     }
-    if (this.#sim && this.#bench) {
-      const { bodies, from, to, came } = this.#sim;
-      this.#bench.follow(bodies, to, from, Math.min(1, (now - came) / SIM_MS));
-      const step = new THREE.Vector3(to[0]! - this.#walked.x, to[1]! - this.#walked.y, 0).multiplyScalar(0.08);
-      this.#walked.x += step.x; this.#walked.y += step.y;
-      this.#camera.position.add(step);
-      this.#controls.target.add(step);
-      this.#floorTo(this.#walked.x, this.#walked.y);
+    if (this.#sim && this.#bench && this.#rig) {
+      const { from, to, came } = this.#sim;
+      this.#bench.follow(this.#rig.bodies, to, from, Math.min(1, (now - came) / SIM_MS));
+      if (!this.#tweens.has('camera')) {
+        const step = new THREE.Vector3(to[0]! - this.#walked.x, to[1]! - this.#walked.y, 0).multiplyScalar(0.08);
+        this.#walked.x += step.x; this.#walked.y += step.y;
+        this.#camera.position.add(step);
+        this.#controls.target.add(step);
+        this.#floorTo(this.#walked.x, this.#walked.y);
+      }
     }
     this.#puffs = this.#puffs.filter((puff) => {
       const age = (now - puff.born) / PUFF_MS, seconds = 1 / 60;
@@ -310,29 +425,30 @@ export class Workbench {
       puff.mesh.material.opacity = 1 - age ** 2;
       return true;
     });
-    this.#controls.update();
+    if (!this.#box.clientWidth) return;
+    if (!this.#tweens.has('camera')) this.#controls.update(); else this.#camera.lookAt(this.#controls.target);
     this.#renderer.render(this.#scene, this.#camera);
   }
 
-  /** Mặt đất và mặt trời đi theo robot. Lưới kẻ nhảy từng ô nên trông như đứng yên. */
-  #floorTo(x: number, y: number): void { this.#ground.position.set(x, y, -0.001); this.#grid.position.set(Math.round(x * 4) / 4, Math.round(y * 4) / 4, -0.002); this.#sun.position.set(x + 2.4, y - 1.6, 3.6); this.#sun.target.position.set(x, y, 0); }
-
-  /** Nắm thẳng vào khối đang chờ trong khung 3D cũng kéo được. */
+  /** Khối đã thả trong khung 3D thì nắm thẳng vào mà kéo tiếp. Kéo chỗ trống là xoay góc nhìn. */
   #listen(canvas: HTMLCanvasElement): void {
-    const { signal } = this.#quit, ray = new THREE.Raycaster();
+    const { signal } = this.#quit;
     let finger: number | null = null;
     canvas.style.touchAction = 'none';
     canvas.addEventListener('pointerdown', (event) => {
-      if (!event.isPrimary || !this.#held) return;
-      const { left, top, width, height } = canvas.getBoundingClientRect();
-      ray.setFromCamera(new THREE.Vector2(((event.clientX - left) / width) * 2 - 1, 1 - ((event.clientY - top) / height) * 2), this.#camera);
-      if (!ray.intersectObjects(this.#held.group.meshes, false).length) return;
+      if (!event.isPrimary || !this.editable || !this.#bench || this.#held || !LINKS.some((link) => this.#spots[link])) return;
+      const mine = LINKS.filter((link) => this.#spots[link]), hit = this.#ray(event.clientX, event.clientY).intersectObjects(this.#bench.meshes.filter(({ visible }) => visible), false)[0], link = hit && mine.find((one) => (this.#groups.get(`left_${one}`)!.meshes as THREE.Object3D[]).includes(hit.object)), at = this.#onGlass(event.clientX, event.clientY);
+      if (!link || !at) return;
       this.#controls.enabled = false;
       canvas.setPointerCapture(event.pointerId);
       finger = event.pointerId;
+      this.take(link, event.clientX, event.clientY);
+      const { group } = this.#held!;
+      this.#held!.grip.copy(group.center).add(group.shift).sub(at);
+      this.#hands.picked(link);
     }, { capture: true, signal });
     canvas.addEventListener('pointermove', (event) => { if (event.pointerId === finger) this.drag(event.clientX, event.clientY); }, { signal });
-    const release = (event: PointerEvent): void => { if (event.pointerId !== finger) return; finger = null; this.#controls.enabled = true; this.drop(); };
+    const release = (event: PointerEvent): void => { if (event.pointerId !== finger) return; finger = null; this.#controls.enabled = true; this.drop(event.clientX, event.clientY); };
     canvas.addEventListener('pointerup', release, { signal });
     canvas.addEventListener('pointercancel', release, { signal });
   }

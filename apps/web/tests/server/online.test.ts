@@ -313,7 +313,9 @@ test('kiểm định policy: máy chủ chấm bằng đáp án thật, đáp á
 async function build(page: Page): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`${origin}/playground`);
-  for (let i = 0; i < 5; i++) { const item = page.locator('.lap-tray li .lap-item').nth(i); await item.and(page.locator(':enabled')).waitFor({ timeout: 20_000 }); await item.focus(); await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await item.and(page.locator('[data-done]')).waitFor(); }
+  // Mỗi lần bấm Enter là khối sang chỗ gắn còn trống kế tiếp, nên lần lượt từ trên xuống thì khối nào cũng vào đúng chỗ.
+  for (let i = 0; i < 5; i++) { const item = page.locator('.lap-tray li .lap-item').nth(i); await item.waitFor({ timeout: 20_000 }); await item.focus(); await page.keyboard.press('Enter'); await item.and(page.locator('[data-out]')).waitFor(); }
+  await button(page, 'Kiểm tra').click();
   await button(page, 'Sang lắp mạch').click();
   for (const [name, id] of [['Công tắc', 'switch'], ['Mạch hạ áp', 'buck'], ['Radxa 5B+', 'brain'], ['IMU', 'imu'], ['USB2CAN', 'can'], ['USB tay cầm', 'radio']] as const) { await page.locator('.lap-boards').getByRole('button', { name, exact: true }).focus(); await page.keyboard.press('Enter'); await page.locator(`[data-place="${id}"]`).focus(); await page.keyboard.press('Enter'); await page.locator(`[data-place="${id}"][data-here]`).waitFor(); }
   await button(page, 'Bỏ mạch vào robot').click();
