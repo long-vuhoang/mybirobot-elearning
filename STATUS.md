@@ -152,6 +152,7 @@ Chủ dự án yêu cầu ngày 2026-12-29. Ảnh mẫu và phạm vi module c�
 | H1 | Trang chủ: mũi tên, hàng chấm, phím mũi tên và vuốt ngang để lướt thẻ của từng chương. Nút Xem các bài mở đúng chương đó ở danh sách bên dưới | `web/screens/home` | Xong, đã duyệt |
 | P7 | Playground: phím mũi tên và WASD, nút trên màn có ghi phím và sáng theo phím. Máy cảm ứng thì hiện cần gạt ảo và nút Chạy. Đẩy nhẹ rẽ ít, đẩy mạnh rẽ nhiều | `game/play` | Xong, đã duyệt |
 | N6 | Slide Playground trong phần chào: phim quay từ chính trò Thi chạy, Sân bóng, Trượt patin, bỏ nhãn "Sắp mở". Quay lại phim: `node apps/web/tests/playground-films.ts` | `web/welcome` | Xong, đã duyệt |
+| N7 | Phần chào: thêm slide Tự tay lắp robot trước slide Playground, ba phim quay từ chính màn lắp ráp. Quay lại phim: `node apps/web/tests/build-films.ts` | `web/welcome` | Xong mã ở nhánh `viec/slide-lap-robot`, chờ duyệt. Gộp sau `viec/lap-robot` |
 | L1 | Lắp robot: ảnh thiết kế các màn lắp vỏ, lắp mạch, bật thử. Ảnh ở `test-results/lap-robot/anh`, chỉ có trên máy này | Không sửa mã | Xong, đã duyệt |
 | L2 | Luật của phần lắp ráp: thứ tự, chỗ hút vào, mạch thiếu gì thì ra kết quả nào. Hàm thuần, có kiểm thử | `game/build` mới, `rules` | Đang làm |
 | L3 | Bước 1, lắp vỏ: kéo khối 3D, thẻ thông tin, bản vẽ | `game/build`, `web/scene3d` | Đang làm |
