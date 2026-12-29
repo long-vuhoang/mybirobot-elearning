@@ -6,7 +6,7 @@ import { Link, useLocation } from 'wouter';
 import { SHOW_DRAFTS, useVoice } from '../../../../apps/web/src/data/index.ts';
 import { boardOf, rankOf } from '../classmates.ts';
 import { type Game, GAMES } from '../games.ts';
-import { Back, Brush, Cup, Lock } from '../icons.tsx';
+import { Back, Brush, Cup, Lock, Wrench } from '../icons.tsx';
 import { bestOf } from '../records.ts';
 import { TEXT } from '../text.ts';
 import { Figure } from './Figure.tsx';
@@ -23,7 +23,7 @@ export function ChooseRobot({ look }: Pick<Props, 'look'>) {
     <main className="pg-page scalable">
       <h1>{TEXT.chooseRobot}</h1>
       <div className="pg-robots">
-        <section className="pg-robot"><Figure dressing={dressing} /><div><h2>{TEXT.biped.name}</h2><p>{TEXT.biped.line}</p><div className="pg-row"><Button onClick={() => navigate('/playground/tro-choi')}>{TEXT.biped.play}</Button><Link href="/playground/trang-tri" className="button quiet"><Brush />{TEXT.decorate}</Link></div><p className="small"><Link href="/playground/lap-robot">{TEXT.rebuild}</Link></p></div></section>
+        <section className="pg-robot"><Figure dressing={dressing} /><div><h2>{TEXT.biped.name}</h2><p>{TEXT.biped.line}</p><div className="pg-row"><Button onClick={() => navigate('/playground/tro-choi')}>{TEXT.biped.play}</Button><Link href="/playground/trang-tri" className="button quiet"><Brush />{TEXT.decorate}</Link></div><Link href="/playground/lap-robot" className="button quiet pg-again"><Wrench />{TEXT.rebuild}</Link></div></section>
         <section className="pg-robot" data-soon><img src={pictureOf('arms')} alt="" /><div><h2>{TEXT.arms.name} <Soon /></h2><p>{TEXT.arms.line}</p><p className="muted">{TEXT.arms.wait(voice)}</p></div></section>
       </div>
     </main>

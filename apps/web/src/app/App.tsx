@@ -9,14 +9,13 @@ import { Path } from '../screens/path/index.ts';
 import { Rank } from '../screens/rank/index.ts';
 import { LoadFailed, Notice, TopBar } from '../shell/index.ts';
 import { Tour } from '../tour/index.ts';
+import { Gate } from './Gate.tsx';
+import { Invite } from './Invite.tsx';
 import { TEXT } from './text.ts';
 
 /** Tải hỏng thì bỏ qua phần chào, không để học sinh mới đứng trước màn trống. */
 function NoWelcome({ onDone }: { onDone(): void }) { useEffect(onDone, [onDone]); return null; }
 const Welcome = lazy(() => import('../welcome/index.ts').then(({ Welcome: Slides }) => ({ default: Slides }), () => ({ default: NoWelcome })));
-
-/** Kéo theo three.js nên tải riêng. */
-const Playground = lazy(() => import('game-play').then(({ Playground: Game }) => ({ default: Game }), () => ({ default: () => <LoadFailed retry={() => location.reload()} /> })));
 
 /** Nhớ nền vừa dùng để tải lại trang không chớp tối rồi mới sáng. Lựa chọn thật nằm trong tài khoản.
  *  Máy trường có thể chặn bộ nhớ trang. Khi đó chỉ mất phần nhớ nền, web vẫn phải mở. */
@@ -44,16 +43,16 @@ export function App() {
       <Route path="/hoc/:id">{({ id }) => <Lesson key={id} id={id} level={level} />}</Route>
       <Route path="/hoc/:id/ket-qua">{({ id }) => <Result key={id} id={id} level={level} />}</Route>
       <Route path="/hoc/:id/xong">{({ id }) => <Finish key={id} id={id} level={level} />}</Route>
-      <Route path="/playground/*?"><Suspense fallback={null}><Playground me={me} /></Suspense></Route>
+      <Route path="/playground/*?"><Gate me={me} /></Route>
       <Route path="/chao"><Suspense fallback={null}><Welcome me={me} onDone={() => navigate('/huong-dan', { replace: true })} /></Suspense></Route>
       <Route path="/dang-nhap"><Redirect to="/" replace /></Route>
       <Route>
         <TopBar me={me} />
         <Switch>
-          <Route path="/"><Home me={me} level={level} />{!me.seen.includes('tour') && <Tour voice={voice} onDone={() => markSeen('tour')} />}</Route>
+          <Route path="/"><Home me={me} level={level} />{!me.seen.includes('tour') && <Tour voice={voice} onDone={() => markSeen('tour')} />}{me.seen.includes('tour') && <Invite me={me} />}</Route>
           {/* Xem lại, từ mục Lời chào trong Tài khoản. */}
           <Route path="/huong-dan"><Home me={me} level={level} /><Tour voice={voice} onDone={() => navigate('/', { replace: true })} /></Route>
-          <Route path="/lo-trinh"><Path level={level} /></Route>
+          <Route path="/lo-trinh"><Path level={level} /><Invite me={me} /></Route>
           <Route path="/xep-hang"><Rank me={me} /></Route>
           <Route path="/tai-khoan"><Account me={me} /></Route>
           <Route><Notice title={TEXT.notFound}><Link href="/" className="button primary">{TEXT.backHome}</Link></Notice></Route>

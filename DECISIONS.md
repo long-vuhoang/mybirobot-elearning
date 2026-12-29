@@ -569,3 +569,10 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Thẻ khối vỏ không ghi tên động cơ | Chỉ ghi khớp đó cần loại khỏe nhất, khỏe vừa hay nhỏ nhẹ | Ghi tên thì chỉ còn là ghép chữ với chữ. Đây là chỗ học sinh nối lực xoay với việc của khớp |
 | Cẳng chân mang mấy động cơ | Hai: gối và cổ chân | Theo xml của `mybipedal_rl_lab`. Trước đây đang chờ hỏi chủ dự án |
 | Lúc đang tải phần lắp robot | Không vẽ khung 3D, và ẩn hẳn 188 đốm lửa khói khi chưa cháy | Đo trên máy không có card đồ họa: trước quá 50 giây chưa tải xong, sau còn 2,5 giây và 17 ms mỗi khung |
+| Khi nào Playground mở | Xong mọi bài đang hiện trong lộ trình, kể cả bài ôn và kiểm định. Chương bị ẩn thì không tính | Chủ dự án yêu cầu ngày 2026-12-29: học hết trước đã. Số sao không xét, xong bài là được |
+| Khóa Playground ở đâu | Chỉ ở web | Playground không có điểm hay dữ liệu gì ở máy chủ để bảo vệ |
+| Nhớ đã mời vào chơi | Dùng chung cột `users.seen` với giá trị `playground` | Máy trường dùng chung. Không phải thêm cột |
+| Bài học của tài khoản demo | Ba bài: lý thuyết chương 1, ghép khối hoặc viết code, rồi chọn huấn luyện 2D hoặc thử robot 3D. Xong thì các bài khác được tính là xong | Chủ dự án yêu cầu ngày 2026-12-29 rút từ bốn còn ba cho buổi giới thiệu ngắn. Chỉ có ở bản dùng thử, máy chủ thật không biết các tài khoản này |
+| Bấm nút demo | Xóa tiến độ, robot và phần lắp dở của đúng học sinh demo đó | Buổi sau luôn bắt đầu như nhau. Học sinh mẫu khác không bị đụng tới |
+| Chủ đề của bài nằm ở đâu | Bảng riêng trong `web/screens/home` | Chỉ Trang chủ dùng. Đưa vào nội dung thì phải sửa khuôn bài học và cả ba bộ nội dung |
+| Chuyển động của màn chờ Playground | Chỉ dùng transform | Trang chính bận dựng 3D thì card đồ họa vẫn tự chạy, robot không khựng. Trước đây dùng background-position và biến CSS nên đứng hình theo |

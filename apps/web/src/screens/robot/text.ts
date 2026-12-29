@@ -33,6 +33,7 @@ export const TEXT = {
   turnLeft: 'Xoay sang trái',
   turnRight: 'Xoay sang phải',
   save: { biped: 'Lưu và cho robot đi', arms: 'Lưu và cho robot vẫy' } satisfies Record<RobotName, string>,
+  play: 'Vào chơi',
   saving: 'Đang lưu…',
   saved: 'Đã lưu!',
   saveFailed: 'Chưa lưu được. Kiểm tra mạng rồi bấm Lưu lần nữa.',

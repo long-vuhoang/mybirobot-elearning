@@ -1,3 +1,4 @@
+import type { Level } from 'contracts';
 import { COMMON, type Voice } from '../../lang/index.ts';
 
 export const TEXT = {
@@ -18,6 +19,9 @@ export const TEXT = {
   mismatch: 'Hai lần nhập chưa giống nhau.',
   savePassword: 'Lưu và vào học',
   notMe: (name: string) => `Không phải ${name}? Đăng xuất`,
+  tourTitle: 'Demo trọn vẹn, đi giới thiệu',
+  tours: { lop5: 'Tiểu học', thcs: 'THCS', thpt: 'THPT' } satisfies Record<Level, string>,
+  tourNote: 'Mỗi lần bấm là bắt đầu lại từ đầu: phần chào, hướng dẫn, ba bài ngắn, rồi Playground. Bài thứ ba chọn 2D hoặc 3D.',
   demoTitle: 'Bản duyệt: vào bằng học sinh mẫu',
   demoNote: (school: string, usernames: string[], password: string) => `Muốn thử như học sinh thật thì gõ tay: mã trường ${school}, tên ${usernames.join(', ')}, mật khẩu ban đầu ${password}.`,
 } as const;

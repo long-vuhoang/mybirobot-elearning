@@ -49,6 +49,11 @@
 .deco-foot { flex: none; padding: 14px 20px 20px; }
 .deco-foot { display: flex; flex-direction: column; gap: 10px; }
 .deco-foot .button { width: 100%; }
+.deco-go { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; }
+.deco-go .button { min-width: 0; padding-inline: 10px; }
+/* Lưu xong thì nút Vào chơi sáng lên, tỏa hào quang vài nhịp cho học sinh để ý. */
+.deco-play:not(:disabled) { animation: deco-ready 1.1s ease-in-out 4; }
+@keyframes deco-ready { 50% { box-shadow: 0 0 0 4px var(--star), 0 0 26px 8px color-mix(in srgb, var(--star) 55%, transparent); transform: scale(1.04); } }
 @media (max-width: 900px) { .deco-robots button { padding: 0 16px; } .deco-main { display: flex; flex-direction: column; } .deco-stage { flex: 1 1 52%; } .deco-panel { flex: 1 1 48%; } .deco-tools button { min-height: 56px; } .deco-tools svg { width: 21px; height: 21px; margin-bottom: 2px; } .deco-body { padding: 12px 14px; } .deco-foot { padding: 8px 14px 12px; } .deco-top { height: 56px; } .deco-undo { left: 10px; bottom: 10px; } .deco-undo .button { min-height: 40px; padding: 6px 14px; font-size: 14px; } .deco-turn { right: 8px; bottom: 8px; } .deco-hint { font-size: 14px; padding: 6px 14px; top: 10px; } }
 /* Dòng gợi ý khi robot đã kín nét vẽ. */
 .deco-hint[data-full] { background: var(--retry-bg); color: var(--retry-text); }

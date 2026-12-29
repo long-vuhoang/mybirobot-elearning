@@ -119,7 +119,7 @@ export const policyVerifySchema = z.strictObject({
 // ───────────── API ─────────────
 export const roleSchema = z.enum(['student', 'teacher', 'school_admin']);
 export const settingsSchema = z.strictObject({ theme: z.enum(['dark', 'light']), textSize: z.enum(['normal', 'large']), motion: z.enum(['full', 'reduced']), sound: z.enum(['on', 'off']) });
-export const introSchema = z.enum(['welcome', 'tour', 'build']);
+export const introSchema = z.enum(['welcome', 'tour', 'build', 'playground']);
 export const meSchema = z.strictObject({
   id, displayName: text, username: text, role: roleSchema, school: z.strictObject({ code: text, name: text }),
   class: z.strictObject({ id, name: text, grade: count, level: levelSchema }).nullable(), settings: settingsSchema, mustChangePassword: z.boolean(), seen: z.array(introSchema),

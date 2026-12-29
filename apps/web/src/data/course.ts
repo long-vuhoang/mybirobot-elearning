@@ -18,6 +18,10 @@ export const isLab = (lesson: LessonRef): boolean => lesson.kind === 'lab2d' || 
 export const hueOf = (chapterIndex: number): number => (chapterIndex % 5) + 1;
 export const doneIn = (chapter: Chapter, progress: Progress): number => chapter.lessons.filter((lesson) => progress.lessons[lesson.id]?.status === 'done').length;
 
+/** Playground mở khi học sinh đã xong mọi bài đang hiện trong lộ trình. */
+export interface Unlocking { open: boolean; done: number; all: number }
+export function unlockingOf(course: Course, progress: Progress): Unlocking { const all = lessonsOf(course), done = all.filter(({ id }) => progress.lessons[id]?.status === 'done').length; return { open: all.length > 0 && done === all.length, done, all: all.length }; }
+
 type ChapterProgress = Progress['chapters'][string];
 export interface ScorePart { points: string; most: number }
 /** Hai phần của điểm chương, để học sinh thấy điểm từ đâu ra. null khi chưa có điểm, và luôn là null với lớp 5. */

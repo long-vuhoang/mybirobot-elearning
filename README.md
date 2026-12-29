@@ -26,7 +26,7 @@ npm run dev
 npm run review
 ```
 
-Mở http://localhost:4173 rồi bấm một trong ba lớp mẫu ở màn đăng nhập. Đây là bản đã đóng gói, chạy nhanh như bản thật. Khác bản phát hành ở chỗ hiện cả chương chưa đủ nội dung và có nút vào bằng học sinh mẫu. Tiến độ lưu trong trình duyệt. Muốn học lại từ đầu thì xóa dữ liệu của trang này. Ba nút lớp mẫu vào thẳng. Đăng nhập bằng tay thì như học sinh thật: mã trường `THU`, tên `hamy.8a`, mật khẩu ban đầu `lan-dau`, phải đặt mật khẩu mới, xem phần chào học sinh mới, và từ đó chỉ mật khẩu mới dùng được.
+Mở http://localhost:4173 rồi bấm một trong ba lớp mẫu ở màn đăng nhập. Đây là bản đã đóng gói, chạy nhanh như bản thật. Khác bản phát hành ở chỗ hiện cả chương chưa đủ nội dung và có nút vào bằng học sinh mẫu. Tiến độ lưu trong trình duyệt. Muốn học lại từ đầu thì xóa dữ liệu của trang này. Đi giới thiệu thì bấm một trong ba nút ở khung "Demo trọn vẹn": mỗi lần bấm là bắt đầu lại từ đầu, đi hết phần chào, hướng dẫn, ba bài ngắn rồi tới Playground. Ba nút lớp mẫu vào thẳng. Đăng nhập bằng tay thì như học sinh thật: mã trường `THU`, tên `hamy.8a`, mật khẩu ban đầu `lan-dau`, phải đặt mật khẩu mới, xem phần chào học sinh mới, và từ đó chỉ mật khẩu mới dùng được.
 
 | Lệnh | Việc |
 |---|---|

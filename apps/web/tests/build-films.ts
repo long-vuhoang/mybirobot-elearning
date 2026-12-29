@@ -4,7 +4,7 @@ import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright-core';
 import { film } from './film.ts';
-import { button, CHROME, openStage, pageOf } from './helpers.ts';
+import { allDone, button, CHROME, openStage, pageOf } from './helpers.ts';
 
 type Point = readonly [number, number];
 const OUT = process.env.OUT ?? join(import.meta.dirname, '../src/welcome/films'), LINKS = ['hip_pitch', 'hip_roll', 'hip_yaw', 'knee', 'ankle'], JOINTS = { rs02a: 'hip_pitch', rs02b: 'hip_roll', rs05a: 'hip_yaw', rs00a: 'knee', rs00b: 'ankle' }, WHOLE = Object.fromEntries([...Object.entries(JOINTS), ...LINKS.map((link) => [link, link])].map(([piece, joint]) => [piece, { slot: `left_${joint}`, at: [0, 0, 0] }])), ALL = ['switch', 'buck', 'brain', 'imu', 'can', 'radio'], SHELL = [1880, 860] as const;
@@ -26,7 +26,7 @@ async function carry(page: Page, from: Point, to: Point, steps: number): Promise
 }
 /** Mở màn lắp ráp đang dở tới half. Bề rộng màn chọn sao cho phần được quay vừa khuôn 16:10, khỏi bị cắt. */
 async function visit(half: object, width: number, height: number, with3d = true): Promise<Page> {
-  const page = await pageOf({ ...stage, browser: with3d ? browser : flat }, 'hamy.8a', 'light', { viewport: { width, height } });
+  const page = await pageOf({ ...stage, browser: with3d ? browser : flat }, 'hamy.8a', 'light', { viewport: { width, height } }, allDone('hamy.8a'));
   page.setDefaultTimeout(15_000);
   await page.goto(stage.origin);
   await page.evaluate((saved) => { const key = 'mybirobot.ban-duyet', all = JSON.parse(localStorage.getItem(key)!); all.seen = { 'hamy.8a': ['welcome', 'tour'] }; localStorage.setItem(key, JSON.stringify(all)); localStorage.setItem('mybirobot.lap-robot.hamy.8a', saved); }, JSON.stringify(half));

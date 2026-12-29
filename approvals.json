@@ -497,5 +497,23 @@
     "reason": "Lắp robot theo ảnh mẫu đã duyệt: lắp vỏ, lắp mạch, pin và bật thử, khóa phần trang trí và các trò cho tới khi lắp xong",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/demo-pitch",
+    "modules": [
+      "web/screens/robot",
+      "game/play",
+      "web/shell",
+      "web/screens/home",
+      "web/data",
+      "web/screens/login",
+      "web/app",
+      "contracts",
+      "api",
+      "rules"
+    ],
+    "reason": "Nút Vào chơi ở màn trang trí, khóa Playground tới khi học hết, thẻ lọc theo chủ đề ở Trang chủ, tài khoản demo ba cấp và popup mời vào chơi",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]

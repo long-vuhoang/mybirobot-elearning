@@ -3,7 +3,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright-core';
-import { button, openStage, pageOf } from './helpers.ts';
+import { allDone, button, openStage, pageOf } from './helpers.ts';
 
 const OUT = join(import.meta.dirname, '../../../test-results/playground-hinh'), WITH_BUTTONS = process.argv.includes('--ca-nut');
 const LOOK = { colors: { base: '#2D7DD2', left_hip_yaw: '#FFD93D', right_hip_yaw: '#FFD93D', left_ankle: '#E63946', right_ankle: '#E63946', left_knee: '#F4F5F7', right_knee: '#F4F5F7' }, wear: { horns: 'deer', glasses: 'round' }, stickers: [], strokes: [] };
@@ -21,7 +21,7 @@ const MOMENTS: Record<string, (page: Page) => Promise<unknown>> = {
 mkdirSync(OUT, { recursive: true });
 const stage = await openStage('dist-duyet');
 await Promise.all(Object.entries(MOMENTS).map(async ([game, moment]) => {
-  const page = await pageOf(stage, 'hamy.8a', 'dark', { viewport: { width: 800, height: 600 } });
+  const page = await pageOf(stage, 'hamy.8a', 'dark', { viewport: { width: 800, height: 600 } }, allDone('hamy.8a'));
   page.setDefaultTimeout(40_000);
   await page.goto(stage.origin);
   await page.evaluate((look) => { const key = 'mybirobot.ban-duyet', saved = JSON.parse(localStorage.getItem(key)!); saved.robots = { 'hamy.8a': { biped: look, arms: null } }; localStorage.setItem(key, JSON.stringify(saved)); }, LOOK);

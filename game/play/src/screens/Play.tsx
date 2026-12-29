@@ -100,7 +100,7 @@ export function Play({ me, game, look }: { me: Me; game: Game; look: RobotLook }
           {!tuned && <span className="pg-now"><b ref={reading}>{TEXT.number(0, unit)}</b> {TEXT.unit[unit]}</span>}
         </div>}
       </header>
-      {stage === 'loading' && <p className="pg-wait" role="status">{TEXT.loading}</p>}
+      {stage === 'loading' && <p className="pg-wait" role="status" data-loading>{TEXT.loading}</p>}
       {stage === 'broken' && <section className="pg-card scalable" role="alert"><h2>{TEXT.broken}</h2><p>{TEXT.brokenNote}</p><Button onClick={() => location.reload()}>{TEXT.retry}</Button></section>}
       {stage === 'noWebgl' && <section className="pg-card scalable" role="alert"><h2>{TEXT.noWebgl}</h2><p>{TEXT.noWebglNote}</p></section>}
       {stage === 'intro' && <section ref={card} tabIndex={-1} className="pg-card" aria-label={text.name}><div className="scalable">

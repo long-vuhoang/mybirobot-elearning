@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import type { BrowserContextOptions, Page } from 'playwright-core';
-import { button, seriousIssues, withStage } from './helpers.ts';
+import { allDone, button, seriousIssues, withStage } from './helpers.ts';
 
 const { open, checkQuiet } = withStage();
 /** Khung nhỏ để máy kiểm thử vẽ bằng CPU kịp. */
@@ -10,7 +10,7 @@ const SMALL = { width: 640, height: 480 };
 const LOOK = { colors: { base: '#2D7DD2' }, wear: { hat: 'santa' }, stickers: [], strokes: [] };
 /** Học sinh đã trang trí robot rồi, vào thẳng path. */
 async function visit(path: string, theme: 'dark' | 'light' = 'dark', options: BrowserContextOptions = {}, large = false): Promise<Page> {
-  const page = await open('/tai-khoan', 'hamy.8a', theme, { viewport: SMALL, ...options });
+  const page = await open('/tai-khoan', 'hamy.8a', theme, { viewport: SMALL, ...options }, allDone('hamy.8a'));
   page.setDefaultTimeout(40_000);
   await page.evaluate(([look, big]) => { const key = 'mybirobot.ban-duyet', saved = JSON.parse(localStorage.getItem(key)!); saved.robots = { 'hamy.8a': { biped: look, arms: null } }; if (big) saved.settings['hamy.8a'].textSize = 'large'; localStorage.setItem(key, JSON.stringify(saved)); }, [LOOK, large] as const);
   await page.goto(new URL(path, page.url()).href);
@@ -25,7 +25,7 @@ const jumpWhenReady = async (page: Page): Promise<void> => { await page.locator(
 
 describe('playground', { concurrency: 4 }, () => {
   test('lần đầu vào thì trang trí robot trước, thoát ra là chọn robot; lần sau vào thẳng, tải lại vẫn nhớ', async () => {
-    const page = await open('/', 'hamy.8a', 'dark', { viewport: { width: 1280, height: 800 } });
+    const page = await open('/', 'hamy.8a', 'dark', { viewport: { width: 1280, height: 800 } }, allDone('hamy.8a'));
     page.setDefaultTimeout(40_000);
     await page.getByRole('link', { name: 'Playground' }).click();
     await page.locator('.deco-hint').waitFor();

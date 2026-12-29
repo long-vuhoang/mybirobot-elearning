@@ -1,10 +1,12 @@
 import { COMMON, type Voice } from '../../lang/index.ts';
+import type { Topic } from './topics.ts';
 
 export const TEXT = {
   ...COMMON,
   hello: (name: string) => `Chào ${name}`,
   chapterLine: (no: number, title: string) => `Chương ${no}: ${title}`,
   chapterNo: (no: number) => `Chương ${no}`,
+  orLearn: (title: string) => `Hoặc học: ${title}`,
   browse: 'Lướt xem các chương',
   previousChapter: 'Chương trước',
   nextChapter: 'Chương sau',
@@ -14,6 +16,9 @@ export const TEXT = {
   stepOf: (step: number, all: number) => `Bước ${step} trên ${all}`,
   allDone: (v: Voice) => `${v.You} đã học hết lộ trình`,
   yourPath: (v: Voice) => `Lộ trình của ${v.you}`,
+  topicLabel: 'Lọc theo chủ đề',
+  topics: { rl: 'Học tăng cường', code: 'Lập trình', force: 'Lực và động cơ', balance: 'Thăng bằng', control: 'Điều khiển', body: 'Khớp và cơ thể' } satisfies Record<Topic, string>,
+  noneFit: 'Chưa có bài nào hợp cả hai thẻ đang chọn.',
   filterLabel: 'Lọc theo loại bài',
   filters: { all: 'Tất cả', theory: 'Lý thuyết', lab2d: '2D', lab3d: '3D' },
   doneOf: (done: number, all: number) => `Đã xong ${done} trên ${all} bài`,

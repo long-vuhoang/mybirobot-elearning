@@ -4,6 +4,8 @@
 .topbar nav { align-self: stretch; display: flex; gap: 28px; }
 .topbar-end { margin-left: auto; align-self: stretch; display: flex; align-items: center; gap: clamp(0px, 1.2vw, 14px); }
 .nav-link { align-self: stretch; min-width: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border: solid transparent; border-width: 3px 0; color: var(--text-muted); white-space: nowrap; }
+.nav-icon { position: relative; display: grid; place-items: center; }
+.nav-lock { position: absolute; right: -8px; bottom: -5px; padding: 1px; border-radius: 4px; background: var(--surface-raised); }
 .nav-link:hover { color: var(--text); }
 .nav-link[aria-current] { color: var(--text); border-bottom-color: var(--text); }
 .class-chip { padding: 8px 16px; border: 2px solid var(--line-strong); border-radius: var(--radius-pill); font-weight: 500; line-height: 1.25; }
@@ -28,8 +30,9 @@
   .topbar nav { gap: 8px; }
   .streak-chip { padding: 0 4px; }
   .waiting-chip { padding: 0; }
-  .topbar nav span { display: none; }
+  .topbar nav .nav-link > span:not(.nav-icon) { display: none; }
   .topbar nav svg { width: 22px; height: 22px; }
+  .topbar nav .nav-lock { width: 13px; height: 13px; }
 }
 /* Điện thoại: bỏ logo, vì mục Trang chủ ngay bên cạnh dẫn về cùng một chỗ. */
 @media (max-width: 480px) {

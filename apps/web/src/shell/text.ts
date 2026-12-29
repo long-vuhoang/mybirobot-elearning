@@ -8,6 +8,7 @@ export const TEXT = {
   path: 'Lộ trình',
   rank: 'Xếp hạng',
   playground: 'Playground',
+  locked: 'chưa mở',
   account: 'Tài khoản',
   toLight: 'Đổi sang nền sáng',
   toDark: 'Đổi sang nền tối',

@@ -24,7 +24,7 @@ export async function pageOf(stage: Stage, student: Student | null, theme: 'dark
   const context = await stage.browser.newContext({ viewport: { width: 1280, height: 860 }, ...options });
   const settings = student ? { [student]: { theme, textSize: 'normal', motion: 'full' } } : {};
   // Coi như đã lắp xong robot, để vào thẳng được Playground.
-  const saved = JSON.stringify({ user: student, settings, seen: student ? { [student]: ['welcome', 'tour', 'build'] } : {}, learned: learned && student ? { [student]: learned } : {} });
+  const saved = JSON.stringify({ user: student, settings, seen: student ? { [student]: ['welcome', 'tour', 'build', 'playground'] } : {}, learned: learned && student ? { [student]: learned } : {} });
   // Chỉ đặt lần đầu, để thử được việc tải lại trang vẫn còn tiến độ.
   await context.addInitScript(([value, last]) => { if (!localStorage.getItem('mybirobot.ban-duyet')) { localStorage.setItem('mybirobot.ban-duyet', value!); localStorage.setItem('mybirobot.nen', last!); } }, [saved, theme]);
   // Hỏng thì báo sớm, không chờ đủ 30 giây mặc định.
@@ -37,6 +37,12 @@ export function before(id: string, step: number): object {
   const course = JSON.parse(readFileSync(join(import.meta.dirname, `../../../content/course.${id.split('.')[0]}.json`), 'utf8')) as Course;
   const ids = course.chapters.flatMap((chapter) => chapter.lessons.map((lesson) => lesson.id));
   return { done: Object.fromEntries(ids.slice(0, ids.indexOf(id)).map((done) => [done, null])), steps: { [id]: step }, attempts: step ? { [id]: stepsOf(id).slice(0, step).map((done) => ({ stepId: done.id, answer: 0, correct: true, usedHint: false })) } : {} };
+}
+
+/** Tiến độ của học sinh đã học hết lộ trình, để Playground mở. */
+export function allDone(student: Student): object {
+  const level = { 'minhan.5a': 'lop5', 'hamy.8a': 'thcs', 'quanghuy.11b': 'thpt' }[student], course = JSON.parse(readFileSync(join(import.meta.dirname, `../../../content/course.${level}.json`), 'utf8')) as Course;
+  return { done: Object.fromEntries(course.chapters.flatMap((chapter) => chapter.lessons.map(({ id }) => [id, null]))), steps: {}, attempts: {} };
 }
 
 export const THEORY: [string, Student][] = [['lop5.c2.b2', 'minhan.5a'], ['thcs.c2.b2', 'hamy.8a'], ['thpt.c1.b1', 'quanghuy.11b']];
@@ -79,8 +85,9 @@ export function withStage(): { stage(): Stage; open(path: string, ...options: Pa
   after(() => stage?.close());
   return {
     stage: () => stage,
-    async open(path, ...options) {
-      const page = await pageOf(stage, ...options);
+    async open(path, ...[student, theme, options, learned]) {
+      // Địa chỉ trong Playground chỉ mở khi đã học hết.
+      const page = await pageOf(stage, student, theme, options, learned ?? (student && path.startsWith('/playground') ? allDone(student) : undefined));
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
       page.on('request', (request) => { if (new URL(request.url()).origin !== stage.origin) outside.push(request.url()); });
@@ -88,6 +95,8 @@ export function withStage(): { stage(): Stage; open(path: string, ...options: Pa
       if (/^\/hoc\/[^/]+$/.test(path)) await entered(page);
       // Màn có khung 3D thì trang chính bận dựng hình trước, máy kiểm thử vẽ bằng CPU nên lâu hơn hẳn.
       await page.locator('h1').first().waitFor({ timeout: path.startsWith('/playground') ? 30_000 : 8000 });
+      // Màn chờ có robot bước đi còn phủ bên trên thì chưa bấm được gì.
+      if (path.startsWith('/playground')) await page.locator('.walk').waitFor({ state: 'detached', timeout: 30_000 });
       return page;
     },
     checkQuiet: () => { test('không có lỗi trong console và không gọi ra ngoài', () => { assert.deepEqual(errors, []); assert.deepEqual(outside, []); }); },
