@@ -473,5 +473,29 @@
     "reason": "P5: thử leo dốc, vượt địa hình, sân bóng bằng policy đi bộ, cảnh nào chơi được thì mở. Gạch dưới mục Playground trên thanh trên",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/docs-05-lop-choi",
+    "modules": ["rules"],
+    "reason": "Ghi H1, P7, N6 vào docs/05",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/lap-robot",
+    "modules": [
+      "game/build",
+      "game/play",
+      "game/sim",
+      "web/scene3d",
+      "web/celebrate",
+      "contracts",
+      "api",
+      "web/data",
+      "rules"
+    ],
+    "reason": "Lắp robot theo ảnh mẫu đã duyệt: lắp vỏ, lắp mạch, pin và bật thử, khóa phần trang trí và các trò cho tới khi lắp xong",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]
