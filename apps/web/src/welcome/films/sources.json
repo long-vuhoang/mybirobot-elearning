@@ -10,10 +10,7 @@
     "bi-xoay": { "from": "Mybipedal-deploy/doc/gifs/02_turn1.gif", "permission": "own" },
     "bi-ngang": { "from": "Mybipedal-deploy/doc/gifs/03_walkside.gif", "permission": "own" },
     "tay-dat-hop": { "from": "mybimanual_isaac_lab/doc/gifs/sim_place_box.gif", "permission": "own" },
-    "tay-ngan-keo": { "from": "mybimanual_isaac_lab/doc/gifs/sim_open_drawer.gif", "permission": "own" },
-    "nhay-cao": { "from": "mybipedal_rl_lab3/videos/hop.mp4", "permission": "own" },
-    "nhay-khe": { "from": "mybipedal_rl_lab3/videos/gap_jump.mp4", "permission": "own" },
-    "patin": { "from": "mybipedal_rl_lab3/videos/skate.mp4", "permission": "own" }
+    "tay-ngan-keo": { "from": "mybimanual_isaac_lab/doc/gifs/sim_open_drawer.gif", "permission": "own" }
   },
   "facts": {
     "robot chạy 100 m hết 8,64 giây, đại hội 2026": "https://english.beijing.gov.cn/beijinginfo/sci/latesttrends/202608/t20260828_4840947.html",

@@ -143,6 +143,20 @@ Luật chơi và số đo đứng sau từng luật: `game/play/src/rules`, mụ
 - Học sinh tự train policy trên máy chủ do ban tổ chức cấp. Thi đấu online, 10 bạn đá bóng, xếp hạng theo trường và tỉnh, MyBimanual.
 - Trước khi phát hành cho trường: xin phép hoặc thay mọi clip báo chí.
 
+## Ticket: lướt chương, joystick, lắp ráp robot
+
+Chủ dự án yêu cầu ngày 2026-12-29. Mỗi ticket một nhánh, chưa gộp cái nào. Cột Module là phạm vi dự kiến, chưa phải phê duyệt.
+
+| Ticket | Làm gì | Module | Trạng thái |
+|---|---|---|---|
+| N6 | Slide Playground trong phần chào: phim quay từ chính trò Thi chạy, Sân bóng, Trượt patin, bỏ nhãn "Sắp mở". Quay lại phim: `node apps/web/tests/playground-films.ts` | `web/welcome` | Xong mã ở nhánh `viec/phim-playground`, chờ duyệt |
+| L1 | Lắp robot: ảnh thiết kế các màn lắp vỏ, lắp mạch, bật thử. Ảnh ở `test-results/lap-robot/anh`, chỉ có trên máy này | Không sửa mã | Đã vẽ, chờ duyệt |
+| L2 | Luật của phần lắp ráp: thứ tự, chỗ hút vào, mạch thiếu gì thì ra kết quả nào. Hàm thuần, có kiểm thử | `game/build` mới, `rules` | Đề xuất, chưa duyệt |
+| L3 | Bước 1, lắp vỏ: kéo khối 3D, thẻ thông tin, bản vẽ | `game/build`, `web/scene3d` | Đề xuất, chưa duyệt |
+| L4 | Bước 2, lắp mạch và bỏ mạch vào robot | `game/build` | Đề xuất, chưa duyệt |
+| L5 | Bước 3, pin và bật thử: đứng vững, ngã, nổ, tay cầm. Ngã và bước đi dùng mô phỏng thật | `game/build`, `game/sim`, `web/celebrate` | Đề xuất, chưa duyệt |
+| L6 | Nhớ ở tài khoản là đã lắp xong, khóa phần trang trí và Playground cho tới lúc đó | `contracts`, `api`, `web/data`, `game/play`, `rules` | Đề xuất, chưa duyệt |
+
 ## Việc tiếp theo cho AI viết mã
 
 Làm theo thứ tự. Mỗi phần có giao diện thì chụp ảnh gửi chủ dự án duyệt trước khi gộp vào `dev`.

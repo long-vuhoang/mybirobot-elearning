@@ -10,7 +10,6 @@ export const TEXT = {
   start: 'Thích! Bắt đầu thôi',
   finish: 'Vào học thôi',
   chapter: (no: number) => `Chương ${no}`,
-  soon: 'Sắp mở',
   hello: (name: string) => `Chào ${name}!`,
   helloLine: (v: Voice) => `${v.You} sẵn sàng gặp robot chưa?`,
   dance: { title: 'Robot biết nhảy múa, đá bóng', clips: ['Nhảy múa', 'Đá bóng'], source: GAMES },
@@ -19,7 +18,7 @@ export const TEXT = {
   arms: { title: 'Còn đây là MyBimanual', line: 'Robot hai tay, biết cầm nắm', source: 'Phim quay trong mô phỏng' },
   ask: (v: Voice) => `${v.You} có thích không?`,
   askLine: (v: Voice) => `${v.You} cũng sẽ hiểu cách làm ra những robot này`,
-  playground: { title: 'MyBiRobot Playground', line: 'Cho robot thi tài, đua cùng bạn', clips: ['Nhảy cao', 'Nhảy qua khe', 'Trượt patin'] },
+  playground: { title: 'MyBiRobot Playground', line: 'Cho robot thi tài, đua cùng bạn', clips: ['Thi chạy', 'Sân bóng', 'Trượt patin'] },
 } as const;
 
 /** Học xong chương này biết gì, nói trong một câu ngắn. Chương chưa có câu ở đây thì lấy lời giới thiệu trong lộ trình. */

@@ -14,7 +14,7 @@ const all = LEVELS.flatMap((level) => (['dark', 'light'] as const).map((theme) =
 test('mười hai slide: chào bằng tên, đủ năm chương, Playground ở cuối', () => {
   for (const slides of all) {
     assert.equal(slides.length, 12);
-    assert.deepEqual([slides[0]!.title, slides.at(-1)!.soon, slides.filter(({ chapter }) => chapter).map(({ chapter }) => chapter)], ['Chào Hà My!', true, [1, 2, 3, 4, 5]]);
+    assert.deepEqual([slides[0]!.title, slides.at(-1)!.id, slides.filter(({ chapter }) => chapter).map(({ chapter }) => chapter)], ['Chào Hà My!', 'playground', [1, 2, 3, 4, 5]]);
     assert.equal(new Set(slides.map(({ id }) => id)).size, 12);
   }
 });
@@ -25,7 +25,7 @@ test('phim nào cũng có tệp, tệp nào cũng được dùng, cả bộ dư�
 });
 test('phim không quay từ web này thì phải ghi nguồn; phim của người khác phải có đường dẫn, và ghi nguồn ngay trên slide', () => {
   const { films } = JSON.parse(readFileSync(new URL('sources.json', HERE), 'utf8')) as { films: Record<string, { from: string; url?: string; permission: string }> };
-  assert.deepEqual(files.filter((name) => !/^(lop5|thcs|thpt)\.c\d+-(dark|light)$/.test(name)).sort(), Object.keys(films).sort());
+  assert.deepEqual(files.filter((name) => !/^(choi-|(lop5|thcs|thpt)\.c\d+-(dark|light)$)/.test(name)).sort(), Object.keys(films).sort());
   for (const [name, { from, url, permission }] of Object.entries(films)) {
     if (permission === 'own') continue;
     assert.match(url ?? '', /^https:/, name);

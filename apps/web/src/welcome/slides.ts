@@ -4,7 +4,7 @@ import type { Voice } from '../lang/index.ts';
 import { LEARNS, TEXT } from './text.ts';
 
 export interface Clip { film: string; label?: string }
-export interface Slide { id: string; title: string; line?: string; clips: Clip[]; source?: string; /** Số thứ tự chương, đếm từ 1. */ chapter?: number; soon?: boolean; /** Chữ trên nút đi tiếp, khi khác bình thường. */ next?: string }
+export interface Slide { id: string; title: string; line?: string; clips: Clip[]; source?: string; /** Số thứ tự chương, đếm từ 1. */ chapter?: number; /** Chữ trên nút đi tiếp, khi khác bình thường. */ next?: string }
 
 const withLabels = (films: string[], labels: readonly string[]): Clip[] => films.map((film, i) => ({ film, label: labels[i] }));
 
@@ -19,6 +19,6 @@ export function slidesFor(name: string, voice: Voice, chapters: readonly Pick<Ch
     { id: 'mybimanual', ...arms, clips: [{ film: 'tay-dat-hop' }, { film: 'tay-ngan-keo' }] },
     { id: 'hoi', title: TEXT.ask(voice), line: TEXT.askLine(voice), clips: [{ film: 'bi-ngang' }], next: TEXT.start },
     ...chapters.map(({ id, title, about }, i): Slide => ({ id, title, line: LEARNS[id] ?? about, chapter: i + 1, clips: [{ film: `${id}-${theme}` }] })),
-    { id: 'playground', title: playground.title, line: playground.line, soon: true, clips: withLabels(['nhay-cao', 'nhay-khe', 'patin'], playground.clips), next: TEXT.finish },
+    { id: 'playground', title: playground.title, line: playground.line, clips: withLabels(['choi-chay', 'choi-bong', 'choi-patin'], playground.clips), next: TEXT.finish },
   ];
 }
