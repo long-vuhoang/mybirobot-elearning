@@ -515,5 +515,12 @@
     "reason": "Nút Vào chơi ở màn trang trí, khóa Playground tới khi học hết, thẻ lọc theo chủ đề ở Trang chủ, tài khoản demo ba cấp và popup mời vào chơi",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/con-tro-chi-dan",
+    "modules": ["game/build", "rules"],
+    "reason": "Bàn tay làm mẫu kéo thả khi lắp robot, và một dòng mô tả trong docs/05",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]
