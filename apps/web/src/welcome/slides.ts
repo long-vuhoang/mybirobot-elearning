@@ -10,7 +10,7 @@ const withLabels = (films: string[], labels: readonly string[]): Clip[] => films
 
 /** chapters: các chương học sinh nhìn thấy. Bản phát hành ẩn bớt chương thì phần chào cũng không hứa chương đó. */
 export function slidesFor(name: string, voice: Voice, chapters: readonly Pick<Chapter, 'id' | 'title' | 'about'>[], theme: 'dark' | 'light'): Slide[] {
-  const { dance, run, biped, arms, playground } = TEXT;
+  const { dance, run, biped, arms, build, playground } = TEXT;
   return [
     { id: 'chao', title: TEXT.hello(name), line: TEXT.helloLine(voice), clips: [{ film: 'bi-di-1' }] },
     { id: 'nhay-mua', title: dance.title, clips: withLabels(['nhay-mua', 'da-bong'], dance.clips), source: dance.source },
@@ -19,6 +19,7 @@ export function slidesFor(name: string, voice: Voice, chapters: readonly Pick<Ch
     { id: 'mybimanual', ...arms, clips: [{ film: 'tay-dat-hop' }, { film: 'tay-ngan-keo' }] },
     { id: 'hoi', title: TEXT.ask(voice), line: TEXT.askLine(voice), clips: [{ film: 'bi-ngang' }], next: TEXT.start },
     ...chapters.map(({ id, title, about }, i): Slide => ({ id, title, line: LEARNS[id] ?? about, chapter: i + 1, clips: [{ film: `${id}-${theme}` }] })),
+    { id: 'lap-robot', title: build.title, line: build.line, clips: withLabels(['lap-vo', 'lap-mach', 'lap-bat'], build.clips) },
     { id: 'playground', title: playground.title, line: playground.line, clips: withLabels(['choi-chay', 'choi-bong', 'choi-patin'], playground.clips), next: TEXT.finish },
   ];
 }

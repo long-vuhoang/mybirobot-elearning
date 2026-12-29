@@ -28,12 +28,12 @@ describe('chào học sinh mới', { concurrency: 4 }, () => {
     const page = await newcomer();
     assert.equal(await greeting(page).innerText(), 'Chào Hà My!');
     const titles: string[] = [];
-    for (let i = 1; i <= 12; i++) {
+    for (let i = 1; i <= 13; i++) {
       await plays(page);
       titles.push(await greeting(page).innerText());
-      await button(page, i === 6 ? 'Thích! Bắt đầu thôi' : i === 12 ? 'Vào học thôi' : 'Tiếp tục').click();
+      await button(page, i === 6 ? 'Thích! Bắt đầu thôi' : i === 13 ? 'Vào học thôi' : 'Tiếp tục').click();
     }
-    assert.deepEqual([new Set(titles).size, titles[5], titles[7], titles[11]], [12, 'Em có thích không?', 'Mô-men và động cơ', 'MyBiRobot Playground']);
+    assert.deepEqual([new Set(titles).size, titles[5], titles[7], titles[11], titles[12]], [13, 'Em có thích không?', 'Mô-men và động cơ', 'Tự tay lắp robot', 'MyBiRobot Playground']);
     await page.locator('.tour').waitFor();
     await page.reload();
     await page.locator('.tour').waitFor();
@@ -99,12 +99,12 @@ describe('chào học sinh mới', { concurrency: 4 }, () => {
   for (const [name, viewport] of [['máy tính', { width: 1280, height: 800 }], ['laptop thấp', { width: 1366, height: 650 }], ['máy tính bảng', { width: 820, height: 1100 }], ['điện thoại', { width: 390, height: 844 }], ['điện thoại nhỏ', { width: 360, height: 640 }]] as const) test(`mọi slide nằm gọn trong màn, không đè nhau, không lỗi tiếp cận: ${name}`, async () => {
     for (const theme of ['dark', 'light'] as const) {
       const page = await open('/chao', 'minhan.5a', theme, { viewport });
-      for (let i = 1; i <= 12; i++) {
+      for (let i = 1; i <= 13; i++) {
         await page.waitForTimeout(650);
         const at = await page.evaluate(() => { const box = (name: string) => document.querySelector(name)!.getBoundingClientRect(); const clips = box('.welcome-clips'), text = box('.welcome-text'), foot = box('.welcome-foot'), top = box('.welcome-top'), skip = box('.welcome-skip'), last = (document.querySelector('.welcome-source') ?? document.querySelector('.welcome-text'))!.getBoundingClientRect(); return { across: document.documentElement.scrollWidth - innerWidth, over: Math.round(top.bottom - clips.top), clipsOnText: Math.round(clips.bottom - text.top), textOnFoot: Math.round(last.bottom - foot.top), below: Math.round(foot.bottom - innerHeight), skipOut: Math.round(skip.right - innerWidth), clip: Math.round(document.querySelector('.welcome-clips figure')!.getBoundingClientRect().height) }; });
         assert.ok(at.across <= 0 && at.over <= 0 && at.clipsOnText <= 0 && at.textOnFoot <= 0 && at.below <= 0 && at.skipOut <= 0 && at.clip >= 60, `slide ${i}, ${theme}: ${JSON.stringify(at)}`);
-        if (i === 1 || i === 2 || i === 8 || i === 12) assert.deepEqual(await seriousIssues(page), [], `slide ${i}, ${theme}`);
-        if (i < 12) await page.keyboard.press('ArrowRight');
+        if (i === 1 || i === 2 || i === 8 || i >= 12) assert.deepEqual(await seriousIssues(page), [], `slide ${i}, ${theme}`);
+        if (i < 13) await page.keyboard.press('ArrowRight');
       }
       await page.context().close();
     }

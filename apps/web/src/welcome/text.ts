@@ -18,6 +18,7 @@ export const TEXT = {
   arms: { title: 'Còn đây là MyBimanual', line: 'Robot hai tay, biết cầm nắm', source: 'Phim quay trong mô phỏng' },
   ask: (v: Voice) => `${v.You} có thích không?`,
   askLine: (v: Voice) => `${v.You} cũng sẽ hiểu cách làm ra những robot này`,
+  build: { title: 'Tự tay lắp robot', line: 'Lắp vỏ, nối mạch, đưa pin vào rồi bật thử', clips: ['Lắp vỏ', 'Nối mạch', 'Bật thử'] },
   playground: { title: 'MyBiRobot Playground', line: 'Cho robot thi tài, đua cùng bạn', clips: ['Thi chạy', 'Sân bóng', 'Trượt patin'] },
 } as const;
 
