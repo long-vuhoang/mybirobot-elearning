@@ -5,6 +5,7 @@ import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BARE, Bench } from '../../../apps/web/src/scene3d/index.ts';
 import { readModel } from '../../../apps/web/src/scene3d/robots.ts';
 import { blueprint, type Face } from './blueprint.ts';
+import { Fire } from './fire.ts';
 import { isMotor, kindOf, type Link, LINKS, MOTOR_OF, MOTOR_PIECES, type MotorKind, MOUNTS, PACKS, type Piece, PIECES, VOLTS, type Volts } from './parts.ts';
 import { fits, freeSlots, type Slot, SLOTS, type Spot, type Spots } from './rules.ts';
 
@@ -33,7 +34,7 @@ const FRONT = new THREE.Vector3(Math.cos(-0.62), Math.sin(-0.62), 0.22).normaliz
 /** Một ô gạch, mét. Phải bằng TILE của simulation-build. */
 const TILE = 0.25, FLOOR = 9;
 const SETTLE_MS = 700, SIM_MS = 20, PUFF_MS = 1500, PEEK_MS = 1100, RACK_AWAY = 2.6;
-const HELD = 0xf6be45, WRONG = 0xe5533d, MOTOR_COLOR = 0x2f373d, STEEL = 0x8a98a5, RUBBER = 0x1d2226, FIRE = [0xf08a2c, 0xf6be45, 0x5b6670, 0x8b969e];
+const HELD = 0xf6be45, WRONG = 0xe5533d, MOTOR_COLOR = 0x2f373d, STEEL = 0x8a98a5, RUBBER = 0x1d2226, CHARRED = 0x4a4643, FIRE = [0xf08a2c, 0xf6be45, 0x5b6670, 0x8b969e];
 const MOTORS_FILE = new URL('./motors.bin', import.meta.url).href;
 const Y = new THREE.Vector3(0, 1, 0);
 const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -78,6 +79,8 @@ export class Workbench {
   readonly #steel = new THREE.MeshStandardMaterial({ color: STEEL, metalness: 0.5, roughness: 0.4, transparent: true });
   readonly #rubber = new THREE.MeshStandardMaterial({ color: RUBBER, roughness: 0.9, transparent: true });
   readonly #wheels: THREE.Group[] = [];
+  readonly #fire = new Fire();
+  #lastTick = 0;
   #wheelRadius = 1;
   readonly #groups = new Map<Slot | 'battery', Group>();
   readonly #tweens = new Map<string, Tween>();
@@ -96,6 +99,8 @@ export class Workbench {
   #rig: Rig | null = null;
   #spots: Spots = {};
   #arranged = false;
+  /** Màu thân lúc chưa cháy. */
+  #clean: number | null = null;
   #wrong: readonly Piece[] = [];
   /** Khối do chính tay học sinh vừa thả trong khung này, chắc chắn đang trong tầm nhìn. */
   readonly #dropped = new Set<Piece>();
@@ -127,7 +132,7 @@ export class Workbench {
     Object.assign(sun.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2 });
     this.#floor.receiveShadow = true;
     this.#floor.renderOrder = -1;
-    this.#scene.add(new THREE.HemisphereLight('white', 'slategray', 1.8), rim, sun, sun.target, this.#floor, this.#rack);
+    this.#scene.add(new THREE.HemisphereLight('white', 'slategray', 1.8), rim, sun, sun.target, this.#floor, this.#rack, this.#fire.root);
     this.#camera.up.copy(Z);
     this.#controls = new OrbitControls(this.#camera, canvas);
     Object.assign(this.#controls, { enablePan: false, minPolarAngle: 0.5, maxPolarAngle: 1.5, enableDamping: true });
@@ -296,15 +301,23 @@ export class Workbench {
   hung(now = false): void {
     if (!this.#bench || !this.#rig) return;
     this.#sim = null;
+    this.#scorch(false);
+    this.#fire.douse(now);
     if (now) { for (const key of [...this.#tweens.keys()]) { const tween = this.#tweens.get(key)!; this.#tweens.delete(key); tween.done(); } this.#rackAt(0); for (const puff of this.#puffs) this.#sweep(puff); this.#puffs = []; this.#bench.root.rotation.z = 0; }
     this.#bench.follow(this.#rig.bodies, this.#rig.hang);
     for (const group of this.#groups.values()) { group.shift.set(0, 0, 0); this.#place(group); }
     if (now) { this.#aim(FRONT); this.#floorTo(0, 0); }
     this.#wake();
   }
-  /** Khói và tia lửa kiểu hoạt hình bung ra từ thân. */
+  /** Tắt lửa: khói còn vương tan nốt. */
+  douse(): void { this.#fire.douse(); this.#wake(); }
+  /** Thân ám khói đen sau khi nổ, sạch lại khi robot đã lên giá. */
+  #scorch(on: boolean): void { const torso = this.#bench?.meshes.find((mesh) => this.#bench!.partOf(mesh) === 'base'); if (!torso) return; this.#clean ??= torso.material.color.getHex(); torso.material.color.set(on ? CHARRED : this.#clean); }
+  /** Khói và tia lửa kiểu hoạt hình bung ra từ thân, rồi cháy tiếp cho tới khi gọi douse. */
   boom(): void {
+    this.#scorch(true);
     if (lessMotion()) return;
+    this.#fire.light();
     const born = performance.now();
     for (let i = 0; i < 40; i++) {
       const round = i * 2.4, rise = 0.1 + 0.6 * ((i * 7) % 11) / 11, mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.014 + 0.026 * ((i * 13) % 5) / 5, 1), new THREE.MeshStandardMaterial({ color: FIRE[i % 4]!, emissive: FIRE[i % 4]!, emissiveIntensity: i % 4 < 2 ? 0.5 : 0, roughness: 1, transparent: true }));
@@ -323,6 +336,7 @@ export class Workbench {
     this.#themeWatch.disconnect();
     this.#controls.dispose();
     for (const puff of this.#puffs) this.#sweep(puff);
+    this.#fire.dispose();
     for (const { shape, labels } of this.#packs.values()) { shape.dispose(); for (const label of labels) (label.material as THREE.MeshStandardMaterial).map?.dispose(); }
     const shapes = new Set([...this.#movables.values()].flatMap(({ meshes }) => meshes.map(({ geometry }) => geometry)));
     for (const shape of shapes) shape.dispose();
@@ -444,6 +458,9 @@ export class Workbench {
     add(new THREE.BoxGeometry(square, 2 * side, square), [rear + 0.013, 0, beam]);
     bar([back, -side - 0.01, top], [back, side + 0.01, top]);
     bar([back, 0, top], [middle, 0, top]);
+    // Hai thanh chống xiên 45 độ từ hai cột lên tay đòn, để tay đòn không oằn khi treo robot. Chụm vào giữa ở trên cao nên không vướng đường pin đi vào.
+    const brace = 0.62 * (middle - back);
+    for (const y of [-side, side]) bar([back, y, top - brace], [back + brace, 0, top], 0.0085);
     bar([middle, 0, top + 0.004], [middle, 0, body.max.z - 0.02], 0.007);
     this.#wheelRadius = wheel;
   }
@@ -590,7 +607,9 @@ export class Workbench {
 
   #tick(): void {
     const now = performance.now();
-    if (this.#sim || this.#puffs.length || this.#tweens.size) this.#wake();
+    const seconds = Math.min(0.05, (now - this.#lastTick) / 1000);
+    this.#lastTick = now;
+    if (this.#sim || this.#puffs.length || this.#tweens.size || this.#fire.alive) this.#wake();
     if (now > this.#awakeUntil) return;
     for (const [key, tween] of [...this.#tweens]) {
       const share = Math.min(1, (now - tween.began) / tween.ms);
@@ -617,6 +636,7 @@ export class Workbench {
       puff.mesh.material.opacity = 1 - age ** 2;
       return true;
     });
+    if (this.#fire.alive && this.#bench) this.#fire.step(this.#bench.meshes[0]!.getWorldPosition(new THREE.Vector3()), seconds);
     if (!this.#box.clientWidth) return;
     if (!this.#tweens.has('camera')) this.#controls.update(); else this.#camera.lookAt(this.#controls.target);
     this.#renderer.render(this.#scene, this.#camera);

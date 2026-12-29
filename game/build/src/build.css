@@ -131,8 +131,9 @@ button.lap-print[data-open] { visibility: hidden; }
 .lap-lights[data-light="start"] i { background: gold; }
 .lap-lights[data-light="good"] i:first-child { background: limegreen; box-shadow: 0 0 14px 4px color-mix(in srgb, limegreen 60%, transparent); }
 .lap-lights[data-light="bad"] i:nth-child(2) { background: crimson; box-shadow: 0 0 14px 4px color-mix(in srgb, crimson 60%, transparent); }
-.lap-boom { position: absolute; left: 50%; top: 12%; font-size: clamp(56px, 9vw, 104px); font-weight: 900; line-height: 1; color: gold; -webkit-text-stroke: 12px black; paint-order: stroke fill; transform: translateX(-50%) rotate(-7deg); animation: lap-boom .5s cubic-bezier(.2, 1.6, .4, 1); pointer-events: none; }
-@keyframes lap-boom { from { opacity: 0; transform: translateX(-50%) rotate(12deg) scale(.2); } }
+.lap-boom { position: absolute; left: 50%; top: 12%; font-size: clamp(56px, 9vw, 104px); font-weight: 900; line-height: 1; color: gold; -webkit-text-stroke: 12px black; paint-order: stroke fill; transform: translateX(-50%) rotate(-7deg); animation: lap-boom 1.7s cubic-bezier(.2, 1.6, .4, 1) forwards; pointer-events: none; }
+/* Chữ hiện một lúc rồi tan, nhường chỗ cho lửa và khói. */
+@keyframes lap-boom { 0% { opacity: 0; transform: translateX(-50%) rotate(12deg) scale(.2); } 28%, 78% { opacity: 1; transform: translateX(-50%) rotate(-7deg); } 100% { opacity: 0; transform: translateX(-50%) translateY(-30px) rotate(-7deg); } }
 
 .lap-check { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); }
 .lap-check .button { min-width: 200px; }

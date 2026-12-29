@@ -22,7 +22,7 @@ const ALL = LINKS.length;
 /** Chân phải tự lắp theo, mỗi khối cách nhau chừng này. */
 const MIRROR_MS = 380;
 /** Để học sinh xem robot ngã hay đứng vững rồi mới nói. */
-const SHOW_MS = { good: 1100, deaf: 1100, fall: 1300, boom: 1300 } as const;
+const SHOW_MS = { good: 1100, deaf: 1100, fall: 1300, /** Để lửa và khói lên cho thỏa mắt. */ boom: 2600 } as const;
 const FORWARD = 0.6, BACKWARD = 0.3, TURN = 0.8;
 const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -93,6 +93,7 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
     if (hanging.current) return true;
     const mine = ++turn.current, up = new Promise<void>((done) => { hung.current = done; });
     setOn(false); setBusy('rising'); setBoom(false);
+    bench!.douse();
     await bench!.rackBack();
     if (turn.current !== mine) return false;
     ask({ ask: 'lift' });
