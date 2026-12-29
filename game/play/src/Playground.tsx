@@ -2,7 +2,7 @@
 import type { Me } from 'contracts';
 import { useRef, useState } from 'react';
 import { Redirect, Route, Switch, useLocation } from 'wouter';
-import { SHOW_DRAFTS, useMarkSeen, useRobots } from '../../../apps/web/src/data/index.ts';
+import { SHOW_DRAFTS, useMarkSeen, usePlaygroundLock, useRobots } from '../../../apps/web/src/data/index.ts';
 import { BARE } from '../../../apps/web/src/scene3d/index.ts';
 import { Robot } from '../../../apps/web/src/screens/robot/index.ts';
 import { LoadFailed, TopBar } from '../../../apps/web/src/shell/index.ts';
@@ -11,6 +11,7 @@ import { Crossing } from './Crossing.tsx';
 import { gameOf } from './games.ts';
 import { hasDecorated, markDecorated } from './records.ts';
 import { Board, ChooseGame, ChooseRobot } from './screens/Lobby.tsx';
+import { Locked } from './screens/Locked.tsx';
 import { Play } from './screens/Play.tsx';
 import './play.css';
 
@@ -29,6 +30,10 @@ export function Playground({ me }: { me: Me }) {
 
 function Rooms({ me, onBuilt }: { me: Me; /** Vừa lắp xong robot. */ onBuilt(): void }) {
   const { data: looks, isError, refetch } = useRobots(), [, navigate] = useLocation(), { username } = me;
+  const lock = usePlaygroundLock(me.class!.level);
+  if (!lock) return null;
+  // Học hết lộ trình mới được vào, kể cả em đã từng chơi trước khi có luật này.
+  if (!lock.open) return <Locked me={me} lock={lock} />;
   // Chưa lắp xong thì mọi địa chỉ trong Playground đều ra xưởng lắp ráp.
   if (!me.seen.includes('build')) return <Build me={me} again={false} onDone={onBuilt} onExit={() => navigate('/')} />;
   if (isError && !looks) return <LoadFailed retry={() => void refetch()} />;
@@ -36,7 +41,7 @@ function Rooms({ me, onBuilt }: { me: Me; /** Vừa lắp xong robot. */ onBuilt
   const look = looks.biped ?? BARE, isNew = !looks.biped && !looks.arms && !hasDecorated(username);
   return (
     <Switch>
-      <Route path="/playground/trang-tri"><Robot onExit={() => { markDecorated(username); navigate('/playground'); }} /></Route>
+      <Route path="/playground/trang-tri"><Robot onExit={() => { markDecorated(username); navigate('/playground'); }} onPlay={() => { markDecorated(username); navigate('/playground/tro-choi'); }} /></Route>
       <Route path="/playground/lap-robot"><Build me={me} again onDone={onBuilt} onExit={() => navigate('/playground')} /></Route>
       <Route path="/playground/choi/:id">{({ id }) => { const game = gameOf(id); return game ? <Play key={id} me={me} game={game} look={look} /> : HOME; }}</Route>
       {isNew && <Route><Redirect to="/playground/trang-tri" replace /></Route>}

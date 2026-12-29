@@ -53,7 +53,8 @@ Khoảng cách theo bội số của 4. Bo góc: ô nhập 8, bảng nhỏ 12, l
 | Nút chính | Cao 48, bo 54, nền `--brand`, bóng dưới 4 px `--brand-deep`. Bấm: lún 3 px, mất bóng. Khóa: nền `--track`, chữ `--text-faint` |
 | Nút phụ | Cao 48, viền 2 px `--line-strong`, bóng dưới 3 px |
 | Nút tròn | 44 × 44, chỉ có biểu tượng, luôn có `aria-label` |
-| Thanh trên | Cao 64, dính trên cùng. Trái: logo, Trang chủ, Lộ trình, Xếp hạng, Playground. Phải: ngọn lửa chuỗi ngày học, lớp, Tài khoản, nút sáng/tối, theo đúng thứ tự này. Mục đang mở có gạch dưới 3 px |
+| Thanh trên | Cao 64, dính trên cùng. Trái: logo, Trang chủ, Lộ trình, Xếp hạng, Playground. Phải: ngọn lửa chuỗi ngày học, lớp, Tài khoản, nút sáng/tối, theo đúng thứ tự này. Mục đang mở có gạch dưới 3 px. Playground chưa mở thì biểu tượng có thêm ổ khóa nhỏ, vẫn bấm vào được |
+| Thẻ lọc bài | Hàng trên lọc theo loại bài. Hàng dưới lọc theo chủ đề: Học tăng cường, Lập trình, Lực và động cơ, Thăng bằng, Điều khiển, Khớp và cơ thể. Chỉ hiện chủ đề mà cấp đó có bài. Hai hàng ghép được với nhau, bấm lần nữa thì bỏ lọc. Bài nào thuộc chủ đề nào ở `web/screens/home/topics.ts` |
 | Thẻ chương | Viền 2 px, bo 24. Bấm cả dòng để mở hoặc đóng. Mỗi lúc mở một chương |
 | Dòng bài | Cao tối thiểu 74, bo 22, nền `--hue-tint`. Đã xong có dấu tích và nút Ôn lại, đang học có nút Học tiếp, chưa mở thì hình mờ một nửa |
 | Rê chuột vào bài | Ở mọi nơi có bài học: chữ chuyển vàng (`--star`, nền sáng dùng vàng sẫm), viền vàng tỏa hào quang nhạt dần. Ở Lộ trình thì tỏa theo hình ngôi sao. Chọn bằng bàn phím cũng vậy |
@@ -71,6 +72,11 @@ Khoảng cách theo bội số của 4. Bo góc: ô nhập 8, bảng nhỏ 12, l
 
 ### Đăng nhập
 Hình robot bên trái, biểu mẫu bên phải: Mã trường, Tên đăng nhập, Mật khẩu. Dòng cuối: "Quên mật khẩu? Nhờ thầy cô chủ nhiệm đặt lại."
+
+Chỉ ở bản dùng thử, bên dưới có thêm hai khung:
+
+- **Demo trọn vẹn, đi giới thiệu:** ba nút Tiểu học, THCS, THPT. Mỗi lần bấm là một học sinh mới tinh: phần chào, hướng dẫn, bốn bài ngắn, rồi mọi bài và Playground cùng mở. Bốn bài gồm một bài lý thuyết, một bài ghép khối hoặc viết code, một bài huấn luyện 2D, một bài thực hành 3D. Danh sách ở `web/data/tours.ts`.
+- **Học sinh mẫu:** ba lớp, vào thẳng chỗ đang học dở.
 
 ### Đặt mật khẩu lần đầu
 Cùng khung với màn Đăng nhập: "Đặt mật khẩu của riêng em", Mật khẩu mới, Nhập lại mật khẩu mới, nút Lưu và vào học, nút phụ "Không phải Hà My? Đăng xuất". Chưa đặt xong thì mọi địa chỉ đều ra màn này. Vừa đăng nhập thì không hỏi lại mật khẩu nhà trường phát, tải lại trang mới hỏi.
@@ -91,6 +97,12 @@ Hiện một lần trên Trang chủ, ngay sau phần chào. Xem lại lời ch�
 - Mỗi chỗ một tiêu đề, một câu, hai nút Đã hiểu và Bỏ qua. Phím Esc là Bỏ qua.
 - Muốn chỉ vào chỗ khác thì đặt `data-tour` lên phần tử đó và thêm một dòng trong `web/tour/text.ts`.
 - Cuối cùng chỉ có nút Vào học. Không mời trang trí robot ở đây: vừa chơi xong mà vào bài lý thuyết thì học sinh dễ hụt hẫng.
+
+### Mời vào chơi
+Hiện một lần, trên Trang chủ hoặc Lộ trình, khi học sinh vừa xong hết lộ trình: "Em học xong hết rồi! Playground vừa mở. Em có muốn vào chơi với robot không?" Hai nút Vào chơi luôn và Để sau, phím Esc là Để sau. Không hiện trong màn học.
+
+### Playground còn khóa
+Học sinh phải xong mọi bài đang hiện trong lộ trình thì Playground mới mở. Chưa mở thì mọi địa chỉ trong Playground đều ra màn này: hình robot mờ có ổ khóa, thanh số bài đã xong, "Còn 19 bài nữa" và nút Về học tiếp.
 
 ### Tự tay lắp robot
 Chủ dự án duyệt ảnh mẫu ngày 2026-12-29. Hiện ra khi học sinh vào Playground lần đầu. Chưa lắp xong thì mọi địa chỉ trong Playground đều ra màn này. Lắp dở thì lần sau làm tiếp. Lắp xong rồi vẫn mở lại được bằng "Tháo ra lắp lại từ đầu". Mã ở `game/build`, luật ở `game/build/src/rules.ts`.
@@ -128,6 +140,7 @@ Chủ dự án duyệt bản mẫu ngày 2026-12-29. Hiện ra khi học sinh v�
 - **Phải:** bốn mục. Màu: 16 màu, ô chọn màu bất kỳ, danh sách bộ phận, bốn bộ phối sẵn. Phụ kiện: mắt kính, sừng, mũ, tóc, râu, mỗi loại 3 tới 5 món, mỗi loại đeo một món. Sticker: 5 hình, 3 cỡ. Cọ vẽ: 3 cỡ nét, cục tẩy.
 - **Hai robot:** chuyển qua lại là thấy ngay, mỗi robot giữ đồ và lịch sử hoàn tác riêng. Lưu một lần cho cả hai.
 - **Lưu:** robot diễn một động tác mẫu và luôn diễn hết. Trong lúc đó vẫn xoay, tô, dán, thay đồ được, riêng cọ vẽ phải chờ.
+- **Vào chơi:** nằm cạnh nút Lưu. Còn đồ chưa lưu thì nút tắt, lưu xong thì sáng lên và dẫn thẳng tới Chọn trò.
 - **Thoát** khi chưa lưu thì tự lưu. Mất mạng thì ở lại và báo.
 - Máy tính bảng và điện thoại: robot ở trên, bảng đồ ở dưới.
 

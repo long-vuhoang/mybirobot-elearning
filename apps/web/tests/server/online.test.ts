@@ -328,6 +328,8 @@ async function build(page: Page): Promise<void> {
 
 test('robot của em: lắp xong trên máy này thì sang máy khác không phải lắp lại; lưu trên máy này, sang máy khác vẫn còn; mất mạng lúc lưu thì báo và bấm lại là được; bạn khác vào sau không thấy', async () => {
   const wear = (page: Page, name: string) => page.getByRole('button', { name, exact: true }), shop = async (page: Page): Promise<void> => { await page.goto(`${origin}/playground/trang-tri`); await page.locator('.deco-hint').waitFor({ timeout: 20_000 }); await page.getByRole('tab', { name: 'Phụ kiện' }).click(); };
+  await all.finish(MY, 'thcs');
+  await all.finish(AN, 'lop5');
   const page = await signedIn(MY);
   await build(page);
   await shop(page);

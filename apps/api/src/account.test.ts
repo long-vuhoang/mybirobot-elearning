@@ -226,7 +226,8 @@ test('phần làm quen: học sinh mới chưa xem gì; xem xong thì nhớ ở 
   assert.deepEqual((await Promise.all([1, 2, 3].map(() => call('POST', '/me/seen', { intro: 'welcome' }, { cookie })))).map(({ status }) => status), [204, 204, 204]);
   await call('POST', '/me/seen', { intro: 'tour' }, { cookie });
   await call('POST', '/me/seen', { intro: 'build' }, { cookie });
-  assert.deepEqual([await seenBy(await session()), await seenBy(await session('minhan.5a'))], [['welcome', 'tour', 'build'], []]);
+  await call('POST', '/me/seen', { intro: 'playground' }, { cookie });
+  assert.deepEqual([await seenBy(await session()), await seenBy(await session('minhan.5a'))], [['welcome', 'tour', 'build', 'playground'], []]);
   for (const body of [{}, { intro: 'khac' }, { intro: null }, { intro: ['tour'] }]) await failed(await call('POST', '/me/seen', body, { cookie }), 400, 'INVALID');
   await failed(await call('POST', '/me/seen', { intro: 'tour' }), 401, 'UNAUTHENTICATED');
 });

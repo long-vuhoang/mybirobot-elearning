@@ -52,6 +52,17 @@ a.pg-game:hover, a.pg-game:focus-visible { transform: translateY(-4px); border-c
 @keyframes pg-walk-end { from { --pg-at: 88%; } to { --pg-at: 100%; } }
 @keyframes pg-step { from { background-position-x: 0; } to { background-position-x: calc(100% * 24 / 23); } }
 
+/* Playground còn khóa: robot dậm chân sau ổ khóa. */
+.pg-locked { max-width: 560px; margin: 0 auto; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.pg-gate { position: relative; width: 240px; height: 200px; border-radius: 32px; background: radial-gradient(70% 60% at 50% 45%, var(--brand-tint), var(--stage)); border: 2px dashed var(--line-strong); }
+.pg-gate .pg-walker { left: 50%; bottom: 8px; opacity: .45; animation: pg-step 1.13s steps(24) infinite; }
+.pg-gate svg { position: absolute; left: calc(50% - 32px); top: calc(50% - 32px); color: var(--star-now); filter: drop-shadow(0 4px 0 rgb(0 0 0 / .25)); }
+.pg-locked h1 { margin-top: 12px; font-size: 28px; font-weight: 800; }
+.pg-locked p { font-size: 17px; text-wrap: balance; }
+.pg-togo { width: 100%; margin: 8px 0; display: flex; flex-direction: column; gap: 8px; font-weight: 700; }
+.pg-togo > div { height: 14px; border-radius: 9px; background: var(--track); overflow: hidden; }
+.pg-togo i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--brand), var(--star-now)); }
+
 /* Bảng xếp hạng */
 .pg-sample { padding: 6px 14px; border-radius: 30px; background: var(--retry-bg); color: var(--retry-text); font-size: 15px; font-weight: 600; }
 .pg-tabs { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; }

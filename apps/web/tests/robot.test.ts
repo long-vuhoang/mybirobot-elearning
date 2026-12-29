@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import type { RobotLooks } from 'contracts';
 import type { BrowserContextOptions, Page } from 'playwright-core';
-import { button, seriousIssues, withStage } from './helpers.ts';
+import { allDone, button, seriousIssues, withStage } from './helpers.ts';
 
 const { open, checkQuiet } = withStage();
 const tool = (page: Page, name: string): Promise<void> => page.getByRole('tab', { name }).click(), robot = (page: Page, name: string): Promise<void> => button(page, name).click();
@@ -27,6 +27,24 @@ const spot = async (page: Page, x: number, y: number): Promise<[number, number]>
 const scribble = async (page: Page, from: readonly [number, number], to: readonly [number, number]): Promise<void> => { const [x0, y0] = await spot(page, ...from), [x1, y1] = await spot(page, ...to); await page.mouse.move(x0, y0); await page.mouse.down(); for (let i = 1; i <= 16; i++) await page.mouse.move(x0 + ((x1 - x0) * i) / 16 + 6 * Math.sin(i * 1.4), y0 + ((y1 - y0) * i) / 16); await page.mouse.up(); };
 
 describe('robot của em', { concurrency: 3 }, () => {
+  test('nút Vào chơi: tắt khi chưa lưu, lưu xong thì sáng lên và dẫn tới chọn trò; sửa tiếp thì lại phải lưu', async () => {
+    const page = await workshop(), play = button(page, 'Vào chơi');
+    assert.equal(await play.isDisabled(), true);
+    await button(page, 'Lửa').click();
+    assert.equal(await play.isDisabled(), true, 'có đồ chưa lưu');
+    await button(page, 'Lưu và cho robot đi').click();
+    await button(page, 'Đã lưu!').waitFor();
+    assert.equal(await play.isEnabled(), true);
+    assert.equal(await play.evaluate((one) => getComputedStyle(one).animationName), 'deco-ready');
+    await button(page, 'Biển').click();
+    assert.equal(await play.isDisabled(), true);
+    await button(page, 'Lưu và cho robot đi').click();
+    await button(page, 'Đã lưu!').waitFor();
+    assert.deepEqual((await saved(page))!.biped!.colors.base, '#2F5BD0', 'lần lưu thứ hai cũng phải ăn');
+    await play.click();
+    await page.getByRole('heading', { name: 'Chọn trò chơi' }).waitFor();
+    await page.context().close();
+  });
   test('tô, đeo, dán, vẽ, rồi lưu: tải lại trang robot y như cũ; hoàn tác từng bước về đúng ban đầu', async () => {
     const page = await workshop({ reducedMotion: 'reduce' }), looks = [await still(page)];
     const step = async (act: () => Promise<unknown>): Promise<void> => { await act(); const now = await still(page); assert.ok(!looks.includes(now), `bước ${looks.length} phải thấy khác`); looks.push(now); };
@@ -120,7 +138,7 @@ describe('robot của em', { concurrency: 3 }, () => {
     await page.context().close();
   });
   test('máy không có WebGL, và lúc tải robot bị hỏng: nói rõ, thử lại được', async () => {
-    const page = await open('/tai-khoan', 'hamy.8a');
+    const page = await open('/tai-khoan', 'hamy.8a', 'dark', {}, allDone('hamy.8a'));
     await page.context().route('**/*.bin', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '' }));
     await page.getByRole('link', { name: 'Playground', exact: true }).click();
     await page.getByText('Chưa tải được robot. Kiểm tra mạng rồi thử lại.').waitFor();

@@ -16,19 +16,21 @@ const other = (name: RobotName): RobotName => (name === 'biped' ? 'arms' : 'bipe
 /** Đơn vị mét trên robot. */
 const STICKER_SIZES = [0.045, 0.075, 0.12] as const, BRUSH_SIZES = [0.006, 0.013, 0.026] as const, ERASER = 1.6;
 
-/** onExit: học sinh bấm Thoát và mọi thứ đã lưu xong. */
-export function Robot({ onExit }: { onExit(): void }) {
+interface Ways { /** Học sinh bấm Thoát và mọi thứ đã lưu xong. */ onExit(): void; /** Bấm Vào chơi. Chỉ bấm được khi đã lưu. */ onPlay(): void }
+export function Robot(ways: Ways) {
   const { data, isError, refetch } = useRobots();
-  if (data) return <Workshop saved={data} onExit={onExit} />;
+  if (data) return <Workshop saved={data} {...ways} />;
   return isError ? <LoadFailed retry={() => void refetch()} /> : null;
 }
 
-function Workshop({ saved, onExit }: { saved: RobotLooks; onExit(): void }) {
+function Workshop({ saved, onExit, onPlay }: Ways & { saved: RobotLooks }) {
   const voice = useVoice(), save = useSaveRobots(), [name, setName] = useState<RobotName>('biped'), { look, looks, canUndo, change, undo } = useHistory(name, saved);
   const [choice, setChoice] = useState<Choice>({ tool: 'color', color: PAINTS[4]!.color, sticker: STICKERS[0]!, stickerSize: 1, brushSize: 1, erasing: false }), { tool } = choice;
   const [parts, setParts] = useState<string[]>([]), [over, setOver] = useState<string | null>(null), [showing, setShowing] = useState(false), [full, setFull] = useState(false), [trouble, setTrouble] = useState<'noWebgl' | 'loading' | 'failed' | null>('loading'), [tries, setTries] = useState(0), [warned, setWarned] = useState(false);
   const box = useRef<HTMLDivElement>(null), studio = useRef<Studio | null>(null);
-  const unsaved = Object.fromEntries(NAMES.filter((one) => looks[one] !== (saved[one] ?? BARE)).map((one) => [one, looks[one]])) as Partial<Record<RobotName, RobotLook>>, dirty = Object.keys(unsaved).length > 0;
+  // Nhớ đúng bộ đồ vừa lưu để so. Không so với saved: từ lần lưu thứ hai, React Query đưa lại một bản sao nên lúc nào cũng khác.
+  const [kept, setKept] = useState<Record<RobotName, RobotLook>>(() => ({ biped: saved.biped ?? BARE, arms: saved.arms ?? BARE }));
+  const unsaved = Object.fromEntries(NAMES.filter((one) => looks[one] !== kept[one]).map((one) => [one, looks[one]])) as Partial<Record<RobotName, RobotLook>>, dirty = Object.keys(unsaved).length > 0;
   const put = (next: RobotLook | null): void => { setFull(!next); if (next) change(next); };
 
   const hands: Hands = {
@@ -89,7 +91,9 @@ function Workshop({ saved, onExit }: { saved: RobotLooks; onExit(): void }) {
     if (!dirty || warned) { onExit(); return; }
     save.mutate(unsaved, { onSuccess: onExit, onError: () => setWarned(true) });
   };
-  const onSave = (): void => save.mutate(unsaved, { onSuccess: () => { setWarned(false); if (studio.current?.perform()) setShowing(true); } });
+  const onSave = (): void => save.mutate(unsaved, { onSuccess: () => { setKept((now) => ({ ...now, ...unsaved })); setWarned(false); if (studio.current?.perform()) setShowing(true); } });
+  // Còn đồ chưa lưu thì chưa cho đi, để không mất công trang trí.
+  const playable = !dirty && !save.isPending && (save.isSuccess || NAMES.some((one) => saved[one]));
   const idle = trouble === null, { hints } = TEXT, hint = full ? TEXT.full : showing ? hints.showing : tool === 'color' ? (over ? TEXT.partNames[name][over] : hints.color) : tool === 'wear' ? hints.wear(voice) : hints[tool];
   return (
     <div className="deco" data-tool={tool}>
@@ -111,7 +115,10 @@ function Workshop({ saved, onExit }: { saved: RobotLooks; onExit(): void }) {
         </section>
         <Toolbox name={name} parts={parts} look={look} choice={choice} disabled={!idle} choose={(part) => { setChoice({ ...choice, ...part }); if (part.tool) studio.current?.glow(null); }} change={put} glow={(part) => studio.current?.glow(part)}>
           {save.isError && <p className="form-error" role="alert">{TEXT.saveFailed}{warned && ` ${TEXT.leaveAnyway}`}</p>}
-          <Button disabled={!idle || save.isPending} onClick={onSave}>{save.isPending ? TEXT.saving : save.isSuccess && !dirty ? TEXT.saved : TEXT.save[name]}</Button>
+          <div className="deco-go">
+            <Button kind={playable ? 'quiet' : 'primary'} disabled={!idle || save.isPending} onClick={onSave}>{save.isPending ? TEXT.saving : save.isSuccess && !dirty ? TEXT.saved : TEXT.save[name]}</Button>
+            <Button className="deco-play" disabled={!playable} onClick={onPlay}>{TEXT.play}</Button>
+          </div>
         </Toolbox>
       </main>
     </div>

@@ -4,7 +4,7 @@ import { statSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright-core';
 import { film } from './film.ts';
-import { button, CHROME, openStage, pageOf } from './helpers.ts';
+import { allDone, button, CHROME, openStage, pageOf } from './helpers.ts';
 
 const OUT = process.env.OUT ?? join(import.meta.dirname, '../src/welcome/films');
 const LOOK = { colors: { base: '#2D7DD2', left_hip_yaw: '#FFD93D', right_hip_yaw: '#FFD93D', left_ankle: '#E63946', right_ankle: '#E63946', left_knee: '#F4F5F7', right_knee: '#F4F5F7' }, wear: { horns: 'deer', glasses: 'round' }, stickers: [], strokes: [] };
@@ -41,7 +41,7 @@ const wanted = process.argv.slice(2) as Game[], stage = await openStage('dist-du
 // Vẽ bằng card đồ họa, nếu không thì phim giật. Quay lần lượt để các trò không giành máy của nhau.
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=vulkan', '--enable-features=Vulkan'] });
 for (const game of wanted.length ? wanted : (Object.keys(CLIPS) as Game[])) {
-  const { file: name, skip, seconds } = CLIPS[game], page = await pageOf({ ...stage, browser }, 'hamy.8a', 'light', { viewport: { width: 960, height: 600 } });
+  const { file: name, skip, seconds } = CLIPS[game], page = await pageOf({ ...stage, browser }, 'hamy.8a', 'light', { viewport: { width: 960, height: 600 } }, allDone('hamy.8a'));
   await listen(page);
   await page.goto(stage.origin);
   await page.evaluate((look) => { const key = 'mybirobot.ban-duyet', saved = JSON.parse(localStorage.getItem(key)!); saved.robots = { 'hamy.8a': { biped: look, arms: null } }; localStorage.setItem(key, JSON.stringify(saved)); }, LOOK);

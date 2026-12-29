@@ -4,7 +4,7 @@ import { type ChildProcess, execFile, execFileSync, spawn } from 'node:child_pro
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import type { Course, Progress, SubmissionPayload, TheoryLesson } from 'contracts';
+import type { Course, LessonRef, Progress, SubmissionPayload, TheoryLesson } from 'contracts';
 import type { BrowserContext, Page } from 'playwright-core';
 import { entered, openStage, type Stage, type Student } from '../helpers.ts';
 
@@ -19,6 +19,8 @@ export interface ServerStage {
   computer(): Promise<BrowserContext>;
   /** Đưa học sinh tới ngay trước bài id bằng chính API, rồi trả lời đúng tới câu step. */
   stand(username: Student, id: string, step?: number): Promise<void>;
+  /** Học hết lộ trình của cấp này bằng chính API, để Playground mở. */
+  finish(username: Student, level: string): Promise<void>;
   /** Tiến độ trên máy chủ, không qua web. */
   progress(username: Student): Promise<Progress>;
   /** Nộp bài bằng chính API, với số sao tùy ý như người gian lận. */
@@ -69,17 +71,21 @@ export async function openServerStage(): Promise<ServerStage> {
   };
   let tick = 0;
   const attemptsOf = (id: string, to?: number): object => ({ attempts: lessonOf(id).steps.slice(0, to).map(({ id: stepId, answer }) => ({ stepId, answer: 'min' in answer ? answer.min : answer.choice, correct: true, usedHint: false, at: new Date(Date.now() - 60_000 + ++tick).toISOString() })) });
+  const learn = async (username: Student, lessons: readonly LessonRef[]): Promise<void> => {
+    for (const { id, kind, status } of lessons) {
+      if (kind === 'theory' && status === 'ready') await call(username, 'POST', `/me/lessons/${id}/attempts`, attemptsOf(id));
+      await call(username, 'POST', `/me/lessons/${id}/complete`);
+    }
+  };
   return {
     stage, close,
     computer: async () => { const context = await stage!.browser.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: 'reduce' }); context.setDefaultTimeout(8000); return context; },
     async stand(username, id, step = 0) {
       const lessons = content<Course>(`course.${id.split('.')[0]}`).chapters.flatMap((chapter) => chapter.lessons);
-      for (const { id: before, kind, status } of lessons.slice(0, lessons.findIndex((lesson) => lesson.id === id))) {
-        if (kind === 'theory' && status === 'ready') await call(username, 'POST', `/me/lessons/${before}/attempts`, attemptsOf(before));
-        await call(username, 'POST', `/me/lessons/${before}/complete`);
-      }
+      await learn(username, lessons.slice(0, lessons.findIndex((lesson) => lesson.id === id)));
       if (step) { await call(username, 'POST', `/me/lessons/${id}/attempts`, attemptsOf(id, step)); await call(username, 'PUT', `/me/lessons/${id}/step`, { stepIndex: step }); }
     },
+    async finish(username, level) { const { lessons: now } = await call(username, 'GET', '/me/progress') as Progress; await learn(username, content<Course>(`course.${level}`).chapters.flatMap((chapter) => chapter.lessons).filter(({ id }) => now[id]?.status !== 'done')); },
     progress: (username) => call(username, 'GET', '/me/progress') as Promise<Progress>,
     hand: async (username, id, payload, stars) => { await call(username, 'POST', `/me/lessons/${id}/submissions`, { payload, stars }); },
     firstLogin(username) { execFileSync(process.execPath, [join(ROOT, 'apps/api/src/setup.ts'), '--first-login', username], { env, stdio: 'pipe' }); },

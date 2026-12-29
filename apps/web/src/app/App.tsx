@@ -9,6 +9,7 @@ import { Path } from '../screens/path/index.ts';
 import { Rank } from '../screens/rank/index.ts';
 import { LoadFailed, Notice, TopBar } from '../shell/index.ts';
 import { Tour } from '../tour/index.ts';
+import { Invite } from './Invite.tsx';
 import { TEXT } from './text.ts';
 
 /** Tải hỏng thì bỏ qua phần chào, không để học sinh mới đứng trước màn trống. */
@@ -50,10 +51,10 @@ export function App() {
       <Route>
         <TopBar me={me} />
         <Switch>
-          <Route path="/"><Home me={me} level={level} />{!me.seen.includes('tour') && <Tour voice={voice} onDone={() => markSeen('tour')} />}</Route>
+          <Route path="/"><Home me={me} level={level} />{!me.seen.includes('tour') && <Tour voice={voice} onDone={() => markSeen('tour')} />}{me.seen.includes('tour') && <Invite me={me} />}</Route>
           {/* Xem lại, từ mục Lời chào trong Tài khoản. */}
           <Route path="/huong-dan"><Home me={me} level={level} /><Tour voice={voice} onDone={() => navigate('/', { replace: true })} /></Route>
-          <Route path="/lo-trinh"><Path level={level} /></Route>
+          <Route path="/lo-trinh"><Path level={level} /><Invite me={me} /></Route>
           <Route path="/xep-hang"><Rank me={me} /></Route>
           <Route path="/tai-khoan"><Account me={me} /></Route>
           <Route><Notice title={TEXT.notFound}><Link href="/" className="button primary">{TEXT.backHome}</Link></Notice></Route>

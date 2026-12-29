@@ -3,7 +3,7 @@ import type { Course, Intro, Lab2dLesson, Lab3dLesson, Level, Me, PolicyPack, Pr
 import { QueryCache, QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { VOICES, type Voice } from '../lang/index.ts';
 import { type Api, ApiFailure, Unreachable } from './api.ts';
-import { visibleCourse } from './course.ts';
+import { type Unlocking, unlockingOf, visibleCourse } from './course.ts';
 import { createFakeApi, DEMO_ENTRY, HANDED_OUT } from './fake.ts';
 import type { PolicyReport } from './fakeVerify.ts';
 import { createWatch, pauseAfter } from './grading.ts';
@@ -150,6 +150,9 @@ export function useCourse(level: Level) {
     retry: () => { void course.refetch(); void progress.refetch(); },
   };
 }
+
+/** Playground đã mở chưa. null khi chưa tải xong lộ trình. */
+export function usePlaygroundLock(level: Level): Unlocking | null { const { data } = useCourse(level); return data && unlockingOf(data.course, data.progress); }
 
 type LoginInput = Parameters<Api['login']>[0];
 /** Mật khẩu ban đầu của học sinh mẫu, ghi ở màn Đăng nhập. Máy chủ thật có mật khẩu mẫu riêng, chép từ apps/api/src/demo.ts. Bản phát hành không có đoạn này. */

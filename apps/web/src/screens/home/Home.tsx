@@ -8,11 +8,12 @@ import { LoadFailed, Notice } from '../../shell/index.ts';
 import { Brief, lessMotion } from './Brief.tsx';
 import { Deck } from './Deck.tsx';
 import { TEXT } from './text.ts';
+import { type Topic, topicsIn, topicsOf } from './topics.ts';
 import './home.css';
 
 const FILTERS = ['all', 'theory', 'lab2d', 'lab3d'] as const;
 type Filter = (typeof FILTERS)[number];
-const fits = (lesson: LessonRef, filter: Filter): boolean => filter === 'all' || lesson.kind === filter || (filter === 'lab3d' && lesson.kind === 'verify');
+const fits = (lesson: LessonRef, filter: Filter, topic: Topic | null): boolean => (filter === 'all' || lesson.kind === filter || (filter === 'lab3d' && lesson.kind === 'verify')) && (!topic || topicsOf(lesson.id).includes(topic));
 
 export function Home({ me, level }: { me: Me; level: Level }) {
   const { data, failed, retry } = useCourse(level);
@@ -23,7 +24,7 @@ export function Home({ me, level }: { me: Me; level: Level }) {
 }
 
 function Learn({ course, progress, name, kid }: { course: Course; progress: Progress; name: string; kid: boolean }) {
-  const [open, setOpen] = useState(findLesson(course, progress.next?.lessonId)?.chapterIndex ?? -1), [filter, setFilter] = useState<Filter>('all'), list = useRef<HTMLElement>(null);
+  const [open, setOpen] = useState(findLesson(course, progress.next?.lessonId)?.chapterIndex ?? -1), [filter, setFilter] = useState<Filter>('all'), [topic, setTopic] = useState<Topic | null>(null), list = useRef<HTMLElement>(null);
   // Bấm cùng một chương lần nữa vẫn phải cuộn xuống, nên mỗi lần bấm là một đối tượng mới.
   const [wanted, setWanted] = useState<{ chapter: number } | null>(null);
   useEffect(() => {
@@ -32,11 +33,11 @@ function Learn({ course, progress, name, kid }: { course: Course; progress: Prog
     head.scrollIntoView({ block: 'start', behavior: lessMotion() ? 'auto' : 'smooth' });
     head.focus({ preventScroll: true });
   }, [wanted]);
-  const show = (chapter: number): void => { setFilter('all'); setOpen(chapter); setWanted({ chapter }); };
+  const show = (chapter: number): void => { setFilter('all'); setTopic(null); setOpen(chapter); setWanted({ chapter }); };
   return (
     <main className="home scalable">
       <section><div className="hello"><h1>{TEXT.hello(name)}</h1><StreakWeek streak={progress.streak} /></div><Deck course={course} progress={progress} kid={kid} onOpen={show} /></section>
-      <Chapters course={course} progress={progress} list={list} open={open} onOpen={setOpen} filter={filter} onFilter={setFilter} />
+      <Chapters course={course} progress={progress} list={list} open={open} onOpen={setOpen} filter={filter} onFilter={setFilter} topic={topic} onTopic={setTopic} />
     </main>
   );
 }
@@ -51,10 +52,11 @@ function StreakWeek({ streak: { days, today, week } }: { streak: Streak }) {
   );
 }
 
-function Chapters({ course, progress, list, open, onOpen, filter, onFilter }: { course: Course; progress: Progress; list: Ref<HTMLElement>; /** Chương đang mở, -1 là đóng hết. */ open: number; onOpen(chapter: number): void; filter: Filter; onFilter(filter: Filter): void }) {
+function Chapters({ course, progress, list, open, onOpen, filter, onFilter, topic, onTopic }: { course: Course; progress: Progress; list: Ref<HTMLElement>; /** Chương đang mở, -1 là đóng hết. */ open: number; onOpen(chapter: number): void; filter: Filter; onFilter(filter: Filter): void; topic: Topic | null; onTopic(topic: Topic | null): void }) {
   const currentIndex = findLesson(course, progress.next?.lessonId)?.chapterIndex ?? -1;
   const voice = useVoice();
   const all = lessonsOf(course), done = all.filter((lesson) => progress.lessons[lesson.id]?.status === 'done').length;
+  const topics = topicsIn(all.map(({ id }) => id)), sifted = filter !== 'all' || topic !== null, none = sifted && !all.some((lesson) => fits(lesson, filter, topic));
   const titleBefore = (id: string): string | null => all[all.findIndex((lesson) => lesson.id === id) - 1]?.title ?? null;
   return (
     <section ref={list}>
@@ -64,13 +66,15 @@ function Chapters({ course, progress, list, open, onOpen, filter, onFilter }: { 
           {FILTERS.map((id) => <button key={id} type="button" data-kind={id} aria-pressed={filter === id} onClick={() => onFilter(id)}>{TEXT.filters[id]}</button>)}
         </div>
       </div>
+      <div role="group" aria-label={TEXT.topicLabel} className="filters topics">{topics.map((id) => <button key={id} type="button" data-topic={id} aria-pressed={topic === id} onClick={() => onTopic(topic === id ? null : id)}>{TEXT.topics[id]}</button>)}</div>
       <div className="course-progress"><CourseBar label={TEXT.courseProgress} segments={course.chapters.map((chapter, i) => ({ hue: hueOf(i), done: doneIn(chapter, progress), all: chapter.lessons.length }))} /><span>{TEXT.doneOf(done, all.length)}</span></div>
       {course.chapters.map((chapter, i) => {
-        const lessons = chapter.lessons.filter((lesson) => fits(lesson, filter));
+        const lessons = chapter.lessons.filter((lesson) => fits(lesson, filter, topic));
         if (!lessons.length) return null;
-        const toggle = (): void => { onOpen(filter === 'all' && open === i ? -1 : i); onFilter('all'); };
-        return <ChapterCard key={chapter.id} chapter={chapter} lessons={lessons} progress={progress} hue={hueOf(i)} titleBefore={titleBefore} later={currentIndex >= 0 && i > currentIndex} filtered={filter !== 'all'} open={filter !== 'all' || open === i} onToggle={toggle} />;
+        const toggle = (): void => { onOpen(!sifted && open === i ? -1 : i); onFilter('all'); onTopic(null); };
+        return <ChapterCard key={chapter.id} chapter={chapter} lessons={lessons} progress={progress} hue={hueOf(i)} titleBefore={titleBefore} later={currentIndex >= 0 && i > currentIndex} filtered={sifted} open={sifted || open === i} onToggle={toggle} />;
       })}
+      {none && <p className="muted" role="status">{TEXT.noneFit}</p>}
     </section>
   );
 }

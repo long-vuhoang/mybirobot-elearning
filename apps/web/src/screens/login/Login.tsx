@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Button, Field, Logo } from 'ui';
-import { DEMO_ENTRY, DEMO_PASSWORD, DEMO_SCHOOL, DEMO_USERS, SHOW_DRAFTS, useLogin } from '../../data/index.ts';
+import { DEMO_ENTRY, DEMO_PASSWORD, DEMO_SCHOOL, DEMO_USERS, SHOW_DRAFTS, TOUR_USERS, useLogin } from '../../data/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
 import { TEXT } from './text.ts';
 import './login.css';
@@ -22,6 +22,13 @@ export function Login() {
           {login.isError && <p className="form-error" role="alert">{login.error.message}</p>}
           <Button type="submit" disabled={login.isPending}>{TEXT.login}</Button>
           <p className="muted small">{TEXT.forgot}</p>
+          {SHOW_DRAFTS && (
+            <fieldset className="demo" data-tours="">
+              <legend>{TEXT.tourTitle}</legend>
+              {TOUR_USERS.map((user) => <Button key={user.username} disabled={login.isPending} onClick={() => login.mutate({ schoolCode: DEMO_SCHOOL, username: user.username, password: DEMO_ENTRY }, { onSuccess: () => location.assign('/') })}>{TEXT.tours[user.level]}</Button>)}
+              <p className="muted small">{TEXT.tourNote}</p>
+            </fieldset>
+          )}
           {SHOW_DRAFTS && (
             <fieldset className="demo">
               <legend>{TEXT.demoTitle}</legend>

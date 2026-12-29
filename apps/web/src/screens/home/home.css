@@ -52,6 +52,11 @@
 :root[data-theme="light"] .filters button[aria-pressed="false"] { border-color: transparent; }
 .filters button[aria-pressed="true"] { border-color: var(--hue); background: var(--hue-tint); color: var(--text); font-weight: 600; }
 .filters button:hover { border-color: var(--hue); }
+/* Hàng chủ đề nhẹ hơn hàng loại bài một bậc, vì là lọc thêm. */
+.topics { margin-top: -4px; gap: 8px; }
+.topics button { min-height: 44px; padding: 0 14px; font-size: 15px; background: transparent; color: var(--text-muted); border-color: var(--line-strong); }
+.topics [aria-pressed="true"] { border-color: var(--star-now); background: color-mix(in srgb, var(--star) 24%, var(--bg)); color: var(--text); }
+:root[data-theme="light"] .topics button[aria-pressed="false"] { border-color: var(--line-strong); }
 .chapter-head { scroll-margin-top: 80px; width: 100%; padding: 24px 20px 24px 34px; display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 28px; border: 0; border-radius: 22px; background: transparent; text-align: left; }
 .chapter:hover { border-color: var(--line-strong); }
 .chapter-picture { width: 72px; height: 72px; margin: -4px; padding: 6px; border-radius: 20px; background: var(--hue-icon-bg); }

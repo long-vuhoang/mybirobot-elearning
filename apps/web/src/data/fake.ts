@@ -7,12 +7,16 @@ import { answerFake, correctIn, type FakeQuestion, type FakeReview, lendersOf, l
 import { gradeFake, type VerifyFile } from './fakeVerify.ts';
 import { fakeClassmates, mondayOf, rankRows } from './rank.ts';
 import { dayOf, shiftDay, streakOf } from './streak.ts';
+import { type DemoUser, doneOnTour, isTour, nextOnTour, TOUR_USERS } from './tours.ts';
 
-export const DEMO_USERS: { name: string; username: string; className: string; grade: number; level: Level; next: string; step: number }[] = [
+interface Sample extends DemoUser { next: string; step: number }
+export const DEMO_USERS: Sample[] = [
   { name: 'Trần Minh An', username: 'minhan.5a', className: '5A', grade: 5, level: 'lop5', next: 'lop5.c2.b2', step: 1 },
   { name: 'Nguyễn Hà My', username: 'hamy.8a', className: '8A', grade: 8, level: 'thcs', next: 'thcs.c2.b2', step: 2 },
   { name: 'Lê Quang Huy', username: 'quanghuy.11b', className: '11B', grade: 11, level: 'thpt', next: 'thpt.c4.b3', step: 0 },
 ];
+const USERS: readonly (DemoUser | Sample)[] = [...DEMO_USERS, ...TOUR_USERS];
+const findUser = (username: string | null): DemoUser | Sample | undefined => USERS.find((user) => user.username === username);
 export const DEMO_SCHOOL = 'THU';
 const KEY = 'mybirobot.ban-duyet';
 const DELAY_MS = 120;
@@ -43,8 +47,8 @@ const isWritten = ({ kind, status }: LessonRef): boolean => kind === 'theory' &&
 const sum = (amounts: Record<string, number>): number => Object.values(amounts).reduce((total, amount) => total + amount, 0);
 
 /** Máy chủ thật sẽ tính như vậy: bài chưa xong đầu tiên là bài đang học, các bài sau khóa. */
-export function progressOf(course: Course, { done, steps, days, xp, attempts, reviews = {} }: Learned, stepsOf: (id: string) => Step[], contentVersion: string, today: string): Progress {
-  const lessons = lessonsOf(course), next = lessons.find((lesson) => !(lesson.id in done)), reviewing = next?.kind === 'review';
+export function progressOf(course: Course, { done, steps, days, xp, attempts, reviews = {} }: Learned, stepsOf: (id: string) => Step[], contentVersion: string, today: string, next = lessonsOf(course).find((lesson) => !(lesson.id in done))): Progress {
+  const lessons = lessonsOf(course), reviewing = next?.kind === 'review';
   const open = reviewing ? reviews[course.chapters.find((chapter) => chapter.lessons.includes(next))!.id]?.find((review) => !review.done) : undefined;
   const at = !next ? 0 : reviewing ? Math.min(Object.keys(open?.answers ?? {}).length, REVIEW_QUESTIONS - 1) : steps[next.id] ?? 0;
   const nextSteps = next ? stepsOf(next.id) : [], best = next ? stepXps(nextSteps, attempts[next.id] ?? []) : {};
@@ -69,22 +73,28 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
     try { return JSON.parse(localStorage.getItem(KEY) ?? '') as Saved; } catch { return { user: null, settings: {}, learned: {} }; }
   };
   const write = (change: (saved: Saved) => void): void => { const saved = read(); change(saved); localStorage.setItem(KEY, JSON.stringify(saved)); };
+  /** Xóa mọi thứ của học sinh này, kể cả những gì các màn tự nhớ trong máy: bài làm nháp, robot lắp dở, kỷ lục trò chơi. Giữ cài đặt nền và cỡ chữ. */
+  const startOver = (username: string): void => {
+    for (const store of [localStorage, sessionStorage]) for (const key of Object.keys(store)) if (key !== KEY && key.startsWith('mybirobot.') && `${key}.`.includes(`.${username}.`)) store.removeItem(key);
+    write((saved) => { saved.user = username; saved.mustChange = null; delete saved.learned[username]; saved.seen = { ...saved.seen, [username]: [] }; saved.robots = Object.fromEntries(Object.entries(saved.robots ?? {}).filter(([one]) => one !== username)); });
+  };
   const reply = <T>(value: T): Promise<T> => new Promise((resolve) => setTimeout(() => resolve(value), DELAY_MS));
   const student = () => {
-    const user = DEMO_USERS.find((u) => u.username === read().user), expected = viewer();
+    const user = findUser(read().user), expected = viewer();
     // Không từ chối thì bài làm của bạn này ghi vào tài khoản của bạn kia.
     if (!user || (expected !== undefined && expected !== user.username)) throw new ApiFailure('UNAUTHENTICATED', 'Em cần đăng nhập lại.');
     return user;
   };
   const settingsOf = (username: string): Settings => ({ theme: 'dark', textSize: 'normal', motion: 'full', sound: 'on', ...read().settings[username] });
-  const meOf = (user: (typeof DEMO_USERS)[number]): Me => ({
+  const meOf = (user: DemoUser): Me => ({
     id: user.username, displayName: user.name, username: user.username, role: 'student', school: { code: DEMO_SCHOOL, name: 'Trường dùng thử' },
     class: { id: user.className, name: user.className, grade: user.grade, level: user.level }, settings: settingsOf(user.username), mustChangePassword: read().mustChange === user.username, seen: read().seen?.[user.username] ?? ['welcome', 'tour'],
   });
-  const learnedOf = async (user: (typeof DEMO_USERS)[number]): Promise<{ course: Course; learned: Learned }> => {
+  const learnedOf = async (user: DemoUser | Sample): Promise<{ course: Course; learned: Learned }> => {
     const course = await content.course(user.level), saved = read().learned[user.username];
     // Tiến độ lưu từ bản web cũ chưa có đủ các phần.
     if (saved) return { course, learned: { ...saved, days: saved.days ?? [], attempts: saved.attempts ?? {}, xp: saved.xp ?? {} } };
+    if (!('next' in user)) return { course, learned: { done: {}, steps: {}, days: [], attempts: {}, xp: {} } };
     // Học sinh mẫu đã học hai ngày trước, nên trả lời đúng một câu là thấy chuỗi lên 3.
     const today = dayOf(new Date()), days = [shiftDay(today, -2), shiftDay(today, -1)];
     const lessons = lessonsOf(course), before = lessons.slice(0, Math.max(0, lessons.findIndex((l) => l.id === user.next)));
@@ -106,10 +116,9 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
   const studyToday = (learned: Learned): void => { const today = dayOf(new Date()); if (!learned.days.includes(today)) learned.days.push(today); };
   const earn = (learned: Learned, amount: number): void => { const today = dayOf(new Date()); if (amount > 0) learned.xp[today] = (learned.xp[today] ?? 0) + amount; };
   const progress = async (): Promise<Progress> => {
-    const { course, learned } = await learnedOf(student());
-    const next = lessonsOf(course).find((lesson) => !(lesson.id in learned.done));
+    const user = student(), { course, learned } = await learnedOf(user), tour = isTour(user.username), next = tour ? nextOnTour(course, learned.done) : lessonsOf(course).find((lesson) => !(lesson.id in learned.done));
     const steps = next && isWritten(next) ? (await content.lesson(next.id)).steps : [];
-    return progressOf(course, learned, () => steps, content.version, dayOf(new Date()));
+    return progressOf(course, tour ? { ...learned, done: doneOnTour(course, learned.done) } : learned, () => steps, content.version, dayOf(new Date()), next);
   };
   const isPassword = async (username: string, password: string): Promise<boolean> => { const own = read().passwords?.[username]; return own ? own === await hashOf(username, password) : password === HANDED_OUT; };
   /** Lần ôn của học sinh đang đăng nhập, theo mã. */
@@ -123,15 +132,17 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
 
   return {
     async login({ schoolCode, username, password }) {
-      const user = DEMO_USERS.find((u) => u.username === username.trim().toLowerCase());
+      const user = findUser(username.trim().toLowerCase());
       await reply(null);
       const byButton = password === DEMO_ENTRY;
       if (!user || schoolCode.trim().toUpperCase() !== DEMO_SCHOOL || !(byButton || await isPassword(user.username, password))) throw new ApiFailure('INVALID', 'Mã trường, tên đăng nhập hoặc mật khẩu chưa đúng.');
+      // Tài khoản demo: mỗi lần bấm vào là học sinh mới tinh, để buổi giới thiệu nào cũng chạy từ đầu.
+      if (byButton && isTour(user.username)) { startOver(user.username); return meOf(user); }
       write((saved) => { saved.user = user.username; const first = !byButton && !saved.passwords?.[user.username]; saved.mustChange = first ? user.username : null; if (first) saved.seen = { ...saved.seen, [user.username]: [] }; });
       return meOf(user);
     },
     async logout() { write((saved) => { saved.user = null; }); return reply(undefined); },
-    async me() { const user = DEMO_USERS.find((u) => u.username === read().user); return user ? meOf(user) : null; },
+    async me() { const user = findUser(read().user); return user ? meOf(user) : null; },
     async saveSettings(settings) {
       const user = student(), merged = { ...settingsOf(user.username), ...settings };
       write((saved) => { saved.settings[user.username] = merged; });

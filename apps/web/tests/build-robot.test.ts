@@ -2,15 +2,15 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import type { BrowserContextOptions, Locator, Page } from 'playwright-core';
-import { button, seriousIssues, withStage } from './helpers.ts';
+import { allDone, button, seriousIssues, withStage } from './helpers.ts';
 
 const { open, checkQuiet } = withStage();
 const SMALL = { width: 1000, height: 640 }, LINKS = ['hip_pitch', 'hip_roll', 'hip_yaw', 'knee', 'ankle'], JOINTS: Record<string, string> = { rs02a: 'hip_pitch', rs02b: 'hip_roll', rs05a: 'hip_yaw', rs00a: 'knee', rs00b: 'ankle' }, at = (joint: string) => ({ slot: `left_${joint}`, at: [0, 0, 0] }), MOTORS = Object.fromEntries(Object.entries(JOINTS).map(([piece, joint]) => [piece, at(joint)])), WHOLE = { ...MOTORS, ...Object.fromEntries(LINKS.map((link) => [link, at(link)])) }, SHELL = { step: 'shell', spots: {}, have: [] as string[] }, ALL = ['switch', 'buck', 'brain', 'imu', 'can', 'radio'];
 /** Học sinh chưa lắp xong, đang lắp dở tới saved. */
 async function visit(saved: object = SHELL, theme: 'dark' | 'light' = 'dark', options: BrowserContextOptions = {}, path = '/playground', student: 'hamy.8a' | 'minhan.5a' = 'hamy.8a', large = false): Promise<Page> {
-  const page = await open('/tai-khoan', student, theme, { viewport: SMALL, reducedMotion: 'reduce', ...options });
+  const page = await open('/tai-khoan', student, theme, { viewport: SMALL, reducedMotion: 'reduce', ...options }, allDone(student));
   page.setDefaultTimeout(40_000);
-  await page.evaluate(([who, half, big]) => { const key = 'mybirobot.ban-duyet', all = JSON.parse(localStorage.getItem(key)!); all.seen = { [who]: ['welcome', 'tour'] }; if (big) all.settings[who].textSize = 'large'; localStorage.setItem(key, JSON.stringify(all)); localStorage.setItem(`mybirobot.lap-robot.${who}`, JSON.stringify(half)); }, [student, saved, large] as const);
+  await page.evaluate(([who, half, big]) => { const key = 'mybirobot.ban-duyet', all = JSON.parse(localStorage.getItem(key)!); all.seen = { [who]: ['welcome', 'tour', 'playground'] }; if (big) all.settings[who].textSize = 'large'; localStorage.setItem(key, JSON.stringify(all)); localStorage.setItem(`mybirobot.lap-robot.${who}`, JSON.stringify(half)); }, [student, saved, large] as const);
   await page.goto(new URL(path, page.url()).href);
   return page;
 }
