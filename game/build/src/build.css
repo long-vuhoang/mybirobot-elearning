@@ -216,8 +216,6 @@ button.lap-print[data-open] { visibility: hidden; }
   /* Máy cảm ứng không có bàn phím thì chỉ cần tay cầm. */
   @media (pointer: coarse) {
     .lap-keys, .lap-keys-title { display: none; }
-    /* Robot đứng được rồi thì lái là chính: cất chỗ chọn pin đi để tay cầm nằm trọn trong màn. */
-    .lap-body:has(.lap-driver[data-live]) .lap-card :is(.lap-packs, .lap-verdict p) { display: none; }
   }
   .lap-foot { padding: 0 10px 10px; }
   .lap-foot .button, .lap-back .button { padding-inline: 16px; }
@@ -272,18 +270,82 @@ button.lap-print[data-open] { visibility: hidden; }
   .lap[data-step="boards"] .lap-card { width: 190px; }
   @media (pointer: coarse) {
     .lap-keys, .lap-keys-title { display: none; }
-    /* Robot đứng được rồi thì lái là chính: khung 3D ra hết màn, tay cầm tách ra hai mép cho hai ngón cái. */
-    .lap-body:has(.lap-driver[data-live]) { position: relative; }
-    .lap-body:has(.lap-driver[data-live]) .lap-card { position: absolute; right: 16px; top: 16px; z-index: 2; width: 236px; border: 0; padding: 0; background: none; overflow: visible; }
-    .lap-body:has(.lap-driver[data-live]) .lap-card :is(h3, .lap-packs, .lap-verdict p, .lap-switch span) { display: none; }
-    .lap-body:has(.lap-driver[data-live]) .lap-verdict { padding: 0; background: none; }
-    .lap-body:has(.lap-driver[data-live]) .lap-verdict h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .lap-body:has(.lap-driver[data-live]) .lap-back { bottom: auto; top: 8px; }
-    .lap-driver[data-live] .lap-pad { position: fixed; z-index: 3; inset: auto max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); width: auto; pointer-events: none; }
-    .lap-driver[data-live] .gp { --gp-stick: 136px; padding: 0; border: 0; background: none; align-items: flex-end; }
-    .lap-driver[data-live] .gp > * { pointer-events: auto; }
-    .lap-driver[data-live] .gp-buttons { margin-left: auto; }
   }
 }
-/* iPhone đang tràn màn bằng cách vuốt: ghim xưởng vào màn, để phần trang cao thêm không kéo nó đi. */
-:root[data-tall] .lap { position: fixed; inset: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); height: auto; }
+/* ───────────── Điện thoại: một khung 3D ra hết màn, mọi thứ khác nổi lên trên ─────────────
+   Lắp vỏ: khay trải ngang ở góc trái trên, bản vẽ nhỏ ở góc phải trên. Lái thử: pin xếp dọc góc phải trên, tay cầm và công tắc trong suốt ở đáy. Bước lắp mạch giữ bố cục riêng. */
+.lap[data-phone] { --l: max(8px, env(safe-area-inset-left)); --r: max(8px, env(safe-area-inset-right)); --b: max(10px, env(safe-area-inset-bottom)); --glass: color-mix(in srgb, var(--surface-raised) 62%, transparent); position: fixed; inset: 0; height: auto; }
+.lap[data-phone] > header { padding-inline: var(--l) var(--r); }
+.lap[data-phone][data-step="boards"] .lap-body { padding-inline: var(--l) var(--r); padding-bottom: var(--b); }
+.lap[data-phone]:not([data-step="boards"]) .lap-body { position: relative; display: block; padding: 0; }
+.lap[data-phone]:not([data-step="boards"]) .lap-body[data-loading] { position: absolute; }
+.lap[data-phone] .lap-stage { position: absolute; inset: 0; border: 0; border-radius: 0; }
+.lap[data-phone] .lap-stage[hidden] { display: none; }
+
+.lap[data-phone] .lap-tray { position: absolute; z-index: 2; left: var(--l); top: 8px; width: calc(100% - var(--l) - var(--r) - 118px); max-height: none; padding: 5px; gap: 5px; border: 0; border-radius: 16px; background: var(--glass); overflow: visible; }
+.lap[data-phone] .lap-tray :is(ul, .lap-motors) { flex-direction: row; flex-wrap: nowrap; gap: 4px; }
+.lap[data-phone] .lap-tray li { flex: 1 1 0; min-width: 0; }
+.lap[data-phone] .lap-tray .lap-item { min-height: 44px; padding: 2px; gap: 0; justify-content: center; border-radius: 12px; background: var(--glass); }
+.lap[data-phone] .lap-tray .lap-item img { width: 100%; max-width: 44px; height: 40px; }
+.lap[data-phone] .lap-motors .lap-item img { height: 28px; }
+.lap[data-phone] .lap-motors .lap-item b { font-size: 11px; line-height: 1.1; }
+.lap[data-phone] .lap-motors .lap-item small { font-size: 10px; line-height: 1.2; }
+
+.lap[data-phone][data-step="shell"] .lap-card { position: absolute; z-index: 2; right: var(--r); top: 8px; width: 112px; max-height: none; padding: 0; gap: 6px; border: 0; background: none; overflow: visible; }
+.lap[data-phone] button.lap-print { height: 96px; padding: 4px; border-radius: 14px; }
+.lap[data-phone] button.lap-print figcaption { display: none; }
+.lap-about { min-height: 34px; padding: 4px 10px; border: 2px solid var(--line-strong); border-radius: 30px; background: var(--surface-raised); color: var(--text); font-size: 13px; font-weight: 700; line-height: 1.15; }
+.lap[data-phone][data-step="shell"] .lap-card > .button { position: fixed; z-index: 3; left: 50%; bottom: var(--b); transform: translateX(-50%); min-width: 200px; }
+.lap[data-phone] .lap-say { position: absolute; left: 50%; bottom: calc(var(--b) + 58px); width: max-content; margin: 0; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 6px 14px; font-size: 14px; line-height: 1.3; background: var(--glass); }
+.lap[data-phone] .lap-check { bottom: var(--b); }
+
+.lap[data-phone][data-step="power"] .lap-card { position: absolute; inset: 0; z-index: 2; display: block; width: auto; max-height: none; padding: 0; border: 0; background: none; overflow: visible; pointer-events: none; }
+.lap[data-phone][data-step="power"] .lap-card h3 { display: none; }
+.lap[data-phone] .lap-packs { position: absolute; right: var(--r); top: 8px; flex-direction: column; gap: 6px; pointer-events: auto; }
+.lap[data-phone] .lap-packs button { width: 66px; padding: 5px 2px; background: var(--surface); }
+.lap[data-phone] .lap-packs svg { width: 48px; }
+.lap[data-phone] .lap-packs small { font-size: 12px; line-height: 1.1; }
+.lap[data-phone] .lap-switch { position: absolute; left: 50%; bottom: calc(var(--b) + 6px); transform: translateX(-50%); padding: 5px; border-radius: 40px; background: var(--glass); pointer-events: auto; }
+.lap[data-phone] .lap-switch span { display: none; }
+.lap[data-phone] .lap-driver { display: contents; }
+.lap[data-phone] .lap-pad { position: absolute; left: var(--l); right: var(--r); bottom: var(--b); width: auto; container-type: normal; }
+.lap[data-phone] :is(.lap-keys, .lap-keys-title) { display: none; }
+.lap[data-phone] .gp { --gp-stick: min(138px, 34vw); padding: 0; border: 0; background: none; align-items: flex-end; }
+.lap[data-phone] .gp > * { pointer-events: auto; }
+.lap[data-phone] :is(.gp-stick, .gp-buttons b) { background: var(--glass); }
+.lap[data-phone] .gp-buttons { position: absolute; right: 8px; bottom: calc(100% + 10px); }
+.lap[data-phone] .lap-back { left: var(--l); top: 8px; bottom: auto; }
+.lap[data-phone] .lap-back .button { min-height: 42px; padding: 6px 14px; background: var(--glass); }
+.lap[data-phone] .lap-lights { left: calc(var(--l) + 122px); top: 8px; bottom: auto; transform: none; max-width: calc(100% - var(--l) - var(--r) - 122px - 74px); min-height: 42px; padding: 4px 10px; gap: 6px; font-size: 13px; line-height: 1.2; white-space: normal; background: var(--glass); }
+.lap[data-phone] .lap-lights i { width: 14px; height: 14px; flex: none; }
+/* Lời nhắc là một dải nhỏ dưới nút quay lại. Robot đứng vững thì thành bảng giữa màn, bấm Lái thử là cất đi. */
+.lap[data-phone] .lap-verdict { position: absolute; left: var(--l); top: 58px; width: calc(100% - var(--l) - var(--r) - 76px); max-width: 330px; padding: 8px 14px; gap: 6px; background: var(--glass); pointer-events: auto; }
+.lap[data-phone] .lap-verdict h2 { font-size: 16px; }
+.lap[data-phone] .lap-verdict p { font-size: 13px; line-height: 1.35; }
+.lap[data-phone] .lap-verdict .button { min-height: 42px; padding: 6px 14px; }
+.lap[data-phone] .lap-verdict[data-ending="good"]:not([data-away]) { left: 50%; top: 42%; z-index: 4; width: min(320px, calc(100% - 32px)); padding: 18px; gap: 10px; transform: translate(-50%, -50%); background: var(--surface-raised); box-shadow: 0 14px 40px rgb(0 0 0 / .4); }
+.lap[data-phone] .lap-verdict[data-ending="good"]:not([data-away]) h2 { font-size: 20px; }
+.lap[data-phone] .lap-verdict[data-ending="good"]:not([data-away]) p { font-size: 15px; }
+.lap[data-phone] .lap-verdict[data-away] { width: auto; padding: 0; background: none; }
+.lap[data-phone] .lap-verdict[data-away] > div { display: none; }
+.lap-popup[data-kind="info"] > div { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 20px; display: flex; flex-direction: column; gap: 14px; border: 2px solid var(--line-strong); border-radius: 26px; background: var(--surface); overflow-y: auto; }
+
+@media (max-height: 500px) {
+  .lap[data-phone] .lap-tray { width: auto; flex-direction: row; }
+  .lap[data-phone] .lap-tray li { flex: 0 0 50px; }
+  .lap[data-phone] .lap-tray .lap-item { min-height: 58px; }
+  .lap[data-phone][data-step="shell"] .lap-card { width: 150px; }
+  .lap[data-phone] button.lap-print { height: 104px; }
+  .lap[data-phone] .gp { --gp-stick: min(136px, 38vh); }
+  .lap[data-phone] .gp-buttons { position: relative; right: auto; bottom: auto; margin-left: auto; }
+  .lap[data-phone] .lap-lights { left: 50%; max-width: none; min-height: 0; padding-block: 7px; transform: translateX(-50%); white-space: nowrap; }
+  .lap[data-phone] .lap-say { bottom: var(--b); left: calc(var(--l) + 8px); max-width: 42%; transform: none; text-align: left; }
+  .lap[data-phone] .lap-switch { left: calc(var(--l) + min(136px, 38vh) + 14px); transform: none; }
+  .lap[data-phone] .lap-check, .lap[data-phone][data-step="shell"] .lap-card > .button { left: auto; right: var(--r); transform: none; }
+  .lap[data-phone] .lap-check .button, .lap[data-phone][data-step="shell"] .lap-card > .button { min-width: 150px; }
+  .lap[data-phone] .lap-packs { gap: 4px; }
+  .lap[data-phone] .lap-packs svg { width: 42px; }
+  .lap[data-phone] .lap-packs button { width: 60px; min-height: 0; padding: 2px; }
+  .lap[data-phone] .lap-packs small { display: none; }
+  .lap[data-phone] .lap-verdict[data-ending="good"]:not([data-away]) { top: 46%; padding: 12px 16px; gap: 8px; }
+}

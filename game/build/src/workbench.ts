@@ -14,6 +14,10 @@ export interface Hands {
   picked(piece: Piece): void;
   /** Buông khối ở đâu. null: trả về khay. */
   placed(piece: Piece, spot: Spot | null): void;
+  /** Chỗ này đang có khay đè lên khung. */
+  covered(x: number, y: number): boolean;
+  /** Phía trên khung đang bị che chừng này px. */
+  headroom(): number;
 }
 /** Chỗ của từng thân khi robot treo trên giá, do mô phỏng tính. */
 export interface Rig { bodies: readonly string[]; hang: Float32Array }
@@ -63,6 +67,11 @@ function packLabel(text: string, color: string, ratio: number): THREE.CanvasText
   return map;
 }
 
+/** Mảnh đang cầm nằm cao hơn ngón tay chừng này px. */
+const FINGER = 70;
+/** Dời góc nhìn xa robot nhất bao nhiêu mét. */
+const MOST_AWAY = 0.35;
+
 export class Workbench {
   /** Hình từng khối cho khay, và bản vẽ hai mặt. Có sau khi load xong. */
   readonly pictures = {} as Record<Link | MotorKind, string>;
@@ -99,6 +108,8 @@ export class Workbench {
   #editable = true;
   /** Phần vỏ đã kiểm tra đạt: xoay nhìn được, nắm khối thì không. */
   locked = false;
+  /** Thứ đè lên khung vừa hiện ra hay cất đi thì đặt lại góc nhìn. Khung đổi cỡ thì tự làm. */
+  refit(): void { this.#fit(); }
   /** Động cơ vừa gắn xong: vỏ còn trong mờ một lúc, để thấy nó đã nằm vào đâu. */
   #peeking = false;
   #bench: Bench | null = null;
@@ -110,7 +121,7 @@ export class Workbench {
   #wrong: readonly Piece[] = [];
   /** Khối do chính tay học sinh vừa thả trong khung này, chắc chắn đang trong tầm nhìn. */
   readonly #dropped = new Set<Piece>();
-  #held: { piece: Piece; part: Movable; grip: THREE.Vector3; slot: Slot | null; from: { x: number; y: number }; moved: boolean } | null = null;
+  #held: { piece: Piece; part: Movable; grip: THREE.Vector3; slot: Slot | null; from: { x: number; y: number }; last: { x: number; y: number }; /** Mảnh nằm cao hơn ngón tay chừng này px. */ lift: number; moved: boolean } | null = null;
   /** Mỗi loại pin một lưới và các nhãn riêng, dựng sẵn lúc tải. */
   readonly #packs = new Map<Volts, { shape: THREE.BufferGeometry; labels: THREE.Mesh[] }>();
   #puffs: Puff[] = [];
@@ -143,8 +154,14 @@ export class Workbench {
     this.#scene.add(new THREE.HemisphereLight('white', 'slategray', 1.8), rim, sun, sun.target, this.#floor, this.#rack, this.#fire.root);
     this.#camera.up.copy(Z);
     this.#controls = new OrbitControls(this.#camera, canvas);
-    Object.assign(this.#controls, { enablePan: false, minPolarAngle: 0.5, maxPolarAngle: 1.5, enableDamping: true });
-    this.#controls.addEventListener('change', () => this.#wake());
+    // Một ngón hay chuột trái thì xoay. Hai ngón thì dời và phóng, chuột phải thì dời.
+    Object.assign(this.#controls, { minPolarAngle: 0.5, maxPolarAngle: 1.5, enableDamping: true, touches: { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN } });
+    this.#controls.addEventListener('change', () => {
+      this.#keepNear();
+      this.#wake();
+      // Đang cầm một mảnh mà tay kia đổi góc nhìn: mảnh vẫn ở dưới ngón tay đang cầm.
+      if (this.#held?.moved) this.drag(this.#held.last.x, this.#held.last.y);
+    });
     this.#resize = new ResizeObserver(() => this.#fit());
     this.#resize.observe(box);
     this.#themeWatch = new MutationObserver(() => this.#restyle());
@@ -229,14 +246,17 @@ export class Workbench {
   accuse(pieces: readonly Piece[]): void { this.#wrong = pieces; this.#paintParts(); this.#wake(); }
   /** Học sinh vừa dời mảnh này, nên thôi tô đỏ nó. Các mảnh sai khác vẫn đỏ. */
   forgive(piece: Piece): void { this.accuse(this.#wrong.filter((one) => one !== piece)); }
-  /** Cầm một mảnh từ khay. Mảnh chỉ hiện ra trong khung khi con trỏ đã vào khung. */
-  take(piece: Piece, clientX: number, clientY: number): void { this.#held = { piece, part: this.#movables.get(piece)!, grip: new THREE.Vector3(), slot: null, from: { x: clientX, y: clientY }, moved: false }; this.#paintParts(); }
+  /** Cầm một mảnh từ khay. Mảnh chỉ hiện ra trong khung khi con trỏ đã vào khung. touch: cầm bằng ngón tay, mảnh phải nằm cao hơn ngón tay thì mới thấy mình đang lắp vào đâu. */
+  take(piece: Piece, clientX: number, clientY: number, touch = false): void { const from = { x: clientX, y: clientY }; this.#held = { piece, part: this.#movables.get(piece)!, grip: new THREE.Vector3(), slot: null, from, last: from, lift: touch ? FINGER : 0, moved: false }; this.#paintParts(); }
   drag(clientX: number, clientY: number): void {
     const held = this.#held;
     if (!held || !this.#bench) return;
     if (!held.moved && Math.hypot(clientX - held.from.x, clientY - held.from.y) < 5) return;
     held.moved = true;
-    const { part, piece } = held, inside = this.#inside(clientX, clientY), at = this.#onGlass(...(inside ? this.#within(clientX, clientY) : [clientX, clientY] as const));
+    held.last = { x: clientX, y: clientY };
+    // Nhấc dần lên theo quãng đã kéo, để mảnh không nhảy một cái.
+    const lifted = clientY - held.lift * Math.min(1, Math.hypot(clientX - held.from.x, clientY - held.from.y) / FINGER);
+    const { part, piece } = held, inside = this.#inside(clientX, clientY), at = this.#onGlass(...(inside ? this.#within(clientX, lifted) : [clientX, lifted] as const));
     for (const mesh of part.meshes) mesh.visible = inside || !!this.#spots[piece];
     if (!at) return;
     const center = at.add(held.grip);
@@ -535,7 +555,10 @@ export class Workbench {
     return picture;
   }
 
-  #inside(x: number, y: number): boolean { const { left, top, right, bottom } = this.#renderer.domElement.getBoundingClientRect(); return x >= left && x <= right && y >= top && y <= bottom; }
+  /** Màn điện thoại thì khay nằm đè lên khung, nên thả vào khay là ở ngoài khung. */
+  #inside(x: number, y: number): boolean { const { left, top, right, bottom } = this.#renderer.domElement.getBoundingClientRect(); return !this.#hands.covered(x, y) && x >= left && x <= right && y >= top && y <= bottom; }
+  /** Dời góc nhìn thì cũng không để robot ra khỏi màn. */
+  #keepNear(): void { const { target } = this.#controls, middle = new THREE.Vector3(this.#walked.x, this.#walked.y, TARGET.z), away = target.clone().sub(middle); if (away.length() <= MOST_AWAY) return; const back = away.clone().setLength(MOST_AWAY).sub(away); target.add(back); this.#camera.position.add(back); }
   #ray(x: number, y: number): THREE.Raycaster { const { left, top, width, height } = this.#renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(((x - left) / width) * 2 - 1, 1 - ((y - top) / height) * 2), this.#camera); return ray; }
   /** Con trỏ ra sát mép thì khối dừng lại trong lề, để lúc nào cũng thấy trọn khối. Lề dưới rộng hơn vì có nút Kiểm tra. */
   #within(x: number, y: number): readonly [number, number] { const { left, top, width, height } = this.#renderer.domElement.getBoundingClientRect(), clamp = THREE.MathUtils.clamp; return [clamp(x, left + 0.1 * width, left + 0.9 * width), clamp(y, top + 0.12 * height, top + 0.78 * height)]; }
@@ -603,14 +626,16 @@ export class Workbench {
     this.#sun.target.position.set(x, y, 0);
   }
   #fit(): void {
-    const { clientWidth: width, clientHeight: height } = this.#box;
+    const { clientWidth: width, clientHeight: height } = this.#box, room = Math.min(this.#hands.headroom(), height * 0.4), free = height / (height - room);
     if (!width || !height) return;
     this.#renderer.setSize(width, height);
     this.#camera.aspect = width / height;
+    // Phía trên có khay đè lên thì robot dời xuống giữa phần còn trống.
+    if (room) this.#camera.setViewOffset(width, height, 0, -room / 2, width, height); else this.#camera.clearViewOffset();
     this.#camera.updateProjectionMatrix();
     // Chừa hai bên để thả khối, và phía trên cho dòng gợi ý.
     const half = Math.tan(THREE.MathUtils.degToRad(this.#camera.fov / 2)), old = this.#far;
-    this.#far = Math.max(0.46 / half, 0.42 / (half * this.#camera.aspect));
+    this.#far = Math.max((0.46 / half) * free, 0.42 / (half * this.#camera.aspect));
     Object.assign(this.#controls, { minDistance: this.#far * 0.45, maxDistance: this.#far * 1.5 });
     if (this.#camera.position.lengthSq() < 1e-6) this.#aim(FRONT); else this.#camera.position.sub(this.#controls.target).multiplyScalar(this.#far / old).add(this.#controls.target);
     this.#wake();
@@ -667,16 +692,17 @@ export class Workbench {
       // Thân robot và giá che phía trước thì không nắm xuyên qua được. Động cơ nằm trong vỏ cũng vậy, trừ khi vỏ đang trong mờ.
       const seen: THREE.Object3D[] = [...this.#bench.meshes, ...mine.flatMap((piece) => this.#movables.get(piece)!.meshes)], hits = this.#ray(event.clientX, event.clientY).intersectObjects([...new Set(seen)].filter(({ visible }) => visible), false), hit = (this.#seeThrough && hits.find(({ object }) => !((object as MotorMesh).material.transparent))) || hits[0], piece = hit && mine.find((one) => (this.#movables.get(one)!.meshes as readonly THREE.Object3D[]).includes(hit.object)), at = this.#onGlass(event.clientX, event.clientY);
       if (!piece || !at) return;
-      this.#controls.enabled = false;
+      // Ngón đang cầm mảnh thì phần xoay góc nhìn không được biết tới, nhờ vậy ngón thứ hai vẫn xoay được.
+      event.stopImmediatePropagation();
       canvas.setPointerCapture(event.pointerId);
       finger = event.pointerId;
-      this.take(piece, event.clientX, event.clientY);
+      this.take(piece, event.clientX, event.clientY, event.pointerType === 'touch');
       this.#held!.grip.copy(this.#held!.part.center()).sub(at);
       this.#hands.picked(piece);
     }, { capture: true, signal });
-    canvas.addEventListener('pointermove', (event) => { if (event.pointerId === finger) this.drag(event.clientX, event.clientY); }, { signal });
-    const release = (event: PointerEvent): void => { if (event.pointerId !== finger) return; finger = null; this.#controls.enabled = true; this.drop(event.clientX, event.clientY); };
-    canvas.addEventListener('pointerup', release, { signal });
-    canvas.addEventListener('pointercancel', release, { signal });
+    canvas.addEventListener('pointermove', (event) => { if (event.pointerId !== finger) return; event.stopImmediatePropagation(); this.drag(event.clientX, event.clientY); }, { capture: true, signal });
+    const release = (event: PointerEvent): void => { if (event.pointerId !== finger) return; event.stopImmediatePropagation(); finger = null; this.drop(event.clientX, event.clientY); };
+    canvas.addEventListener('pointerup', release, { capture: true, signal });
+    canvas.addEventListener('pointercancel', release, { capture: true, signal });
   }
 }

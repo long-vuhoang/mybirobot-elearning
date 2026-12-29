@@ -15,6 +15,7 @@ import { FRESH, load, save, type Step } from './saved.ts';
 import { ShellCard, ShellReport, ShellTray } from './ShellStep.tsx';
 import type { Ask, Tell } from './simulation-build.ts';
 import { TEXT } from './text.ts';
+import { isPhone, usePhone } from './usePhone.ts';
 import { FLY_IN_MS, type Rig, type Stage, Workbench } from './workbench.ts';
 import './build.css';
 
@@ -27,8 +28,11 @@ const SHOW_MS = { good: 1100, deaf: 1100, fall: 1300, /** Để lửa và khói 
 const FORWARD = 0.6, BACKWARD = 0.4, SIDE = 0.4, TURN = 1.4;
 const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Khay khối vỏ. Trên điện thoại nó đè lên khung 3D nên phải đo, để robot nằm giữa phần còn trống. Nằm ngang thì khay chỉ che giá đỡ, nên tính một nửa cho robot được to. */
+const trayIn = (box: HTMLElement | null): HTMLElement | null | undefined => box?.closest('.lap')?.querySelector<HTMLElement>('.lap-tray');
+
 export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xong một lần, giờ lắp lại cho vui. */ again: boolean; onDone(): void; onExit(): void }) {
-  const { username } = me, kid = me.class?.level === 'lop5', [start] = useState(() => (again ? FRESH : load(username)));
+  const phone = usePhone(), { username } = me, kid = me.class?.level === 'lop5', [start] = useState(() => (again ? FRESH : load(username)));
   const [step, setStep] = useState<Step>(start.step), [spots, setSpots] = useState<Spots>(start.spots), [right, setRight] = useState(start.step === 'shell' ? 0 : ALL), [passed, setPassed] = useState(start.step !== 'shell'), [have, setHave] = useState<BoardId[]>(start.have), [wanted, setWanted] = useState<BoardId[]>([]);
   const [bench, setBench] = useState<Workbench | null>(null), [stages, setStages] = useState<Stage[]>([]), [trouble, setTrouble] = useState<'broken' | 'noWebgl' | null>(null), [cause, setCause] = useState(''), [picked, setPicked] = useState<Piece | null>(null), [note, setNote] = useState<string>(TEXT.pick), [report, setReport] = useState<ShellCheck | null>(null);
   const [volts, setVolts] = useState<Volts | null>(null), [on, setOn] = useState(false), [busy, setBusy] = useState<Busy>('idle'), [verdict, setVerdict] = useState<Verdict | null>(null), [told, setTold] = useState(true), [boom, setBoom] = useState(false), [flying, setFlying] = useState<Flying[]>([]);
@@ -42,7 +46,7 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
   useLayoutEffect(() => {
     let made: Workbench;
     const broke = (error: unknown): void => { setCause((first) => first || String(error)); setTrouble('broken'); };
-    try { made = new Workbench(box.current!, { picked: (piece) => latest.current.picked(piece), placed: (piece, spot) => latest.current.placed(piece, spot) }); } catch { setTrouble('noWebgl'); return; }
+    try { made = new Workbench(box.current!, { picked: (piece) => latest.current.picked(piece), placed: (piece, spot) => latest.current.placed(piece, spot), covered: (x, y) => { const tray = trayIn(box.current)?.getBoundingClientRect(); return !!tray && x >= tray.left && x <= tray.right && y >= tray.top && y <= tray.bottom; }, headroom: () => (isPhone() ? (trayIn(box.current)?.offsetHeight ?? 0) * (window.innerHeight < window.innerWidth ? 0.5 : 1) : 0) }); } catch { setTrouble('noWebgl'); return; }
     const one = new Worker(new URL('./simulation-build.ts', import.meta.url), { type: 'module', name: 'simulation-build' }), rig = new Promise<Rig>((ready, fail) => {
       one.onerror = () => fail(new Error('Không mở được mô phỏng'));
       one.onmessage = ({ data }: MessageEvent<Tell>) => {
@@ -63,6 +67,8 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
   // ───────────── Bước một ─────────────
   useEffect(() => { bench?.arrange(spots, right, right > 0 && !shellDone); }, [bench, spots, right, shellDone]);
   useEffect(() => { if (bench) { bench.editable = step === 'shell'; bench.locked = passed; } }, [bench, step, passed]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: khay hiện ra hay cất đi theo hai thứ này
+  useEffect(() => { bench?.refit(); }, [bench, phone, step]);
   latest.current = {
     picked: (piece) => setPicked(piece),
     placed: (piece, spot) => {
@@ -149,7 +155,7 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
   const light = boom || verdict?.ending === 'fall' || verdict?.ending === 'boom' ? 'bad' : on ? (verdict ? 'good' : 'start') : 'off', loaded = stages.length / Object.keys(TEXT.stages).length, waitingFor = (Object.keys(TEXT.stages) as Stage[]).find((one) => !stages.includes(one));
 
   return (
-    <main className="lap" data-step={step}>
+    <main className="lap" data-step={step} data-phone={phone || undefined}>
       <header>
         <button type="button" className="icon-button" aria-label={TEXT.exit} onClick={onExit}><Icon name="close" size={22} /></button>
         <h1 ref={title} tabIndex={-1}>{TEXT.title}</h1>
@@ -168,9 +174,9 @@ export function Build({ me, again, onDone, onExit }: { me: Me; /** Đã lắp xo
           {step === 'power' && <div className="lap-back"><Button kind="quiet" onClick={() => goTo('boards')}>{TEXT.back}</Button></div>}
           {bench && step === 'shell' && !passed && <div ref={foot} className="lap-check"><Button disabled={!full} onClick={check}>{TEXT.check}</Button></div>}
         </section>
-        {bench && step === 'shell' && <ShellCard bench={bench} picked={picked} done={shellDone} kid={kid} onNext={() => goTo('boards')} />}
+        {bench && step === 'shell' && <ShellCard phone={phone} bench={bench} picked={picked} done={shellDone} kid={kid} onNext={() => goTo('boards')} />}
         {step === 'boards' && <BoardStep have={have} wanted={wanted} onHave={setHave} onBack={() => goTo('shell')} onInsert={insert} kid={kid} />}
-        {step === 'power' && <PowerCard volts={volts} on={on} busy={flying.length ? 'sliding' : busy} verdict={verdict} onVolts={(next) => void chooseVolts(next)} onPower={(next) => void power(next)} onDrive={drive} onBoards={() => goTo('boards')} onFinish={finish} />}
+        {step === 'power' && <PowerCard phone={phone} volts={volts} on={on} busy={flying.length ? 'sliding' : busy} verdict={verdict} onVolts={(next) => void chooseVolts(next)} onPower={(next) => void power(next)} onDrive={drive} onBoards={() => goTo('boards')} onFinish={finish} />}
       </div>
       {report && bench && <ShellReport bench={bench} check={report} from={() => foot.current?.getBoundingClientRect() ?? null} onClose={() => setReport(null)} />}
       {verdict && volts && !told && <PowerReport verdict={verdict} volts={volts} from={() => lights.current?.getBoundingClientRect() ?? null} onVolts={() => void chooseVolts(null)} onBoards={() => goTo('boards')} onClose={closeReport} />}

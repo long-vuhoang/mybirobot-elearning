@@ -131,7 +131,9 @@ Chủ dự án duyệt ảnh mẫu ngày 2026-12-29. Hiện ra khi học sinh v�
 - **Pin:** chọn pin thì máy quay vòng ra sau lưng, pin từ ngoài màn trượt từ từ vào khoang, rồi máy quay trở lại góc đầu. Đổi pin thì pin cũ ra khỏi màn và biến mất hẳn, pin mới mới vào. Ba loại khác nhau về cỡ, màu và số vôn in trên thân: 12 V nhỏ xanh, 36 V vừa đỏ, 72 V dài cam.
 - **Bật thử:** có điện thì chân khuỵu xuống, giá lùi về sau nhanh dần và mờ đi, rồi robot rơi xuống sàn. Tắt điện thì giá từ xa trở lại, chậm dần, nhấc robot lên và chân duỗi thẳng. Rơi, ngã, đứng và bước đi đều là mô phỏng thật. Sàn là một tấm duy nhất ở mọi cảnh. Giá có chân đế sắt vuông dài quá mũi bàn chân, bốn bánh xe lăn đúng theo quãng giá chạy, hai thanh chống xiên 45 độ đỡ tay đòn. Nổ thì thân ám khói, lửa cháy và khói bốc cuồn cuộn trên đầu robot cho tới khi giá quay lại nhấc robot lên. Chọn Bớt chuyển động thì chỉ có thân ám khói.
 - **Bảng lỗi** lớn dần ra giữa màn: mã lỗi, vì sao, hình khối còn thiếu, và nút đi sửa. Quay lại bàn mạch thì chỗ còn thiếu sáng cam.
-- **Lái:** tay cầm có hai cần gạt và bốn nút X Y A B, và cụm phím Q W E, A S D sáng theo phím thật. Cần trái tiến, lùi, rẽ. Cần phải tiến, lùi, đi ngang. Q, E là đi ngang. Điện thoại chỉ có tay cầm. Điện thoại nằm ngang: robot đứng được thì khung 3D ra hết màn, hai cần tách ra hai mép.
+- **Lái:** tay cầm có hai cần gạt và bốn nút X Y A B, và cụm phím Q W E, A S D sáng theo phím thật. Cần trái tiến, lùi, rẽ. Cần phải tiến, lùi, đi ngang. Q, E là đi ngang.
+- **Điện thoại, lắp vỏ:** một khung 3D ra hết màn. Khay trải ngang ở góc trái trên, bản vẽ nhỏ ở góc phải trên, dưới nó là nút mở thẻ thông tin của mảnh đang chọn. Một ngón xoay, hai ngón dời và phóng. Mảnh đang cầm nằm cao hơn ngón tay 70 px để thấy chỗ đang lắp, tay kia vẫn xoay được góc nhìn.
+- **Điện thoại, lái thử:** khung 3D ra hết màn. Hai cần gạt và công tắc trong suốt ở đáy, pin xếp dọc góc phải trên. Robot đứng vững thì bảng báo hiện giữa màn, bấm Lái thử là cất đi, nút Sang trang trí robot còn lại ở góc trái trên. Bước lắp mạch giữ bố cục riêng.
 - **Sang trang trí:** robot bước đi trên đầu thanh tải, ít nhất khoảng ba giây, trong lúc màn trang trí dựng sẵn bên dưới. Dựng xong mới mở dần ra. Dải hình bước đi tạo bằng `apps/web/tests/walk-picture.ts`.
 - **Bước trước:** có ở bước hai và bước ba, bấm lúc nào cũng được.
 - **Lớp 5** không thấy các dòng số kỹ thuật như N·m. Bàn phím làm được mọi việc: với khối vỏ, mỗi lần Enter là sang chỗ gắn kế tiếp. Với động cơ, Enter là lấy ra, mũi tên xuống là sang chỗ khác.
@@ -358,7 +360,9 @@ Không màn nào được tràn ngang ở bề rộng 390 px.
 
 **Điện thoại, bài lý thuyết và ôn chương.** Không nút nào được đè lên lựa chọn. Hai nút ở đáy đứng cạnh nhau. Chật thì hình co lại trước, tới 84 px, rồi mới dồn khoảng cách, cuối cùng mới cho phần trên cuộn. Nằm ngang thì câu hỏi và lựa chọn bên trái, hình bên phải. Đo ngày 2026-12-30 trên cỡ iPhone 15 cầm dọc: 1 trên 150 câu còn phải cuộn, trước đó là 114. Nằm ngang còn 61.
 
-**Điện thoại, phòng thực hành.** Vuốt dọc ở đâu cũng là cuộn trang, kể cả trên khung 3D, khung khối và cột khối. Vuốt ngang trên khung 3D thì xoay robot, kéo ngang khối ra khỏi cột thì được khối. Khung khối và khung code cao theo nội dung nên bên trong không có gì để cuộn. Chạy đúng thì trang tự cuộn tới nút Nộp bài.
+**Điện thoại, phòng thực hành.** Vuốt dọc ở đâu cũng là cuộn trang, kể cả trên khung robot, khung khối và cột khối. Kéo ngang khối ra khỏi cột thì được khối. Khung khối và khung code cao theo nội dung nên bên trong không có gì để cuộn. Chạy đúng thì trang tự cuộn tới nút Nộp bài. Phòng viết chương trình: khung robot dính ở trên cùng, có tay nắm dưới đáy như kéo rèm, cuốn lên thì chỉ còn hàng nút, kéo xuống thì mở ra. Bấm Chạy thì tự mở.
+
+**Xoay góc nhìn ở phòng 3D,** mọi cỡ màn. Khung robot không nhận thao tác kéo. Góc phải có khối vuông với ba trục x đỏ, y xanh lá, z xanh dương, quay theo camera. Kéo khối thì camera xoay, bấm đúp thì về góc đầu, bàn phím dùng phím mũi tên. Dưới khối là nút + và −. Playground và xưởng lắp ráp không có khối này.
 
 ## Ôn chương
 

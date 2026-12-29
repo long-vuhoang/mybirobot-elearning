@@ -345,11 +345,12 @@ describe('lắp robot', { concurrency: 4 }, () => {
       const page = await visit(SHELL, theme, { viewport }, '/playground', 'minhan.5a', large);
       await item(page, 0).waitFor();
       const check = async (where: string): Promise<void> => { assert.deepEqual(await seriousIssues(page), [], `${where} ở ${viewport.width}`); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight), `${where} tràn màn ở ${viewport.width}`); };
+      // Điện thoại: thẻ thông tin nằm sau một nút, để khung 3D được rộng.
+      const phone = viewport.width < 761, read = async (words: string): Promise<void> => { if (phone) await page.locator('.lap-about').click(); await page.getByText(words, { exact: words === 'Nặng' }).waitFor(); assert.equal(await page.getByText('Lực xoay lớn nhất').count(), 0); if (phone) { await check('thẻ thông tin'); await page.getByRole('dialog').getByRole('button', { name: 'Đóng' }).click(); } };
       await item(page, 0).click();
-      await page.getByText('Cần động cơ').waitFor();
+      await read('Cần động cơ');
       await motor(page, 'rs05').click();
-      await page.getByText('Nặng', { exact: true }).waitFor();
-      assert.equal(await page.getByText('Lực xoay lớn nhất').count(), 0);
+      await read('Nặng');
       await check('lắp vỏ');
       await page.evaluate((half) => localStorage.setItem('mybirobot.lap-robot.minhan.5a', half), JSON.stringify({ step: 'boards', spots: WHOLE, have: ['brain', 'imu', 'switch'] }));
       await page.reload();

@@ -7,6 +7,7 @@ import { Button } from 'ui';
 import { showResult } from '../celebrate/index.ts';
 import { pictureUrl } from '../pictures/index.ts';
 import type { BlockProgram } from './BlockEditor.tsx';
+import { Fold } from './Fold.tsx';
 import { FaultPanel } from './FaultPanel.tsx';
 import { type FaultValues, sceneWithFaults } from './faults.ts';
 import type { Theme } from './palette.ts';
@@ -16,6 +17,7 @@ import { TEXT } from './text.ts';
 import { useCalmMoment } from './useCalmMoment.ts';
 import { type Play, type Screen, useRobot } from './useRobot.ts';
 import { VelocityChart } from './VelocityChart.tsx';
+import { ViewTools } from './ViewTools.tsx';
 import './lab3d.css';
 
 const CodeEditor = lazy(() => import('./CodeEditor.tsx')), BlockEditor = lazy(() => import('./BlockEditor.tsx'));
@@ -56,16 +58,16 @@ function startProgram({ mode, starterCode = '' }: Play, draft: unknown): Program
 export function Lab3d({ lesson, opened: entered, kid, theme, draft, exit, tools, stars, submission, showFps, onDraft, onGraded, onSubmit }: Lab3dProps) {
   const play = useMemo(() => playOf(lesson)!, [lesson]), { scene, checks, faultControls } = play;
   const [program, setProgram] = useState(() => startProgram(play, draft)), { payload, code, count } = program, usesBlocks = play.mode === 'blocks', [opened] = useState(payload);
-  const holder = useRef<HTMLDivElement>(null), foot = useRef<HTMLElement>(null), clock = useRef<HTMLSpanElement>(null), rate = useRef<HTMLSpanElement>(null), screen = useRef<Screen | null>(null), scene3d = useRef<Scene3d | null>(null);
+  const holder = useRef<HTMLDivElement>(null), cube = useRef<HTMLButtonElement>(null), foot = useRef<HTMLElement>(null), clock = useRef<HTMLSpanElement>(null), rate = useRef<HTMLSpanElement>(null), screen = useRef<Screen | null>(null), scene3d = useRef<Scene3d | null>(null);
   // Đề bài và khung soạn chương trình phải hiện trọn đã, rồi mới dựng khung 3D và nạp robot.
   const [editorShown, setEditorShown] = useState(false), onShown = useCallback(() => setEditorShown(true), []), start = useCalmMoment(entered && editorShown);
-  const [noWebgl, setNoWebgl] = useState(false), [faults, setFaults] = useState<FaultValues>({});
+  const [folded, setFolded] = useState(false), [noWebgl, setNoWebgl] = useState(false), [faults, setFaults] = useState<FaultValues>({});
 
-  // Phải là layout effect: nó được dọn khi khung vẽ còn nằm trong trang. Muộn hơn thì OrbitControls không gỡ được bộ nghe phím và giữ lại cả màn cũ.
+  // Phải là layout effect: nó được dọn khi khung vẽ còn nằm trong trang.
   useLayoutEffect(() => {
     if (!start) return;
     let view: Scene3d;
-    try { view = new Scene3d(holder.current!, showFps ? (fps) => { if (rate.current) rate.current.textContent = TEXT.fps(fps); } : undefined); } catch { setNoWebgl(true); return; }
+    try { view = new Scene3d(holder.current!, cube.current!, showFps ? (fps) => { if (rate.current) rate.current.textContent = TEXT.fps(fps); } : undefined); } catch { setNoWebgl(true); return; }
     scene3d.current = view;
     return () => { scene3d.current = null; view.dispose(); };
   }, [start, showFps]);
@@ -108,7 +110,7 @@ export function Lab3d({ lesson, opened: entered, kid, theme, draft, exit, tools,
           {messages.length > 0 && <ol className="bot-messages" aria-label={TEXT.messages}>{messages.map(({ kind, text, count }, i) => <li key={i} data-kind={kind}>{text}{count > 1 && <span>{TEXT.times(count)}</span>}</li>)}</ol>}
         </section>
         <section className="bot-frame bot-stage" aria-label={TEXT.stage}>
-          <div className="bot-view">
+          <div className="bot-view" data-folded={folded || undefined}>
             <div ref={holder} className="bot-canvas" role="img" aria-label={TEXT.robotStage} hidden={noWebgl} />
             {(noWebgl || engine.status !== 'ready') && (
               <div className="bot-cover">
@@ -118,12 +120,14 @@ export function Lab3d({ lesson, opened: entered, kid, theme, draft, exit, tools,
                   : <><p role="status">{engine.share < 1 ? TEXT.loading(Math.round(engine.share * 100)) : TEXT.starting}</p><div className="bot-progress" aria-hidden="true"><i style={{ width: `${engine.share * 100}%` }} /></div></>}
               </div>
             )}
+            <ViewTools cube={cube} scene={() => scene3d.current} hidden={noWebgl || engine.status !== 'ready'} />
             <p className="bot-clock"><span ref={rate} /><span ref={clock} /></p>
             <div className="bot-controls">
-              <Button disabled={busy || engine.status !== 'ready' || !code} onClick={() => void run({ code, blocks: count, scene: faultControls ? sceneWithFaults(scene, faultControls, faults) : scene })}>{work.status === 'running' ? TEXT.running : work.status === 'checking' ? TEXT.checking : TEXT.run}</Button>
+              <Button disabled={busy || engine.status !== 'ready' || !code} onClick={() => { setFolded(false); void run({ code, blocks: count, scene: faultControls ? sceneWithFaults(scene, faultControls, faults) : scene }); }}>{work.status === 'running' ? TEXT.running : work.status === 'checking' ? TEXT.checking : TEXT.run}</Button>
               <Button kind="quiet" disabled={engine.status !== 'ready'} onClick={reset}>{busy ? TEXT.stop : TEXT.reset}</Button>
               <div role="group" aria-label={TEXT.speed} className="bot-speed">{SPEEDS.map((n) => <button key={n} type="button" aria-pressed={speed === n} disabled={work.status === 'checking'} onClick={() => setSpeed(n)}>{TEXT.speedOf(n)}</button>)}</div>
             </div>
+            <Fold folded={folded} onFold={setFolded} />
           </div>
           {faultControls && <FaultPanel controls={faultControls} values={faults} disabled={busy} onChange={setFaults} />}
           {!usesBlocks && <VelocityChart recording={first?.recording ?? null} showZone={work.status === 'done' && work.graded.stars === 0} />}

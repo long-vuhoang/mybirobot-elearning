@@ -205,6 +205,8 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 | V28 | Phòng 2D, 3D trên điện thoại: vuốt đâu cũng cuộn được, chạy đúng thì tự cuộn tới nút Nộp bài | `web/lab2d`, `web/lab3d`, `web/celebrate` | Xong mã, chờ chủ dự án thử |
 | V29 | Tải lại trang trên iPhone không còn bị hỏi tải tệp về | `rules` | Xong mã, đã thử trên bản giả lập Cloudflare bằng nhân Safari |
 | V30 | Bài lý thuyết trên điện thoại: nút không che lựa chọn | `web/player` | Xong mã, chờ chủ dự án thử |
+| V31 | Xưởng lắp ráp trên điện thoại: một khung 3D ra hết màn, hai ngón dời góc nhìn, mảnh nằm trên đầu ngón tay, tay cầm trong suốt | `game/build` | Xong mã, chờ chủ dự án thử |
+| V32 | Phòng 3D của bài học: khối vuông x, y, z để xoay góc nhìn, khung robot dính trên cùng và cuốn lên được | `web/lab3d` | Xong mã, chờ chủ dự án thử |
 
 ## Triển khai
 
@@ -366,4 +368,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 254, `npm run test:build` đạt 452 (hai đợt cộng lại), `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 254, `npm run test:build` đạt 458 (hai đợt cộng lại), `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

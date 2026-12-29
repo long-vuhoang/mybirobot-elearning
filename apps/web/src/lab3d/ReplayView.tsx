@@ -7,6 +7,7 @@ import type { Theme } from './palette.ts';
 import { framesFrom, shapesFrom } from './replay.ts';
 import { Scene3d } from './scene3d.ts';
 import { TEXT } from './text.ts';
+import { ViewTools } from './ViewTools.tsx';
 
 const prefersLessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -23,15 +24,15 @@ export interface ReplayViewProps {
   loadReplay(policyId: string, file: string): Promise<ArrayBuffer>;
 }
 export function ReplayView({ policyId, robot, hz, file, round, start, theme, loadShapes, loadReplay }: ReplayViewProps) {
-  const holder = useRef<HTMLDivElement>(null), clock = useRef<HTMLSpanElement>(null);
+  const holder = useRef<HTMLDivElement>(null), cube = useRef<HTMLButtonElement>(null), clock = useRef<HTMLSpanElement>(null);
   const [view, setView] = useState<Scene3d | null>(null), [body, setBody] = useState<{ policyId: string; shapes: Shape[] } | null>(null), [trouble, setTrouble] = useState<'noWebgl' | 'failed' | null>(null), [tries, setTries] = useState(0);
   const shapes = body?.policyId === policyId ? body.shapes : null;
 
-  // Layout effect, cùng lý do với Lab3d: dọn muộn hơn thì OrbitControls giữ lại cả màn cũ.
+  // Layout effect, cùng lý do với Lab3d: dọn muộn hơn thì khung vẽ đã rời khỏi trang.
   useLayoutEffect(() => {
     if (!start) return;
     let made: Scene3d;
-    try { made = new Scene3d(holder.current!); } catch { setTrouble('noWebgl'); return; }
+    try { made = new Scene3d(holder.current!, cube.current!); } catch { setTrouble('noWebgl'); return; }
     setView(made);
     return () => { setView(null); made.dispose(); };
   }, [start]);
@@ -71,6 +72,7 @@ export function ReplayView({ policyId, robot, hz, file, round, start, theme, loa
           {trouble === 'failed' ? <><p role="alert">{TEXT.verify.loadFailed}</p><Button kind="quiet" onClick={retry}>{TEXT.tryAgain}</Button></> : <p role="status">{trouble === 'noWebgl' ? TEXT.verify.noWebgl : TEXT.verify.loading}</p>}
         </div>
       )}
+      <ViewTools cube={cube} scene={() => view} hidden={!!trouble || !shapes} />
       <p className="bot-clock"><span ref={clock} /></p>
     </>
   );

@@ -43,7 +43,7 @@ describe('điện thoại', { concurrency: 4 }, () => {
     }));
   });
 
-  test('phòng ghép khối: vuốt dọc trên khung khối và khung 3D thì trang cuộn; kéo ngang khối từ cột ra thì được khối', async () => {
+  test('phòng ghép khối: vuốt dọc trên khung khối và khung 3D thì trang cuộn, khung robot dính trên cùng; kéo ngang khối từ cột ra thì được khối', async () => {
     const page = await lesson('lop5.c1.b3', 0, PHONE), at = (): Promise<number> => page.evaluate(() => scrollY);
     await page.locator('.blocklyFlyout .blocklyDraggable').first().waitFor();
     await page.waitForTimeout(500);
@@ -53,14 +53,44 @@ describe('điện thoại', { concurrency: 4 }, () => {
       await swipe(page, x, area.y + area.height * 0.5, 0, -200);
       assert.ok(await at() > 120, `${name}: mới cuộn ${await at()} px`);
     }
-    const [x, y] = await middle(page, '.bot-canvas'), from = await at();
-    await swipe(page, x, y, 0, 150);
+    const view = (await page.locator('.bot-view').boundingBox())!;
+    assert.ok(view.y >= 0 && view.y < 20, 'cuộn xuống thì khung robot vẫn dính trên cùng');
+    const from = await at();
+    await swipe(page, view.x + 60, view.y + 60, 0, 150);
     assert.ok(await at() < from - 80, 'vuốt trên khung 3D phải cuộn được trang');
     await page.evaluate(() => scrollTo(0, 0));
     const [bx, by] = await middle(page, '.blocklyFlyout .blocklyDraggable'), top = await at();
     await swipe(page, bx - 20, by, 200, 60);
     await page.locator('.blocklyBlockCanvas .blocklyDraggable').first().waitFor();
     assert.equal(await at(), top, 'đang kéo khối thì trang đứng yên');
+    await page.context().close();
+  });
+
+  test('khối xoay góc nhìn: kéo khối thì camera xoay và trang đứng yên, kéo trên robot thì không xoay; cuốn khung robot lên rồi kéo xuống', async () => {
+    const page = await lesson('lop5.c1.b3', 0, PHONE), cube = page.locator('.bot-cube'), view = page.locator('.bot-view');
+    await cube.waitFor();
+    // Khối vuông vẽ lại mỗi khi camera đổi hướng, nên hình của nó cho biết camera có xoay không.
+    const drawn = (): Promise<string> => page.evaluate(() => document.querySelector<HTMLCanvasElement>('.bot-cube canvas')!.toDataURL()), settled = async (): Promise<string> => { let last = await drawn(); for (;;) { await page.waitForTimeout(300); const now = await drawn(); if (now === last) return now; last = now; } };
+    const first = await settled(), box = (await view.boundingBox())!, [x, y] = await middle(page, '.bot-cube');
+    await swipe(page, box.x + 50, box.y + 80, 90, 0);
+    assert.equal(await settled(), first, 'chạm vào robot thì góc nhìn đứng yên');
+    await swipe(page, x, y, -40, 24);
+    const turned = await settled();
+    assert.notEqual(turned, first);
+    assert.equal(await page.evaluate(() => scrollY), 0, 'kéo khối thì trang không cuộn');
+    await cube.focus();
+    await page.keyboard.press('ArrowRight');
+    assert.notEqual(await settled(), turned, 'bàn phím cũng xoay được');
+    await cube.dispatchEvent('dblclick');
+    assert.equal(await settled(), first, 'bấm đúp thì về góc đầu');
+    const high = async (): Promise<number> => (await view.boundingBox())!.height, tall = await high();
+    await button(page, 'Cuốn khung robot lên').tap();
+    assert.ok(await high() < 110, 'cuốn lên thì chỉ còn hàng nút');
+    assert.ok(await button(page, 'Làm lại').isVisible());
+    // Vuốt xuống trên tay nắm cũng mở ra, như kéo rèm.
+    const [hx, hy] = await middle(page, '.bot-fold');
+    await swipe(page, hx, hy, 0, 60);
+    assert.equal(await high(), tall);
     await page.context().close();
   });
 
@@ -119,6 +149,78 @@ describe('điện thoại', { concurrency: 4 }, () => {
     await page.getByRole('link', { name: 'Thoát', exact: true }).tap();
     await page.getByRole('heading', { name: 'Chọn trò chơi' }).waitFor();
     assert.equal(await tall(), false);
+    await page.context().close();
+  });
+
+  /** Xưởng lắp ráp trên điện thoại, đang lắp dở tới saved. */
+  const workshop = async (saved: object, options: BrowserContextOptions): Promise<Page> => {
+    const page = await open('/tai-khoan', 'hamy.8a', 'dark', { ...options, reducedMotion: 'reduce' }, allDone('hamy.8a'));
+    page.setDefaultTimeout(40_000);
+    await page.evaluate((half) => { const key = 'mybirobot.ban-duyet', all = JSON.parse(localStorage.getItem(key)!); all.seen = { 'hamy.8a': ['welcome', 'tour', 'playground'] }; localStorage.setItem(key, JSON.stringify(all)); localStorage.setItem('mybirobot.lap-robot.hamy.8a', JSON.stringify(half)); }, saved);
+    await page.goto(`${stage().origin}/playground`);
+    return page;
+  };
+  const crossed = (page: Page, all: string[]): Promise<string[]> => page.evaluate((names) => { const boxes = names.flatMap((name) => [...document.querySelectorAll(name)].filter((one) => one.getClientRects().length).map((one) => ({ name, box: one.getBoundingClientRect() }))); return [...boxes.filter(({ box }) => box.left < -1 || box.right > innerWidth + 1 || box.top < -1 || box.bottom > innerHeight + 1).map(({ name }) => `${name} ra ngoài màn`), ...boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.box.left < b.box.right - 1 && b.box.left < a.box.right - 1 && a.box.top < b.box.bottom - 1 && b.box.top < a.box.bottom - 1).map((b) => `${a.name} và ${b.name}`))]; }, all);
+  const at = (joint: string) => ({ slot: `left_${joint}`, at: [0, 0, 0] }), WHOLE = { rs02a: at('hip_pitch'), rs02b: at('hip_roll'), rs05a: at('hip_yaw'), rs00a: at('knee'), rs00b: at('ankle'), ...Object.fromEntries(['hip_pitch', 'hip_roll', 'hip_yaw', 'knee', 'ankle'].map((link) => [link, at(link)])) };
+
+  for (const [name, options] of [['dựng đứng', PHONE], ['nằm ngang', SIDEWAYS], ['nhỏ nằm ngang', { ...PHONE, viewport: { width: 667, height: 320 } }], ['nhỏ dựng đứng', { ...PHONE, viewport: { width: 360, height: 600 } }]] as const) test(`xưởng lắp ráp, máy ${name}: một khung 3D ra hết màn, khay, bản vẽ, pin, tay cầm nổi lên trên mà không đè nhau`, async () => {
+    const page = await workshop({ step: 'shell', spots: WHOLE, have: ['switch', 'buck', 'brain', 'imu', 'can', 'radio'] }, options), { width, height } = options.viewport;
+    await button(page, 'Kiểm tra').waitFor();
+    const canvas = (await page.locator('.lap-canvas canvas').boundingBox())!, head = (await page.locator('.lap > header').boundingBox())!;
+    assert.deepEqual([canvas.x, canvas.width, Math.round(canvas.y + canvas.height)], [0, width, height]);
+    assert.ok(canvas.y <= head.y + head.height + 1);
+    assert.deepEqual(await crossed(page, ['.lap > header', '.lap-tray', 'button.lap-print', '.lap-about', '.lap-check']), []);
+    // Xoay máy sang cỡ khác rồi xoay lại thì robot phải to đúng như lúc mới vào.
+    if (name === 'nằm ngang') {
+      const shot = async (): Promise<string> => { await page.waitForTimeout(500); return (await page.locator('.lap-canvas canvas').screenshot({ style: '.lap-tray, .lap-card, .lap-say, .lap-check, .guide { visibility: hidden !important; }' })).toString('base64'); }, fresh = await shot();
+      await page.setViewportSize(PHONE.viewport);
+      await page.waitForTimeout(400);
+      await page.setViewportSize(options.viewport);
+      assert.equal(await shot(), fresh);
+    }
+    await button(page, 'Cách lắp').tap();
+    await page.getByRole('dialog').getByRole('button', { name: 'Đóng' }).tap();
+    await button(page, 'Kiểm tra').tap();
+    await button(page, 'Sang lắp mạch').tap();
+    await button(page, 'Bỏ mạch vào robot').tap();
+    await button(page, 'Pin 36 V').waitFor();
+    const floating = ['.lap > header', '.lap-back', '.lap-lights', '.lap-packs', '.lap-switch', '[data-hand]', '.gp-buttons'];
+    assert.deepEqual(await crossed(page, floating), []);
+    await button(page, 'Pin 36 V').tap();
+    await page.locator('.lap-switch:enabled').tap();
+    await button(page, 'Lái thử').tap();
+    assert.deepEqual(await crossed(page, [...floating, '.lap-verdict']), []);
+    await button(page, 'Sang trang trí robot').waitFor();
+    await page.context().close();
+  });
+
+  test('xưởng lắp ráp: hai ngón dời được góc nhìn; mảnh đang cầm nằm trên đầu ngón tay; đang cầm mảnh mà ngón kia vẫn xoay được; thả lại vào khay thì về khay', async () => {
+    const page = await workshop({ step: 'shell', spots: {}, have: [] }, PHONE), cdp = await page.context().newCDPSession(page), touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: { x: number; y: number; id: number }[]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await page.locator('.lap-tray').waitFor();
+    const shot = async (): Promise<string> => { await page.waitForTimeout(500); return (await page.locator('.lap-canvas canvas').screenshot({ style: '.lap-tray, .lap-card, .lap-say, .guide { visibility: hidden !important; }' })).toString('base64'); };
+    const spots = (): Promise<Record<string, unknown>> => page.evaluate(() => JSON.parse(localStorage.getItem('mybirobot.lap-robot.hamy.8a')!).spots);
+    await page.touchscreen.tap(200, 520);
+    const still = await shot(), slide = async (dx: number, dy: number, from = 0): Promise<void> => { for (let i = from + 1; i <= from + 8; i++) await touch('touchMove', [{ x: 150 + (dx * i) / 8, y: 420 + (dy * i) / 8, id: 1 }, { x: 250 + (dx * i) / 8, y: 420 + (dy * i) / 8, id: 2 }]); };
+    await touch('touchStart', [{ x: 150, y: 420, id: 1 }, { x: 250, y: 420, id: 2 }]);
+    await slide(60, 40);
+    await touch('touchEnd', []);
+    const moved = await shot();
+    assert.notEqual(moved, still, 'hai ngón cùng trượt thì góc nhìn phải dời');
+    // Kéo cẳng chân ra giữa khung, giữ yên.
+    const [x, y] = await middle(page, '.lap-tray [data-link="knee"]');
+    await touch('touchStart', [{ x, y, id: 1 }]);
+    for (let i = 1; i <= 10; i++) await touch('touchMove', [{ x: x + ((300 - x) * i) / 10, y: y + ((520 - y) * i) / 10, id: 1 }]);
+    const held = await shot();
+    assert.notEqual(held, moved);
+    await touch('touchStart', [{ x: 300, y: 520, id: 1 }, { x: 80, y: 420, id: 2 }]);
+    for (let i = 1; i <= 8; i++) await touch('touchMove', [{ x: 300, y: 520, id: 1 }, { x: 80 + i * 10, y: 420, id: 2 }]);
+    assert.notEqual(await shot(), held, 'ngón thứ hai xoay được góc nhìn trong lúc ngón thứ nhất cầm mảnh');
+    await touch('touchEnd', []);
+    assert.deepEqual(Object.keys(await spots()), ['knee']);
+    // Nhặt lại từ khay rồi thả ngay trong khay.
+    await swipe(page, x, y, 0, 200);
+    await swipe(page, x, y, -60, 0);
+    assert.deepEqual(await spots(), {});
     await page.context().close();
   });
 });

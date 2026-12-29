@@ -19,7 +19,7 @@ export function ShellTray({ bench, locked, spots, picked, onPick, onNudge, onRet
   const release = (event: PointerEvent): void => { if (event.pointerId !== finger.current) return; finger.current = null; bench.drop(event.clientX, event.clientY); };
   /** piece: mảnh sẽ lấy ra. Động cơ cùng loại thì lấy cái còn trong khay trước. */
   const hands = (piece: Piece) => ({
-    onPointerDown: (event: PointerEvent<HTMLElement>): void => { if (!event.isPrimary) return; event.currentTarget.setPointerCapture(event.pointerId); finger.current = event.pointerId; onPick(piece); bench.take(piece, event.clientX, event.clientY); },
+    onPointerDown: (event: PointerEvent<HTMLElement>): void => { if (!event.isPrimary) return; event.currentTarget.setPointerCapture(event.pointerId); finger.current = event.pointerId; onPick(piece); bench.take(piece, event.clientX, event.clientY, event.pointerType === 'touch'); },
     onPointerMove: move, onPointerUp: release, onPointerCancel: release,
     onClick: ({ detail }: { detail: number }): void => { if (!detail) onNudge(piece); },
   });
@@ -47,13 +47,15 @@ export function ShellTray({ bench, locked, spots, picked, onPick, onNudge, onRet
 }
 
 const Prints = ({ bench, hidden }: { bench: Workbench; /** Nằm trong nút đã có tên, trình đọc khỏi đọc thêm. */ hidden?: boolean }) => <>{(['front', 'side'] as const).map((face) => <figure key={face} aria-hidden={hidden}><img src={bench.prints[face]} alt="" draggable={false} /><figcaption>{TEXT.faces[face]}</figcaption></figure>)}</>;
-export function ShellCard({ bench, picked, done, kid, onNext }: { bench: Workbench; picked: Piece | null; done: boolean; kid: boolean; onNext(): void }) {
-  const [open, setOpen] = useState(false), small = useRef<HTMLButtonElement>(null);
+export function ShellCard({ phone, bench, picked, done, kid, onNext }: { phone: boolean; bench: Workbench; picked: Piece | null; done: boolean; kid: boolean; onNext(): void }) {
+  const [open, setOpen] = useState(false), [reading, setReading] = useState(false), small = useRef<HTMLButtonElement>(null), about = useRef<HTMLButtonElement>(null), info = <InfoCard info={picked ? TEXT.info(picked) : done ? TEXT.shellDoneInfo : TEXT.shellIntro} kid={kid} />;
   return (
     <Card>
-      <InfoCard info={picked ? TEXT.info(picked) : done ? TEXT.shellDoneInfo : TEXT.shellIntro} kid={kid} />
+      {!phone && info}
       {done && <Button onClick={onNext}>{TEXT.toBoards}</Button>}
       <button ref={small} type="button" className="lap-print" data-open={open || undefined} onClick={() => setOpen(true)}><span className="sr-only">{TEXT.zoom}</span><Prints bench={bench} hidden /></button>
+      {phone && <button ref={about} type="button" className="lap-about" onClick={() => setReading(true)}>{TEXT.about(picked)}</button>}
+      {reading && <Popup label={TEXT.about(picked)} kind="info" from={() => about.current?.getBoundingClientRect() ?? null} onClose={() => setReading(false)}>{(close) => <>{info}<Button autoFocus onClick={() => close()}>{TEXT.close}</Button></>}</Popup>}
       {open && <Popup label={TEXT.blueprint} kind="print" from={() => small.current?.getBoundingClientRect() ?? null} onClose={() => setOpen(false)}>{(close) => <div className="lap-print" data-big=""><Prints bench={bench} /><button type="button" className="icon-button" aria-label={TEXT.close} onClick={() => close()}><Icon name="close" size={22} /></button></div>}</Popup>}
     </Card>
   );

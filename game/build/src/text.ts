@@ -71,6 +71,9 @@ export const TEXT = {
   stages: { robot: 'Mang robot và động cơ ra', sim: 'Mở bộ mô phỏng', print: 'Trải bản vẽ', pictures: 'Xếp các khối vào khay', graphics: 'Bật đèn xưởng' } satisfies Record<Stage, string>,
   back: 'Bước trước',
   close: 'Đóng',
+  /** Nút mở thẻ thông tin trên điện thoại. */
+  about: (piece: Piece | null): string => (piece ? TEXT.piece(piece) : 'Cách lắp'),
+  drive: 'Lái thử',
   broken: 'Chưa mở được xưởng lắp ráp',
   /** Hết bộ nhớ mà bảo kiểm tra mạng thì không ai tìm ra lỗi. */
   brokenNote: (cause: string) => (/memory/i.test(cause) ? 'Máy đang thiếu bộ nhớ. Đóng bớt ứng dụng và thẻ khác rồi thử lại.' : 'Kiểm tra mạng rồi thử lại.'),

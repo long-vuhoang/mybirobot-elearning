@@ -616,3 +616,7 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Lùi quá vạch xuất phát 1,5 mét | Tính là ra ngoài đường | Giờ robot biết lùi, không chặn thì đi mãi khỏi sân |
 | iPhone tràn màn hình | Lớp mời vuốt lên, và thêm được vào Màn hình chính | Safari trên iPhone không có lệnh tràn màn cho trang web. Chưa thử trên iPhone thật |
 | Thu hình trong bài lý thuyết | Đo chỗ trống rồi mới thu, `useFit.ts` | Làm bằng CSS thuần thì câu có thanh kéo bị chữ đè lên lựa chọn |
+| Xưởng lắp ráp trên điện thoại | Một khung 3D ra hết màn, khay và nút nổi lên trên | Chủ dự án yêu cầu ngày 2026-12-30: chia ba vùng thì khung 3D quá nhỏ, ngón tay che hết chỗ lắp |
+| Mảnh đang cầm bằng ngón tay | Nằm cao hơn ngón tay 70 px | Cùng lý do. Nhấc dần lên theo quãng kéo để mảnh không nhảy. Dùng chuột thì vẫn nằm ngay dưới con trỏ |
+| Xoay góc nhìn ở phòng 3D của bài học | Chỉ xoay bằng khối vuông x, y, z, bỏ kéo thẳng trên robot, ở mọi cỡ màn | Chủ dự án yêu cầu ngày 2026-12-30: chạm vào khung robot lúc cuộn trang rất khó chịu |
+| Khung robot trên điện thoại | Nằm trên cùng và dính lại khi cuộn, cuốn lên kéo xuống được | Trước đây nằm dưới khung khối, muốn bấm Chạy phải cuộn đi cuộn lại |
