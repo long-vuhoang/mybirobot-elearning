@@ -24,6 +24,38 @@ test('Lộ trình: chọn sao khác thì khung nổi đổi theo, bài đã xong
   await page.context().close();
 });
 
+test('Trang chủ: lướt qua từng chương bằng mũi tên, phím, chấm và vuốt, rồi mở chương đó ở danh sách bên dưới', async () => {
+  const page = await open('/', 'hamy.8a', 'light', {}, before('thcs.c2.b2', 0)), card = page.locator('.deck-slot:not([inert])'), next = button(page, 'Chương sau'), title = (name: string) => card.getByRole('heading', { name }).waitFor();
+  await card.getByRole('link', { name: 'Học tiếp' }).waitFor();
+  const high = (await page.locator('.deck').boundingBox())!.height;
+  await next.click();
+  await card.getByText('5 bài, xong chương 2 thì mở').waitFor();
+  assert.equal((await page.locator('.deck').boundingBox())!.height, high, 'lướt thì phần bên dưới không nhảy');
+  // Thẻ còn đang hiện dần thì chữ nhạt, đo tương phản lúc đó là sai.
+  await page.waitForFunction(() => !document.getAnimations().length);
+  assert.deepEqual(await seriousIssues(page), []);
+  for (const _ of [4, 5]) await next.click();
+  assert.equal(await next.getAttribute('aria-disabled'), 'true');
+  await title('Phần thưởng');
+  for (const _ of [4, 3, 2, 1]) await page.keyboard.press('ArrowLeft');
+  await title('Khớp và góc');
+  assert.equal(await button(page, 'Chương trước').getAttribute('aria-disabled'), 'true');
+  // Đang lọc mà mở một chương thì bỏ lọc, nếu không chương đó có thể không nằm trong danh sách.
+  await page.locator('.filters [data-kind="lab3d"]').click();
+  await card.getByRole('button', { name: /^Xem các bài/ }).click();
+  await page.locator('.chapter').first().locator('.lesson-row').first().waitFor();
+  assert.equal(await page.locator('.chapter').first().evaluate((one) => one.contains(document.activeElement)), true);
+  await button(page, 'Chương 2: Mô-men và động cơ').click();
+  await card.getByRole('link', { name: 'Học tiếp' }).waitFor();
+  // Vuốt sang trái là sang chương sau, vuốt xuống là cuộn trang.
+  const swipe = (dx: number, dy: number) => page.locator('.deck-cards').evaluate((one, [x, y]) => { const at = (type: string, clientX: number, clientY: number) => one.dispatchEvent(new PointerEvent(type, { pointerType: 'touch', bubbles: true, clientX, clientY })); at('pointerdown', 300, 300); at('pointerup', 300 + x!, 300 + y!); }, [dx, dy]);
+  await swipe(-60, 90);
+  await card.getByRole('link', { name: 'Học tiếp' }).waitFor();
+  await swipe(-90, 10);
+  await title('Giữ khớp và phản hồi');
+  await page.context().close();
+});
+
 /** Vào Lộ trình như vừa học xong bài id lần đầu. */
 const arrive = async (id: string, next: string, options = {}): Promise<Page> => {
   const page = await open('/tai-khoan', 'hamy.8a', 'dark', options, before(next, 0));
