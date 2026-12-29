@@ -4,6 +4,7 @@ import { useLocation } from 'wouter';
 import { chime } from '../../celebrate/index.ts';
 import { readDraft, saveDraft, useMe, useSubmitLab } from '../../data/index.ts';
 import type { LabResult } from '../../lab2d/index.ts';
+import { leaveTo } from '../../shell/index.ts';
 import { ExitButton } from './ExitButton.tsx';
 import { type LabLesson, LabTools } from './LabTools.tsx';
 import type { ResultState } from './Result.tsx';
@@ -31,7 +32,7 @@ export function useLabWiring(lesson: LabLesson, again: boolean) {
       const byServer = typeof result === 'function';
       mutate({ payload, stars: byServer ? 0 : result.stars }, { onSettled: () => { submitting.current = false; }, onSuccess: (submission) => {
         if (byServer && submission.stars > 0 && sound) chime();
-        navigate(`/hoc/${id}/ket-qua`, { state: { result: byServer ? result(submission) : result, first: opened.first, gained: opened.gained + submission.gained, submission } satisfies ResultState });
+        leaveTo(navigate, `/hoc/${id}/ket-qua`, { result: byServer ? result(submission) : result, first: opened.first, gained: opened.gained + submission.gained, submission } satisfies ResultState);
       } });
     },
   };

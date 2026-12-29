@@ -127,7 +127,8 @@ describe('bấm dồn và nhiều tab', { concurrency: 5 }, () => {
     assert.equal(await totalXp(page), 10);
     // Xong hai lần thì lịch sử có hai màn kết thúc, bấm Quay lại sẽ gặp lại nó.
     await page.waitForTimeout(500);
-    assert.equal(await page.evaluate(() => history.length) - pages, 1);
+    assert.equal(await page.evaluate(() => history.length) - pages, 0, 'màn kết thúc thay chỗ bài, không thêm trang');
+    assert.equal(await page.evaluate(() => ((window as any).navigation.entries() as { url: string }[]).filter(({ url }) => url.endsWith('/xong')).length), 1);
     await page.context().close();
   });
   for (const held of [0, 60]) test(`nhấp đúp Nộp bài, mỗi cú giữ ${held} ms: màn kết thúc báo đủ XP`, () => submitTwice(held));

@@ -6,7 +6,7 @@ import { Redirect, useLocation } from 'wouter';
 import { useHistoryState } from 'wouter/use-browser-location';
 import { findLesson, firstStreakToday, useCourse, useMe, useRank, useVoice } from '../../data/index.ts';
 import { climbOf } from '../../rank/index.ts';
-import { LoadFailed } from '../../shell/index.ts';
+import { leaveTo, LoadFailed } from '../../shell/index.ts';
 import { ClimbRoom } from './ClimbRoom.tsx';
 import { FinishFrame } from './FinishFrame.tsx';
 import { StreakRoom } from './StreakRoom.tsx';
@@ -30,7 +30,7 @@ export function Finish({ id, level }: { id: string; level: Level }) {
   // Đang ở đây thì máy chủ chấm xong và không còn sao nào: quay lại màn Kết quả để thấy vì sao và làm lại.
   if (official.settled && official.stars === 0 && data.progress.lessons[id]?.status !== 'done') return <Redirect to={`/hoc/${id}/ket-qua`} replace state={state} />;
   const { first = false } = state, { gained } = official, { streak } = data.progress, kid = level === 'lop5';
-  const toPath = (): void => navigate('/lo-trinh', { replace: true, state: { finished: id, first } });
+  const toPath = (): void => leaveTo(navigate, '/lo-trinh', { finished: id, first });
   const show = (after: FinishState['after']): void => navigate(`/hoc/${id}/xong`, { replace: true, state: { ...state, after } });
   // Bảng còn nhớ từ trước bài học thì chưa có XP vừa cộng, nên chỉ dùng bảng tải sau khi vào màn này. Chưa tải kịp thì bỏ qua, không bắt chờ.
   // XP của sao chưa chấm xong thì cũng chưa có trong bảng: trừ nó đi là ra một hạng cũ không có thật.

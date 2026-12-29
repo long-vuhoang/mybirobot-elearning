@@ -86,10 +86,14 @@ function Workshop({ saved, onExit, onPlay }: Ways & { saved: RobotLooks }) {
     return () => window.removeEventListener('beforeunload', ask);
   }, [dirty]);
 
+  // Rời màn bằng nút Quay lại của trình duyệt cũng tự lưu, như bấm X. Đã rời rồi thì không ở lại để báo hỏng được.
+  const closed = useRef(false), saveRest = useRef<() => void>(() => undefined);
+  saveRest.current = () => { if (dirty && !closed.current) save.mutate(unsaved); };
+  useEffect(() => () => saveRest.current(), []);
   const leave = (): void => {
     // Thoát thì tự lưu. Lưu hỏng thì ở lại và nói rõ, bấm Thoát lần nữa mới bỏ.
-    if (!dirty || warned) { onExit(); return; }
-    save.mutate(unsaved, { onSuccess: onExit, onError: () => setWarned(true) });
+    if (!dirty || warned) { closed.current = true; onExit(); return; }
+    save.mutate(unsaved, { onSuccess: () => { closed.current = true; onExit(); }, onError: () => setWarned(true) });
   };
   const onSave = (): void => save.mutate(unsaved, { onSuccess: () => { setKept((now) => ({ ...now, ...unsaved })); setWarned(false); if (studio.current?.perform()) setShowing(true); } });
   // Còn đồ chưa lưu thì chưa cho đi, để không mất công trang trí.

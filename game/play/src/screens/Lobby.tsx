@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Button } from 'ui';
 import { Link, useLocation } from 'wouter';
 import { SHOW_DRAFTS, useVoice } from '../../../../apps/web/src/data/index.ts';
+import { UpLink } from '../../../../apps/web/src/shell/index.ts';
 import { boardOf, rankOf } from '../classmates.ts';
 import { type Game, GAMES } from '../games.ts';
 import { Back, Brush, Cup, Lock, Wrench } from '../icons.tsx';
@@ -33,7 +34,7 @@ export function ChooseRobot({ look }: Pick<Props, 'look'>) {
 export function ChooseGame({ me }: Pick<Props, 'me'>) {
   return (
     <main className="pg-page scalable">
-      <div className="pg-head"><Link href="/playground" className="pg-back" aria-label={TEXT.back}><Back /></Link><h1>{TEXT.chooseGame}</h1><Link href="/playground/trang-tri" className="button quiet"><Brush />{TEXT.decorate}</Link>{SHOW_DRAFTS && <Link href={`/playground/xep-hang/${GAMES[0]!.id}`} className="button quiet"><Cup />{TEXT.ranking}</Link>}</div>
+      <div className="pg-head"><UpLink href="/playground" className="pg-back" aria-label={TEXT.back}><Back /></UpLink><h1>{TEXT.chooseGame}</h1><Link href="/playground/trang-tri" className="button quiet"><Brush />{TEXT.decorate}</Link>{SHOW_DRAFTS && <Link href={`/playground/xep-hang/${GAMES[0]!.id}`} className="button quiet"><Cup />{TEXT.ranking}</Link>}</div>
       <ul className="pg-games">
         {GAMES.map((game) => { const { name, line } = TEXT.games[game.id], best = bestOf(me.username, game); return (
           <li key={game.id}><Link href={`/playground/choi/${game.id}`} className="pg-game">
@@ -50,12 +51,12 @@ export function Board({ me, look, game }: Props & { game: Game }) {
   const voice = useVoice(), best = bestOf(me.username, game), rows = useMemo(() => boardOf(game, { name: me.displayName, value: best, look }), [game, me.displayName, best, look]), [name, setName] = useState<string | null>(null), picked = rows.find((one) => one.name === name) ?? rows.find((one) => !one.me)!;
   return (
     <main className="pg-page scalable">
-      <div className="pg-head"><Link href="/playground/tro-choi" className="pg-back" aria-label={TEXT.back}><Back /></Link><h1>{TEXT.board(me.class?.name ?? '')}</h1><span className="pg-sample">{TEXT.sample}</span></div>
-      <nav className="pg-tabs" aria-label={TEXT.chooseGame}>{GAMES.map((one) => <Link key={one.id} href={`/playground/xep-hang/${one.id}`} aria-current={one === game ? 'page' : undefined}>{TEXT.games[one.id].name}</Link>)}</nav>
+      <div className="pg-head"><UpLink href="/playground/tro-choi" className="pg-back" aria-label={TEXT.back}><Back /></UpLink><h1>{TEXT.board(me.class?.name ?? '')}</h1><span className="pg-sample">{TEXT.sample}</span></div>
+      <nav className="pg-tabs" aria-label={TEXT.chooseGame}>{GAMES.map((one) => <Link key={one.id} href={`/playground/xep-hang/${one.id}`} replace aria-current={one === game ? 'page' : undefined}>{TEXT.games[one.id].name}</Link>)}</nav>
       <div className="pg-board">
         <ol>{rows.map((row) => <li key={row.name}><button type="button" data-me={row.me || undefined} data-rank={row.rank ?? undefined} aria-pressed={row === picked} onClick={() => setName(row.name)}><span className="pg-no">{row.rank ?? '–'}</span><strong>{row.name}{row.me && <small> ({voice.you})</small>}</strong><b>{row.value === null ? TEXT.notPlayed : withUnit(row.value, game)}</b></button></li>)}</ol>
         <section><Figure dressing={picked.dressing} /><div><h2>{TEXT.robotOf(picked.me ? voice.you : picked.name)}</h2>
-          {picked.me ? <Link href={`/playground/choi/${game.id}`} className="button primary">{picked.value === null ? TEXT.playNow : TEXT.beat}</Link> : <><Button disabled><Lock />{TEXT.versus}</Button><p className="muted small"><Soon /> {TEXT.versusNote}</p></>}
+          {picked.me ? <Link href={`/playground/choi/${game.id}`} replace className="button primary">{picked.value === null ? TEXT.playNow : TEXT.beat}</Link> : <><Button disabled><Lock />{TEXT.versus}</Button><p className="muted small"><Soon /> {TEXT.versusNote}</p></>}
         </div></section>
       </div>
     </main>

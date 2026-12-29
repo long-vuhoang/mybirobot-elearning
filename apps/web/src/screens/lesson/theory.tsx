@@ -1,11 +1,11 @@
 import type { StepAttempt, TheoryLesson } from 'contracts';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Button } from 'ui';
-import { Link, useLocation } from 'wouter';
+import { useLocation } from 'wouter';
 import { chime, popSound, snapSound, tapSound } from '../../celebrate/index.ts';
 import { saveStep, sendAttempt, useCompleteLesson, useLesson, useMe, useVoice } from '../../data/index.ts';
 import { Player } from '../../player/index.ts';
-import { LoadFailed, ThemeButton } from '../../shell/index.ts';
+import { leaveTo, LoadFailed, ThemeButton, UpLink } from '../../shell/index.ts';
 import { ExitButton } from './ExitButton.tsx';
 import type { FinishState } from './Finish.tsx';
 import { FinishFrame } from './FinishFrame.tsx';
@@ -66,7 +66,7 @@ function TheoryPlayer({ lesson, picture, kid, again, startAt, skipped }: { lesso
     try { await send(); } catch (error) { fail(error); return; }
     complete.mutate(id, {
       onError: fail,
-      onSuccess: ({ redo: ids }) => { setTrouble(null); if (ids.length) setRedo({ ids, round: (redo?.round ?? 0) + 1, ready: false }); else navigate(`/hoc/${id}/xong`, { state: { gained: real.current, first: !opened.again } satisfies FinishState }); },
+      onSuccess: ({ redo: ids }) => { setTrouble(null); if (ids.length) setRedo({ ids, round: (redo?.round ?? 0) + 1, ready: false }); else leaveTo(navigate, `/hoc/${id}/xong`, { gained: real.current, first: !opened.again } satisfies FinishState); },
       onSettled: () => { finishing.current = false; },
     });
   };
@@ -79,7 +79,7 @@ function TheoryPlayer({ lesson, picture, kid, again, startAt, skipped }: { lesso
         </FinishFrame>
       : redo && !redo.ready
       ? <FinishFrame picture={picture} title={TEXT.redoTitle(redo.ids.length)} kid={kid}
-          actions={<><Button autoFocus onClick={() => setRedo({ ...redo, ready: true })}>{TEXT.redo}</Button><Link href="/lo-trinh" className="button quiet">{TEXT.backPath}</Link></>}>
+          actions={<><Button autoFocus onClick={() => setRedo({ ...redo, ready: true })}>{TEXT.redo}</Button><UpLink href="/lo-trinh" className="button quiet">{TEXT.backPath}</UpLink></>}>
           <p className="muted">{TEXT.redoNote(voice)}</p>
         </FinishFrame>
       : <Player key={redo?.round ?? 0} lesson={{ ...lesson, steps }} startAt={redo ? 0 : opened.startAt} skipped={redo ? [] : opened.skipped} kid={kid} voice={voice} tools={<ThemeButton />}

@@ -3,12 +3,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, Icon, IconButton } from 'ui';
 import { useLocation } from 'wouter';
 import { useVoice } from '../../data/index.ts';
+import { leaveTo, previousPath } from '../../shell/index.ts';
 import { TEXT } from './text.ts';
 import './exit.css';
 
 /** Vào bài thì đặt thêm một mốc cùng địa chỉ lên trên lịch sử. Bấm Quay lại chỉ lùi khỏi mốc đó, bài vẫn còn nguyên trên màn để hỏi.
  *  Chưa bấm gì trong bài thì Chrome bỏ qua mốc này và lùi hẳn ra: lúc đó cũng chưa có gì để mất. */
-const placeMark = (): void => { if (!(history.state as { inLesson?: true } | null)?.inLesson) history.pushState({ inLesson: true }, ''); };
+const placeMark = (): void => {
+  // Bấm Tiến vào lại một bài đã thoát thì chỉ còn mốc, bên dưới không phải bài này. Phải đặt mốc mới, nếu không Quay lại sẽ ra thẳng mà không hỏi.
+  const under = previousPath(), marked = (history.state as { inLesson?: true } | null)?.inLesson && (under === null || under === location.pathname);
+  if (!marked) history.pushState({ inLesson: true }, '');
+};
 
 /** note: chuyện gì xảy ra với phần đang làm dở. */
 export function ExitButton({ note }: { note: keyof typeof TEXT.leave.notes }) {
@@ -19,23 +24,20 @@ export function ExitButton({ note }: { note: keyof typeof TEXT.leave.notes }) {
     window.addEventListener('beforeunload', ask);
     return () => window.removeEventListener('beforeunload', ask);
   }, []);
-  const leaving = useRef(false);
   useEffect(() => {
     const here = location.pathname;
     placeMark();
     const back = (): void => {
       if (location.pathname !== here) return;
-      // Đã đồng ý thoát: đang đứng ở chính mốc của bài, thay nó bằng Lộ trình để lần Quay lại sau không rơi vào bài này nữa.
-      if (leaving.current) { navigate('/lo-trinh', { replace: true }); return; }
       placeMark();
       setAsking(true);
     };
     window.addEventListener('popstate', back);
     return () => window.removeEventListener('popstate', back);
-  }, [navigate]);
+  }, []);
   // Chọn sẵn nút ở lại: lỡ bấm Enter thì không mất gì. Không làm vậy thì trình duyệt chọn nút đầu tiên, là nút Thoát.
   useEffect(() => { if (asking) { box.current?.showModal(); staying.current?.focus(); } }, [asking]);
-  const go = (): void => { leaving.current = true; history.back(); };
+  const go = (): void => leaveTo(navigate, '/lo-trinh');
   // Sự kiện close tới chậm một nhịp. Chờ nó thì lần Quay lại bấm ngay sau đó bị nó đè mất.
   const stay = (): void => { box.current?.close(); setAsking(false); };
   return (

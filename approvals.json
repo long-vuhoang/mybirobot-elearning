@@ -538,5 +538,12 @@
     "reason": "Nút Qua bài cho tài khoản demo, bóng đèn gợi ý hai nấc cho 22 bài thực hành, không trừ sao hay XP",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/lui-tien-trang",
+    "modules": ["web/shell", "web/screens/lesson", "game/play", "web/screens/robot", "rules"],
+    "reason": "Sửa nút Quay lại, Tiến: không mở lại màn vừa đóng, không thêm trang thừa, tự lưu khi rời màn trang trí",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]
