@@ -2,6 +2,7 @@
 import { type PointerEvent, useRef, useState } from 'react';
 import { Button, Icon } from 'ui';
 import { Card } from './Card.tsx';
+import { Guide } from './Guide.tsx';
 import { InfoCard } from './InfoCard.tsx';
 import { isMotor, kindOf, LINKS, MOTOR_PIECES, type MotorKind, type MotorPiece, type Piece } from './parts.ts';
 import { Popup } from './Popup.tsx';
@@ -11,7 +12,9 @@ import type { Workbench } from './workbench.ts';
 
 const KINDS: readonly MotorKind[] = ['rs02', 'rs00', 'rs05'];
 export function ShellTray({ bench, spots, picked, onPick, onNudge, onReturn }: { bench: Workbench; spots: Spots; picked: Piece | null; onPick(piece: Piece): void; /** Bàn phím: đưa mảnh sang chỗ gắn kế tiếp. */ onNudge(piece: Piece): void; /** Trả hết động cơ loại này về khay. */ onReturn(kind: MotorKind): void }) {
-  const finger = useRef<number | null>(null);
+  const finger = useRef<number | null>(null), tray = useRef<HTMLElement>(null), [guiding, setGuiding] = useState(!Object.keys(spots).length);
+  /** Chỉ thả vào vùng hông robot, không trỏ vào khớp nào: tìm đúng chỗ là việc của học sinh. */
+  const demoSpot = (): { x: number; y: number } | null => { const box = tray.current?.parentElement?.querySelector('.lap-stage')?.getBoundingClientRect(); return box ? { x: box.left + box.width / 2, y: box.top + box.height * 0.45 } : null; };
   const move = (event: PointerEvent): void => { if (event.pointerId === finger.current) bench.drag(event.clientX, event.clientY); };
   const release = (event: PointerEvent): void => { if (event.pointerId !== finger.current) return; finger.current = null; bench.drop(event.clientX, event.clientY); };
   /** piece: mảnh sẽ lấy ra. Động cơ cùng loại thì lấy cái còn trong khay trước. */
@@ -21,7 +24,8 @@ export function ShellTray({ bench, spots, picked, onPick, onNudge, onReturn }: {
     onClick: ({ detail }: { detail: number }): void => { if (!detail) onNudge(piece); },
   });
   return (
-    <aside className="lap-tray scalable">
+    <>
+    <aside ref={tray} className="lap-tray scalable">
       <h2>{TEXT.tray('left')}</h2>
       <h3>{TEXT.motors3}</h3>
       <ul className="lap-motors">{KINDS.map((kind) => {
@@ -33,9 +37,12 @@ export function ShellTray({ bench, spots, picked, onPick, onNudge, onReturn }: {
       <h3>{TEXT.shells}</h3>
       <ul>{LINKS.map((link) => {
         const out = !!spots[link];
-        return <li key={link}><button type="button" className="lap-item" data-out={out || undefined} aria-pressed={picked === link} {...hands(link)}><img src={bench.pictures[link]} alt="" draggable={false} /><span><b>{TEXT.piece(link)}</b><small>{TEXT.need(link)}</small>{out && <span className="sr-only">, {TEXT.onRobot}</span>}</span></button></li>;
+        return <li key={link}><button type="button" className="lap-item" data-link={link} data-out={out || undefined} aria-pressed={picked === link} {...hands(link)}><img src={bench.pictures[link]} alt="" draggable={false} /><span><b>{TEXT.piece(link)}</b><small>{TEXT.need(link)}</small>{out && <span className="sr-only">, {TEXT.onRobot}</span>}</span></button></li>;
       })}</ul>
     </aside>
+    {/* Đứng sau khay: lúc nó đo chỗ thì khay phải nằm trong trang rồi. */}
+    {guiding && <Guide from={() => tray.current?.querySelector(`[data-link="${LINKS[0]}"] img`) ?? null} to={demoSpot} small={0.6} onPress={() => setGuiding(false)}><img src={bench.pictures[LINKS[0]!]} alt="" width={96} height={96} /></Guide>}
+    </>
   );
 }
 
