@@ -17,7 +17,7 @@ const LINK: Record<Link, { name: string; about: string; clue: string; joint: str
 const SIDE: Record<Side, string> = { left: 'trái', right: 'phải' };
 /** Khớp cần động cơ cỡ nào. Không nói tên loại, để học sinh tự so rồi chọn. */
 const NEED: Record<MotorKind, string> = { rs02: 'khỏe nhất', rs00: 'khỏe vừa', rs05: 'nhỏ nhẹ' };
-const linkInfo = (link: Link): Info => ({ title: LINK[link].name, about: LINK[link].about, facts: [{ name: 'Khớp', value: LINK[link].joint.replace('khớp ', '') }, { name: 'Cần động cơ', value: NEED[MOTOR_OF[link]] }] });
+const linkInfo = (link: Link): Info => ({ title: LINK[link].name, about: LINK[link].about, facts: [{ name: 'Khớp', value: LINK[link].joint.replace('khớp ', '') }, { name: 'Cần động cơ', value: NEED[MOTOR_OF[link]] }, { name: 'Làm bằng', value: 'nhựa ABS, in 3D' }] });
 const MOTOR_ABOUT: Record<MotorKind, string> = {
   rs02: 'To, dẹt và khỏe nhất trong ba loại. Hợp với khớp phải nhấc hoặc giữ cả cái chân.',
   rs00: 'Cỡ vừa. Đủ sức gập chân và đẩy đất, mà không nặng chân quá.',
@@ -142,7 +142,8 @@ battery: 'Pin',
   chooseBattery: 'Chọn pin nào?',
   chooseBatteryNote: (v: Voice) => `Động cơ của robot chạy được từ ${SAFE_VOLTS[0]} tới ${SAFE_VOLTS[1]} V. ${v.You} chọn pin rồi gạt công tắc.`,
   ready: 'Pin đã vào chỗ',
-  readyNote: 'Gạt công tắc để bật thử robot.',
+  /** Chỉ pin 36 V là pin thật của robot, hai loại kia để thử cho biết. */
+  readyNote: (volts: Volts) => `${volts === 36 ? 'Pin lithium-ion 36 V, 5 Ah. ' : ''}Gạt công tắc để bật thử robot.`,
   sliding: 'Đang đưa pin vào',
   slidingNote: 'Pin trượt vào khoang sau lưng robot.',
   dropping: 'Bật điện…',
