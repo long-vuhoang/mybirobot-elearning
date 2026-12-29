@@ -117,6 +117,7 @@ Tệp trong `labs/` ghi việc cần làm, trạng thái ban đầu và điều 
   "id": "lop5.c4.b2", "title": "Đi tới lá cờ", "kind": "lab3d", "sources": [],
   "sdkLesson": "1.3",
   "task": "Cho robot dừng trong vòng tròn quanh lá cờ.",
+  "hints": ["Lá cờ không nằm thẳng trước mặt. Robot phải đi, rẽ, rồi đi tiếp.", "Chạy thử rồi đọc dòng chữ ở dưới: robot còn cách cờ bao xa? …"],
   "stars": [
     [{ "rule": "sdkChecks" }],
     [{ "rule": "goalWithin", "meters": 0.15 }],
@@ -124,6 +125,8 @@ Tệp trong `labs/` ghi việc cần làm, trạng thái ban đầu và điều 
   ]
 }
 ```
+
+`hints` bắt buộc có đúng hai câu, mỗi câu tối đa 200 ký tự. Học sinh bấm bóng đèn thì thấy câu đầu, chỉ hướng nghĩ. Bấm tiếp mới thấy câu sau, cụ thể hơn. Không câu nào được là lời giải. Mở gợi ý không trừ sao hay XP.
 
 Bài kiểm định ghi đáp án ngay trong `weakest` của tệp bài. Khi phát xuống trình duyệt, `tools/public-content.ts` chỉ giữ `question` và `options`. Vì vậy câu `wrong` không được nói ra đáp án, vì học sinh được làm lại.
 

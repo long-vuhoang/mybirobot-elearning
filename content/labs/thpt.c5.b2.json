@@ -5,6 +5,10 @@
  "sources": [],
  "policyId": "walk-default",
  "task": "Trong 10 lần đi, bao nhiêu lần robot không ngã?",
+ "hints": [
+  "Đọc từng hàng từ trái sang phải. Tìm ô đầu tiên mà số lần không ngã tụt hẳn xuống.",
+  "So các hàng với nhau: hàng nào bị ngã khi điều kiện mới xấu đi có một, hai mức thì đó là điểm yếu nhất. Bấm vào ô để xem lại robot ngã thế nào."
+ ],
  "weakest": {
   "question": "Policy này yếu nhất ở điểm nào?",
   "options": [

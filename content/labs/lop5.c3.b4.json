@@ -5,6 +5,10 @@
  "sources": [],
  "sdkLesson": "T3",
  "task": "Nhặt khối vuông và nhấc lên cao ít nhất 10 cm. Nhớ ba bước: tới, kẹp, nhấc.",
+ "hints": [
+  "Em nhặt cục tẩy thế nào? Tay tới chỗ nó, nắm lại, rồi mới nhấc lên.",
+  "Sau khi kẹp, dùng khối di chuyển tay, chọn hướng lên và đặt số lớn hơn 10 một chút."
+ ],
  "stars": [
   [
    {

@@ -313,6 +313,9 @@ test('kiểm định policy: máy chủ chấm bằng đáp án thật, đáp á
 async function build(page: Page): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`${origin}/playground`);
+  // Màn chờ còn phủ thì khay khóa bàn phím, bấm Enter không ăn.
+  await page.locator('.lap-motors').waitFor({ timeout: 20_000 });
+  await page.locator('.walk').waitFor({ state: 'detached', timeout: 20_000 });
   // Mỗi lần bấm Enter là khối sang chỗ gắn còn trống kế tiếp, nên lần lượt từ trên xuống thì khối nào cũng vào đúng chỗ.
   for (const kind of ['rs02', 'rs02', 'rs05', 'rs00', 'rs00']) { const motor = page.locator(`.lap-motors [data-kind="${kind}"]`); await motor.waitFor({ timeout: 20_000 }); const left = await motor.locator('small').innerText(); await motor.focus(); await page.keyboard.press('Enter'); await page.waitForFunction(([one, before]) => document.querySelector(`.lap-motors [data-kind="${one}"] small`)!.textContent !== before, [kind, left] as const); }
   for (let i = 0; i < 5; i++) { const item = page.locator('.lap-tray ul:not(.lap-motors) .lap-item').nth(i); await item.waitFor({ timeout: 20_000 }); await item.focus(); await page.keyboard.press('Enter'); await item.and(page.locator('[data-out]')).waitFor(); }

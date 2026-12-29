@@ -2,19 +2,23 @@
 
 Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề màn chờ có robot và bàn tay làm mẫu (V1 tới V7) đã duyệt và gộp vào `dev` ngày 2026-12-29. Phần lắp robot, lướt chương, cần gạt ảo và slide mới trong phần chào đã gộp vào `dev` ngày 2026-12-29. Đang chờ chủ dự án nói rõ mục 1.5 của góp ý ("Khi Robot…") và gửi số liệu vỏ, pin.
+Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn chờ có robot và bàn tay làm mẫu (V1 tới V7) đã duyệt và gộp vào `dev` ngày 2026-12-29. Phần lắp robot, lướt chương, cần gạt ảo và slide mới trong phần chào đã gộp vào `dev` ngày 2026-12-29.
+
+Đang chờ chủ dự án thử và duyệt gộp hai nhánh: `viec/goi-y-thuc-hanh` (V8, V9) và `viec/so-lieu-vo-pin` (V10).
 
 ## Bắt đầu phiên sau từ đây
 
 1. Chạy `npm ci`, rồi `npm run review` và mở http://localhost:4173.
-2. Hỏi chủ dự án muốn làm việc nào. Hai việc đầu bảng đã đề xuất nhưng **chưa được duyệt**, đừng tự làm.
+2. Hỏi chủ dự án muốn làm việc nào. Mọi việc trong bảng đều **chưa được duyệt**, đừng tự làm.
 
 | Thứ tự đề xuất | Việc | Cần duyệt module | Ghi chú |
 |---|---|---|---|
-| 1 | Ghi ba trò mới vào `docs/05` | `rules` | Vài dòng. Bản soạn sẵn ở `test-results/docs-p5.patch`, chỉ có trên máy này, áp bằng `git apply`. Mất tệp thì viết lại từ `game/play/src/rules`. Sửa kèm câu "bốn trò chơi" của `game/play` trong `modules.json` thành bảy |
+| 1 | Đưa bản demo lên mạng để đi pitch | `rules` | Chỉ là trang tĩnh, không cần máy chủ hay cơ sở dữ liệu. Cách làm ở mục "Triển khai" bên dưới |
 | 2 | Sửa ngân hàng câu ôn | `content/lop5`, `content/thcs`, `content/thpt` | Ở 145 trên 240 câu, đáp án đúng là câu dài nhất nên dễ đoán. Phải xong trước khi học sinh thật dùng. Xem thêm mục "Việc nhỏ" |
-| 3 | Phần giáo viên | Chưa chia ticket | Chủ dự án bảo để sau. Bắt đầu bằng ảnh thiết kế |
-| 4 | Giai đoạn 6 trong [docs/09](docs/09-ke-hoach-dung.md) | Chưa chia ticket | |
+| 3 | Lệnh tạo trường, lớp, học sinh từ danh sách, và lệnh đặt lại mật khẩu | `api`, `rules` | Hiện chỉ có `--demo` tạo ba học sinh mẫu. Có lệnh này thì thử được với một lớp thật mà chưa cần làm màn giáo viên |
+| 4 | Gói triển khai máy chủ thật | `api`, `grader`, `rules` | Xem mục "Triển khai" |
+| 5 | Phần giáo viên | Chưa chia ticket | Chủ dự án bảo để sau. Bắt đầu bằng ảnh thiết kế |
+| 6 | Ghi ba trò mới vào `docs/05` | `rules` | Vài dòng. Bản soạn sẵn ở `test-results/docs-p5.patch`, chỉ có trên máy này, áp bằng `git apply`. Mất tệp thì viết lại từ `game/play/src/rules`. Sửa kèm câu "bốn trò chơi" của `game/play` trong `modules.json` thành bảy |
 
 Việc chỉ chủ dự án làm được, như chơi thử trên máy yếu hay train policy thứ hai, ở mục "Đang chờ chủ dự án".
 
@@ -159,7 +163,7 @@ Chủ dự án yêu cầu ngày 2026-12-29. Ảnh mẫu và phạm vi module c�
 | L4 | Bước 2, lắp mạch và bỏ mạch vào robot | `game/build` | Xong, đã duyệt |
 | L5 | Bước 3, pin và bật thử: đứng vững, ngã, nổ, tay cầm. Ngã và bước đi dùng mô phỏng thật | `game/build`, `game/sim`, `web/celebrate` | Xong, đã duyệt |
 | L6 | Nhớ ở tài khoản là đã lắp xong, khóa phần trang trí và Playground cho tới lúc đó | `contracts`, `api`, `web/data`, `game/play`, `rules` | Xong, đã duyệt |
-| L7 | Góp ý ngày 2026-12-29 sau khi thử: tải trước một lần, khay hình 3D, tự tìm chỗ và được lắp sai, bản vẽ phóng to, khay mạch trong khung, pin vào từ sau lưng, nút Bước trước, bảng lỗi giữa màn, sàn hết nhấp nháy, cảnh giá đỡ, phím WASD. Mục 1.5 chủ dự án viết dở, đang chờ nói rõ | `game/build` | Xong, đã duyệt |
+| L7 | Góp ý ngày 2026-12-29 sau khi thử: tải trước một lần, khay hình 3D, tự tìm chỗ và được lắp sai, bản vẽ phóng to, khay mạch trong khung, pin vào từ sau lưng, nút Bước trước, bảng lỗi giữa màn, sàn hết nhấp nháy, cảnh giá đỡ, phím WASD. Mục 1.5 chủ dự án cho bỏ vì gõ nhầm | `game/build` | Xong, đã duyệt |
 | L8 | Đổi pin: pin cũ ra khỏi màn, pin mới là cục khác hẳn. Tách tay cầm và bàn phím thành hai phần | `game/build` | Xong, đã duyệt |
 | L9 | Giá đỡ: chân đế sắt vuông dài hơn, bốn bánh xe lăn thật. Thả khối quanh hông thì vào đúng chỗ của nó | `game/build` | Xong, đã duyệt |
 | L10 | Khối đang kéo không chui qua sàn, không ra khỏi tầm nhìn | `game/build` | Xong, đã duyệt |
@@ -180,6 +184,28 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 | V5 | Màn chờ có robot bước đi mỗi lần vào Playground, nút Tháo ra lắp lại từ đầu | `web/shell`, `web/app`, `game/play`, `web/screens/robot` | Xong, đã duyệt |
 | V6 | Lắp pin thì kêu tách đúng lúc pin vào khớp | `game/build` | Xong, đã duyệt |
 | V7 | Bàn tay làm mẫu kéo thả ở bàn lắp vỏ và bàn lắp mạch, lặp tới khi học sinh bấm vào màn hình. | `game/build`, `rules` | Xong, đã duyệt |
+| V8 | Nút Qua bài trong bài 2D, 3D và kiểm định, chỉ cho tài khoản demo | `web/screens/lesson`, `web/data` | Xong mã, chờ chủ dự án thử |
+| V9 | Bóng đèn gợi ý hai nấc cho 22 bài thực hành, không trừ sao hay XP | `contracts`, `web/screens/lesson`, `web/player`, ba bộ nội dung, `rules` | Xong mã, chờ chủ dự án thử. Câu gợi ý chưa có người chuyên môn đọc lại |
+| V10 | Ghi vật liệu vỏ (nhựa ABS, in 3D) và pin (lithium-ion 36 V, 5 Ah) | `game/build` | Xong mã, chờ chủ dự án thử |
+
+## Triển khai
+
+Kiểm ngày 2026-12-29.
+
+**Bản demo đi pitch: đưa lên được.** `npm run build:review` ra thư mục `apps/web/dist-duyet`: 265 tệp, 44 MB, tệp lớn nhất 15 MB, không cần máy chủ. Còn hai việc:
+
+- [ ] Gửi đúng ba chuỗi CSP trong `apps/web/vite.config.ts`: một cho cả trang, một cho `/student/`, một cho `/simulation/`. Hai chuỗi sau phải **thay** chuỗi chung chứ không cộng thêm, nếu không phòng 2D và 3D không chạy.
+- [ ] Bốn phim của China Daily trong phần chào chưa xin phép, xem `apps/web/src/welcome/films/sources.json`. Chưa xin được thì đặt mật khẩu cho trang hoặc thay phim.
+
+**Bản cho học sinh thật: chưa đưa lên được.** Còn thiếu:
+
+- [ ] Gói chạy máy chủ: proxy ngược có HTTPS (cookie đăng nhập bắt buộc HTTPS), CSP, container cho API và máy chấm, tự chạy lại khi hỏng.
+- [ ] Lệnh tạo trường, lớp, học sinh, và đặt lại mật khẩu. Hiện quên mật khẩu là không vào lại được.
+- [ ] Sao lưu cơ sở dữ liệu hằng ngày và thử khôi phục.
+- [ ] Máy chấm phải nằm trên máy riêng, theo `docs/02`. Chưa đo trên máy nhỏ, và chưa thử trên máy ARM xem kết quả chấm có trùng từng số không.
+- [ ] Người chuyên môn duyệt bài học, sửa ngân hàng câu ôn, xin phép phim báo chí.
+- [ ] Người phụ trách pháp lý xem phần dữ liệu trẻ em. Đặt máy ở nước ngoài thì có thể phải lập hồ sơ chuyển dữ liệu ra nước ngoài.
+- [ ] Thử trên Safari, laptop yếu và máy tính bảng thật.
 
 ## Việc tiếp theo cho AI viết mã
 
@@ -295,7 +321,6 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 
 ## Đang chờ chủ dự án
 
-- **Số liệu cho phần lắp robot:** bộ phận nào in 3D, bộ phận nào CNC, vật liệu gì; pin loại gì, dung lượng bao nhiêu. Có thì thêm vào `game/build/src/text.ts`.
 - **Đối chiếu số liệu động cơ Robstride** trong `game/build/src/parts.ts` với tài liệu của hãng.
 - **Thử phòng 3D trên một laptop yếu và một máy tính bảng thật.** Bấm Chạy rồi ghi lại số hình mỗi giây ở góc khung 3D. Thử luôn kéo khối bằng tay. Đây là tiêu chí còn thiếu của giai đoạn 3.
 - **Đo phòng 2D trên cùng hai máy đó:** mở `thpt.c4.b3`, chọn 64 nơ-ron và 300 ván, bấm Huấn luyện rồi bấm giờ. Cần dưới 30 giây.
@@ -321,4 +346,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 248, `npm run test:build` đạt 367, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 248, `npm run test:build` đạt 374, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

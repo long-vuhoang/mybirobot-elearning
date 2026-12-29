@@ -66,6 +66,8 @@ Khoảng cách theo bội số của 4. Bo góc: ô nhập 8, bảng nhỏ 12, l
 | Lựa chọn | Cao tối thiểu 58, viền 2 px, bo 16 |
 | Dải phản hồi | Dưới cùng. Đúng `--ok-bg`, thử lại `--retry-bg`, gợi ý `--brand-tint`. Có `aria-live="polite"` |
 | Thanh trượt | Rãnh 8 px, núm 32 px |
+| Bóng đèn trong phòng thực hành | Cạnh nút đổi nền. Bấm ra bảng viền vàng rộng 360, hai nấc: câu chỉ hướng nghĩ, rồi câu cụ thể hơn. Phím Esc hoặc dấu X là đóng, mở lại vẫn ở nấc cũ. Không trừ sao hay XP |
+| Nút Qua bài | Chỉ tài khoản demo ở bản dùng thử, trong bài 2D, 3D và kiểm định. Viền đứt, nằm cạnh bóng đèn. Điện thoại thì còn hình mũi tên |
 | Khung phòng thực hành | Viền 2 px `--line-strong`, bo 24, cách nhau 10 px |
 
 ## Từng màn

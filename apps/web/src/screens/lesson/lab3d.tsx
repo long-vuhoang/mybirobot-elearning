@@ -22,6 +22,6 @@ export function RobotLab({ id, ...rest }: LessonPlayerProps) {
 }
 
 function RobotRoom({ lesson, kid, again, opened }: { lesson: Lab3dLesson; kid: boolean; again: boolean; opened: boolean }) {
-  const { onStars, ...wiring } = useLabWiring(lesson.id, again);
+  const { onStars, ...wiring } = useLabWiring(lesson, again);
   return <Lab3d lesson={lesson} opened={opened} kid={kid} stars={stars} showFps={SHOW_DRAFTS} onGraded={onStars} {...wiring} />;
 }

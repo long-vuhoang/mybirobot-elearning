@@ -5,6 +5,10 @@
  "sources": [],
  "sdkLesson": "1.3",
  "task": "Cho robot dừng trong vòng tròn quanh lá cờ.",
+ "hints": [
+  "Lá cờ không nằm thẳng trước mặt. Robot phải đi, rẽ, rồi đi tiếp.",
+  "Chạy thử rồi đọc dòng chữ ở dưới: robot còn cách cờ bao xa? Đổi số ở hai khối đi cho tới khi vừa."
+ ],
  "stars": [
   [
    {

@@ -5,6 +5,10 @@
  "sources": [],
  "sdkLesson": "1.6",
  "task": "Đoán xem điều gì làm robot ngã. Rồi kéo từng thanh trượt và chạy lại để kiểm tra.",
+ "hints": [
+  "Cho robot đi một đoạn dài, khoảng 150, để kịp thấy nó ngã hay không.",
+  "Mỗi lần chỉ kéo một thanh trượt. Kéo nhiều thanh cùng lúc thì không biết thanh nào làm robot ngã."
+ ],
  "stars": [
   [
    {

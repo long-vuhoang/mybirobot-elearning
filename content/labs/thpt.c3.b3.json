@@ -19,6 +19,10 @@
  "env": "pendulum",
  "mode": "code",
  "task": "Thay cho bảng Q, con lắc này dùng mạng nơ-ron để đoán giá trị của từng mô-men. Hàm cho sẵn là phần thưởng gốc của Gymnasium. Huấn luyện, xem hai đường cong, rồi viết một hàm khác để con lắc đứng vững mà ít tốn lực hơn.",
+ "hints": [
+  "Con lắc đã đứng được với hàm cho sẵn, chỉ là tốn lực. Số hạng nào trong hàm đang phạt lực, và nó lớn cỡ nào so với hai số hạng kia?",
+  "Hệ số 0,001 của torque gần như không phạt gì. Tăng lên khoảng một trăm lần, huấn luyện lại, so mô-men trung bình rồi chỉnh tiếp."
+ ],
  "seeds": [
   1,
   2,

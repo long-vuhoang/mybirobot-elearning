@@ -5,6 +5,10 @@
  "sources": [],
  "sdkLesson": "T4",
  "task": "Nâng khay lên ít nhất 7 cm mà không làm nghiêng. Hai tay phải đi cùng nhịp.",
+ "hints": [
+  "Một tay nhấc thì khay nghiêng. Tìm ô chọn tay và chọn cả hai.",
+  "Thứ tự là đưa tay tới khay, kẹp, nhấc lên. Chờ thêm một giây ở cuối để khay đứng yên."
+ ],
  "stars": [
   [
    {
