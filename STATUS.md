@@ -11,7 +11,7 @@ Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn ch
 
 | Thứ tự đề xuất | Việc | Cần duyệt module | Ghi chú |
 |---|---|---|---|
-| 1 | Đưa bản demo lên mạng để đi pitch | `rules` | Chỉ là trang tĩnh, không cần máy chủ hay cơ sở dữ liệu. Cách làm ở mục "Triển khai" bên dưới |
+| 1 | Chủ dự án đăng bản demo lên Cloudflare Pages | Không | Gói đã sẵn sàng, cách làm trong [README.md](README.md). Đăng xong thì đi thử một lượt trên điện thoại và laptop sẽ mang đi |
 | 2 | Sửa ngân hàng câu ôn | `content/lop5`, `content/thcs`, `content/thpt` | Ở 145 trên 240 câu, đáp án đúng là câu dài nhất nên dễ đoán. Phải xong trước khi học sinh thật dùng. Xem thêm mục "Việc nhỏ" |
 | 3 | Lệnh tạo trường, lớp, học sinh từ danh sách, và lệnh đặt lại mật khẩu | `api`, `rules` | Hiện chỉ có `--demo` tạo ba học sinh mẫu. Có lệnh này thì thử được với một lớp thật mà chưa cần làm màn giáo viên |
 | 4 | Gói triển khai máy chủ thật | `api`, `grader`, `rules` | Xem mục "Triển khai" |
@@ -186,6 +186,7 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 | V9 | Bóng đèn gợi ý hai nấc cho 22 bài thực hành, không trừ sao hay XP | `contracts`, `web/screens/lesson`, `web/player`, ba bộ nội dung, `rules` | Xong, đã duyệt. Câu gợi ý chưa có người chuyên môn đọc lại |
 | V10 | Ghi vật liệu vỏ (nhựa ABS, in 3D) và pin (lithium-ion 36 V, 5 Ah) | `game/build` | Xong, đã duyệt |
 | V11 | Bộ kiểm thử lùi, tiến cho mọi màn, và sửa các lỗi nó tìm ra | `web/shell`, `web/screens/lesson`, `game/play`, `web/screens/robot`, `rules` | Xong, đã duyệt |
+| V12 | Gói đưa bản demo lên Cloudflare Pages | `rules` | Xong, đã duyệt |
 | V13 | Bản vẽ ghi mã động cơ và mũi tên chỉ chỗ lắp | `game/build` | Xong mã, chờ chủ dự án thử |
 | V14 | Bàn xoay đổi robot ở màn trang trí, có mũi tên hai bên | `web/screens/robot`, `web/scene3d` | Xong mã, chờ chủ dự án thử |
 | V15 | Bàn tay làm mẫu tô màu | `web/screens/robot`, `web/shell` | Xong mã, chờ chủ dự án thử |
@@ -195,10 +196,9 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 
 Kiểm ngày 2026-12-29.
 
-**Bản demo đi pitch: đưa lên được.** `npm run build:review` ra thư mục `apps/web/dist-duyet`: 265 tệp, 44 MB, tệp lớn nhất 15 MB, không cần máy chủ. Còn hai việc:
+**Bản demo đi pitch: đã sẵn sàng.** Làm theo mục "Đưa bản demo lên mạng" trong [README.md](README.md), cần tài khoản Cloudflare của chủ dự án. Đã đi trọn demo trên bản giả lập của Cloudflare ngày 2026-12-30.
 
-- [ ] Gửi đúng ba chuỗi CSP trong `apps/web/vite.config.ts`: một cho cả trang, một cho `/student/`, một cho `/simulation/`. Hai chuỗi sau phải **thay** chuỗi chung chứ không cộng thêm, nếu không phòng 2D và 3D không chạy.
-- [ ] Bốn phim của China Daily trong phần chào chưa xin phép, xem `apps/web/src/welcome/films/sources.json`. Chưa xin được thì đặt mật khẩu cho trang hoặc thay phim.
+- [ ] Bốn phim của China Daily trong phần chào chưa xin phép, xem `apps/web/src/welcome/films/sources.json`. Chưa xin được thì chỉ cho người được mời vào xem, hoặc thay phim.
 
 **Bản cho học sinh thật: chưa đưa lên được.** Còn thiếu:
 
@@ -351,4 +351,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 248, `npm run test:build` đạt 412, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 248, `npm run test:build` đạt 414, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

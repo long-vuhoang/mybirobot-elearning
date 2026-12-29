@@ -592,3 +592,5 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Tải tiếng vỗ tay lúc nào | Từ tiếng đầu tiên của phiên học. Chưa kịp thì im | Không làm chậm lúc mở trang, và không vỗ tay muộn |
 | Tắt âm thanh | Phần lắp robot, trang trí và Playground tắt chung một chỗ, ở cửa vào Playground | Trước đây các phần đó vẫn kêu dù đã tắt trong Tài khoản |
 | Tiếng tiếp đất | Trọng tài báo khi cả hai chân đã rời đất từ 0,12 giây rồi chạm lại | Đo: khớp đúng nhịp mô phỏng lúc chân chạm đất. Bước đi thường thì chân không rời đất lâu tới vậy |
+| Đặt bản demo ở đâu | Cloudflare Pages, tải thư mục lên bằng tay | Chủ dự án duyệt ngày 2026-12-30. Trang tĩnh, miễn phí. Kho chưa ở trên GitHub nên chưa tự triển khai được |
+| Tệp `_headers` | Vite tự sinh từ ba chuỗi CSP có sẵn, chỉ ở bản duyệt | Một chỗ khai báo thì không lệch. Đã đi trọn demo trên bản giả lập của Cloudflare, không lỗi nào |

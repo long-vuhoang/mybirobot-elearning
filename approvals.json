@@ -547,9 +547,16 @@
     "date": "2026-12-29"
   },
   {
+    "branch": "viec/dua-demo-len-mang",
+    "modules": ["rules"],
+    "reason": "Gói đưa bản demo lên Cloudflare Pages: tệp _headers và hướng dẫn trong README",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-30"
+  },
+  {
     "branch": "viec/ban-xoay-am-thanh",
-    "modules": ["game/build", "web/screens/robot", "web/scene3d", "web/shell", "web/app", "web/celebrate", "web/screens/lesson", "web/screens/path", "web/screens/home", "game/play", "rules"],
-    "reason": "Bản vẽ ghi mã động cơ, bàn xoay đổi robot, bàn tay làm mẫu tô màu, âm thanh mới sau khi chủ dự án duyệt danh sách",
+    "modules": ["game/build", "game/play", "web/app", "web/celebrate", "web/data", "web/lab2d", "web/lab3d", "web/player", "web/scene3d", "web/shell", "web/tour", "web/welcome", "web/screens/account", "web/screens/home", "web/screens/lesson", "web/screens/login", "web/screens/path", "web/screens/rank", "web/screens/robot", "contracts", "rules", "mailbox"],
+    "reason": "Bản vẽ ghi mã động cơ, bàn xoay đổi robot, bàn tay làm mẫu tô màu, âm thanh mới sau khi chủ dự án duyệt danh sách, đồng bộ âm thanh với hiệu ứng, bàn tay dẫn đường dùng chung, hòm thư góp ý gửi qua Cloudflare",
     "approvedBy": "chủ dự án",
     "date": "2026-12-30"
   }

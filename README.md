@@ -38,6 +38,20 @@ Mở http://localhost:4173 rồi bấm một trong ba lớp mẫu ở màn đăn
 
 Các lệnh này cần `npm run build:review` trước.
 
+## Đưa bản demo lên mạng
+
+Bản demo là trang tĩnh, đặt trên Cloudflare Pages miễn phí. Mỗi người xem có dữ liệu riêng trong trình duyệt của họ, không có gì gửi về máy chủ.
+
+1. `npm run build:review`. Kết quả ở `apps/web/dist-duyet`, đã kèm tệp `_headers` cho Cloudflare.
+2. Vào trang quản trị Cloudflare, mục **Workers & Pages**, tạo một dự án **Pages** mới, chọn **tải tệp lên trực tiếp**, đặt tên rồi kéo cả thư mục `dist-duyet` vào.
+3. Mở địa chỉ `<tên dự án>.pages.dev` và đi thử một lượt.
+4. Gắn tên miền: trong dự án, mục **Custom domains**, thêm ví dụ `demo.<tên miền của bạn>`.
+5. Chặn người lạ, vì bốn phim báo chí trong phần chào chưa xin phép: mục **Zero Trust**, **Access**, tạo ứng dụng cho **cả hai địa chỉ** (tên miền riêng và `pages.dev`), chỉ cho phép email của người được mời. Xong thì mở bằng cửa sổ ẩn danh để chắc là bị hỏi.
+
+Đừng bật Web Analytics hay các tính năng tự chèn mã của Cloudflare: CSP của web chặn mã lạ và báo lỗi.
+
+Có bản mới thì làm lại bước 1, rồi tải lên thành bản triển khai mới của cùng dự án.
+
 ## Chạy với máy chủ thật
 
 Xem web chạy với máy chủ thật. Cần Docker. Chỉ xem giao diện thì dùng `npm run review` ở trên, không cần bật gì.
