@@ -8,6 +8,7 @@ export const TEXT = {
   exit: 'Thoát',
   robots: { biped: 'Robot chân', arms: 'Robot tay' } satisfies Record<RobotName, string>,
   chooseRobot: 'Chọn robot',
+  toRobot: { biped: 'Sang robot chân', arms: 'Sang robot tay' } satisfies Record<RobotName, string>,
   stage: 'Robot đang trang trí, kéo để xoay',
   tools: { color: 'Màu', wear: 'Phụ kiện', sticker: 'Sticker', brush: 'Cọ vẽ' },
   toolbox: 'Đồ trang trí',

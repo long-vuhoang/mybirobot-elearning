@@ -2,9 +2,9 @@
 import { type PointerEvent, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from 'ui';
 import { popSound, tapSound } from '../../../apps/web/src/celebrate/index.ts';
+import { Guide } from '../../../apps/web/src/shell/index.ts';
 import { Board, BoardPicture, LAYOUTS, pathOf, SIZE } from './boards.tsx';
 import { Card } from './Card.tsx';
-import { Guide } from './Guide.tsx';
 import { InfoCard } from './InfoCard.tsx';
 import { type BoardId, BOARDS } from './parts.ts';
 import { type WireKind, wiresOf } from './rules.ts';
@@ -76,7 +76,7 @@ export function BoardStep({ have, wanted, onHave, onBack, onInsert, kid }: { hav
         {picked && have.includes(picked) && <Button kind="quiet" onClick={() => takeOut(picked)}>{TEXT.boardOut(picked)}</Button>}
         <ul className="lap-legend">{kinds.map(([kind, name]) => <li key={kind}><i data-kind={kind} />{name}</li>)}</ul>
       </Card>
-      {guiding && <Guide key={String(narrow)} from={() => tray.current?.querySelector(`[data-board="${DEMO}"] svg`) ?? null} to={demoSpot} small={0.8} onPress={() => setGuiding(false)}><BoardPicture id={DEMO} scale={trayScale(DEMO) / 0.8} /></Guide>}
+      {guiding && <Guide key={String(narrow)} how="drag" screen=".lap" from={() => tray.current?.querySelector(`[data-board="${DEMO}"] svg`) ?? null} to={demoSpot} small={0.8} onPress={() => setGuiding(false)}><BoardPicture id={DEMO} scale={trayScale(DEMO) / 0.8} /></Guide>}
       {drag && <div className="lap-dragged" style={{ left: drag.x, top: drag.y }}><BoardPicture id={drag.id} scale={drag.scale} /></div>}
     </>
   );

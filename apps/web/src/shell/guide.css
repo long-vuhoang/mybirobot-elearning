@@ -1,0 +1,26 @@
+/* Bàn tay làm mẫu, lặp mãi. Chỉ dùng transform và opacity để card đồ họa tự chạy, không giành máy của khung 3D.
+   Các mốc chung: 10-20% bấm xuống, 22-62% kéo, 68-74% thả ra, 88-100% nghỉ. */
+.guide { --turn: 3.2s; position: fixed; z-index: 20; width: 0; height: 0; pointer-events: none; animation: guide-go var(--turn) ease-in-out infinite; }
+.guide > * { position: absolute; }
+.guide-piece { width: 0; height: 0; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .35)); animation: guide-piece var(--turn) ease-in-out infinite; }
+.guide-piece > * { position: absolute; max-width: none; translate: -50% -50%; }
+.guide > i { left: -22px; top: -22px; width: 44px; height: 44px; border: 4px solid var(--star); border-radius: 50%; animation: guide-ring var(--turn) ease-out infinite; }
+/* Đầu ngón trỏ nằm đúng giữa khối. */
+.guide > svg { left: -26px; top: -6px; fill: white; stroke: rgb(24 32 38); stroke-width: 2.6; stroke-linejoin: round; filter: drop-shadow(0 4px 5px rgb(0 0 0 / .4)); transform-origin: 26px 6px; animation: guide-hand var(--turn) ease-in-out infinite; }
+@keyframes guide-go { 0%, 22% { transform: none; } 62%, 100% { transform: translate(var(--dx), var(--dy)); } }
+@keyframes guide-piece { 0%, 14% { opacity: 0; transform: scale(var(--small)); } 20% { opacity: 1; transform: scale(var(--small)); } 62%, 78% { opacity: 1; transform: none; } 88%, 100% { opacity: 0; transform: none; } }
+@keyframes guide-ring { 0%, 14% { opacity: 0; transform: scale(.4); } 18% { opacity: 1; } 27%, 68% { opacity: 0; transform: scale(1.5); } 69% { opacity: 0; transform: scale(.4); } 73% { opacity: 1; } 83%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes guide-hand { 0% { opacity: 0; transform: translateY(16px); } 9% { opacity: 1; transform: none; } 17%, 67% { opacity: 1; transform: scale(.86); } 74%, 80% { opacity: 1; transform: none; } 88%, 100% { opacity: 0; transform: translateY(10px); } }
+/* Chọn rồi bấm: tay nhấc lên giữa hai lần bấm. 8-16% bấm lần đầu, 26-60% đi, 64-72% bấm lần hai. */
+.guide[data-how="tap"] { animation-name: guide-walk; }
+.guide[data-how="tap"] > .guide-piece { animation-name: guide-drop; }
+.guide[data-how="tap"] > i { animation-name: guide-ring-tap; }
+.guide[data-how="tap"] > svg { animation-name: guide-hand-tap; }
+@keyframes guide-walk { 0%, 26% { transform: none; } 60%, 100% { transform: translate(var(--dx), var(--dy)); } }
+@keyframes guide-drop { 0%, 14% { opacity: 0; transform: scale(.3); } 20%, 64% { opacity: 1; transform: scale(var(--small)); } 74% { opacity: .85; transform: none; } 92%, 100% { opacity: 0; transform: scale(1.25); } }
+@keyframes guide-ring-tap { 0%, 10% { opacity: 0; transform: scale(.4); } 14% { opacity: 1; } 24%, 64% { opacity: 0; transform: scale(1.5); } 65% { opacity: 0; transform: scale(.4); } 69% { opacity: 1; } 80%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes guide-hand-tap { 0% { opacity: 0; transform: translateY(16px); } 8% { opacity: 1; transform: none; } 13% { transform: scale(.86); } 19%, 62% { opacity: 1; transform: none; } 68% { transform: scale(.86); } 74%, 82% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: translateY(10px); } }
+/* Bớt chuyển động thì đứng yên: khối và bàn tay nằm ở chỗ thả, mờ nhẹ để biết là hình mẫu. */
+:root[data-motion="reduced"] .guide { transform: translate(var(--dx), var(--dy)); opacity: .75; }
+:root[data-motion="reduced"] .guide > i { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .guide { transform: translate(var(--dx), var(--dy)); opacity: .75; } .guide > i { opacity: 0; } }

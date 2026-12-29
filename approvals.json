@@ -545,5 +545,12 @@
     "reason": "Sửa nút Quay lại, Tiến: không mở lại màn vừa đóng, không thêm trang thừa, tự lưu khi rời màn trang trí",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/ban-xoay-am-thanh",
+    "modules": ["game/build", "web/screens/robot", "web/scene3d", "web/shell", "web/celebrate", "web/screens/lesson", "web/screens/path", "web/screens/home", "game/play", "rules"],
+    "reason": "Bản vẽ ghi mã động cơ, bàn xoay đổi robot, bàn tay làm mẫu tô màu, âm thanh mới sau khi chủ dự án duyệt danh sách",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-30"
   }
 ]

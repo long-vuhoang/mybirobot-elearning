@@ -4,8 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button, Icon, IconButton } from 'ui';
 import { useRobots, useSaveRobots, useVoice } from '../../data/index.ts';
 import { BARE, PAINTS, type Hands, STICKERS, Studio, withSticker, withStrokes } from '../../scene3d/index.ts';
-import { LoadFailed, ThemeButton } from '../../shell/index.ts';
-import { TurnIcon } from './icons.tsx';
+import { Guide, LoadFailed, ThemeButton } from '../../shell/index.ts';
+import { SwapIcon, TurnIcon } from './icons.tsx';
 import { TEXT } from './text.ts';
 import { type Choice, Toolbox } from './Toolbox.tsx';
 import { useHistory } from './useHistory.ts';
@@ -14,6 +14,7 @@ import './robot.css';
 const NAMES: readonly RobotName[] = ['biped', 'arms'];
 const other = (name: RobotName): RobotName => (name === 'biped' ? 'arms' : 'biped');
 /** Đơn vị mét trên robot. */
+const DEMO_PAINT = 7;
 const STICKER_SIZES = [0.045, 0.075, 0.12] as const, BRUSH_SIZES = [0.006, 0.013, 0.026] as const, ERASER = 1.6;
 
 interface Ways { /** Học sinh bấm Thoát và mọi thứ đã lưu xong. */ onExit(): void; /** Bấm Vào chơi. Chỉ bấm được khi đã lưu. */ onPlay(): void }
@@ -67,7 +68,7 @@ function Workshop({ saved, onExit, onPlay }: Ways & { saved: RobotLooks }) {
     let left = false, idle: ReturnType<typeof setTimeout> | undefined;
     // Còn đang dựng thì chờ một chút rồi mới báo, để chuyển qua lại không chớp chữ.
     const slow = setTimeout(() => setTrouble('loading'), 150);
-    now.show(name, latest.current.looks[name]).then((on) => {
+    now.show(name, latest.current.looks[name], name === 'arms' ? -1 : 1).then((on) => {
       clearTimeout(slow);
       if (left || !on) return;
       setTrouble(null);
@@ -98,13 +99,17 @@ function Workshop({ saved, onExit, onPlay }: Ways & { saved: RobotLooks }) {
   const onSave = (): void => save.mutate(unsaved, { onSuccess: () => { setKept((now) => ({ ...now, ...unsaved })); setWarned(false); if (studio.current?.perform()) setShowing(true); } });
   // Còn đồ chưa lưu thì chưa cho đi, để không mất công trang trí.
   const playable = !dirty && !save.isPending && (save.isSuccess || NAMES.some((one) => saved[one]));
+  const turnTo = (one: RobotName): void => { setName(one); setOver(null); setFull(false); };
+  // Bàn tay làm mẫu: chọn màu rồi bấm vào robot. Robot đã có đồ thì học sinh biết cách rồi.
+  const [guiding, setGuiding] = useState(!saved.biped && !saved.arms), screen = useRef<HTMLDivElement>(null);
+  const torso = (): { x: number; y: number } | null => { const at = box.current?.getBoundingClientRect(); return at?.width ? { x: at.left + at.width * 0.5, y: at.top + at.height * 0.36 } : null; };
   const idle = trouble === null, { hints } = TEXT, hint = full ? TEXT.full : showing ? hints.showing : tool === 'color' ? (over ? TEXT.partNames[name][over] : hints.color) : tool === 'wear' ? hints.wear(voice) : hints[tool];
   return (
-    <div className="deco" data-tool={tool}>
+    <div ref={screen} className="deco" data-tool={tool}>
       <header className="deco-top">
         <IconButton label={TEXT.exit} disabled={save.isPending} onClick={leave}><Icon name="close" size={22} /></IconButton>
         <h1 className="sr-only">{TEXT.title(voice)}</h1>
-        <div role="group" aria-label={TEXT.chooseRobot} className="deco-robots">{NAMES.map((one) => <button key={one} type="button" aria-pressed={name === one} onClick={() => { setName(one); setOver(null); setFull(false); }}>{TEXT.robots[one]}</button>)}</div>
+        <div role="group" aria-label={TEXT.chooseRobot} className="deco-robots">{NAMES.map((one) => <button key={one} type="button" aria-pressed={name === one} onClick={() => turnTo(one)}>{TEXT.robots[one]}</button>)}</div>
         <ThemeButton />
       </header>
       <main className="deco-main">
@@ -114,6 +119,7 @@ function Workshop({ saved, onExit, onPlay }: Ways & { saved: RobotLooks }) {
           {idle && <>
             <p className="deco-hint" data-full={full || undefined}>{hint}</p>
             <div className="deco-undo"><Button kind="quiet" disabled={!canUndo} onClick={() => { setFull(false); undo(); }}>{TEXT.undo}</Button><Button kind="quiet" disabled={look === BARE} onClick={() => put(BARE)}>{TEXT.restart}</Button></div>
+            <button type="button" className="deco-swap" data-side={name === 'biped' ? 'right' : 'left'} aria-label={TEXT.toRobot[other(name)]} onClick={() => turnTo(other(name))}><SwapIcon flip={name === 'arms'} /></button>
             <div className="deco-turn"><IconButton label={TEXT.turnLeft} onClick={() => studio.current?.spin(-0.8)}><TurnIcon /></IconButton><IconButton label={TEXT.turnRight} onClick={() => studio.current?.spin(0.8)}><TurnIcon flip /></IconButton></div>
           </>}
         </section>
@@ -125,6 +131,7 @@ function Workshop({ saved, onExit, onPlay }: Ways & { saved: RobotLooks }) {
           </div>
         </Toolbox>
       </main>
+      {guiding && idle && tool === 'color' && <Guide how="tap" screen=".deco" from={() => screen.current?.querySelector(`.deco-colors button:nth-child(${DEMO_PAINT + 1})`) ?? null} to={torso} small={0.5} onPress={() => setGuiding(false)}><i className="deco-drop" style={{ background: PAINTS[DEMO_PAINT]!.color }} /></Guide>}
     </div>
   );
 }

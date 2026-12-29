@@ -239,13 +239,13 @@ describe('lắp robot', { concurrency: 4 }, () => {
       { saved: { step: 'boards', spots: WHOLE, have: [] }, item: '[data-board="switch"] svg', target: '[data-place="switch"]', off: [0, 0] },
     ] as const;
     for (const { saved, item: from, target, off } of tables) {
-      const page = await visit(saved), hand = page.locator('.lap-guide > svg');
+      const page = await visit(saved), hand = page.locator('.guide > svg');
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await hand.waitFor({ state: 'attached' });
       await page.locator('.walk').waitFor({ state: 'detached' });
       // Đầu và cuối đường đi, so với khối trong khay và chỗ thả.
       const gaps = await page.evaluate(async ([from, target, [ox, oy]]) => {
-        const guide = document.querySelector('.lap-guide')!, moving = guide.getAnimations()[0]!, middle = (one: Element, dx = 0, dy = 0): [number, number] => { const { left, top, width, height } = one.getBoundingClientRect(); return [left + width * (0.5 + dx), top + height * (0.5 + dy)]; }, now = (): [number, number] => { const { left, top } = guide.getBoundingClientRect(); return [left, top]; };
+        const guide = document.querySelector('.guide')!, moving = guide.getAnimations()[0]!, middle = (one: Element, dx = 0, dy = 0): [number, number] => { const { left, top, width, height } = one.getBoundingClientRect(); return [left + width * (0.5 + dx), top + height * (0.5 + dy)]; }, now = (): [number, number] => { const { left, top } = guide.getBoundingClientRect(); return [left, top]; };
         const far = ([x0, y0]: [number, number], [x1, y1]: [number, number]): number => Math.hypot(x1 - x0, y1 - y0);
         const forever = moving.effect!.getTiming().iterations;
         moving.pause();
@@ -268,7 +268,7 @@ describe('lắp robot', { concurrency: 4 }, () => {
     }
     const half = await visit({ step: 'boards', spots: WHOLE, have: ['switch'] });
     await place(half, 'buck').waitFor();
-    assert.equal(await half.locator('.lap-guide').count(), 0);
+    assert.equal(await half.locator('.guide').count(), 0);
     await half.context().close();
   });
   test('lắp pin: kêu tách đúng lúc pin vào khớp, máy quay còn ở sau lưng, không đợi quay về xong mới kêu', async () => {

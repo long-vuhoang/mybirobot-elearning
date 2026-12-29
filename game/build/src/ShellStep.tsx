@@ -1,8 +1,8 @@
 /** Bước một: khay khối của chân trái, thẻ thông tin và bản vẽ. Khung 3D nằm ở Build vì bước ba còn dùng lại. */
 import { type PointerEvent, useRef, useState } from 'react';
 import { Button, Icon } from 'ui';
+import { Guide } from '../../../apps/web/src/shell/index.ts';
 import { Card } from './Card.tsx';
-import { Guide } from './Guide.tsx';
 import { InfoCard } from './InfoCard.tsx';
 import { isMotor, kindOf, LINKS, MOTOR_PIECES, type MotorKind, type MotorPiece, type Piece } from './parts.ts';
 import { Popup } from './Popup.tsx';
@@ -41,7 +41,7 @@ export function ShellTray({ bench, spots, picked, onPick, onNudge, onReturn }: {
       })}</ul>
     </aside>
     {/* Đứng sau khay: lúc nó đo chỗ thì khay phải nằm trong trang rồi. */}
-    {guiding && <Guide from={() => tray.current?.querySelector(`[data-link="${LINKS[0]}"] img`) ?? null} to={demoSpot} small={0.6} onPress={() => setGuiding(false)}><img src={bench.pictures[LINKS[0]!]} alt="" width={96} height={96} /></Guide>}
+    {guiding && <Guide how="drag" screen=".lap" from={() => tray.current?.querySelector(`[data-link="${LINKS[0]}"] img`) ?? null} to={demoSpot} small={0.6} onPress={() => setGuiding(false)}><img src={bench.pictures[LINKS[0]!]} alt="" className="lap-demo" /></Guide>}
     </>
   );
 }

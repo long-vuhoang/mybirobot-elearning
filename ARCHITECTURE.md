@@ -58,7 +58,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/pictures` | Riêng | Hình minh họa tra theo tên | Không |
 | `web/celebrate` | Riêng | Âm thanh phản hồi trong bài và pháo giấy | Không |
 | `web/rank` | Riêng | Bảng xếp hạng và hiệu ứng lên hạng, chỉ phần vẽ | `contracts`, `ui` |
-| `web/shell` | Riêng | Thanh trên, nút đổi nền, màn báo tin, màn chờ có robot bước đi | `contracts`, `ui`, `web/data`, `web/lang` |
+| `web/shell` | Riêng | Thanh trên, nút đổi nền, màn báo tin, màn chờ có robot bước đi, bàn tay làm mẫu | `contracts`, `ui`, `web/data`, `web/lang` |
 | `web/widgets` | Riêng | Hình tương tác trong bài lý thuyết, mỗi loại một tệp | `contracts`, `ui`, `web/lang`, `web/pictures` |
 | `web/player` | Riêng | Trình phát bài lý thuyết: máy trạng thái, dải phản hồi, giấy nháp | `contracts`, `ui`, `web/lang`, `web/widgets` |
 | `web/lab2d` | Riêng | Phòng thực hành 2D: con lắc và xe đẩy học bằng phần thưởng, huấn luyện trong Worker | `contracts`, `grading`, `lab2d`, `ui`, `web/lang` |
@@ -75,7 +75,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/screens/login` | Riêng | Màn Đăng nhập | `contracts`, `ui`, `web/data`, `web/lang`, `web/pictures` |
 | `web/app` | Riêng | Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn | `contracts`, `game/play`, `ui`, `web/data`, `web/lang`, `web/pictures`, `web/screens/account`, `web/screens/home`, `web/screens/lesson`, `web/screens/login`, `web/screens/path`, `web/screens/rank`, `web/shell`, `web/tour`, `web/welcome` |
 | `game/play` | Riêng | MyBiRobot Playground: chọn robot, bốn trò chơi, luật chơi, sân 3D, bảng xếp hạng mẫu | `contracts`, `game/build`, `game/sim`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/scene3d`, `web/screens/robot`, `web/shell` |
-| `game/build` | Riêng | Tự tay lắp robot trước khi vào Playground: lắp vỏ, lắp mạch, pin và bật thử | `contracts`, `game/sim`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/scene3d` |
+| `game/build` | Riêng | Tự tay lắp robot trước khi vào Playground: lắp vỏ, lắp mạch, pin và bật thử | `contracts`, `game/sim`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/scene3d`, `web/shell` |
 | `game/sim` | Riêng | Bộ mô phỏng của Playground: robot, cảnh và policy trên MuJoCo. Tách hẳn SDK bài học | Không |
 | `api` | Riêng | Máy chủ API và cơ sở dữ liệu: đăng nhập, tiến độ, XP, xếp hạng, nhận bài nộp | `contracts`, `rules`, `scoring` |
 | `grader` | Riêng | Máy chấm: lấy bài nộp từ hàng đợi, chạy lại trong container và tự đo số sao | `contracts`, `grading`, `lab2d`, `scoring`, `sdk` |

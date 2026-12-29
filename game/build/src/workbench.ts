@@ -6,7 +6,7 @@ import { BARE, Bench } from '../../../apps/web/src/scene3d/index.ts';
 import { readModel } from '../../../apps/web/src/scene3d/robots.ts';
 import { blueprint, type Face } from './blueprint.ts';
 import { Fire } from './fire.ts';
-import { isMotor, kindOf, type Link, LINKS, MOTOR_OF, MOTOR_PIECES, type MotorKind, MOUNTS, PACKS, type Piece, PIECES, VOLTS, type Volts } from './parts.ts';
+import { isMotor, kindOf, type Link, LINKS, MOTOR_OF, MOTOR_PIECES, MOTORS, type MotorKind, MOUNTS, PACKS, type Piece, PIECES, VOLTS, type Volts } from './parts.ts';
 import { fits, freeSlots, type Slot, SLOTS, type Spot, type Spots } from './rules.ts';
 
 export interface Hands {
@@ -172,7 +172,7 @@ export class Workbench {
     this.#buildRack();
     this.#buildPacks();
     await breathe();
-    for (const face of ['front', 'side'] as const) { if (this.#disposed) return false; this.prints[face] = blueprint(bench.meshes.filter((mesh) => mesh.visible), [...this.#others.values(), ...LINKS.map((link) => this.#sample(link))], face, 760, 1000); await breathe(); }
+    for (const face of ['front', 'side'] as const) { if (this.#disposed) return false; this.prints[face] = blueprint(bench.meshes.filter((mesh) => mesh.visible), [...[...this.#others.values()].map((mesh) => ({ mesh })), ...LINKS.map((link) => ({ mesh: this.#sample(link), code: MOTORS[MOTOR_OF[link]].name.replace('Robstride ', '') }))], face, 760, 1000); await breathe(); }
     progress('print');
     for (const piece of PIECES) { if (this.#disposed) return false; this.pictures[isMotor(piece) ? kindOf(piece) : piece] ??= this.#photograph(this.#movables.get(piece)!); await breathe(); }
     progress('pictures');

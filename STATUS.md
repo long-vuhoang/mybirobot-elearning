@@ -186,6 +186,10 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 | V9 | Bóng đèn gợi ý hai nấc cho 22 bài thực hành, không trừ sao hay XP | `contracts`, `web/screens/lesson`, `web/player`, ba bộ nội dung, `rules` | Xong, đã duyệt. Câu gợi ý chưa có người chuyên môn đọc lại |
 | V10 | Ghi vật liệu vỏ (nhựa ABS, in 3D) và pin (lithium-ion 36 V, 5 Ah) | `game/build` | Xong, đã duyệt |
 | V11 | Bộ kiểm thử lùi, tiến cho mọi màn, và sửa các lỗi nó tìm ra | `web/shell`, `web/screens/lesson`, `game/play`, `web/screens/robot`, `rules` | Xong, đã duyệt |
+| V13 | Bản vẽ ghi mã động cơ và mũi tên chỉ chỗ lắp | `game/build` | Xong mã, chờ chủ dự án thử |
+| V14 | Bàn xoay đổi robot ở màn trang trí, có mũi tên hai bên | `web/screens/robot`, `web/scene3d` | Xong mã, chờ chủ dự án thử |
+| V15 | Bàn tay làm mẫu tô màu | `web/screens/robot`, `web/shell` | Xong mã, chờ chủ dự án thử |
+| V16 | Âm thanh mới: hoan hô khi có pháo giấy, và 21 nhóm tiếng khác | `web/celebrate` và các màn phát tiếng | Chờ chủ dự án nghe thử `test-results/am-thanh/nghe-thu.html`, chỉ có trên máy này. Làm kèm: tắt âm thanh trong Tài khoản thì phần lắp robot và Playground vẫn kêu, phải sửa |
 
 ## Triển khai
 
@@ -347,4 +351,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 248, `npm run test:build` đạt 400, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 248, `npm run test:build` đạt 403, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

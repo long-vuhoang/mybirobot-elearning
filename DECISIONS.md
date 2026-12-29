@@ -586,3 +586,5 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Học xong bài rồi bấm Quay lại | Về màn trước khi vào bài | Chủ dự án chọn ngày 2026-12-29. Trước đây rơi lại vào bài vừa xong, tải lại từ đầu, rồi kẹt ở hộp hỏi Thoát |
 | Biết bên dưới là trang nào bằng cách nào | Đọc danh sách trang của trình duyệt (Navigation API) | Không phải tự ghi sổ. Trình duyệt cũ không có thì vẫn không rơi vào bài, chỉ có thể thừa một trang trùng |
 | Rời màn trang trí bằng nút Quay lại | Tự lưu ngầm. Mất mạng đúng lúc đó thì không báo được | Bấm X đã tự lưu từ trước. Không lưu thì mất công học sinh |
+| Mã động cơ trên bản vẽ | Ghi cho chân trái ở cả ba cấp, chân phải thì không | Chủ dự án yêu cầu ngày 2026-12-30, thay cho cách cũ là để học sinh tự so. Chân phải tự lắp theo nên không cần |
+| Bấm mũi tên đổi robot giữa lúc đang quay | Đưa ngay về đúng chỗ rồi quay tiếp | Bấm dồn không bị kẹt giữa chừng, và chỗ tô luôn trúng |

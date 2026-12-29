@@ -19,7 +19,7 @@ const saved = (page: Page): Promise<RobotLooks | undefined> => page.evaluate(() 
 async function still(page: Page): Promise<string> {
   await page.mouse.move(2, 2);
   let last = '';
-  for (let i = 0; i < 40; i++) { const now = (await page.locator('.deco-canvas canvas').screenshot({ style: '.deco-hint, .deco-undo, .deco-turn { visibility: hidden !important; }' })).toString('base64'); if (now === last) return now; last = now; await page.waitForTimeout(150); }
+  for (let i = 0; i < 40; i++) { const now = (await page.locator('.deco-canvas canvas').screenshot({ style: '.deco-hint, .deco-undo, .deco-turn, .deco-swap, .guide { visibility: hidden !important; }' })).toString('base64'); if (now === last) return now; last = now; await page.waitForTimeout(150); }
   throw new Error('khung 3D không đứng yên');
 }
 /** Điểm trên khung 3D, theo phần của bề ngang và bề cao. */
@@ -43,6 +43,56 @@ describe('robot của em', { concurrency: 3 }, () => {
     assert.deepEqual((await saved(page))!.biped!.colors.base, '#2F5BD0', 'lần lưu thứ hai cũng phải ăn');
     await play.click();
     await page.getByRole('heading', { name: 'Chọn trò chơi' }).waitFor();
+    await page.context().close();
+  });
+  test('bàn xoay: mũi tên phải ra robot tay, mũi tên trái về robot chân; bấm dồn cũng dừng đúng con đang chọn, tô vẫn trúng', async () => {
+    const page = await workshop(), swap = page.locator('.deco-swap'), first = await still(page);
+    assert.equal(await swap.getAttribute('data-side'), 'right');
+    await button(page, 'Sang robot tay').click();
+    await button(page, 'Ngón tay trái').waitFor();
+    assert.equal(await swap.getAttribute('data-side'), 'left', 'mũi tên chuyển sang bên trái');
+    assert.notEqual(await still(page), first);
+    await button(page, 'Sang robot chân').click();
+    await button(page, 'Bàn chân trái').waitFor();
+    assert.equal(await still(page), first, 'quay về thì mọi thứ đúng chỗ cũ, từng điểm ảnh');
+    // Bấm năm lần liền, lẻ lần thì dừng ở robot tay.
+    for (let i = 0; i < 5; i++) await swap.click();
+    await button(page, 'Ngón tay trái').waitFor();
+    await still(page);
+    await page.mouse.click(...await spot(page, 0.5, 0.42));
+    await button(page, 'Lưu và cho robot vẫy').click();
+    await button(page, 'Đã lưu!').waitFor();
+    const looks = await saved(page);
+    assert.deepEqual([Object.keys(looks!.arms!.colors), looks!.biped], [['base'], null], 'bấm giữa khung là trúng thân robot tay');
+    await page.context().close();
+  });
+  test('đổi robot hay thoát ngay khi vừa mở, lúc robot kia còn đang dựng sẵn, thì không văng lỗi', async () => {
+    for (const wait of [380, 480, 650, 900]) {
+      const page = await workshop();
+      await page.waitForTimeout(wait);
+      if (wait % 100) { await button(page, 'Sang robot tay').click(); await page.waitForTimeout(60); }
+      await button(page, 'Thoát').click();
+      await page.getByRole('heading', { name: 'Chọn robot để chơi' }).waitFor();
+      await page.waitForTimeout(700);
+      await page.context().close();
+    }
+  });
+  test('bàn tay làm mẫu tô màu: đi từ ô màu tới thân robot, lặp mãi, bấm vào màn mới dừng; đã có đồ hoặc sang mục khác thì không hiện', async () => {
+    const page = await workshop({ reducedMotion: 'no-preference' }), hand = page.locator('.guide > svg');
+    await hand.waitFor({ state: 'attached' });
+    const path = await page.evaluate(() => { const guide = document.querySelector('.guide')!, walk = guide.getAnimations()[0]!, at = (ms: number): [number, number] => { walk.currentTime = ms; const { left, top } = guide.getBoundingClientRect(); return [left, top]; }, swatch = document.querySelector('.deco-colors button:nth-child(8)')!.getBoundingClientRect(), stage = document.querySelector('.deco-canvas')!.getBoundingClientRect(); walk.pause(); const start = at(0), end = at(2200); walk.play(); return { onSwatch: Math.hypot(start[0] - swatch.left - swatch.width / 2, start[1] - swatch.top - swatch.height / 2) < 2, onRobot: Math.abs(end[0] - stage.left - stage.width / 2) < 2 && end[1] > stage.top + stage.height * 0.25 && end[1] < stage.top + stage.height * 0.5, forever: walk.effect!.getTiming().iterations === Infinity }; });
+    assert.deepEqual(path, { onSwatch: true, onRobot: true, forever: true });
+    await page.getByRole('tab', { name: 'Sticker' }).focus();
+    assert.equal(await hand.count(), 1, 'chưa bấm thì còn');
+    await page.locator('.deco-top').click({ position: { x: 5, y: 5 } });
+    await hand.waitFor({ state: 'detached' });
+    await button(page, 'Lửa').click();
+    await button(page, 'Lưu và cho robot đi').click();
+    await button(page, 'Đã lưu!').waitFor();
+    await page.reload();
+    await ready(page);
+    await page.waitForTimeout(400);
+    assert.equal(await hand.count(), 0, 'robot đã có đồ thì không làm mẫu nữa');
     await page.context().close();
   });
   test('tô, đeo, dán, vẽ, rồi lưu: tải lại trang robot y như cũ; hoàn tác từng bước về đúng ban đầu', async () => {

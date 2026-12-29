@@ -14,6 +14,13 @@
 .deco-hint { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); padding: 8px 20px; border-radius: 40px; background: var(--surface-raised); font-weight: 600; white-space: nowrap; pointer-events: none; }
 .deco-turn { position: absolute; right: 16px; bottom: 18px; display: flex; gap: 6px; }
 .deco-turn .icon-button { background: var(--surface-raised); }
+/* Mũi tên đổi robot, to và nằm giữa mép khung, ở phía robot kia sẽ vòng ra. */
+.deco-swap { position: absolute; top: 50%; width: 60px; height: 60px; margin-top: -30px; display: grid; place-items: center; padding: 0; border: 2px solid var(--line-strong); border-radius: 50%; background: var(--surface-raised); color: var(--text); cursor: pointer; transition: transform .15s, border-color .15s; }
+.deco-swap[data-side="right"] { right: 18px; }
+.deco-swap[data-side="left"] { left: 18px; }
+.deco-swap:hover { transform: scale(1.08); border-color: var(--star); }
+/* Giọt màu trên đầu ngón tay của bàn tay làm mẫu. */
+.deco-drop { width: 64px; height: 64px; border-radius: 50%; border: 3px solid white; }
 .deco-undo { position: absolute; left: 16px; bottom: 18px; display: flex; gap: 10px; }
 .deco-undo .button { min-height: 44px; padding: 8px 18px; font-size: 15px; }
 .deco-panel { min-height: 0; display: flex; flex-direction: column; border: 2px solid var(--line-strong); border-radius: 28px; background: var(--surface); overflow: hidden; }
@@ -61,3 +68,4 @@
 /* Điện thoại hẹp: hai nút xoay xếp dọc, để không đè lên Làm lại từ đầu. */
 @media (max-width: 400px) { .deco-turn { flex-direction: column; } .deco-undo { gap: 6px; } }
 @media (max-width: 359px) { .deco-robots button { padding: 0 8px; font-size: 14px; } }
+@media (max-width: 900px) { .deco-swap { width: 48px; height: 48px; margin-top: -24px; } .deco-swap[data-side="right"] { right: 8px; } .deco-swap[data-side="left"] { left: 8px; } }
