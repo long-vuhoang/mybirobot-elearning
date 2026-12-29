@@ -5,31 +5,33 @@ import { chime, popSound, snapSound, tapSound } from '../../../apps/web/src/cele
 import { Arena } from './arena/Arena.ts';
 import type { Game } from './games.ts';
 import { keep } from './records.ts';
-import { type Call, GAP, GATES, type Live, type Move, type Pace } from './rules/index.ts';
+import { type Call, GATES, isTuned, type Live, type Move, type Pace, rangeOf, type Why } from './rules/index.ts';
 import type { Ask, Tell } from './umpire.ts';
 
 export type Stage = 'loading' | 'intro' | 'count' | 'play' | 'result' | 'broken' | 'noWebgl';
-export interface Outcome { value: number | null; why: 'finish' | 'fell' | 'out'; kept: 'first' | 'record' | 'same' | null }
+export interface Outcome { value: number | null; why: Why; kept: 'first' | 'record' | 'same' | null }
 const COUNT_FROM = 3, COUNT_MS = 700;
 /** Để học sinh kịp thấy robot về đích hay ngã rồi mới hiện kết quả. */
 const RESULT_MS = 800;
 
 export interface MatchView {
   stage: Stage; count: number; tries: { value: number; fell: boolean }[]; gates: boolean[]; outcome: Outcome | null;
-  /** Robot đang nhảy, chưa nhận lệnh mới. */
-  busy: boolean; cm: number;
-  start(pace: Pace): void; again(): void; move(move: Move): void; widen(cm: number): void; leaveRoom(right: number, bottom: number): void;
+  /** Đang giữa một lượt nhảy hay leo, chưa chọn lượt mới được. */
+  busy: boolean;
+  /** Độ khó đang chọn, chỉ có nghĩa ở trò có thanh trượt. */
+  setting: number;
+  start(pace: Pace): void; again(): void; move(move: Move): void; tune(setting: number): void; leaveRoom(right: number, bottom: number): void;
 }
 /** onLive được gọi 50 lần mỗi giây, nên nơi gọi tự ghi thẳng vào trang chứ không đặt state. */
 export function useMatch(game: Game, username: string, look: RobotLook, finishName: string, box: RefObject<HTMLDivElement | null>, onLive: (live: Live) => void): MatchView {
-  const [stage, setStage] = useState<Stage>('loading'), [count, setCount] = useState(COUNT_FROM), [tries, setTries] = useState<MatchView['tries']>([]), [gates, setGates] = useState<boolean[]>([]), [outcome, setOutcome] = useState<Outcome | null>(null), [busy, setBusy] = useState(false), [cm, setCm] = useState<number>(GAP.first), [robotHere, setRobotHere] = useState(false), [simReady, setSimReady] = useState(false);
+  const [stage, setStage] = useState<Stage>('loading'), [count, setCount] = useState(COUNT_FROM), [tries, setTries] = useState<MatchView['tries']>([]), [gates, setGates] = useState<boolean[]>([]), [outcome, setOutcome] = useState<Outcome | null>(null), [busy, setBusy] = useState(false), [setting, setSetting] = useState<number>(isTuned(game.id) ? rangeOf(game.id).first : 0), [robotHere, setRobotHere] = useState(false), [simReady, setSimReady] = useState(false);
   const arena = useRef<Arena | null>(null), worker = useRef<Worker | null>(null), latest = useRef({ onLive, call: (_: Call): void => undefined }), best = useRef(0), later = useRef<ReturnType<typeof setTimeout>>(undefined);
   const ask = useCallback((one: Ask): void => worker.current?.postMessage(one), []);
 
   latest.current = {
     onLive,
     call: (call) => {
-      if (call.call === 'try') { setTries((all) => [...all, { value: call.value, fell: call.fell }]); setBusy(false); best.current = Math.max(best.current, call.value); arena.current?.mark(best.current); if (call.fell) popSound(); else tapSound(); }
+      if (call.call === 'try') { setTries((all) => [...all, { value: call.value, fell: call.fell }]); setBusy(false); best.current = Math.max(best.current, call.value); arena.current?.mark(best.current); if (!call.value) popSound(); else tapSound(); }
       if (call.call === 'gate') { setGates((all) => [...all, call.hit]); arena.current?.gate(call.nth, call.hit); if (call.hit) tapSound(); else popSound(); }
       if (call.call === 'done') { const { value, why } = call, kept = value === null ? null : keep(username, game, value); later.current = setTimeout(() => { setOutcome({ value, why, kept }); setStage('result'); if (value === null) popSound(); else chime(); }, RESULT_MS); }
     },
@@ -69,11 +71,11 @@ export function useMatch(game: Game, username: string, look: RobotLook, finishNa
 
   const countDown = (): void => { setCount(COUNT_FROM); setStage('count'); };
   return {
-    stage, count, tries, gates, outcome, busy, cm,
+    stage, count, tries, gates, outcome, busy, setting,
     start: (pace) => { ask({ ask: 'pace', pace }); countDown(); },
     again: () => { setTries([]); setGates([]); setOutcome(null); setBusy(false); best.current = 0; arena.current?.mark(null); GATES.forEach((_, nth) => arena.current?.gate(nth, null)); ask({ ask: 'again' }); countDown(); },
     move: (move) => { if (move.act === 'jump' || move.act === 'leap') { if (busy) return; setBusy(true); } ask({ ask: 'move', move }); },
-    widen: (next) => { setCm(next); arena.current?.widen(next); ask({ ask: 'widen', cm: next }); },
+    tune: (next) => { setSetting(next); arena.current?.tune(next); ask({ ask: 'tune', setting: next }); },
     leaveRoom: useCallback((right, bottom) => arena.current?.leaveRoom(right, bottom), []),
   };
 }

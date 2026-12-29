@@ -1,8 +1,7 @@
 /** Nhảy cao: bấm đúng lúc kim lực. Ba lượt, lấy lượt cao nhất. */
 import { hopCommand } from 'game-sim';
-import { type Call, isDown, type Live, type Match, type Move, outfits, type Player, putDown, STEP } from './match.ts';
+import { type Call, isDown, type Live, type Match, type Move, outfits, type Player, putDown, STEP, TRIES } from './match.ts';
 
-export const TRIES = 3;
 /** Lệnh nhảy cao bao nhiêu mét, từ lực yếu nhất tới mạnh nhất. Từ 0,2 trở lên, tức vùng đỏ của kim, bắt đầu có lượt ngã. */
 const WEAKEST = 0.04, STRONGEST = 0.25;
 /** Từ lúc bấm tới lúc đứng vững lại. Ngã thì cho nằm thêm một chút để học sinh kịp thấy. */

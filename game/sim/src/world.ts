@@ -4,12 +4,19 @@ import type { Outfit, RobotSpec, Triple } from './robots.ts';
 
 /** Policy nghĩ 50 lần mỗi giây. */
 export const STEP_SECONDS = 0.02;
-export interface Box { center: Triple; half: Triple }
+/** pitch: nghiêng quanh trục ngang, rad. Dương là đầu phía trước cao lên. */
+export interface Box { center: Triple; half: Triple; pitch?: number }
+export interface Ball { at: Triple; radius: number; /** kg */ mass: number }
+/** Những gì có trong cảnh ngoài robot. Không ghi gì là sàn phẳng. */
+export interface Scene { /** Bỏ sàn, chỉ còn các khối. */ bare?: boolean; boxes?: readonly Box[]; ball?: Ball }
 export interface Start { height: number; /** w, x, y, z. Không cần chuẩn hóa. */ quat: readonly number[]; joints: readonly number[]; xy?: readonly [number, number] }
 
-const boxXml = ({ center, half }: Box, i: number): string => `<geom name="box_${i}" type="box" pos="${center.join(' ')}" size="${half.join(' ')}"/>`;
-/** Đặt mặt sàn, hoặc các bục thay cho mặt sàn, vào mô hình robot. */
-export const sceneXml = (robotXml: string, boxes?: readonly Box[]): string => robotXml.replace('<worldbody>', () => `<worldbody>${boxes ? boxes.map(boxXml).join('') : '<geom name="floor" type="plane" size="0 0 1"/>'}`);
+const boxXml = ({ center, half, pitch }: Box, i: number): string => `<geom name="box_${i}" type="box" pos="${center.join(' ')}" size="${half.join(' ')}"${pitch ? ` euler="0 ${-pitch} 0"` : ''}/>`;
+const BALL = 'ball';
+/** Bóng hơi mềm, nảy vừa phải và lăn chậm dần như bóng thật trên cỏ. */
+const ballXml = ({ at, radius, mass }: Ball): string => `<body name="${BALL}" pos="${at.join(' ')}"><freejoint/><geom type="sphere" size="${radius}" mass="${mass}" condim="6" friction="0.8 0.02 0.001" solref="0.02 0.6"/></body>`;
+/** Đặt cảnh vào mô hình robot. Bóng phải đứng sau robot, vì phần còn lại coi khớp tự do đầu tiên là thân robot. */
+export const sceneXml = (robotXml: string, { bare, boxes = [], ball }: Scene = {}): string => robotXml.replace('<worldbody>', () => `<worldbody>${bare ? '' : '<geom name="floor" type="plane" size="0 0 1"/>'}${boxes.map(boxXml).join('')}`).replace('</worldbody>', () => `${ball ? ballXml(ball) : ''}</worldbody>`);
 
 export class World {
   readonly robot: RobotSpec;
@@ -28,14 +35,17 @@ export class World {
   /** Thân này thuộc bàn chân nào: 0, 1, hoặc -1 là không phải bàn chân. */
   readonly #footOf: number[];
   readonly #substeps: number;
-  /** Tên các thân, theo thứ tự trong poses(). Không có mặt đất. */
+  /** Thân nào là của robot. Bóng thì không. */
+  readonly #isRobot: boolean[];
+  readonly #ball: number;
+  /** Tên các thân, theo thứ tự trong poses(). Không có mặt đất. Có bóng thì bóng đứng cuối, tên là ball. */
   readonly bodies: string[];
 
-  constructor(mujoco: MainModule, robot: RobotSpec, outfit: Outfit, robotXml: string, boxes?: readonly Box[]) {
+  constructor(mujoco: MainModule, robot: RobotSpec, outfit: Outfit, robotXml: string, scene?: Scene) {
     this.#mj = mujoco;
     this.robot = robot;
     this.outfit = outfit;
-    this.model = mujoco.MjModel.from_xml_string(sceneXml(robotXml, boxes));
+    this.model = mujoco.MjModel.from_xml_string(sceneXml(robotXml, scene));
     this.data = new mujoco.MjData(this.model);
     this.#wrench = new mujoco.DoubleBuffer(6);
     const { model } = this, { mjOBJ_JOINT, mjOBJ_ACTUATOR, mjOBJ_BODY } = mujoco.mjtObj;
@@ -49,6 +59,8 @@ export class World {
     const names = Array.from({ length: model.nbody }, (_, body) => mujoco.mj_id2name(model, mjOBJ_BODY.value, body));
     this.bodies = names.slice(1);
     this.#footOf = names.map((name) => robot.footParts.findIndex((part) => part.test(name)));
+    this.#isRobot = names.map((_, body) => model.body_rootid[body] === this.#base);
+    this.#ball = names.indexOf(BALL);
     this.#force = new Float64Array(model.nbody);
     this.#substeps = Math.round(STEP_SECONDS / model.opt.timestep);
     this.reset({ height: outfit.standHeight, quat: [1, 0, 0, 0], joints: robot.stand });
@@ -95,8 +107,10 @@ export class World {
 
   /** Có phần nào ngoài bàn chân chạm đất không. Hai chân chạm nhau thì không tính. */
   bodyDown(): boolean {
-    return this.#contacts().some(([, first, second, dist]) => Math.min(first, second) === 0 && this.#footOf[Math.max(first, second)]! < 0 && dist < 0);
+    return this.#contacts().some(([, first, second, dist]) => Math.min(first, second) === 0 && this.#isRobot[Math.max(first, second)]! && this.#footOf[Math.max(first, second)]! < 0 && dist < 0);
   }
+  /** Tâm quả bóng. null: cảnh không có bóng. */
+  get ball(): Triple | null { if (this.#ball < 0) return null; const { xpos } = this.data, k = 3 * this.#ball; return [xpos[k], xpos[k + 1], xpos[k + 2]]; }
   /** Chỗ đứng của từng thân để vẽ, mỗi thân bảy số: x y z qw qx qy qz. */
   poses(): Float32Array { const { xpos, xquat } = this.data; return Float32Array.from(this.bodies.flatMap((_, i) => [...xpos.subarray(3 * i + 3, 3 * i + 6), ...xquat.subarray(4 * i + 4, 4 * i + 8)])); }
   /** Các điểm thấp nhất của hai bàn chân, tính theo hệ của cảnh. */

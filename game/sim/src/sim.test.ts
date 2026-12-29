@@ -21,7 +21,7 @@ describe('ba policy của mybipedal_rl_lab3', () => {
   for (const id of Object.keys(skills) as SkillId[]) test(`${id}: chạy liền ba giây, từng bước trùng với bản gốc`, async () => {
     const { case: at, nq, steps, ...packed } = skills[id], trial = TRIALS.filter(({ skill }) => skill === id)[at]!, { stand } = ROBOTS.biped;
     const states = rows(packed.states, steps + 1), commands = rows(packed.commands, steps), actions = rows(packed.actions, steps), feet = rows(packed.feet, steps);
-    const player = await engine.play(id, trial.boxes), { world, brain } = player;
+    const player = await engine.play(id, trial.scene), { world, brain } = player;
     world.data.qpos.set(states[0]!.slice(0, nq));
     world.data.qvel.set(states[0]!.slice(nq));
     world.refresh();
@@ -43,7 +43,7 @@ describe('ba policy của mybipedal_rl_lab3', () => {
 
   test('mười tám trường hợp của eval_policy.py: không lần nào ngã, đạt hay không cũng giống bảng gốc', async () => {
     for (const trial of TRIALS) {
-      const player = await engine.play(trial.skill, trial.boxes);
+      const player = await engine.play(trial.skill, trial.scene);
       for (const seed of [1, 2, 3]) {
         const { success, fell } = await runTrial(player, trial, seeded(seed));
         assert.equal(fell, false, trial.name);
@@ -80,8 +80,24 @@ describe('ba policy của mybipedal_rl_lab3', () => {
     assert.ok(apart([...poses.slice(0, 7)], [...feet.world.position, 1, 0, 0, 0]) < 1e-6);
     feet.dispose(); skates.dispose();
   });
+  test('bóng: rơi xuống rồi nằm yên trên sàn, chạm đất không bị tính là robot ngã, đặt lại thì về chỗ cũ', async () => {
+    const at = [1.5, 0.2, 0.4] as const, player = await engine.play('hop', { ball: { at, radius: 0.11, mass: 0.3 } }), { world } = player;
+    assert.deepEqual([world.bodies.at(-1), [...world.ball!]], ['ball', [...at]]);
+    for (let i = 0; i < 150; i++) await player.step([0, 0, 0, 0]);
+    assert.ok(Math.abs(world.ball![2] - 0.11) < 0.01 && !world.bodyDown() && world.upright > 0.95);
+    player.reset({ height: ROBOTS.biped.outfits.feet.standHeight, quat: [1, 0, 0, 0], joints: ROBOTS.biped.stand });
+    assert.deepEqual([...world.ball!], [...at]);
+    player.dispose();
+  });
+  test('dốc: khối nghiêng lên phía trước, robot đứng trên đó vẫn là đứng', async () => {
+    const pitch = 0.12, player = await engine.play('walk', { boxes: [{ center: [1.5, 0, 1.5 * Math.sin(pitch) - 0.05], half: [1.5, 1, 0.05], pitch }] }), { world } = player;
+    player.reset({ height: ROBOTS.biped.outfits.feet.standHeight, quat: [1, 0, 0, 0], joints: ROBOTS.biped.stand, xy: [-0.6, 0] });
+    for (let i = 0; i < 300 && world.position[0] < 2; i++) { await player.step([Math.min(1, i * 0.02), 0, -2 * world.yaw]); assert.equal(world.bodyDown(), false); }
+    assert.ok(world.position[0] >= 2 && world.position[2] > 0.5, `lên cao dần: ${world.position}`);
+    player.dispose();
+  });
   test('không có bục phía trước thì rơi, và máy đo biết là ngã', async () => {
-    const trial = TRIALS.find(({ skill }) => skill === 'gapJump')!, player = await engine.play('gapJump', trial.boxes!.slice(0, 1));
+    const trial = TRIALS.find(({ skill }) => skill === 'gapJump')!, player = await engine.play('gapJump', { bare: true, boxes: trial.scene!.boxes!.slice(0, 1) });
     const { success, fell } = await runTrial(player, trial, seeded(1));
     assert.deepEqual({ success, fell }, { success: false, fell: true });
     player.dispose();

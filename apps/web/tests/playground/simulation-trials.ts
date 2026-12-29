@@ -8,7 +8,7 @@ async function measure(): Promise<Measured> {
   (await engine.play('hop')).dispose();
   const readyMs = performance.now();
   for (const trial of TRIALS) {
-    const player = await engine.play(trial.skill, trial.boxes), start = performance.now(), score = await runTrial(player, trial, seeded(1));
+    const player = await engine.play(trial.skill, trial.scene), start = performance.now(), score = await runTrial(player, trial, seeded(1));
     trials.push({ name: trial.name, score, msPerSecond: (performance.now() - start) / trial.seconds });
     player.dispose();
   }

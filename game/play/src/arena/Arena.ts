@@ -2,14 +2,16 @@
 import * as THREE from 'three';
 import { Bench } from '../../../../apps/web/src/scene3d/index.ts';
 import type { Dressing } from '../classmates.ts';
-import { GAP, type GameId } from '../rules/index.ts';
-import { build, discard, paint, type PlaceId, PLACES, WHEELS, wheel } from './scenery.ts';
+import type { GameId } from '../rules/index.ts';
+import { ball, build, discard, paint, type PlaceId, PLACES, WHEELS, wheel } from './scenery.ts';
 
 /** Mô phỏng gửi chỗ đứng mới sau mỗi chừng này. Giữa hai lần thì nối cho mượt. */
 const STEP_MS = 20;
 /** Mỗi khung hình máy quay đi thêm chừng này quãng còn lại, nên lúc nào cũng đuổi theo êm. */
 const EASE = 0.12;
 const SPIN = 0.006;
+/** Thân robot cách mặt đất chừng này khi đứng, mét. */
+const STANDING = 0.355;
 /** Hẹp hơn tỉ lệ này thì là điện thoại dựng đứng. */
 const TALL = 0.8;
 const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -23,7 +25,8 @@ export class Arena {
   readonly #camera = new THREE.PerspectiveCamera(36, 1, 0.05, 80);
   readonly #sun = new THREE.DirectionalLight('white', 2.6);
   readonly #resize: ResizeObserver;
-  readonly #wheels: THREE.Mesh[] = [];
+  /** Vật di chuyển ngoài robot: bánh patin, quả bóng. Tên là tên thân trong mô phỏng. */
+  readonly #movers = new Map<string, THREE.Mesh>();
   #scenery: THREE.Group | null = null;
   #bench: Bench | null = null;
   #bodies: readonly string[] = [];
@@ -32,6 +35,7 @@ export class Arena {
   #came = 0;
   #spin = 0;
   readonly #follow = new THREE.Vector3();
+  readonly #aside = new THREE.Vector3();
   /** Chỗ chừa cho bảng nổi, px, và phần đã dời. */
   #room = { right: 0, bottom: 0 };
   readonly #shift = new THREE.Vector2();
@@ -72,12 +76,13 @@ export class Arena {
   /** Tên các thân trong những lần step sau này. */
   meet(bodies: readonly string[]): void {
     this.#bodies = bodies;
-    for (const one of this.#wheels.splice(0)) discard(one);
-    if (bodies.includes(WHEELS[0]!)) for (const _ of WHEELS) { const one = wheel(); this.#wheels.push(one); this.#scene.add(one); }
+    for (const one of this.#movers.values()) discard(one);
+    this.#movers.clear();
+    for (const name of bodies) { const one = WHEELS.includes(name) ? wheel() : name === 'ball' ? ball() : null; if (one) { this.#movers.set(name, one); this.#scene.add(one); } }
   }
   step(poses: Float32Array): void { this.#from = this.#to ?? poses; this.#to = poses; this.#came = performance.now(); }
-  /** Dời hai bục. */
-  widen(cm: number): void { this.#furnish('gap', cm); }
+  /** Dựng lại cảnh theo độ khó mới. */
+  tune(setting: number): void { if (this.#place !== 'show') this.#furnish(this.#place, setting); }
   /** Vạch đỏ trên thước đứng ở cú nhảy cao nhất. null: xóa. */
   mark(cm: number | null): void {
     const one = this.#scenery?.getObjectByName('mark');
@@ -97,7 +102,7 @@ export class Arena {
     this.#renderer.setAnimationLoop(null);
     this.#resize.disconnect();
     this.#bench?.dispose();
-    for (const one of this.#wheels) discard(one);
+    for (const one of this.#movers.values()) discard(one);
     if (this.#scenery) discard(this.#scenery);
     if (this.#scene.background instanceof THREE.Texture) this.#scene.background.dispose();
     this.#renderer.dispose();
@@ -105,9 +110,9 @@ export class Arena {
     this.#renderer.domElement.remove();
   }
 
-  #furnish(game: GameId, cm: number = GAP.first): void {
+  #furnish(game: GameId, setting?: number): void {
     if (this.#scenery) discard(this.#scenery);
-    this.#scenery = build(game, this.#finishName, cm);
+    this.#scenery = build(game, this.#finishName, setting);
     this.#scene.add(this.#scenery);
     if (this.#scene.background) return;
     const { sky: [top, bottom] } = PLACES[game];
@@ -128,15 +133,17 @@ export class Arena {
     if (this.#bench && to && this.#from) {
       const share = Math.min(1, (now - this.#came) / STEP_MS);
       this.#bench.follow(this.#bodies, to, this.#from, share);
-      this.#wheels.forEach((one, i) => { const k = this.#bodies.indexOf(WHEELS[i]!) * 7; one.position.fromArray(to, k); one.quaternion.set(to[k + 4]!, to[k + 5]!, to[k + 6]!, to[k + 3]!); });
+      for (const [name, one] of this.#movers) { const k = this.#bodies.indexOf(name) * 7; one.position.fromArray(this.#from, k).lerp(this.#aside.fromArray(to, k), share); one.quaternion.set(to[k + 4]!, to[k + 5]!, to[k + 6]!, to[k + 3]!); }
     }
     // Thân robot là thân đầu tiên. Nhảy cao thì máy quay đứng yên cho dễ thấy robot rời đất bao nhiêu.
     const x = to?.[0] ?? 0, y = to?.[1] ?? 0, [lookX, lookY, lookZ] = PLACES[place].look, look = new THREE.Vector3(place === 'gap' && tall ? 0.32 : lookX, lookY, lookZ), eye = new THREE.Vector3(...PLACES[place].eye);
-    if (place === 'race' || place === 'skate') this.#follow.lerp(new THREE.Vector3(x, y * 0.4, 0), EASE);
+    if (place === 'race' || place === 'skate' || place === 'terrain' || place === 'ball') this.#follow.lerp(new THREE.Vector3(x, y * 0.4, 0), EASE);
+    // Leo dốc phải thấy cả con dốc, nên máy quay chỉ theo một phần.
+    if (place === 'slope') this.#follow.lerp(new THREE.Vector3(x * 0.55, 0, 0.6 * Math.max(0, (to?.[2] ?? 0) - STANDING)), EASE);
     if (place === 'gap') this.#follow.lerp(new THREE.Vector3(tall ? x * 0.9 : Math.max(0, x * 0.5), 0, 0), EASE);
     if (place === 'show') { if (!lessMotion()) this.#spin += SPIN; eye.applyAxisAngle(this.#camera.up, this.#spin); }
-    // Điện thoại dựng đứng thì lùi ra. Qua khe phải thấy được cả hai bục.
-    if (tall && place !== 'show') eye.multiplyScalar(place === 'gap' ? 1.85 : 1.12);
+    // Điện thoại dựng đứng thì lùi ra. Qua khe phải thấy được cả hai bục, leo dốc phải thấy cả con dốc.
+    if (tall && place !== 'show') eye.multiplyScalar(place === 'gap' ? 1.85 : place === 'slope' ? 2 : 1.12);
     if (tall && place === 'gap') eye.x -= 0.25;
     this.#camera.position.copy(eye).add(this.#follow);
     this.#camera.lookAt(look.add(this.#follow));

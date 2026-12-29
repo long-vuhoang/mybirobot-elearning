@@ -35,8 +35,8 @@ describe('playground', { concurrency: 4 }, () => {
     await page.getByRole('heading', { name: 'Chọn robot để chơi' }).waitFor();
     await button(page, 'Chơi với robot này').click();
     await page.getByRole('heading', { name: 'Chọn trò chơi' }).waitFor();
-    assert.equal(await page.locator('a.pg-game').count(), 4);
-    assert.equal(await page.locator('.pg-game[data-soon]').count(), 3);
+    assert.equal(await page.locator('.pg-game').count(), 7);
+    assert.equal(await page.getByRole('link', { name: 'Playground' }).getAttribute('aria-current'), 'page');
     await page.goBack();
     await page.getByRole('link', { name: 'Trang trí' }).click();
     await page.locator('.deco-hint').waitFor();
@@ -64,10 +64,10 @@ describe('playground', { concurrency: 4 }, () => {
     assert.equal(await score(page), 30);
     await button(page, 'Chơi lại').click();
     await stage(page, 'play');
-    assert.equal(await page.locator('.pg-tries').getAttribute('aria-label'), 'Đã nhảy 0 trên 3 lượt');
+    assert.equal(await page.locator('.pg-tries').getAttribute('aria-label'), 'Xong 0 trên 3 lượt');
     await page.context().close();
   });
-  test('thi chạy: giữ phím vừa phải thì về đích; nhả phím sau khi hết ván không tự chơi lại; giữ hoài thì ngã', async () => {
+  test('thi chạy: giữ phím vừa phải thì về đích; nhả phím sau khi hết ván không tự chơi lại; giữ ga mà rẽ mãi thì thua', async () => {
     const page = await visit('/playground/choi/race');
     await play(page);
     // Người chơi giả nằm ngay trong trang: máy bận thì lệnh từ ngoài vào quá trễ để lái.
@@ -83,9 +83,12 @@ describe('playground', { concurrency: 4 }, () => {
     await stage(page, 'result');
     await page.keyboard.press('Space');
     await stage(page, 'play');
+    // Chỉ giữ ga thì lâu lâu vẫn hên mà về tới đích.
     await page.keyboard.down('ArrowUp');
+    await page.keyboard.down('ArrowLeft');
     await stage(page, 'result');
     assert.match(await page.locator('[data-result] h2').innerText(), /^Robot (ngã rồi|chạy ra ngoài đường)!$/);
+    await page.keyboard.up('ArrowLeft');
     await page.keyboard.up('ArrowUp');
     await page.context().close();
   });
@@ -100,6 +103,37 @@ describe('playground', { concurrency: 4 }, () => {
     assert.equal(Number(added ?? 0), 2 * (5 - Number(hits)));
     assert.ok(await score(page) > 12);
     await page.context().close();
+  });
+  test('leo dốc: chọn độ dốc, bấm Leo! rồi mới có nút chạy; phím cách còn giữ từ lúc bấm Leo! thì chưa phải đạp ga', async () => {
+    const page = await visit('/playground/choi/slope');
+    await play(page);
+    await page.getByRole('slider', { name: 'Độ dốc' }).fill('6');
+    assert.equal(await page.getByText('Giữ để chạy').count(), 0);
+    await page.keyboard.down('Space');
+    await page.getByText('Giữ để chạy').waitFor();
+    assert.equal(await page.getByRole('slider').count(), 0);
+    await page.keyboard.down('Space');
+    await page.waitForTimeout(500);
+    assert.equal(parseFloat(await page.locator('.pg-meter i').evaluate((one) => (one as HTMLElement).style.left)), 0, 'chưa được chạy');
+    await page.keyboard.up('Space');
+    await page.evaluate(async () => {
+      const needle = document.querySelector<HTMLElement>('.pg-meter i')!, key = (type: string): boolean => window.dispatchEvent(new KeyboardEvent(type, { code: 'Space' }));
+      while (needle.isConnected) { key(parseFloat(needle.style.left || '0') < 45 ? 'keydown' : 'keyup'); await new Promise((next) => setTimeout(next, 40)); }
+    });
+    await page.locator('.pg-tries').getByText('6', { exact: true }).waitFor();
+    assert.equal(await page.locator('.pg-tries').getAttribute('aria-label'), 'Xong 1 trên 3 lượt');
+    await page.context().close();
+  });
+  test('vượt địa hình và sân bóng: có số chạy theo robot, hết ván thì báo rõ vì sao', async () => {
+    for (const [id, ends] of [['terrain', /Kết quả đầu tiên!/], ['ball', /Bóng ra ngoài mất rồi!|Robot ngã rồi!|Hết giờ rồi!/]] as const) {
+      const page = await visit(`/playground/choi/${id}`);
+      await play(page);
+      await page.keyboard.down('ArrowUp');
+      await page.waitForFunction(() => parseFloat(document.querySelector('.pg-now b')!.textContent!.replace(',', '.')) > 1);
+      await stage(page, 'result');
+      assert.match(await page.locator('[data-result] h2').innerText(), ends);
+      await page.context().close();
+    }
   });
   test('bảng xếp hạng ghi rõ là mẫu, bấm một bạn thì thấy robot của bạn đó, thi đấu còn khóa', async () => {
     const page = await visit('/playground/xep-hang/gap', 'light', { viewport: { width: 1280, height: 800 } });
@@ -128,7 +162,7 @@ describe('playground', { concurrency: 4 }, () => {
       const page = await visit('/playground', theme, { viewport, reducedMotion: 'reduce' }, large), check = async (where: string): Promise<void> => { assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${where} tràn ngang`); assert.deepEqual(await seriousIssues(page), [], `${where}, ${theme}`); };
       await withoutDrawing(page);
       for (const [path, heading] of [['/playground', 'Chọn robot để chơi'], ['/playground/tro-choi', 'Chọn trò chơi'], ['/playground/xep-hang/race', 'Xếp hạng lớp 8A']] as const) { await page.goto(new URL(path, page.url()).href); await page.getByRole('heading', { name: heading }).waitFor(); await check(path); }
-      for (const id of theme === 'dark' ? ['race', 'gap'] : ['hop', 'skate']) {
+      for (const id of theme === 'dark' ? ['race', 'gap', 'slope'] : ['hop', 'skate', 'terrain', 'ball']) {
         await page.goto(new URL(`/playground/choi/${id}`, page.url()).href);
         await stage(page, 'intro');
         await check(`${id}, trước khi chơi`);

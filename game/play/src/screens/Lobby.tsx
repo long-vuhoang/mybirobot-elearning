@@ -5,7 +5,7 @@ import { Button } from 'ui';
 import { Link, useLocation } from 'wouter';
 import { SHOW_DRAFTS, useVoice } from '../../../../apps/web/src/data/index.ts';
 import { boardOf, rankOf } from '../classmates.ts';
-import { type Game, GAMES, SOON } from '../games.ts';
+import { type Game, GAMES } from '../games.ts';
 import { Back, Brush, Cup, Lock } from '../icons.tsx';
 import { bestOf } from '../records.ts';
 import { TEXT } from '../text.ts';
@@ -40,7 +40,6 @@ export function ChooseGame({ me }: Pick<Props, 'me'>) {
             <span className="pg-shot"><img src={pictureOf(game.id)} alt="" /></span><strong>{name}</strong><span className="muted">{line}</span>
             <span className="pg-best">{best === null ? TEXT.notPlayed : <><b>{withUnit(best, game)}</b>{SHOW_DRAFTS && <span><Cup size={16} />{TEXT.rank(rankOf(game, best))}</span>}</>}</span>
           </Link></li>); })}
-        {SOON.map((id) => <li key={id}><div className="pg-game" data-soon><span className="pg-shot"><img src={pictureOf(id)} alt="" /><Soon /></span><strong>{TEXT.later[id].name}</strong><span className="muted">{TEXT.later[id].line}</span></div></li>)}
       </ul>
     </main>
   );

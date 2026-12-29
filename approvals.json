@@ -462,5 +462,16 @@
     "reason": "P3, P4, P6: Playground chơi được theo bản mẫu đã duyệt: bốn trò, bảng xếp hạng mẫu, trang trí robot khi vào lần đầu",
     "approvedBy": "chủ dự án",
     "date": "2026-12-29"
+  },
+  {
+    "branch": "viec/playground-p5",
+    "modules": [
+      "game/sim",
+      "game/play",
+      "web/shell"
+    ],
+    "reason": "P5: thử leo dốc, vượt địa hình, sân bóng bằng policy đi bộ, cảnh nào chơi được thì mở. Gạch dưới mục Playground trên thanh trên",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-29"
   }
 ]

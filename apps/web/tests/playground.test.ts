@@ -27,7 +27,7 @@ test('ba policy chạy trong trình duyệt nhanh hơn thời gian thật, và r
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.goto(server.resolvedUrls!.local[0]!);
   const { readyMs, trials } = await page.evaluate<Measured>('window.measured'), engine = await openEngine(), here: Score[] = [];
-  for (const trial of TRIALS) { const player = await engine.play(trial.skill, trial.boxes); here.push(await runTrial(player, trial, seeded(1))); player.dispose(); }
+  for (const trial of TRIALS) { const player = await engine.play(trial.skill, trial.scene); here.push(await runTrial(player, trial, seeded(1))); player.dispose(); }
   const slowest = Math.max(...trials.map(({ msPerSecond }) => msPerSecond));
   console.log(`${browser.version()}: sẵn sàng sau ${Math.round(readyMs)} ms, chậm nhất ${slowest.toFixed(1)} ms cho mỗi giây mô phỏng`);
   assert.deepEqual(errors, []);

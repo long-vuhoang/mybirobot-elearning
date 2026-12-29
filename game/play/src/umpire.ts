@@ -7,7 +7,8 @@ export type Ask =
   | { ask: 'go' }
   | { ask: 'again' }
   | { ask: 'move'; move: Move }
-  | { ask: 'widen'; cm: number }
+  /** Đổi độ khó của lượt sắp tới. */
+  | { ask: 'tune'; setting: number }
   | { ask: 'pace'; pace: Pace }
   /** Học sinh chuyển sang tab khác thì dừng, quay lại thì chạy tiếp. */
   | { ask: 'pause'; on: boolean };

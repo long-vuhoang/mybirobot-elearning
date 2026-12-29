@@ -3,14 +3,14 @@
 import type { Player } from './engine.ts';
 import { ROBOTS } from './robots.ts';
 import type { SkillId } from './skills.ts';
-import { type Box, type Start, STEP_SECONDS, type World } from './world.ts';
+import { type Scene, type Start, STEP_SECONDS, type World } from './world.ts';
 
 export type Command = [number, number, number, number];
 export type Random = () => number;
 /** Một khung hình của lượt đo. */
 export interface Shot { x: number; y: number; z: number; vx: number; vy: number; upright: number; yaw: number; force: [number, number]; bodyDown: boolean; soleZ: number; soleX: number }
 export type Score = { success: boolean; fell: boolean } & Record<string, number | boolean>;
-export interface Trial { skill: SkillId; name: string; seconds: number; boxes?: Box[]; start(random: Random): Start; command(world: World, time: number): Command; score(shots: readonly Shot[]): Score }
+export interface Trial { skill: SkillId; name: string; seconds: number; scene?: Scene; start(random: Random): Start; command(world: World, time: number): Command; score(shots: readonly Shot[]): Score }
 
 const EPS = 1e-6, REST: Command = [0, 0, 0, 0];
 const { stand, outfits: { feet, skates } } = ROBOTS.biped;
@@ -44,10 +44,10 @@ export const hop = (height: number): Trial => ({
 /** Mép bục thứ nhất cách chỗ đứng chừng này. */
 const EDGE = 0.45;
 /** Hai bục, bục sau ở xa gap và thấp hơn drop, mét. */
-export const gapBoxes = (gap: number, drop: number): Box[] => [{ center: [EDGE / 2 - 1, 0, -0.15], half: [EDGE / 2 + 1, 1.2, 0.15] }, { center: [EDGE + gap + 1, 0, -drop - 0.15], half: [1, 1.2, 0.15] }];
+export const gapScene = (gap: number, drop: number): Scene => ({ bare: true, boxes: [{ center: [EDGE / 2 - 1, 0, -0.15], half: [EDGE / 2 + 1, 1.2, 0.15] }, { center: [EDGE + gap + 1, 0, -drop - 0.15], half: [1, 1.2, 0.15] }] });
 export const gapCommand = (world: World, gap: number, drop: number): Command => [clip(EDGE - world.position[0], -1, 1), gap, drop, -world.yaw];
 export const gapJump = (gap: number, drop: number): Trial => ({
-  skill: 'gapJump', name: `khe ${Math.round(100 * gap)} cm, thấp ${Math.round(100 * drop)} cm`, seconds: 5, boxes: gapBoxes(gap, drop),
+  skill: 'gapJump', name: `khe ${Math.round(100 * gap)} cm, thấp ${Math.round(100 * drop)} cm`, seconds: 5, scene: gapScene(gap, drop),
   start: (random) => ({ ...nearly(random, feet.standHeight, 0.05), xy: [within(random, 0.3), within(random, 0.05)] }),
   command: (world) => gapCommand(world, gap, drop),
   score: (shots) => {

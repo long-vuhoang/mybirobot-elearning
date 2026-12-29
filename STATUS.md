@@ -2,7 +2,7 @@
 
 Cập nhật: 2026-12-29. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
-**Đang tập trung: học sinh mới vào lần đầu**, xem mục "Ticket: học sinh mới, Robot của em, Playground". Phần chào và hướng dẫn đã xong. Robot của em (R2 tới R6) đã xong. P1, bộ mô phỏng của Playground, đã xong. P3, P4 và P6, tức Playground chơi được bốn trò, chờ duyệt để gộp. Việc tiếp theo là P5: thử leo dốc, địa hình, sân bóng bằng policy đi bộ.
+**Đang tập trung: học sinh mới vào lần đầu**, xem mục "Ticket: học sinh mới, Robot của em, Playground". Phần chào và hướng dẫn đã xong. Robot của em (R2 tới R6) đã xong. P1, bộ mô phỏng của Playground, đã xong. Playground có bảy trò: bốn trò đã gộp, ba trò của P5 chờ duyệt.
 
 **Phần giáo viên tạm dừng** theo ý chủ dự án ngày 2026-12-29, để sau. Khi làm lại thì bắt đầu bằng ảnh thiết kế: tiến độ lớp, đặt lại mật khẩu, chấm phần kết luận của bài kiểm định, nhập danh sách lớp. Chưa có phần này thì học sinh chưa lấy được sao thứ ba của bài kiểm định.
 
@@ -98,10 +98,10 @@ Là một trò chơi tách hẳn khỏi phần học: bộ mô phỏng riêng, k
 |---|---|---|---|
 | P1 | Thử kỹ thuật: chạy `hop`, `gap_jump`, `skate` của `mybipedal_rl_lab3` trên trình duyệt bằng bộ mô phỏng mới trên MuJoCo, so với `eval_policy.py` | `game/sim` mới, `rules` | Xong, đã duyệt. Kết quả ở ngay dưới bảng |
 | P2 | Ảnh thiết kế: chọn robot, chọn cảnh, màn chơi, bảng xếp hạng | Không sửa mã | Xong, đã duyệt |
-| P3 | Màn chọn robot (MyBimanual ghi Sắp mở) và cảnh thi chạy. Vào lần đầu thì qua màn trang trí robot trước, các lần sau vào thẳng, có nút đổi trang trí | `game/play` mới, `game/sim`, `web/scene3d`, `web/screens/robot`, `web/app`, `rules` | Xong mã, chờ duyệt ở nhánh `viec/playground-choi` |
-| P4 | Nhảy cao, nhảy qua khe, trượt patin | `game/play`, `game/sim` | Như trên |
-| P5 | Leo dốc, địa hình, sân bóng. Chưa có policy riêng: thử bằng policy đi bộ, cảnh nào ngã suốt thì ghi Sắp mở | `game/sim`, `game/play` | |
-| P6 | Bảng xếp hạng trong lớp bằng dữ liệu mẫu, ghi rõ là mẫu, chỉ có ở bản dùng thử. Nút thi đấu bị khóa. Kỷ lục nằm trong máy | `game/play` | Như trên |
+| P3 | Màn chọn robot (MyBimanual ghi Sắp mở) và cảnh thi chạy. Vào lần đầu thì qua màn trang trí robot trước, các lần sau vào thẳng, có nút đổi trang trí | `game/play` mới, `game/sim`, `web/scene3d`, `web/screens/robot`, `web/app`, `rules` | Xong, đã duyệt |
+| P4 | Nhảy cao, nhảy qua khe, trượt patin | `game/play`, `game/sim` | Xong, đã duyệt |
+| P5 | Leo dốc, vượt địa hình, sân bóng bằng policy đi bộ. Cả ba chơi được nên đều mở. Mục Playground trên thanh trên sáng ở cả các màn con | `game/sim`, `game/play`, `web/shell` | Xong mã, chờ duyệt ở nhánh `viec/playground-p5` |
+| P6 | Bảng xếp hạng trong lớp bằng dữ liệu mẫu, ghi rõ là mẫu, chỉ có ở bản dùng thử. Nút thi đấu bị khóa. Kỷ lục nằm trong máy | `game/play` | Xong, đã duyệt |
 
 **Kết quả P1, đo ngày 2026-12-29:**
 
@@ -183,7 +183,7 @@ Phần còn lại của giai đoạn 5 và giai đoạn 6 theo `docs/09`.
 
 ### 6. Việc nhỏ, làm khi tiện
 
-- [ ] Ở các màn con của Playground, mục Playground trên thanh trên không có gạch dưới. Sửa ở `web/shell`, cần duyệt.
+- [ ] `docs/05` chưa ghi ba trò của P5, vì tài liệu thuộc `rules` và cần duyệt.
 - [ ] Trang chủ ở màn 320 px, cỡ chữ Lớn: dòng "Bước 2 trên 4" thò ra 5 px. Sửa ở `web/screens/home`.
 - [ ] Học sinh đã về Lộ trình rồi máy chủ mới chấm ít sao hơn: sao tự đổi nhưng không có lời giải thích ở đó. Cần thiết kế và duyệt `web/screens/path`.
 - [ ] Câu của máy chấm cho bài khối dùng tên lệnh, ví dụ "cần dùng: wave". Web có sẵn bảng đổi sang chữ trên khối, ở `web/lab3d`.
@@ -254,4 +254,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 219, `npm run test:build` đạt 329, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 224, `npm run test:build` đạt 331, `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.

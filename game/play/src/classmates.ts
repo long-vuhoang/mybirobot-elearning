@@ -1,7 +1,7 @@
 /** Bảng xếp hạng mẫu: bạn cùng lớp là tên bịa, chỉ có ở bản dùng thử. Bảng thật cần máy chủ chấm lại kết quả. */
 import type { RobotLook } from 'contracts';
 import { BARE, paintAll, PRESETS } from '../../../apps/web/src/scene3d/index.ts';
-import { beats, type Game } from './games.ts';
+import { beats, DIGITS, type Game } from './games.ts';
 
 /** Trang trí cho một robot, tính theo tên các bộ phận của nó. */
 export type Dressing = (parts: readonly string[]) => RobotLook;
@@ -15,7 +15,7 @@ function chance(text: string): number { let hash = 2166136261; for (const letter
 export function boardOf(game: Game, me: { name: string; value: number | null; look: RobotLook }): Row[] {
   const [best, worst] = game.sample, rows: Omit<Row, 'rank'>[] = [
     { name: me.name, me: true, value: me.value, dressing: () => me.look },
-    ...NAMES.map((name, i) => ({ name, me: false, value: Number((best + chance(name + game.id) * (worst - best)).toFixed(game.unit === 's' ? 2 : 1)), dressing: (parts: readonly string[]) => ({ ...BARE, colors: paintAll(parts, PRESETS[Math.floor(chance(name) * PRESETS.length)]!.colors), wear: WEAR[i % WEAR.length]! }) })),
+    ...NAMES.map((name, i) => ({ name, me: false, value: Number((best + chance(name + game.id) * (worst - best)).toFixed(DIGITS[game.unit])), dressing: (parts: readonly string[]) => ({ ...BARE, colors: paintAll(parts, PRESETS[Math.floor(chance(name) * PRESETS.length)]!.colors), wear: WEAR[i % WEAR.length]! }) })),
   ];
   const ahead = (a: number | null, b: number | null): boolean => a !== null && (b === null || beats(game, a, b));
   return rows.map((row) => ({ ...row, rank: row.value === null ? null : 1 + rows.filter(({ value }) => ahead(value, row.value)).length }))

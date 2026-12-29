@@ -1,5 +1,5 @@
-/** Chụp hình cho bốn thẻ trò chơi, từ chính trò đó trên bản duyệt: npm run build:review rồi node apps/web/tests/playground-pictures.ts.
- *  Ra PNG ở test-results/playground-hinh. Xem ưng rồi thì chuyển sang WebP rộng 640 px, đặt vào game/play/pictures. Ba hình Sắp mở lấy từ bản mẫu. */
+/** Chụp hình cho các thẻ trò chơi, từ chính trò đó trên bản duyệt: npm run build:review rồi node apps/web/tests/playground-pictures.ts.
+ *  Ra PNG ở test-results/playground-hinh. Xem ưng rồi thì chuyển sang WebP rộng 640 px, đặt vào game/play/pictures. */
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from 'playwright-core';
@@ -13,6 +13,9 @@ const MOMENTS: Record<string, (page: Page) => Promise<unknown>> = {
   race: async (page) => { await page.keyboard.down('Space'); await reading(page, 3.4); },
   hop: async (page) => { await page.waitForFunction(() => parseFloat(document.querySelector<HTMLElement>('.pg-meter i')!.style.left) > 62, undefined, { polling: 20 }); await page.keyboard.press('Space'); await reading(page, 4); },
   gap: async (page) => { await page.getByRole('slider').fill('30'); await page.waitForTimeout(500); await page.keyboard.press('Space'); await page.waitForTimeout(700); },
+  slope: async (page) => { await page.getByRole('slider').fill('9'); await page.waitForTimeout(400); await page.keyboard.press('Space'); await page.waitForTimeout(100); await page.keyboard.down('ArrowUp'); await page.waitForTimeout(3300); },
+  terrain: async (page) => { await page.keyboard.down('ArrowUp'); await reading(page, 2.6); },
+  ball: async (page) => { await page.keyboard.down('ArrowUp'); await reading(page, 1.6); },
   skate: async (page) => { await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(500); await page.keyboard.up('ArrowLeft'); await reading(page, 2.4); },
 };
 mkdirSync(OUT, { recursive: true });

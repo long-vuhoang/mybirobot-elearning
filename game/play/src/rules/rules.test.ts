@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { before, describe, test } from 'node:test';
 import type { Engine } from 'game-sim';
 import { openEngine } from 'game-sim/node';
-import { type Call, type Gap, type GameId, GATES, type Match, openMatch, type Pace, type Skate, TRIES, widenGap } from './index.ts';
+import { BALL_RADIUS, type Call, type GameId, GATES, GOAL_METERS, type Match, openMatch, type Pace, rangeOf, roughAt, type Skate, STONES, TERRAIN_METERS, TRIES, tune, type Tuned } from './index.ts';
 
 let engine: Engine;
 before(async () => { engine = await openEngine(); });
@@ -22,7 +22,7 @@ const done = (calls: Call[]): Extract<Call, { call: 'done' }> => { const last = 
 const straight = (x: number): readonly [number, number] => [x + 1.2, 0];
 const open = async (id: GameId): Promise<Match> => openMatch(engine, id);
 
-describe('luật bốn trò', () => {
+describe('luật bảy trò', () => {
   test('thi chạy: giữ vừa phải thì về đích, giữ hoài thì ngã, không bẻ lái thì ra ngoài đường hoặc lệch hẳn, đứng yên thì không xong', async () => {
     const match = await open('race'), steer = driver(match, straight);
     const calm = done(await play(match, () => { steer(); match.move({ act: 'gas', on: match.live.speed < 0.55 }); }));
@@ -46,9 +46,9 @@ describe('luật bốn trò', () => {
     match.player.dispose();
   });
   test('nhảy qua khe: khe hẹp thì qua, khe quá rộng thì ngã và lượt đó tính 0, đổi khe không mất lượt đã chơi', async () => {
-    const match = await open('gap') as Gap, calls: Call[] = [];
+    const match = await open('gap') as Tuned, calls: Call[] = [];
     assert.deepEqual(await play(match, () => undefined, 2), [], 'chưa bấm thì đứng chờ');
-    for (const cm of [20, 50, 30]) { await widenGap(engine, match, cm); match.move({ act: 'leap' }); for (let i = 0; i < 300 && calls.filter((one) => one.call === 'try').length < [20, 50, 30].indexOf(cm) + 1; i++) calls.push(...await match.tick()); }
+    for (const cm of [20, 50, 30]) { await tune(engine, 'gap', match, cm); match.move({ act: 'leap' }); for (let i = 0; i < 300 && calls.filter((one) => one.call === 'try').length < [20, 50, 30].indexOf(cm) + 1; i++) calls.push(...await match.tick()); }
     assert.deepEqual(calls, [{ call: 'try', value: 20, fell: false }, { call: 'try', value: 0, fell: true }, { call: 'try', value: 30, fell: false }, { call: 'done', value: 30, why: 'finish' }]);
     match.reset();
     match.move({ act: 'leap' });
@@ -68,6 +68,49 @@ describe('luật bốn trò', () => {
     const match = await open('skate'), calls = await play(match, () => undefined), misses = calls.filter((one) => one.call === 'gate' && !one.hit).length, { value } = done(calls);
     assert.ok(misses >= 2, String(misses));
     assert.ok(Math.abs(value! - match.live.time - 2 * misses) < 1e-9);
+    match.player.dispose();
+  });
+  test('leo dốc: dốc thoai thoải thì lên, không đạp ga thì hết giờ, dốc nhất thì không lên nổi; kết quả là dốc cao nhất lên được', async () => {
+    const match = await open('slope') as Tuned, { most, safe } = rangeOf('slope'), calls: Call[] = [];
+    assert.deepEqual(await play(match, () => undefined, 2), [], 'đang chọn độ dốc thì đứng chờ');
+    for (const [degrees, top] of [[safe - 2, 0.5], [safe, 0], [most, 0.5]] as const) {
+      const before = calls.length;
+      await tune(engine, 'slope', match, degrees);
+      match.move({ act: 'leap' });
+      for (let i = 0; i < 1000 && calls.length === before; i++) { match.move({ act: 'gas', on: match.live.speed < top }); calls.push(...await match.tick()); }
+    }
+    assert.deepEqual(calls.map((one) => (one.call === 'try' ? one.value : one.call)), [safe - 2, 0, 0, 'done']);
+    assert.deepEqual([(calls[1] as { fell: boolean }).fell, done(calls).value], [false, safe - 2]);
+    match.player.dispose();
+  });
+  test('vượt địa hình: càng xa càng gồ ghề; đi khéo thì được xa, ngã hay ra ngoài vẫn tính quãng đã đi, đứng yên thì không có gì', async () => {
+    const match = await open('terrain'), steer = driver(match, straight), run = async (top: number): Promise<Extract<Call, { call: 'done' }>> => { match.reset(); return done(await play(match, () => { steer(); match.move({ act: 'gas', on: match.live.speed < top }); }, 70)); };
+    const far = await run(0.42);
+    assert.ok(far.value! > 4 && far.value! <= TERRAIN_METERS, JSON.stringify(far));
+    assert.ok(STONES.every(({ center: [x, , z], half }) => z + half[2] <= roughAt(x) + 1e-9 && z + half[2] >= 0), 'viên nào cũng nằm trong mức gồ ghề của chỗ đó');
+    assert.deepEqual(await run(0), { call: 'done', value: null, why: 'late' });
+    match.reset();
+    const out = done(await play(match, () => { match.move({ act: 'gas', on: match.live.speed < 0.3 }); match.move({ act: 'steer', turn: 1 }); }));
+    assert.ok(out.why === 'out' && out.value! > 0.1 && out.value! < 4, JSON.stringify(out));
+    match.player.dispose();
+  });
+  test('sân bóng: vòng ra ngoài bóng rồi đẩy thì vào khung, không lái thì chạy nhanh hay chậm cũng không vào, đứng yên thì hết giờ; chơi lại thì bóng về chỗ cũ', async () => {
+    const match = await open('ball'), place = match.player.world.ball!, ends: Extract<Call, { call: 'done' }>[] = [];
+    // Vài tốc độ khác nhau, vì bóng nảy ra sao là tùy chân nào chạm trước. Phần lớn phải vào.
+    for (const top of [0.24, 0.27, 0.3, 0.33, 0.36]) {
+      match.reset();
+      // Nhắm chỗ nằm phía ngoài bóng, trên đường nối bóng với khung thành.
+      const steer = driver(match, (x) => { const [bx, by] = match.player.world.ball!, dx = GOAL_METERS + 0.3 - bx, long = Math.hypot(dx, by), back = Math.max(0, Math.min(0.45, bx - x - 0.12)); return [Math.max(x + 0.15, bx - (dx / long) * back), by + (by / long) * (back + 0.06)]; });
+      ends.push(done(await play(match, () => { steer(); match.move({ act: 'gas', on: match.live.speed < top }); })));
+      if (ends.at(-1)!.why === 'finish') assert.ok(match.player.world.ball![0] - BALL_RADIUS >= GOAL_METERS);
+    }
+    const goals = ends.filter(({ why }) => why === 'finish');
+    assert.ok(goals.length >= 3 && goals.every(({ value }) => value! > 4 && value! < 12), JSON.stringify(ends));
+    match.reset();
+    assert.deepEqual(match.player.world.ball, place);
+    for (const top of [0.2, 0.35, 0.5, 0.65, 1]) { match.reset(); const lazy = done(await play(match, () => match.move({ act: 'gas', on: match.live.speed < top }))); assert.equal(lazy.value, null, `không lái mà vẫn ghi bàn ở mức ${top}`); }
+    match.reset();
+    assert.deepEqual(done(await play(match, () => undefined, 70)), { call: 'done', value: null, why: 'late' });
     match.player.dispose();
   });
 });

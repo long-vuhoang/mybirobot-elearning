@@ -544,3 +544,7 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Ra ngoài đường chạy | Thua ván đó | Robot tự lệch đường. Không tính thì không cần bẻ lái |
 | Bản phát hành cho trường | Playground có đủ bốn trò, không có bảng xếp hạng và hạng | Bảng mới có dữ liệu mẫu, học sinh thật dễ tưởng là bạn mình |
 | Chuyển sang tab khác giữa ván | Trò dừng, quay lại thì chạy tiếp | Trình duyệt ngừng vẽ tab ẩn, mà đồng hồ vẫn chạy thì học sinh bị thua oan |
+| Leo dốc, địa hình, sân bóng | Mở cả ba, dùng policy đi bộ có sẵn | Đo được: leo 10° gần như chắc, 13° phải giữ đúng tốc độ, 16° chưa lượt nào lên. Gồ ghề 2 cm vẫn vững, 4 cm ngã một nửa. Đẩy được bóng 300 g vào khung |
+| Chỗ đặt bóng | Lệch 20 cm sang bên | Đặt gần giữa thì chỉ cần giữ nút chạy là bóng vào sau 4,3 giây, không cần lái |
+| Đường gồ ghề và chỗ đặt bóng | Lần nào cũng như nhau | Kết quả mới so được với nhau |
+| Vượt địa hình mà ngã | Vẫn tính quãng đã đi | Đường càng xa càng khó nên ai cũng sẽ ngã. Trò này đo xem đi được bao xa |

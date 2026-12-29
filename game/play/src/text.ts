@@ -1,7 +1,10 @@
 import { COMMON, type Voice } from '../../../apps/web/src/lang/index.ts';
-import type { Game, SoonId } from './games.ts';
-import { GAP, type GameId, MISS_SECONDS, type Pace, RACE_METERS, TRIES } from './rules/index.ts';
+import { DIGITS, type Unit } from './games.ts';
+import { type GameId, GOAL_METERS, MISS_SECONDS, type Pace, RACE_METERS, type Range, TERRAIN_METERS, TRIES, type TunedId, type Why } from './rules/index.ts';
 
+/** Mức liều của độ khó đang chọn. */
+export type Risk = 'safe' | 'risky' | 'wild';
+export const riskOf = (setting: number, { safe, risky }: Range): Risk => (setting <= safe ? 'safe' : setting <= risky ? 'risky' : 'wild');
 interface GameText { name: string; line: string; how(v: Voice): string; /** Lời hô lúc xuất phát. */ go: string; /** Khuyên khi ngã. */ tip: string; policy: string }
 export const TEXT = {
   ...COMMON,
@@ -18,15 +21,19 @@ export const TEXT = {
     hop: { name: 'Nhảy cao', line: 'Bấm đúng lúc, nhảy thật cao', how: () => `Bấm Nhảy khi kim ở vùng xanh. Vùng đỏ thì cao hơn, nhưng dễ ngã. Có ${TRIES} lượt.`, go: 'Nhảy nào!', tip: 'Thử bấm sớm hơn, trước khi kim vào vùng đỏ.', policy: 'Nhảy tại chỗ' },
     gap: { name: 'Nhảy qua khe', line: 'Khe càng rộng, càng dễ ngã', how: (v: Voice) => `${v.You} chọn khe rộng bao nhiêu, robot tự chạy đà rồi nhảy. Có ${TRIES} lượt, lấy lượt tốt nhất.`, go: 'Sẵn sàng!', tip: 'Chắc ăn một lượt trước, rồi hãy liều.', policy: 'Nhảy qua khe' },
     skate: { name: 'Trượt patin', line: 'Lượn qua 5 cổng rồi về đích', how: () => `Bẻ lái qua giữa từng cổng. Trượt cổng nào thì cộng ${MISS_SECONDS} giây.`, go: 'Xuất phát!', tip: 'Trượt nhanh thì đừng rẽ gấp.', policy: 'Trượt patin' },
+    slope: { name: 'Leo dốc', line: 'Dốc bao nhiêu độ thì robot chịu thua?', how: (v: Voice) => `${v.You} chọn độ dốc, rồi giữ nút Chạy để leo. Chậm quá thì đuối, nhanh quá thì ngã. Có ${TRIES} lượt.`, go: 'Sẵn sàng!', tip: 'Giữ kim ở vùng xanh lúc lên dốc.', policy: 'Đi bộ' },
+    terrain: { name: 'Vượt địa hình', line: 'Đường càng xa càng gồ ghề', how: () => `Giữ nút Chạy và bẻ lái. Đi được bao xa thì tính bấy nhiêu, xa nhất là ${TERRAIN_METERS} mét.`, go: 'Xuất phát!', tip: 'Đi vừa phải và giữ robot ở giữa đường.', policy: 'Đi bộ' },
+    ball: { name: 'Sân bóng', line: 'Đẩy bóng vào khung thành', how: () => `Khung thành cách ${String(GOAL_METERS).replace('.', ',')} mét. Vòng ra phía ngoài bóng rồi đẩy bóng về khung. Chạy nhanh quá thì bóng văng lệch.`, go: 'Vào sân!', tip: 'Bóng lệch bên nào thì vòng ra ngoài bên đó, rồi mới đẩy vào.', policy: 'Đi bộ' },
   } satisfies Record<GameId, GameText> as Record<GameId, GameText>,
-  later: { slope: { name: 'Leo dốc', line: 'Dốc bao nhiêu độ thì robot chịu thua?' }, terrain: { name: 'Vượt địa hình', line: 'Đá, bậc thềm và đường gồ ghề' }, ball: { name: 'Sân bóng', line: 'Dẫn bóng và sút vào khung thành' } } satisfies Record<SoonId, { name: string; line: string }>,
   notPlayed: 'Chưa chơi',
   rank: (rank: number) => `Hạng ${rank}`,
-  /** Số kèm đơn vị, dấu phẩy thập phân. Giây luôn đủ hai số lẻ để chữ không nhảy ngang. */
-  number: (value: number, unit: Game['unit']) => value.toFixed(unit === 's' ? 2 : 1).replace('.', ','),
-  unit: { s: 'giây', cm: 'cm' },
+  /** Dấu phẩy thập phân, luôn đủ số chữ số lẻ để chữ không nhảy ngang. */
+  number: (value: number, unit: Unit) => value.toFixed(DIGITS[unit]).replace('.', ','),
+  unit: { s: 'giây', cm: 'cm', deg: 'độ', m: 'mét' } satisfies Record<Unit, string>,
   stage: (name: string) => `Sân ${name}`,
   exit: 'Thoát',
+  /** Chữ trên cổng đích trong sân. */
+  finish: 'ĐÍCH',
   loading: 'Đang mang robot ra sân…',
   broken: 'Chưa mở được trò chơi',
   brokenNote: 'Kiểm tra mạng rồi thử lại.',
@@ -43,17 +50,18 @@ export const TEXT = {
   right: 'Rẽ phải',
   run: 'Giữ để chạy',
   jump: 'Nhảy!',
-  gapWidth: 'Khe rộng',
-  risk: (cm: number) => (cm <= GAP.safe ? 'Chắc ăn' : cm <= GAP.risky ? 'Hơi liều' : 'Rất liều!'),
-  tries: (n: number) => `Đã nhảy ${n} trên ${TRIES} lượt`,
+  tuned: { gap: { label: 'Khe rộng', act: 'Nhảy!' }, slope: { label: 'Độ dốc', act: 'Leo!' } } satisfies Record<TunedId, { label: string; act: string }>,
+  risk: { safe: 'Chắc ăn', risky: 'Hơi liều', wild: 'Rất liều!' } satisfies Record<Risk, string>,
+  tries: (n: number) => `Xong ${n} trên ${TRIES} lượt`,
   fell: 'Ngã',
+  late: 'Hết giờ',
   gates: (hit: number, all: number) => `Qua ${hit} trên ${all} cổng`,
   added: (misses: number) => (misses ? `, cộng ${misses * MISS_SECONDS} giây` : ''),
   first: 'Kết quả đầu tiên!',
   record: 'Kỷ lục mới!',
   result: 'Kết quả',
-  lost: { fell: 'Robot ngã rồi!', out: 'Robot chạy ra ngoài đường!' },
-  outTip: 'Bẻ lái sớm hơn, từng chút một.',
+  /** Vì sao hết ván mà chưa có kết quả. Không có tip thì dùng lời khuyên của trò. */
+  lost: { fell: { title: 'Robot ngã rồi!', tip: null }, out: { title: 'Robot chạy ra ngoài đường!', tip: 'Bẻ lái sớm hơn, từng chút một.' }, late: { title: 'Hết giờ rồi!', tip: 'Giữ nút Chạy lâu hơn một chút.' }, missed: { title: 'Bóng ra ngoài mất rồi!', tip: null } } satisfies Record<Exclude<Why, 'finish'>, { title: string; tip: string | null }>,
   best: (value: string) => `Kỷ lục ${value}`,
   again: 'Chơi lại',
   other: 'Trò khác',

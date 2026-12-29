@@ -20,8 +20,8 @@ const RobotHead = () => <svg width={17} height={17} viewBox="0 0 24 24" fill="no
 /** Đám mây gạch chéo: chưa có mạng. */
 const Offline = () => <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.5 6.2A6 6 0 0 1 17.6 11 4 4 0 0 1 20 17.6M16 19H7a4.500 4.500 0 0 1-.9-8.900M4 4l16 16" /></svg>;
 
-function NavLink({ href, icon, label, foldable, tour }: { href: string; icon: ReactNode; label: string; foldable?: boolean; /** Tên chỗ này trong phần hướng dẫn học sinh mới. */ tour?: string }) {
-  const [active] = useRoute(href);
+function NavLink({ href, icon, label, foldable, within, tour }: { href: string; icon: ReactNode; label: string; foldable?: boolean; /** Các màn con cũng tính là đang ở mục này. */ within?: boolean; /** Tên chỗ này trong phần hướng dẫn học sinh mới. */ tour?: string }) {
+  const [active] = useRoute(within ? `${href}/*?` : href);
   return <Link href={href} className="nav-link" data-tour={tour} aria-label={label} aria-current={active ? 'page' : undefined}>{icon}<span className={foldable ? 'wide-only' : undefined}>{label}</span></Link>;
 }
 
@@ -44,7 +44,7 @@ export function TopBar({ me }: { me: Me }) {
     <header className="topbar">
       <div className="topbar-inner">
         <Link href="/" className="logo" aria-label={TEXT.brandHome}><Logo /><strong className="wide-only">{TEXT.brand}</strong></Link>
-        <nav aria-label={TEXT.mainNav}><NavLink href="/" icon={<Icon name="home" size={17} />} label={TEXT.home} /><NavLink href="/lo-trinh" icon={<Icon name="path" size={17} />} label={TEXT.path} tour="path" /><NavLink href="/xep-hang" icon={<Podium />} label={TEXT.rank} tour="rank" /><NavLink href="/playground" icon={<RobotHead />} label={TEXT.playground} tour="playground" /></nav>
+        <nav aria-label={TEXT.mainNav}><NavLink href="/" icon={<Icon name="home" size={17} />} label={TEXT.home} /><NavLink href="/lo-trinh" icon={<Icon name="path" size={17} />} label={TEXT.path} tour="path" /><NavLink href="/xep-hang" icon={<Podium />} label={TEXT.rank} tour="rank" /><NavLink href="/playground" icon={<RobotHead />} label={TEXT.playground} within tour="playground" /></nav>
         <div className="topbar-end">
           <WaitingChip />
           <StreakChip />

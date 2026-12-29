@@ -3,7 +3,7 @@ import type { MainModule } from '@mujoco/mujoco';
 import { type Brain, makeBrain, openPolicy, type Ort, type Policy } from './brain.ts';
 import { ROBOTS, type RobotSpec } from './robots.ts';
 import { SKILLS, type Skill, type SkillId } from './skills.ts';
-import { type Box, type Start, World } from './world.ts';
+import { type Scene, type Start, World } from './world.ts';
 
 /** Đọc một tệp trong assets, ví dụ "robots/biped.xml". */
 export type ReadAsset = (path: string) => Promise<Uint8Array>;
@@ -41,10 +41,9 @@ export class Engine {
     return job;
   }
 
-  /** boxes: các bục thay cho mặt sàn. */
-  async play(id: SkillId, boxes?: readonly Box[]): Promise<Player> {
+  async play(id: SkillId, scene?: Scene): Promise<Player> {
     const skill: Skill = SKILLS[id], robot: RobotSpec = ROBOTS[skill.robot], outfit = robot.outfits[skill.outfit]!;
     const [xml, ...policies] = await Promise.all([this.#read(`robots/${outfit.model}`), ...skill.policies.map((file) => this.policy(file))]);
-    return new Player(new World(this.#mujoco, robot, outfit, new TextDecoder().decode(xml), boxes), makeBrain(skill, robot.stand, policies));
+    return new Player(new World(this.#mujoco, robot, outfit, new TextDecoder().decode(xml), scene), makeBrain(skill, robot.stand, policies));
   }
 }
