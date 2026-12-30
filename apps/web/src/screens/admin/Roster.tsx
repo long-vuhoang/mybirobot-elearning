@@ -18,10 +18,10 @@ const MOST_PROBLEMS = 100, MOST_WARNINGS = 10;
 interface Opened { name: string; rows: RosterRow[]; ignored: string[] }
 
 export function Roster({ me }: { me: Me }) {
-  const slips = useSlips(), send = useImportRoster(), input = useRef<HTMLInputElement>(null), thisYear = schoolYearOf(new Date());
+  const slips = useSlips('roster'), send = useImportRoster(), input = useRef<HTMLInputElement>(null), thisYear = schoolYearOf(new Date());
   const [file, setFile] = useState<Opened | null>(null), [year, setYear] = useState(thisYear), [reply, setReply] = useState<RosterReply | null>(null), [agreed, setAgreed] = useState(false);
   const [reading, setReading] = useState(false), [trouble, setTrouble] = useState<string | null>(null), [over, setOver] = useState(false);
-  if (slips) return <Slips slips={slips} school={me.school} />;
+  if (slips) return <Slips pile="roster" slips={slips} school={me.school} title={TEXT.made(slips.length)} done={TEXT.done} />;
 
   const check = (rows: RosterRow[], schoolYear: string): void => { setReply(null); setAgreed(false); send.mutate({ schoolYear, save: false, confirmed: false, rows }, { onSuccess: setReply }); };
   const open = async (picked: File | undefined): Promise<void> => {

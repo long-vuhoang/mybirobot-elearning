@@ -1,5 +1,5 @@
 /** Dữ liệu cho các màn: nội dung tĩnh và API, đều qua bộ nhớ đệm của React Query. */
-import type { AccountSlip, Course, Intro, Lab2dLesson, Lab3dLesson, Level, Me, PolicyPack, Progress, Review, ReviewAnswer, RobotLook, RobotLooks, RobotName, RosterImport, Settings, StepAttempt, Submission, SubmissionPayload, TheoryLesson, VerifyTask, XpGain } from 'contracts';
+import type { AccountSlip, Course, Intro, Lab2dLesson, Lab3dLesson, Level, Me, NewStudent, PolicyPack, Progress, Review, ReviewAnswer, RobotLook, RobotLooks, RobotName, RosterImport, Settings, StepAttempt, StudentChange, Submission, SubmissionPayload, TheoryLesson, VerifyTask, XpGain } from 'contracts';
 import { QueryCache, QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { VOICES, type Voice } from '../lang/index.ts';
 import { type Api, ApiFailure, Unreachable } from './api.ts';
@@ -89,10 +89,20 @@ export const useGrading = (submission: Submission | undefined): Grading | null =
   queryFn: (): Grading => { watch.start(submission!); return firstGrading(submission!); },
 }).data ?? null;
 
-/** Phiếu vừa tạo, chờ in. Có mật khẩu nên chỉ nằm trong trang: đóng, tải lại hay đăng xuất là mất. */
+/** Các phiếu chờ in. Có mật khẩu nên chỉ nằm trong trang: đóng, tải lại hay đăng xuất là mất.
+ *  Mỗi việc một xấp riêng, để đặt lại mật khẩu cho một em không làm mất 500 phiếu vừa tạo. */
+export type SlipPile = 'roster' | `class/${string}` | `student/${string}`;
+type Piles = Partial<Record<SlipPile, readonly AccountSlip[]>>;
 const SLIPS = ['phieu'];
-export const useSlips = (): readonly AccountSlip[] | null => useQuery<AccountSlip[] | null>({ queryKey: SLIPS, queryFn: () => null, initialData: null, gcTime: Infinity }).data ?? null;
-export const forgetSlips = (): void => { queryClient.setQueryData(SLIPS, null); };
+const usePiles = (): Piles => useQuery<Piles>({ queryKey: SLIPS, queryFn: () => ({}), initialData: {}, gcTime: Infinity }).data ?? {};
+export const useSlips = (pile: SlipPile): readonly AccountSlip[] | null => usePiles()[pile] ?? null;
+export const useAnySlips = (): boolean => Object.keys(usePiles()).length > 0;
+export const forgetSlips = (pile: SlipPile): void => { queryClient.setQueryData<Piles>(SLIPS, ({ [pile]: _, ...rest } = {}) => rest); };
+/** Em nào vừa có phiếu mới thì phiếu cũ của em đó ở mọi xấp đều hết dùng được, nên bỏ đi. */
+const keepSlips = (pile: SlipPile, slips: readonly AccountSlip[]): void => {
+  const fresh = new Set(slips.map(({ studentId }) => studentId));
+  queryClient.setQueryData<Piles>(SLIPS, (piles = {}) => ({ ...Object.fromEntries((Object.entries(piles) as [string, readonly AccountSlip[]][]).map(([key, old]) => [key, old.filter(({ studentId }) => !fresh.has(studentId))] as const).filter(([, old]) => old.length)), [pile]: slips }));
+};
 
 /** Mật khẩu nhà trường phát, chỉ nhớ trong trang từ lúc đăng nhập tới lúc đổi xong. Không bao giờ cất vào bộ nhớ trình duyệt. */
 let handedOut: string | null = null;
@@ -100,9 +110,9 @@ let handedOut: string | null = null;
 const forget = (client: QueryClient): void => {
   handedOut = null;
   watch.stopAll();
-  for (const key of ['progress', 'rank', 'submission', 'review', 'robots']) client.removeQueries({ queryKey: [key] });
+  for (const key of ['progress', 'rank', 'submission', 'review', 'robots', 'truong']) client.removeQueries({ queryKey: [key] });
   client.setQueryData(WAITING, false);
-  client.setQueryData(SLIPS, null);
+  client.setQueryData(SLIPS, {});
 };
 /** Lần trước đóng tab lúc chưa có mạng thì trong máy có thể còn câu trả lời của học sinh này. */
 const catchUp = (me: Me | null): void => { if (me) setTimeout(() => remote?.wake(me.id)); };
@@ -289,14 +299,27 @@ export function useSettledScore(provisional: boolean, since: number): void {
   useQuery({ ...progressQuery, refetchInterval: provisional && (() => pauseAfter(Date.now() - since)) });
 }
 
+// ───────────── Quản trị trường ─────────────
+const SCHOOL = 'truong';
+/** Hết phiên thì về màn Đăng nhập. */
+const signedOut = (error: Error): void => { if (error instanceof ApiFailure && error.code === 'UNAUTHENTICATED') void queryClient.invalidateQueries({ queryKey: ['me'] }); };
+/** Mở màn là tải lại: quản trị khác, hoặc chính học sinh, có thể vừa đổi gì đó. */
+const live = { staleTime: 0, refetchOnWindowFocus: true };
+export const useSchoolClasses = () => useQuery({ queryKey: [SCHOOL, 'lop'], queryFn: () => api.schoolClasses(), ...live });
+export const useSchoolOverview = (year: string | undefined) => useQuery({ queryKey: [SCHOOL, 'tong-quan', year], queryFn: () => api.schoolOverview(year!), enabled: year !== undefined, ...live });
+export const useStudentsIn = (classId: string) => useQuery({ queryKey: [SCHOOL, 'lop', classId], queryFn: () => api.studentsIn(classId), ...live });
+/** Đang gõ tiếp thì giữ kết quả cũ trên màn, khỏi chớp. */
+export const useFindStudents = (text: string) => useQuery({ queryKey: [SCHOOL, 'tim', text], queryFn: () => api.findStudents(text), enabled: text !== '', placeholderData: (before) => before, ...live });
+export const useSchoolStudent = (id: string) => useQuery({ queryKey: [SCHOOL, 'em', id], queryFn: () => api.schoolStudent(id), ...live });
+
+/** Việc ghi nào xong cũng làm số liệu ở các màn khác cũ đi. Câu trả lời có thể có mật khẩu nên không để nằm lại trong bộ nhớ đệm. */
+const useSchoolWork = <Input, Output>(work: (input: Input) => Promise<Output>, done: (output: Output, input: Input) => void) => useMutation({
+  gcTime: 0, mutationFn: work, onError: signedOut,
+  onSuccess: (output, input) => { done(output, input); void queryClient.invalidateQueries({ queryKey: [SCHOOL] }); },
+});
 /** Kiểm tra danh sách lớp hoặc tạo tài khoản. Phiếu nhận được thì giữ lại ngay ở đây, để màn đã đóng vẫn không mất mật khẩu. */
-export function useImportRoster() {
-  const client = useQueryClient();
-  return useMutation({
-    // Câu trả lời có mật khẩu, không để nằm lại trong bộ nhớ đệm.
-    gcTime: 0,
-    mutationFn: (input: RosterImport) => api.importRoster(input),
-    onSuccess: ({ slips }) => { if (slips.length) client.setQueryData<AccountSlip[] | null>(SLIPS, slips); },
-    onError: (error) => { if (error instanceof ApiFailure && error.code === 'UNAUTHENTICATED') void client.invalidateQueries({ queryKey: ['me'] }); },
-  });
-}
+export const useImportRoster = () => useSchoolWork((input: RosterImport) => api.importRoster(input), ({ slips }) => { if (slips.length) keepSlips('roster', slips); });
+export const useAddStudent = () => useSchoolWork((student: NewStudent) => api.addStudent(student), (slip) => keepSlips(`student/${slip.studentId}`, [slip]));
+export const useResetPassword = () => useSchoolWork((studentId: string) => api.resetPassword(studentId), (slip) => keepSlips(`student/${slip.studentId}`, [slip]));
+export const useReissueSlips = () => useSchoolWork((classId: string) => api.reissueSlips(classId), (slips, classId) => keepSlips(`class/${classId}`, slips));
+export const useChangeStudent = (id: string) => useSchoolWork((change: StudentChange) => api.changeStudent(id, change), (student) => queryClient.setQueryData([SCHOOL, 'em', id], student));

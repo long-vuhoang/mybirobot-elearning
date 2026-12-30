@@ -601,5 +601,12 @@
     "reason": "Tài khoản và quản trị trường, đợt 3 (A9 tới A12): khu quản trị, đọc Excel bằng read-excel-file, xem trước, in phiếu, và cảnh báo khi có thể tạo trùng tài khoản",
     "approvedBy": "chủ dự án",
     "date": "2026-12-30"
+  },
+  {
+    "branch": "viec/quan-ly-hoc-sinh",
+    "modules": ["api", "web/data", "web/screens/admin", "rules"],
+    "reason": "Tài khoản và quản trị trường, đợt 4 (A13 tới A19): danh sách lớp và học sinh, đặt lại mật khẩu, cấp lại phiếu, khóa, thêm, sửa tên, chuyển lớp, tổng quan",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-30"
   }
 ]

@@ -2,7 +2,7 @@
 
 Đọc tệp này nếu bạn được giao việc có mã **A1 tới A24**. Mọi thứ về nghiệp vụ của phần này nằm ở đây, không cần tìm trong `STATUS.md`. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **đợt 1 và đợt 2 đã xong và đã gộp**, **đợt 3 đã duyệt**. Xong A9 tới A12, chờ duyệt. Việc kế tiếp: xin duyệt đợt 4.
+**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **đợt 1, 2 và 3 đã xong và đã gộp**. Đợt 4 xong A13 tới A19, chờ duyệt. Việc kế tiếp: xin duyệt đợt 5.
 
 ## Mục tiêu
 
@@ -96,7 +96,9 @@ Quản trị cũng phải đổi mật khẩu ban đầu rồi mới dùng đư�
 | Khu quản trị trên web | `apps/web/src/screens/admin` | Tải riêng, học sinh không tải. Mục mới thêm vào thanh trên ở `Admin.tsx`, địa chỉ mới thêm vào `pagePaths` ở `vite.config.ts` |
 | Dữ liệu giả của quản trị | `importRoster` trong `apps/web/src/data/fake.ts` | Học sinh nhập ở cổng 4173 nằm trong trình duyệt, đăng nhập được bằng phiếu |
 | Tạo lớp và tài khoản, sinh mật khẩu cho nhiều em | `apps/api/src/enroll.ts` | Việc nào thêm tài khoản cũng phải giữ `lockSchool` |
-| Chặn quyền | `apps/api/src/admin.ts` | Lệnh mới đặt trong `adminRoutes`, đường dẫn bắt đầu bằng `/school/` thì tự được chặn. Lấy lớp, học sinh bằng `classIn`, `studentIn` để không lọt sang trường khác |
+| Chặn quyền | `apps/api/src/admin.ts`, `reach.ts` | Lệnh mới đặt trong `adminRoutes`, đường dẫn bắt đầu bằng `/school/` thì tự được chặn. Lấy lớp, học sinh bằng `classIn`, `studentIn` ở `reach.ts` để không lọt sang trường khác |
+| Danh sách, tìm, đặt lại mật khẩu, cấp lại phiếu, khóa, thêm, sửa, chuyển lớp, tổng quan | `apps/api/src/students.ts` | Mọi việc ghi đều thêm một dòng `audit_log` trong cùng giao dịch. Màn Nhật ký (A21) chưa có |
+| Phiếu đang chờ in | `useSlips`, `keepSlips` trong `apps/web/src/data/hooks.ts` | Mỗi việc một xấp riêng: nhập danh sách, một lớp, một em. Em có phiếu mới thì phiếu cũ của em đó bị bỏ khỏi mọi xấp |
 | Tài khoản bị khóa | `sessions.ts` | Đã chặn đăng nhập và làm phiên cũ hết dùng được |
 | Vai trò `school_admin` | `packages/contracts/src/types.ts` | Có tên, chưa nơi nào dùng |
 | Kiểu dữ liệu của mọi lệnh từ A6 tới A21 | Mục "Quản trị trường" trong `types.ts` và `schemas.ts` | Đủ dùng. Vì sao như vậy: [quyết định Tài khoản](../ghi-chep/quyet-dinh/tai-khoan.md) |
@@ -146,30 +148,30 @@ Mẫu của A5: mở `docs/mau/quan-tri/index.html` bằng trình duyệt, bấm
 
 ### Đợt 3. Màn nhập danh sách
 
-**Đã duyệt.** Nhánh `viec/man-nhap-danh-sach`. Module: `web/screens/admin` (mới), `web/app`, `web/data`, `web/screens/login`, `web/screens/account`, `contracts`, `api`, `rules`.
+**Xong, đã gộp ngày 2026-12-30.** Module: `web/screens/admin` (mới), `web/app`, `web/data`, `web/screens/login`, `web/screens/account`, `contracts`, `api`, `rules`.
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
-| A9 | Quản trị đăng nhập vào khu riêng | Học sinh không mở được khu này | Xong, chờ duyệt |
-| A10 | Tệp mẫu và đọc Excel, thêm một thư viện | Tệp sai mẫu thì nói rõ sai gì. Học sinh không phải tải thư viện này | Xong, chờ duyệt |
-| A11 | Xem trước, báo lỗi, xác nhận | Còn lỗi thì không bấm tạo được | Xong, chờ duyệt |
-| A12 | In phiếu theo lớp | In ra giấy A4 không cắt ngang phiếu | Xong, chờ duyệt |
+| A9 | Quản trị đăng nhập vào khu riêng | Học sinh không mở được khu này | Xong, đã duyệt |
+| A10 | Tệp mẫu và đọc Excel, thêm một thư viện | Tệp sai mẫu thì nói rõ sai gì. Học sinh không phải tải thư viện này | Xong, đã duyệt |
+| A11 | Xem trước, báo lỗi, xác nhận | Còn lỗi thì không bấm tạo được | Xong, đã duyệt |
+| A12 | In phiếu theo lớp | In ra giấy A4 không cắt ngang phiếu | Xong, đã duyệt |
 
 Xong đợt này là tạo được tài khoản cho cả lớp từ Excel.
 
 ### Đợt 4. Quản lý
 
-**Chưa duyệt.** Module dự kiến: `api`, `web/data`, `web/screens/admin`, thêm `rules` để ghi lệnh API mới vào `docs/03`.
+**Đã duyệt.** Nhánh `viec/quan-ly-hoc-sinh`. Module: `api`, `web/data`, `web/screens/admin`, `rules`.
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
-| A13 | Danh sách lớp, học sinh, ô tìm | Gõ không dấu vẫn tìm ra | Chưa làm |
-| A14 | Đặt lại mật khẩu một em (luật 12) | Mật khẩu và phiên cũ hết dùng được | Chưa làm |
-| A15 | Cấp lại phiếu cho các em chưa đăng nhập (luật 15) | Em đã đăng nhập không bị ảnh hưởng | Chưa làm |
-| A16 | Khóa và mở khóa (luật 13) | Khóa là bị đăng xuất, mở lại còn đủ bài | Chưa làm |
-| A17 | Thêm một học sinh | Không cần tệp Excel | Chưa làm |
-| A18 | Sửa tên, chuyển lớp (luật 14) | Tiến độ và tên đăng nhập giữ nguyên | Chưa làm |
-| A19 | Tổng quan: số lớp, số em, số em đã đăng nhập, số em học tuần này | Số liệu khớp cơ sở dữ liệu | Chưa làm |
+| A13 | Danh sách lớp, học sinh, ô tìm | Gõ không dấu vẫn tìm ra | Xong, chờ duyệt |
+| A14 | Đặt lại mật khẩu một em (luật 12) | Mật khẩu và phiên cũ hết dùng được | Xong, chờ duyệt |
+| A15 | Cấp lại phiếu cho các em chưa đăng nhập (luật 15) | Em đã đăng nhập không bị ảnh hưởng | Xong, chờ duyệt |
+| A16 | Khóa và mở khóa (luật 13) | Khóa là bị đăng xuất, mở lại còn đủ bài | Xong, chờ duyệt |
+| A17 | Thêm một học sinh | Không cần tệp Excel | Xong, chờ duyệt |
+| A18 | Sửa tên, chuyển lớp (luật 14) | Tiến độ và tên đăng nhập giữ nguyên | Xong, chờ duyệt |
+| A19 | Tổng quan: số lớp, số em, số em đã đăng nhập, số em học tuần này | Số liệu khớp cơ sở dữ liệu | Xong, chờ duyệt |
 
 ### Đợt 5. An toàn
 
@@ -192,6 +194,8 @@ Chưa hỏi chủ dự án. Tới việc nào thì hỏi ở việc đó.
 | Trường có tệp danh sách mẫu đã thay hết tên không, để làm mẫu Excel cho sát | A10 |
 
 ## Để sau
+
+Xóa lớp trống: chuyển hết học sinh đi thì lớp vẫn còn, chưa có chỗ xóa. Chưa ai cần.
 
 Lên lớp: đầu năm học nhập danh sách mới với `school_year` mới, tài khoản giữ nguyên và đổi `class_id`. Lên cấp thì học sinh thấy lộ trình của cấp mới, tiến độ cũ vẫn giữ. Luật 9 chỉ khớp trong cùng năm học nên **chưa làm được việc này**, phải thiết kế thêm.
 

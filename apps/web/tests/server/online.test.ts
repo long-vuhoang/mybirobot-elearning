@@ -411,6 +411,7 @@ test('quản trị trường: tạo bằng lệnh, nhập Excel, mất mạng đ
   assert.equal(await button(page, 'Quản trị trường').count(), 0, 'máy chủ thật không có lối vào thẳng');
   await form(page, 'quantri', password);
   await newPassword(page, 'Lưu và tiếp tục');
+  await page.getByRole('navigation').getByRole('link', { name: 'Nhập danh sách' }).click();
   await page.getByText('Kéo tệp Excel vào đây').waitFor();
   await upload('Vũ Hoàng Long', 'Lê Na');
   await button(page, 'Tạo 2 tài khoản').click();
@@ -428,6 +429,21 @@ test('quản trị trường: tạo bằng lệnh, nhập Excel, mất mạng đ
   await form(other, username, secret);
   await newPassword(other, 'Lưu và vào học');
   await other.getByRole('heading', { name: 'Chào Hoàng Long!' }).waitFor();
+  // Quản trị khóa em này từ máy mình: máy của em phải ra ngay, mở khóa thì vào lại được.
+  await page.unroute('**/school/roster');
+  await page.getByRole('link', { name: 'Lớp và học sinh' }).click();
+  await page.getByPlaceholder('Tìm theo họ tên').fill('hoang long');
+  await page.getByRole('link', { name: /Vũ Hoàng Long/ }).click();
+  await button(page, 'Khóa tài khoản').click();
+  await page.getByText('Đã khóa').waitFor();
+  await other.reload();
+  await other.getByRole('heading', { name: 'Vào học' }).waitFor();
+  await button(page, 'Mở khóa tài khoản').click();
+  await page.getByText('Đang dùng').waitFor();
+  await button(page, 'Đặt lại mật khẩu').click();
+  const fresh = await page.locator('.ad-secret .ad-code').innerText();
+  await form(other, username, fresh);
+  await other.getByRole('heading', { name: 'Đặt mật khẩu của riêng em' }).waitFor();
   await page.context().close(); await other.context().close();
 });
 

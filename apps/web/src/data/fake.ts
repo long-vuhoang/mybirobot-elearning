@@ -1,6 +1,6 @@
 /** API giả của giai đoạn 1: ba học sinh mẫu, tiến độ lưu trong trình duyệt để tải lại trang không mất. */
-import type { AccountSlip, Course, Intro, LessonRef, Level, Me, Progress, Review, RobotLooks, Settings, Step, StepAttempt, Submission, SubmissionPayload, TheoryLesson } from 'contracts';
-import { checkRoster, easyPassword, planRoster, usernameOf } from 'contracts/roster';
+import type { AccountSlip, Course, Intro, LessonRef, Level, Me, Progress, Review, RobotLooks, SchoolClass, SchoolStudent, Settings, Step, StepAttempt, Submission, SubmissionPayload, TheoryLesson } from 'contracts';
+import { checkRoster, easyPassword, nameFault, plain, planRoster, properName, usernameOf } from 'contracts/roster';
 import { attemptXps, chapterScore, levelOfGrade, REVIEW_QUESTIONS, scoreLabel, starXp, stepsToRedo, stepXps } from 'scoring';
 import { ApiFailure, type Api } from './api.ts';
 import { isLab, lessonsOf, shortName } from './course.ts';
@@ -25,6 +25,8 @@ type Admin = typeof FAKE_ADMIN;
 const DEMO_YEAR = '2026-2027';
 /** Học sinh do quản trị mẫu nhập từ Excel. Đăng nhập được như học sinh thật. */
 interface Pupil { name: string; username: string; className: string; grade: number; schoolYear: string }
+/** Những gì quản trị mẫu đã sửa, theo tên đăng nhập. Áp lên cả ba học sinh mẫu. */
+type Edit = Partial<Pick<Pupil, 'name' | 'className' | 'grade' | 'schoolYear'>> & { locked?: boolean };
 const KEY = 'mybirobot.ban-duyet';
 const DELAY_MS = 120;
 
@@ -41,7 +43,7 @@ interface Learned {
   /** Các lần ôn theo từng chương, cũ trước mới sau. */
   reviews?: Record<string, FakeReview[]>;
 }
-interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null; /** Mã băm mật khẩu từng học sinh đã tự đặt. Chưa có thì vẫn là mật khẩu nhà trường phát. */ passwords?: Record<string, string>; /** Phần làm quen đã xem. Chưa có thì coi như xem hết: học sinh mẫu vào bằng nút lớp mẫu là thấy ngay web. */ seen?: Record<string, Intro[]>; /** Bộ trang trí robot của từng học sinh. */ robots?: Record<string, RobotLooks>; pupils?: Pupil[]; /** Mã băm mật khẩu ban đầu trên phiếu của học sinh nhập từ Excel. */ given?: Record<string, string> }
+interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null; /** Mã băm mật khẩu từng học sinh đã tự đặt. Chưa có thì vẫn là mật khẩu nhà trường phát. */ passwords?: Record<string, string>; /** Phần làm quen đã xem. Chưa có thì coi như xem hết: học sinh mẫu vào bằng nút lớp mẫu là thấy ngay web. */ seen?: Record<string, Intro[]>; /** Bộ trang trí robot của từng học sinh. */ robots?: Record<string, RobotLooks>; pupils?: Pupil[]; /** Mã băm mật khẩu ban đầu trên phiếu của học sinh nhập từ Excel. */ given?: Record<string, string>; edits?: Record<string, Edit> }
 /** Mật khẩu "nhà trường phát" của ba học sinh mẫu. Đổi rồi thì hết dùng được, như máy chủ thật. */
 export const HANDED_OUT = 'lan-dau';
 /** Ba nút lớp mẫu gửi mật khẩu này: vào thẳng, không phụ thuộc học sinh mẫu đang có mật khẩu gì. */
@@ -80,7 +82,13 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
     try { return JSON.parse(localStorage.getItem(KEY) ?? '') as Saved; } catch { return { user: null, settings: {}, learned: {} }; }
   };
   const write = (change: (saved: Saved) => void): void => { const saved = read(); change(saved); localStorage.setItem(KEY, JSON.stringify(saved)); };
-  const findUser = (username: string | null): DemoUser | Sample | undefined => { const pupil = read().pupils?.find((one) => one.username === username); return pupil ? { ...pupil, level: levelOfGrade(pupil.grade) } : USERS.find((user) => user.username === username); };
+  /** Học sinh của trường mẫu, sau những gì quản trị đã sửa. */
+  const members = (): (Pupil & { locked: boolean })[] => { const { pupils = [], edits = {} } = read(); return [...DEMO_USERS.map(({ name, username, className, grade }) => ({ name, username, className, grade, schoolYear: DEMO_YEAR })), ...pupils].map((one) => ({ locked: false, ...one, ...edits[one.username] })); };
+  /** Em bị khóa coi như không có, nên không đăng nhập được và đang vào cũng phải ra. */
+  const findUser = (username: string | null): DemoUser | Sample | undefined => {
+    const member = members().find((one) => one.username === username), sample = USERS.find((user) => user.username === username);
+    return member ? (member.locked ? undefined : { ...sample, ...member, level: levelOfGrade(member.grade) }) : sample;
+  };
   const findAccount = (username: string | null): DemoUser | Sample | Admin | undefined => (username === FAKE_ADMIN.username ? FAKE_ADMIN : findUser(username));
   /** Xóa mọi thứ của học sinh này, kể cả những gì các màn tự nhớ trong máy: bài làm nháp, robot lắp dở, kỷ lục trò chơi. Giữ cài đặt nền và cỡ chữ. */
   const startOver = (username: string): void => {
@@ -138,6 +146,33 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
     throw new ApiFailure('NOT_FOUND', 'Không tìm thấy lần ôn này.');
   };
   const questionsOf = async (lessonIds: readonly string[]): Promise<FakeQuestion[]> => (await Promise.all(lessonIds.map(async (id) => questionsIn(id, (await content.lesson(id)).steps)))).flat();
+  // ───────────── Quản trị trường mẫu ─────────────
+  const mustManage = (): void => { if ('level' in account()) throw new ApiFailure('FORBIDDEN', 'Phần này chỉ dành cho quản trị của trường.'); };
+  const pick = (below: number): number => crypto.getRandomValues(new Uint32Array(1))[0]! % below;
+  const nameOf = (typed: string): string => { const fault = nameFault(typed); if (fault) throw new ApiFailure('INVALID', fault[0]!.toUpperCase() + fault.slice(1)); return properName(typed); };
+  /** Dấu gạch chéo như ở lớp 8/1 không nằm được trong địa chỉ trang. */
+  const roomId = ({ className, schoolYear }: Pick<Pupil, 'className' | 'schoolYear'>): string => `${schoolYear}-${className.replaceAll('/', '~')}`;
+  const studentOf = (one: Pupil & { locked: boolean }): SchoolStudent => { const { passwords = {}, given = {} } = read(); return { id: one.username, displayName: one.name, username: one.username, class: { id: roomId(one), name: one.className }, onFirstPassword: one.username in given && !(one.username in passwords), locked: one.locked }; };
+  /** Bản mẫu không có lớp trống: lớp là do học sinh mà có. */
+  const rooms = (): SchoolClass[] => {
+    const all = new Map<string, SchoolClass>();
+    for (const one of members()) { const id = roomId(one), room = all.get(id) ?? { id, name: one.className, grade: one.grade, schoolYear: one.schoolYear, students: 0, onFirstPassword: 0 }; all.set(id, { ...room, students: room.students + 1, onFirstPassword: room.onFirstPassword + Number(studentOf(one).onFirstPassword) }); }
+    return [...all.values()].sort((a, b) => b.schoolYear.localeCompare(a.schoolYear) || a.grade - b.grade || a.name.localeCompare(b.name, 'vi', { numeric: true }));
+  };
+  const roomAt = (id: string): SchoolClass => { const room = rooms().find((one) => one.id === id); if (!room) throw new ApiFailure('NOT_FOUND', 'Không tìm thấy lớp này.'); return room; };
+  const memberAt = (id: string): Pupil & { locked: boolean } => { const member = members().find((one) => one.username === id); if (!member) throw new ApiFailure('NOT_FOUND', 'Không tìm thấy học sinh này.'); return member; };
+  const byCalledName = (a: SchoolStudent, b: SchoolStudent): number => { const [called, other] = [a, b].map(({ displayName }) => displayName.slice(displayName.lastIndexOf(' ') + 1)) as [string, string]; return called.localeCompare(other, 'vi') || a.displayName.localeCompare(b.displayName, 'vi'); };
+  /** Mật khẩu mới cho một em. Mật khẩu em tự đặt thì bỏ. */
+  const newSlip = async ({ name, username, className }: Pupil): Promise<AccountSlip> => {
+    const password = easyPassword(8, pick), hash = await hashOf(username, password);
+    write((saved) => { saved.given = { ...saved.given, [username]: hash }; delete saved.passwords?.[username]; });
+    return { studentId: username, displayName: name, className, username, password };
+  };
+  const enroll = (one: Omit<Pupil, 'username'>): Promise<AccountSlip> => {
+    const pupil = { ...one, username: usernameOf(one.name, new Set([...USERS, ...members()].map(({ username }) => username)), pick) };
+    write((saved) => { saved.pupils = [...saved.pupils ?? [], pupil]; });
+    return newSlip(pupil);
+  };
   /** Những bài nộp từ lúc mở trang. */
   const submissions = new Map<string, Submission>();
 
@@ -260,23 +295,46 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
     },
     // Cùng luật với máy chủ, vì dùng chung contracts/roster. Khác ở chỗ học sinh nằm trong trình duyệt này.
     async importRoster({ schoolYear, save, confirmed, rows }) {
-      if ('level' in account()) throw new ApiFailure('FORBIDDEN', 'Phần này chỉ dành cho quản trị của trường.');
+      mustManage();
       await reply(null);
       const { problems, pupils } = checkRoster(rows);
       if (problems.length) return { problems, warnings: [], classes: [], slips: [] };
-      const now = [...DEMO_USERS.map((user) => ({ ...user, schoolYear: DEMO_YEAR })), ...read().pupils ?? []], enrolled = now.map((one) => ({ displayName: one.name, className: one.className, schoolYear: one.schoolYear }));
+      const now = members(), enrolled = now.map((one) => ({ displayName: one.name, className: one.className, schoolYear: one.schoolYear }));
       const { added, warnings, classes } = planRoster(pupils, enrolled, schoolYear);
       if (!save || !added.length || (warnings.length && !confirmed)) return { problems, warnings, classes, slips: [] };
-      const pick = (below: number): number => crypto.getRandomValues(new Uint32Array(1))[0]! % below, taken = new Set([...USERS, ...now].map(({ username }) => username)), given: Record<string, string> = {}, made: Pupil[] = [], slips: AccountSlip[] = [];
-      for (const { displayName, className, grade } of added) {
-        const username = usernameOf(displayName, taken, pick), password = easyPassword(8, pick);
-        taken.add(username);
-        given[username] = await hashOf(username, password);
-        made.push({ name: displayName, username, className, grade, schoolYear });
-        slips.push({ studentId: username, displayName, className, username, password });
-      }
-      write((saved) => { saved.pupils = [...saved.pupils ?? [], ...made]; saved.given = { ...saved.given, ...given }; });
+      const slips: AccountSlip[] = [];
+      for (const { displayName, className, grade } of added) slips.push(await enroll({ name: displayName, className, grade, schoolYear }));
       return { problems, warnings, classes, slips };
+    },
+    async schoolClasses() { mustManage(); return reply(rooms()); },
+    async schoolOverview(year) {
+      mustManage();
+      const { learned, passwords = {}, given = {} } = read(), week = mondayOf(dayOf(new Date())), here = members().filter((one) => one.schoolYear === year), waits = ({ username }: Pupil): boolean => username in given && !(username in passwords);
+      return reply({ classes: rooms().filter((room) => room.schoolYear === year).length, students: here.length, signedIn: here.filter((one) => !waits(one)).length, activeThisWeek: here.filter(({ username }) => learned[username]?.days?.some((day) => day >= week)).length });
+    },
+    async studentsIn(classId) { mustManage(); roomAt(classId); return reply(members().filter((one) => roomId(one) === classId).map(studentOf).sort(byCalledName)); },
+    async findStudents(text) {
+      mustManage();
+      const wanted = plain(text);
+      return reply(wanted.length < 2 ? [] : members().filter((one) => plain(one.name).includes(wanted) || plain(one.username).includes(wanted)).map(studentOf).sort(byCalledName).slice(0, 50));
+    },
+    async schoolStudent(id) { mustManage(); return reply(studentOf(memberAt(id))); },
+    async addStudent({ displayName, classId }) { mustManage(); const { name: className, grade, schoolYear } = roomAt(classId), name = nameOf(displayName); await reply(null); return enroll({ name, className, grade, schoolYear }); },
+    async changeStudent(id, { displayName, classId, locked }) {
+      mustManage();
+      const { username } = memberAt(id), room = classId === undefined ? undefined : roomAt(classId), edit: Edit = { ...(displayName !== undefined && { name: nameOf(displayName) }), ...(room && { className: room.name, grade: room.grade, schoolYear: room.schoolYear }), ...(locked !== undefined && { locked }) };
+      write((saved) => { saved.edits = { ...saved.edits, [username]: { ...saved.edits?.[username], ...edit } }; });
+      return reply(studentOf(memberAt(id)));
+    },
+    async resetPassword(id) { mustManage(); await reply(null); return newSlip(memberAt(id)); },
+    async reissueSlips(classId) {
+      mustManage();
+      roomAt(classId);
+      await reply(null);
+      const slips: AccountSlip[] = [];
+      for (const one of members().filter((member) => roomId(member) === classId).filter((member) => { const { onFirstPassword, locked } = studentOf(member); return onFirstPassword && !locked; })) slips.push(await newSlip(one));
+      if (!slips.length) throw new ApiFailure('INVALID', 'Lớp này không còn em nào chưa đăng nhập.');
+      return slips;
     },
   };
 }
