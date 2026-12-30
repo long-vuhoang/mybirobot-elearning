@@ -12,7 +12,7 @@ Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn ch
 
 **Bản đang cho người ngoài dùng thử:** https://gentle-wood-bc51.longvh1905.workers.dev, đăng ngày 2026-12-30, cùng mã với `dev`. Sửa xong thì chủ dự án thử ở cổng 4173 trước, duyệt rồi mới đăng lại bằng lệnh trong [README.md](README.md). Máy của chủ dự án đã đăng nhập Cloudflare. **Đừng kéo thả thư mục lên trang quản trị:** mất mã nhận góp ý.
 
-Đang mở một nhánh: `viec/may-cham-cloudflare`, chờ duyệt. Các nhánh cũ đã gộp hết và xóa ngày 2026-12-30.
+Không còn nhánh nào chờ duyệt, tính tới 2026-12-31. Việc máy chủ kế tiếp là đăng bản thử, chờ chủ dự án quyết định trả 5 USD mỗi tháng, xem [docs/15](docs/15-dua-may-chu-len-mang.md). Các nhánh cũ đã gộp hết và xóa ngày 2026-12-30.
 
 **Phiên 2026-12-30 kết thúc sạch:** trọn CI đạt, và một bản tải về thư mục trống, cài từ đầu, đã build đủ ba bản và đạt mọi kiểm thử không cần Docker.
 
