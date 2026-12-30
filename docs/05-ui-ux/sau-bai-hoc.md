@@ -30,8 +30,9 @@ Hiện sau màn XP, và sau màn chuỗi ngày nếu có, khi bài vừa rồi �
 
 ## Phiếu ý kiến
 
-Ảnh mẫu đã duyệt ở `docs/mau/hieu-qua`, luật ở [docs/16](../16-do-hieu-qua.md). Dùng khung của màn Kết quả. Hiện sau màn điểm chương khi thầy cô đang mở phiếu cho lớp.
+Ảnh mẫu đã duyệt ở `docs/mau/phieu-rieng`, luật ở [docs/16](../16-do-hieu-qua.md). Một hộp giữa màn hình ở Trang chủ (sau 1,2 giây) hoặc Lộ trình (sau 3,2 giây, chờ hoạt cảnh xong bài).
 
-- **Màn mở đầu:** ba dòng có biểu tượng, nút Bỏ qua và Trả lời.
-- **Bốn câu, mỗi câu một màn:** chạm là chọn rồi tự sang câu sau 0,2 giây. Có Câu trước và Bỏ qua. Không chọn sẵn, không tô màu tốt xấu. Tiêu đề được chọn sẵn cho bàn phím và máy đọc màn hình.
-- **Thẻ mời ở Trang chủ:** dưới chuỗi ngày học, viền xanh thương hiệu, một nút Góp ý. Trả lời hay bỏ qua rồi thì mất.
+- **Lời mời:** mèo con chắp tay năn nỉ, tiêu đề, ba dòng, nút Trả lời, Để sau, và Không trả lời phiếu này. Esc là Để sau.
+- **Câu hỏi:** ngay trong hộp, không có mèo. Chọn một thì chạm là sang câu sau, chọn nhiều hoặc "Khác..." thì có nút Tiếp. Có Câu trước và Bỏ qua. Không chọn sẵn, không tô màu tốt xấu.
+- **Hộp mời vào Playground** được ưu tiên. Mỗi lúc chỉ một hộp, mỗi lần vào màn chỉ hỏi một phiếu.
+- **Điện thoại nằm ngang:** mèo bên trái, chữ bên phải, lựa chọn xếp hai cột.

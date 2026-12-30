@@ -1,0 +1,39 @@
+/* Hộp hỏi ý kiến. Số đo theo ảnh mẫu ở docs/mau/phieu-rieng. */
+.ask { width: min(500px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); margin: auto; padding: 24px 28px 18px; border: 3px solid var(--star); border-radius: 32px; background: var(--surface); color: var(--text); text-align: center; overflow-y: auto; animation: ask-in .45s cubic-bezier(.2, 1.4, .4, 1); }
+.ask[data-kid] { font-size: 18px; }
+.ask[open] { display: flex; flex-direction: column; gap: 14px; }
+.ask::backdrop { background: rgb(0 0 0 / .5); }
+.ask > img { flex: none; width: 172px; height: 172px; margin: -8px auto -6px; object-fit: contain; }
+.ask h2 { font-size: 24px; font-weight: 800; line-height: 1.28; text-wrap: balance; }
+.ask h2:focus { outline: none; }
+.ask-facts { margin: 0; padding: 2px 16px; list-style: none; border: 2px solid var(--line); border-radius: var(--radius-panel); text-align: left; }
+.ask-facts li { padding: 9px 0; display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.45; }
+.ask-facts li + li { border-top: 1px solid var(--line); }
+.ask-facts svg { flex: none; color: var(--brand-text); }
+.ask-facts span { text-wrap: pretty; }
+.ask-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.ask-link { align-self: center; min-height: 44px; padding: 0 14px; border: 0; background: none; font-weight: 600; color: var(--text-muted); }
+.ask-top { display: flex; align-items: center; justify-content: space-between; }
+.ask-options { display: grid; gap: 10px; }
+.ask-options button { width: 100%; min-height: 52px; padding-block: 8px; text-align: center; }
+.ask-options .ask-many { display: flex; align-items: center; gap: 12px; text-align: left; }
+.ask-many i { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border: 2px solid var(--line-strong); border-radius: 6px; }
+.ask-many[aria-pressed="true"] i { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
+.ask-other { display: grid; gap: 6px; text-align: left; font-size: 14px; }
+.ask-other input { width: 100%; min-height: 48px; padding: 0 14px; border: 2px solid var(--brand); border-radius: var(--radius-field); background: var(--surface); font-size: 16px; }
+@keyframes ask-in { from { opacity: 0; transform: translateY(40px) scale(.85); } }
+@media (max-width: 720px) { .ask { padding: 18px 18px 12px; border-radius: 26px; } .ask h2 { font-size: 21px; } }
+@media (max-width: 720px) and (max-height: 720px) { .ask[open] { gap: 10px; } .ask > img { width: 116px; height: 116px; } }
+@media (min-width: 721px) and (max-height: 720px) { .ask > img { width: 132px; height: 132px; } }
+/* Điện thoại nằm ngang: hình một bên, chữ một bên, để nút không bị đẩy ra ngoài. */
+@media (max-height: 500px) {
+  .ask { width: min(720px, calc(100vw - 28px)); padding: 14px 18px 8px; }
+  .ask[open] { gap: 8px; }
+  .ask[open]:has(> img) { display: grid; grid-template-columns: 130px minmax(0, 1fr); column-gap: 18px; align-items: center; }
+  .ask > img { grid-row: 1 / 5; width: 130px; height: 130px; margin: 0; }
+  .ask h2 { font-size: 19px; }
+  .ask-facts li { padding: 4px 0; font-size: 14px; }
+  .ask-options { grid-template-columns: 1fr 1fr; }
+  .ask-options button { min-height: 46px; }
+  .ask-other { grid-column: 1 / -1; }
+}

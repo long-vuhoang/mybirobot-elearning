@@ -6,18 +6,15 @@ import { useLocation } from 'wouter';
 import { unlockSound } from '../celebrate/index.ts';
 import { useMarkSeen, usePlaygroundLock, useVoice } from '../data/index.ts';
 import { pictureUrl } from '../pictures/index.ts';
+import { ASK_WAIT_MS, lessMotion } from './moment.ts';
 import { TEXT } from './text.ts';
 import './invite.css';
-
-/** Ở Lộ trình phải chờ sao rơi, đường chảy và bài mới sáng xong, khoảng 2,4 giây, để hộp mời không che mất. */
-const WAIT_MS = { home: 1200, path: 3200 };
-const lessMotion = (): boolean => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function Invite({ me }: { me: Me }) {
   const lock = usePlaygroundLock(me.class!.level), wanted = !!lock?.open && !me.seen.includes('playground'), [open, setOpen] = useState(false), box = useRef<HTMLDialogElement>(null), markSeen = useMarkSeen(), voice = useVoice(), [, navigate] = useLocation();
   useEffect(() => {
     if (!wanted) return;
-    const timer = setTimeout(() => setOpen(true), lessMotion() ? 0 : WAIT_MS[location.pathname === '/lo-trinh' ? 'path' : 'home']);
+    const timer = setTimeout(() => setOpen(true), lessMotion() ? 0 : ASK_WAIT_MS[location.pathname === '/lo-trinh' ? 'path' : 'home']);
     return () => clearTimeout(timer);
   }, [wanted]);
   const sound = me.settings.sound !== 'off';

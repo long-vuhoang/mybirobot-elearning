@@ -450,7 +450,7 @@ test('quản trị trường: tạo bằng lệnh, nhập Excel, mất mạng đ
 
 test('phiếu ý kiến với máy chủ thật: quản trị mở phiếu, em đang mở sẵn web về Trang chủ là thấy; mất mạng vẫn trả lời được, có mạng thì tự gửi, không mời lại', async () => {
   const staff = await (await all.computer()).newPage(), page = await signedIn(AN);
-  assert.equal(await page.getByRole('heading', { name: 'Thầy cô mời em góp ý' }).count(), 0);
+  assert.equal(await page.getByRole('heading', { name: /dành 1 phút góp ý nhé/ }).count(), 0);
   // Em này đã học hết lộ trình ở bài thử trước, nên được mời vào Playground. Đóng hộp đó đã.
   await page.getByRole('dialog').waitFor();
   await page.keyboard.press('Escape');
@@ -464,7 +464,6 @@ test('phiếu ý kiến với máy chủ thật: quản trị mở phiếu, em �
   await staff.getByText('Phiếu ý kiến: đang mở').waitFor();
   await page.getByRole('link', { name: 'Lộ trình' }).first().click();
   await page.getByRole('link', { name: 'Trang chủ' }).first().click();
-  await page.getByRole('link', { name: 'Góp ý', exact: true }).click();
   await button(page, 'Trả lời').click();
   await page.context().setOffline(true);
   for (const option of ['Vừa sức', 'Rất thích', 'Có', 'Giúp nhiều']) await button(page, option).click();
@@ -475,7 +474,7 @@ test('phiếu ý kiến với máy chủ thật: quản trị mở phiếu, em �
   await page.reload();
   await page.getByRole('heading', { name: /^Chào / }).waitFor();
   await page.waitForTimeout(500);
-  assert.equal(await page.getByRole('heading', { name: 'Thầy cô mời em góp ý' }).count(), 0);
+  assert.equal(await page.getByRole('heading', { name: /dành 1 phút góp ý nhé/ }).count(), 0);
   await page.context().close(); await staff.context().close();
 });
 test('bản phát hành không mang theo dữ liệu giả hay mật khẩu mẫu; bản nào cũng không lộ đáp án', () => {

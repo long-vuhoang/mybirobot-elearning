@@ -37,21 +37,9 @@ function Learn({ course, progress, name, kid }: { course: Course; progress: Prog
   const show = (chapter: number): void => { setFilter('all'); setTopic(null); setOpen(chapter); setWanted({ chapter }); };
   return (
     <main className="home scalable">
-      <section><div className="hello"><h1>{TEXT.hello(name)}</h1><StreakWeek streak={progress.streak} /></div><AskCard course={course} progress={progress} /><Deck course={course} progress={progress} kid={kid} onOpen={show} /></section>
+      <section><div className="hello"><h1>{TEXT.hello(name)}</h1><StreakWeek streak={progress.streak} /></div><Deck course={course} progress={progress} kid={kid} onOpen={show} /></section>
       <Chapters course={course} progress={progress} list={list} open={open} onOpen={setOpen} filter={filter} onFilter={setFilter} topic={topic} onTopic={setTopic} />
     </main>
-  );
-}
-
-/** Mời góp ý về chương vừa xong, chỉ khi thầy cô đang mở phiếu cho lớp. Trả lời hay bỏ qua rồi thì không hiện nữa. */
-function AskCard({ course, progress: { survey } }: { course: Course; progress: Progress }) {
-  const chapter = course.chapters.find(({ id }) => id === survey), review = chapter?.lessons.find(({ kind }) => kind === 'review'), voice = useVoice();
-  if (!chapter || !review) return null;
-  return (
-    <section className="home-ask" aria-labelledby="home-ask">
-      <div><h2 id="home-ask">{TEXT.ask(voice)}</h2><p className="muted">{TEXT.askNote(chapter.title)}</p></div>
-      <Link href={`/hoc/${review.id}/y-kien`} state={{ back: '/' }} className="button primary">{TEXT.askYes}</Link>
-    </section>
   );
 }
 

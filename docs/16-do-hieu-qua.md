@@ -33,7 +33,7 @@ Chủ dự án duyệt ngày 2026-12-31. Muốn đổi thì phải hỏi lại.
 
 ## Phiếu ý kiến
 
-Hiện sau màn điểm chương, không bao giờ hiện trong bài. Bốn câu, mỗi câu một lần chạm:
+Hỏi bằng một hộp giữa màn hình, ở Trang chủ hoặc Lộ trình, không bao giờ hiện trong bài. Bốn câu, mỗi câu một lần chạm:
 
 | Câu | Lựa chọn |
 |---|---|
@@ -47,14 +47,14 @@ THPT thì xưng "bạn" và "mình", như phần còn lại của web.
 **Luật**
 
 1. Lớp chưa được mở phiếu thì em không thấy gì cả.
-2. Màn đầu có nút Bỏ qua, và dùng đúng lời chủ dự án viết ngày 2026-12-31. THPT thì đổi "em" thành "bạn":
+2. Hộp mở đầu có hình mèo con năn nỉ, ba nút Trả lời, Để sau (lần đăng nhập sau hỏi lại), Không trả lời phiếu này (không hỏi nữa), và dùng đúng lời chủ dự án viết ngày 2026-12-31. THPT thì đổi "em" thành "bạn":
    - Tiêu đề: "Em có thích thú với bài học vừa rồi không, dành 1 phút góp ý nhé!"
    - "Câu trả lời của em sẽ giúp cải thiện bài học tốt và hiệu quả hơn nữa."
    - "Tất cả đều ẩn danh, thầy cô không biết ai trả lời, chúng mình cứ mạnh dạn nhé."
    - "3 Không: Không chấm điểm, Không đánh giá và Không có đúng sai."
 3. Bỏ qua được ở bất kỳ câu nào. Bỏ qua thì không lưu các câu đã chọn, và không hỏi lại chương đó.
 4. Mỗi em một phiếu cho mỗi chương. Ôn lại chương thì không hỏi nữa.
-5. Lớp được mở phiếu sau khi em đã xong chương: Trang chủ có một thẻ mời trả lời cho chương xong gần nhất. Nhờ vậy thầy cô mở phiếu trong giờ là cả lớp trả lời được.
+5. Lớp được mở phiếu sau khi em đã xong chương thì vẫn hỏi, về chương xong gần nhất. Nhờ vậy thầy cô mở phiếu trong giờ là cả lớp trả lời được.
 6. Không XP, không sao, không âm thanh thưởng. Chỉ có tiếng chạm khi chọn, như trong bài. Có thưởng thì em trả lời để lấy thưởng.
 7. Không tô màu tốt hay xấu cho lựa chọn nào, và không chọn sẵn.
 8. Mất mạng thì giữ trong máy và tự gửi lại, như câu trả lời trong bài.
@@ -108,8 +108,10 @@ Lưu theo từng câu, đếm số lần chọn mỗi đáp án của mỗi lớ
 | Bảng `survey_done`, `opinions`, cột `classes.survey_open` | `apps/api/db/schema.sql`, và `upgrade` trong `apps/api/src/db.ts` |
 | Nhận phiếu, mở và tắt cho lớp | `apps/api/src/surveys.ts` |
 | Có chương nào cần hỏi không | `Progress.survey`, tính ở `apps/api/src/progress.ts`. Màn điểm chương và Trang chủ cùng đọc số này |
-| Màn phiếu | `apps/web/src/screens/lesson/Survey.tsx`, địa chỉ `/hoc/<bài ôn>/y-kien` |
-| Thẻ mời | `AskCard` trong `apps/web/src/screens/home/Home.tsx`. Vào Trang chủ là hỏi lại máy chủ, vì thầy cô có thể vừa mở phiếu |
+| Hộp hỏi, dùng chung cho mọi loại phiếu | `apps/web/src/app/AskBox.tsx` |
+| Lúc nào thì hỏi, hỏi phiếu nào | `apps/web/src/app/Ask.tsx`. Vào Trang chủ là hỏi lại máy chủ, vì thầy cô có thể vừa mở phiếu |
+| Nhớ em bấm Để sau | `apps/web/src/data/putOff.ts`, quên khi đăng xuất |
+| Mèo con | `apps/web/src/pictures/kitten.svg`. Thêm `#still` vào địa chỉ thì đứng yên |
 | Nút mở, tắt cho lớp | `apps/web/src/screens/admin/SurveyBox.tsx` |
 | Giữ lời hứa ẩn danh | Bài thử trong `apps/api/src/surveys.test.ts`. Thêm cột vào `opinions` là bài thử hỏng, có chủ ý |
 

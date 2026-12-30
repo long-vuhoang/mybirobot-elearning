@@ -64,7 +64,7 @@ export const TEXT = {
   survey: {
     off: 'Phiếu ý kiến: đang tắt', on: 'Phiếu ý kiến: đang mở',
     offNote: 'Bốn câu hỏi nhanh sau mỗi chương: dễ hay khó, có thích không, có muốn học tiếp không, có giúp hiểu bài ở lớp không.',
-    onNote: 'Em nào đã xong ít nhất một chương sẽ thấy lời mời ở Trang chủ. Em đang mở sẵn web thì về lại Trang chủ là thấy.',
+    onNote: 'Em nào đã xong ít nhất một chương sẽ thấy hộp mời ở Trang chủ. Em đang mở sẵn web thì về lại Trang chủ là thấy.',
     open: 'Mở phiếu cho lớp', close: 'Tắt phiếu',
     ask: (room: string) => `Mở phiếu ý kiến cho lớp ${room}?`,
     anonymous: 'Phiếu ẩn danh. Thầy cô chỉ xem được kết quả chung khi có từ 5 phiếu trở lên, không ai biết em nào trả lời gì. Các em được báo trước điều này.',

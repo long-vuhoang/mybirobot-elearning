@@ -8,6 +8,7 @@ import { createFakeApi, DEMO_ENTRY, FAKE_ADMIN, HANDED_OUT } from './fake.ts';
 import type { PolicyReport } from './fakeVerify.ts';
 import { createWatch, pauseAfter } from './grading.ts';
 import { browserLock, browserShelf } from './outbox.ts';
+import { forgetPutOff } from './putOff.ts';
 import { createRemoteApi } from './remote.ts';
 import { dayOf } from './streak.ts';
 
@@ -113,6 +114,8 @@ const forget = (client: QueryClient): void => {
   for (const key of ['progress', 'rank', 'submission', 'review', 'robots', 'truong']) client.removeQueries({ queryKey: [key] });
   client.setQueryData(WAITING, false);
   client.setQueryData(SLIPS, {});
+  // Bấm Để sau là tới lần đăng nhập sau.
+  forgetPutOff();
 };
 /** Lần trước đóng tab lúc chưa có mạng thì trong máy có thể còn câu trả lời của học sinh này. */
 const catchUp = (me: Me | null): void => { if (me) setTimeout(() => remote?.wake(me.id)); };

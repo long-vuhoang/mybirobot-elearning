@@ -41,7 +41,7 @@ const pagesHeaders: Plugin = { name: 'mybirobot-pages', generateBundle() { this.
  *  Đặt sẵn một bản index.html cho từng địa chỉ thì đăng lên đâu cũng mở được. */
 const GAMES = ['race', 'hop', 'gap', 'skate', 'ball', 'slope', 'terrain'];
 const lessonIds = (): string[] => ['lop5', 'thcs', 'thpt'].flatMap((level) => (JSON.parse(readFileSync(new URL(`../../content/course.${level}.json`, import.meta.url), 'utf8')) as { chapters: { lessons: { id: string }[] }[] }).chapters.flatMap(({ lessons }) => lessons.map(({ id }) => id)));
-const pagePaths = (courseIds: readonly string[]): string[] => ['dang-nhap', 'chao', 'huong-dan', 'lo-trinh', 'xep-hang', 'tai-khoan', 'quan-tri', 'quan-tri/nhap', 'quan-tri/lop', 'quan-tri/nhat-ky', 'playground', ...['trang-tri', 'lap-robot', 'tro-choi', ...GAMES.flatMap((id) => [`choi/${id}`, `xep-hang/${id}`])].map((path) => `playground/${path}`), ...courseIds.flatMap((id) => ['', '/ket-qua', '/xong', '/y-kien'].map((end) => `hoc/${id}${end}`))];
+const pagePaths = (courseIds: readonly string[]): string[] => ['dang-nhap', 'chao', 'huong-dan', 'lo-trinh', 'xep-hang', 'tai-khoan', 'quan-tri', 'quan-tri/nhap', 'quan-tri/lop', 'quan-tri/nhat-ky', 'playground', ...['trang-tri', 'lap-robot', 'tro-choi', ...GAMES.flatMap((id) => [`choi/${id}`, `xep-hang/${id}`])].map((path) => `playground/${path}`), ...courseIds.flatMap((id) => ['', '/ket-qua', '/xong'].map((end) => `hoc/${id}${end}`))];
 const pagesFiles: Plugin = {
   name: 'mybirobot-pages-files', enforce: 'post',
   generateBundle(_, bundle) {
