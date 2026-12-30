@@ -41,7 +41,7 @@ Chủ dự án duyệt ngày 2026-12-30. Muốn đổi thì phải hỏi lại.
 
 **Tạo tài khoản**
 
-6. Tên đăng nhập: tên đệm cuối và tên, bỏ dấu, viết thường, nối dấu chấm và tên lớp. Nguyễn Hà My lớp 8A thành `hamy.8a`. Trùng trong trường thì thêm số: `hamy2.8a`.
+6. Tên đăng nhập: tên, rồi chữ cái đầu của họ và tên đệm, rồi số ngẫu nhiên. Bỏ dấu, viết thường, không có tên lớp. Vũ Hoàng Long thành `longvh20`. Số thường có hai chữ số, trùng nhiều lần trong trường thì tự dài thêm.
 7. Mật khẩu ban đầu: 8 ký tự ngẫu nhiên, bỏ ký tự dễ nhầm như `0`, `O`, `1`, `l`. Lấy từ nguồn ngẫu nhiên dùng cho bảo mật, không dùng `Math.random`.
 8. Lần đăng nhập đầu bắt đổi mật khẩu. Phần này đã có sẵn.
 
@@ -55,7 +55,7 @@ Chủ dự án duyệt ngày 2026-12-30. Muốn đổi thì phải hỏi lại.
 
 12. Đặt lại mật khẩu: mật khẩu cũ và mọi phiên đang mở hết dùng được, lần sau phải đổi mật khẩu.
 13. Khóa: đăng xuất ngay. Mở khóa: bài và XP còn nguyên.
-14. Sửa tên hay chuyển lớp: giữ nguyên tên đăng nhập và tiến độ, dù tên đăng nhập còn mang tên lớp cũ.
+14. Sửa tên hay chuyển lớp: giữ nguyên tên đăng nhập và tiến độ.
 15. "Chưa đăng nhập lần nào" nghĩa là còn đang dùng mật khẩu ban đầu, tức `must_change_password`. Em vừa được đặt lại mật khẩu cũng nằm trong nhóm này.
 16. Mọi việc ghi của quản trị đều thêm một dòng vào `audit_log`, trong cùng giao dịch.
 
@@ -85,6 +85,7 @@ Quản trị cũng phải đổi mật khẩu ban đầu rồi mới dùng đư�
 
 ## Bẫy
 
+- **Ba học sinh mẫu vẫn tên `hamy.8a`, `minhan.5a`, `quanghuy.11b`.** Đó là tài khoản thử, tên cố định, nhiều kiểm thử dựa vào. Đừng lấy làm mẫu cho tên đăng nhập thật.
 - **Đừng dùng `once` của `replies.ts` cho lệnh trả về mật khẩu.** Nó lưu nguyên câu trả lời trong bảng `replies` bảy ngày, tức là lưu mật khẩu chưa băm. Mất mạng đúng lúc tạo xong thì dùng A15 để cấp lại.
 - **Không ghi mật khẩu hay họ tên vào log, `audit_log`, bộ nhớ trang hay địa chỉ trang.** `audit_log.target` chỉ ghi mã.
 - **Tài khoản không có lớp bị web đẩy về Đăng nhập.** `apps/web/src/app/App.tsx` kiểm `!me.class` trước cả bước đổi mật khẩu. A9 phải tách quản trị ra trước chỗ đó.

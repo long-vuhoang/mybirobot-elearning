@@ -3,7 +3,7 @@ import type { Sql, Tx } from './db.ts';
 import { tidy } from './naming.ts';
 import { firstPassword, hashPassword } from './password.ts';
 
-/** Tên đăng nhập của học sinh luôn có dấu chấm và tên lớp, nên không bao giờ trùng tên này. */
+/** Tên đăng nhập của học sinh luôn kết thúc bằng số, nên không bao giờ trùng tên này. */
 export const ADMIN_USERNAME = 'quantri';
 const ADMIN_NAME = 'Quản trị trường', LONGEST_NAME = 200;
 

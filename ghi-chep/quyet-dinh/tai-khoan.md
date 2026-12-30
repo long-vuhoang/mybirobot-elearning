@@ -18,7 +18,8 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 
 | Việc | Đã chọn | Vì sao |
 |---|---|---|
-| Họ tên chỉ có hai chữ, như Trần An | `an.8a`, không phải `tranan.8a` | Luật ghi "tên đệm cuối và tên". Hai chữ thì chữ đầu là họ |
+| Dạng tên đăng nhập | `longvh20`: tên, chữ đầu của họ và tên đệm, số ngẫu nhiên. Bỏ tên lớp | Chủ dự án yêu cầu ngày 2026-12-30, thay cho `hamy.8a`. Lên lớp hay chuyển lớp thì tên không bị sai |
+| Bao nhiêu chữ số | Hai, trùng năm lần liền thì thêm một chữ số | Chủ dự án cho dài ngắn tùy ý. Ngắn thì học sinh dễ nhớ |
 | Mật khẩu ban đầu gồm chữ gì | Phụ âm thường và số 2 tới 9, bỏ `d`, `w` và mọi nguyên âm | Bộ gõ tiếng Việt đang bật thì nguyên âm, `d`, `w` bị đổi thành chữ có dấu. Chỉ chữ thường nên không phải bấm Shift |
 | 25 ký tự, dài 8 có đủ khó đoán không | Đủ, khoảng 150 tỉ khả năng | Mỗi tài khoản chỉ được sai 10 lần trong 15 phút, và phải đổi ngay lần đầu |
 
@@ -26,7 +27,7 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 
 | Việc | Đã chọn | Vì sao |
 |---|---|---|
-| Tên đăng nhập của quản trị | Trường nào cũng là `quantri` | Học sinh luôn có dấu chấm và tên lớp nên không trùng. Dễ đọc qua điện thoại |
+| Tên đăng nhập của quản trị | Trường nào cũng là `quantri` | Tên của học sinh luôn kết thúc bằng số nên không trùng. Dễ đọc qua điện thoại |
 | Chạy lại lệnh tạo trường | Không đổi gì, kể cả tên trường | Gõ nhầm mã của trường khác thì không làm hỏng trường đó |
 | Trường đã có mà chưa có quản trị | Tạo thêm quản trị | Dùng được với trường mẫu `THU` để thử |
 | Cấp lại mật khẩu | Đăng xuất mọi nơi, và bỏ luôn lệnh chặn 15 phút | Quên mật khẩu thì thường đã gõ sai tới lúc bị chặn |
