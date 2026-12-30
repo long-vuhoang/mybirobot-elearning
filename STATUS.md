@@ -11,7 +11,7 @@ Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn ch
 
 | Thứ tự đề xuất | Việc | Cần duyệt module | Ghi chú |
 |---|---|---|---|
-| 1 | Chủ dự án đăng bản demo lên Cloudflare, bật Email Routing | Không | Cách làm trong [README.md](README.md). Cần sửa `FROM` trong `apps/mailbox/wrangler.jsonc`. Đăng xong thì gửi thử một góp ý, rồi đi thử một lượt trên điện thoại và laptop sẽ mang đi |
+| 1 | Đọc góp ý của những người đang dùng thử bản demo | Không | Bản demo ở https://gentle-wood-bc51.longvh1905.workers.dev. Góp ý tới hòm thư của chủ dự án, chủ dự án chuyển lại điều cần sửa. Cách đăng bản mới ở [README.md](README.md) |
 | 2 | Sửa ngân hàng câu ôn | `content/lop5`, `content/thcs`, `content/thpt` | Ở 145 trên 240 câu, đáp án đúng là câu dài nhất nên dễ đoán. Phải xong trước khi học sinh thật dùng. Xem thêm mục "Việc nhỏ" |
 | 3 | Lệnh tạo trường, lớp, học sinh từ danh sách, và lệnh đặt lại mật khẩu | `api`, `rules` | Hiện chỉ có `--demo` tạo ba học sinh mẫu. Có lệnh này thì thử được với một lớp thật mà chưa cần làm màn giáo viên |
 | 4 | Gói triển khai máy chủ thật | `api`, `grader`, `rules` | Xem mục "Triển khai" |
@@ -211,7 +211,7 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 | V34 | Thanh trên cùng luôn bấm được, hết bị khóa ngoài màn | `web/app`, `web/player`, `web/lab2d`, `web/lab3d`, `web/screens/lesson`, `web/screens/robot` | Xong, đã duyệt. Chủ dự án đã thử trên iPhone thật, hết lỗi |
 | V35 | Chấm xong ở màn nào cũng thấy ngay nút đi tiếp | `web/lab2d`, `web/lab3d`, `web/screens/lesson` | Xong, đã duyệt |
 | V36 | Màn trang trí trên điện thoại gọn lại, phần chọn đồ rộng ra | `web/screens/robot` | Xong, đã duyệt |
-| V37 | Gửi góp ý không cần tên miền, đăng bản demo bằng lệnh | `mailbox` | Đã đăng lên https://gentle-wood-bc51.longvh1905.workers.dev ngày 2026-12-30. Đã gắn đoạn mã Google và gửi thử một góp ý thật, Google báo đã gửi. Chờ chủ dự án xác nhận thư tới nơi |
+| V37 | Gửi góp ý không cần tên miền, đăng bản demo bằng lệnh | `mailbox` | Đã đăng lên https://gentle-wood-bc51.longvh1905.workers.dev ngày 2026-12-30. Đã gắn đoạn mã Google và gửi thử một góp ý thật, Google báo đã gửi. Đã duyệt |
 
 ## Triển khai
 
@@ -219,7 +219,7 @@ Kiểm ngày 2026-12-29.
 
 **Bản demo đi pitch: đã sẵn sàng.** Làm theo mục "Đưa bản demo lên mạng" trong [README.md](README.md), cần tài khoản Cloudflare của chủ dự án. Đã đi trọn demo trên bản giả lập của Cloudflare ngày 2026-12-30.
 
-- [ ] Bốn phim của China Daily trong phần chào chưa xin phép, xem `apps/web/src/welcome/films/sources.json`. Chưa xin được thì chỉ cho người được mời vào xem, hoặc thay phim.
+- Bốn phim của China Daily trong phần chào chưa xin phép, xem `apps/web/src/welcome/films/sources.json`. Chủ dự án quyết định ngày 2026-12-30: giữ trong bản demo. Bản cho học sinh thật thì phải xin phép hoặc thay phim.
 
 **Bản cho học sinh thật: chưa đưa lên được.** Còn thiếu:
 
