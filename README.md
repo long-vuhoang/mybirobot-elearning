@@ -8,6 +8,8 @@ Web học robot humanoid cho học sinh lớp 5, THCS và THPT. Phạm vi và lu
 | Mã chia thế nào, thêm thứ gì thì sửa ở đâu | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Cách làm việc, xin duyệt, kiểm tra | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Vì sao chọn như vậy | [DECISIONS.md](DECISIONS.md) |
+| Chỗ dễ sai trước khi sửa mã | [ghi-chep/de-sai/](ghi-chep/de-sai/) |
+| Tài khoản và quản trị trường | [docs/13-tai-khoan-va-quan-tri.md](docs/13-tai-khoan-va-quan-tri.md) |
 | Kiểm tra, dựng, review bài học | [docs/10-soan-bai-hoc.md](docs/10-soan-bai-hoc.md) |
 | Kiểm định phần việc của AI khác | [docs/11-kiem-dinh.md](docs/11-kiem-dinh.md) |
 
@@ -108,10 +110,13 @@ Máy chưa có Chrome thì chạy `npx playwright-core install chromium`, rồi 
 
 | Thư mục | Có gì |
 |---|---|
-| `apps/` | `web`, `api`, `grader` |
-| `packages/` | `contracts`, `scoring`, `lab2d`, `ui` và năm gói SDK (không sửa) |
+| `apps/` | `web`, `api`, `grader`, `mailbox` |
+| `game/` | Playground: `play`, `build`, `sim` |
+| `packages/` | `contracts`, `scoring`, `lab2d`, `grading`, `ui` và năm gói SDK (không sửa) |
 | `sdk/` | Kiểm thử, công cụ, web mẫu và tài liệu của SDK |
 | `content/`, `policies/` | Nội dung bài học và gói policy |
+| `docs/` | Tài liệu đã chốt |
+| `ghi-chep/` | Quyết định khi dựng và chỗ dễ sai, chia theo phần |
 | `reference/` | Bản tham khảo gốc, chỉ để đối chiếu |
 
 Quyết định khi dựng ghi ở [DECISIONS.md](DECISIONS.md), việc cần SDK đổi ghi ở [SDK-CHANGES.md](SDK-CHANGES.md).

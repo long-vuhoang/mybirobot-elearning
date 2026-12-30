@@ -6,12 +6,19 @@ import { allDone, button, seriousIssues, withStage } from './helpers.ts';
 
 const { open, checkQuiet } = withStage();
 const SMALL = { width: 1000, height: 640 }, LINKS = ['hip_pitch', 'hip_roll', 'hip_yaw', 'knee', 'ankle'], JOINTS: Record<string, string> = { rs02a: 'hip_pitch', rs02b: 'hip_roll', rs05a: 'hip_yaw', rs00a: 'knee', rs00b: 'ankle' }, at = (joint: string) => ({ slot: `left_${joint}`, at: [0, 0, 0] }), MOTORS = Object.fromEntries(Object.entries(JOINTS).map(([piece, joint]) => [piece, at(joint)])), WHOLE = { ...MOTORS, ...Object.fromEntries(LINKS.map((link) => [link, at(link)])) }, SHELL = { step: 'shell', spots: {}, have: [] as string[] }, ALL = ['switch', 'buck', 'brain', 'imu', 'can', 'radio'];
-/** Học sinh chưa lắp xong, đang lắp dở tới saved. */
-async function visit(saved: object = SHELL, theme: 'dark' | 'light' = 'dark', options: BrowserContextOptions = {}, path = '/playground', student: 'hamy.8a' | 'minhan.5a' = 'hamy.8a', large = false): Promise<Page> {
+/** Học sinh chưa lắp xong, đang lắp dở tới saved. Trả về ngay, màn chờ có thể còn phủ bên trên. */
+async function enter(saved: object = SHELL, theme: 'dark' | 'light' = 'dark', options: BrowserContextOptions = {}, path = '/playground', student: 'hamy.8a' | 'minhan.5a' = 'hamy.8a', large = false): Promise<Page> {
   const page = await open('/tai-khoan', student, theme, { viewport: SMALL, reducedMotion: 'reduce', ...options }, allDone(student));
   page.setDefaultTimeout(40_000);
   await page.evaluate(([who, half, big]) => { const key = 'mybirobot.ban-duyet', all = JSON.parse(localStorage.getItem(key)!); all.seen = { [who]: ['welcome', 'tour', 'playground'] }; if (big) all.settings[who].textSize = 'large'; localStorage.setItem(key, JSON.stringify(all)); localStorage.setItem(`mybirobot.lap-robot.${who}`, JSON.stringify(half)); }, [student, saved, large] as const);
   await page.goto(new URL(path, page.url()).href);
+  return page;
+}
+/** Như trên, và chờ màn chờ rút hết. Khay hiện ra trước lúc đó, kéo ngay thì con trỏ nhấn trúng màn chờ. */
+async function visit(...how: Parameters<typeof enter>): Promise<Page> {
+  const page = await enter(...how);
+  await page.locator('.lap').waitFor();
+  await page.locator('.walk').waitFor({ state: 'detached' });
   return page;
 }
 const item = (page: Page, nth: number): Locator => page.locator('.lap-tray ul:not(.lap-motors) .lap-item').nth(nth), motor = (page: Page, kind: string): Locator => page.locator(`.lap-motors [data-kind="${kind}"]`);
@@ -319,7 +326,7 @@ describe('lắp robot', { concurrency: 4 }, () => {
     await other.context().close();
   });
   test('thoát ra giữa lúc đang tải, vào lại, thoát nữa: không lỗi, và lần sau vẫn tải được', async () => {
-    const page = await visit();
+    const page = await enter();
     for (const wait of [0, 150, 500, 900, 1400]) {
       await page.locator('.lap').waitFor();
       await page.waitForTimeout(wait);

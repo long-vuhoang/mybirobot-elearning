@@ -71,21 +71,7 @@ Nội dung bài học không đi qua API. Web tải từ tệp tĩnh: `/content/
 
 Không có đăng ký, không có đăng nhập bằng mạng xã hội, không thu email hay số điện thoại của học sinh.
 
-Quản trị trường nhập tệp CSV mã hóa UTF-8, có dòng tiêu đề:
-
-```csv
-ho_ten,khoi,lop
-Nguyễn Hà My,8,8A
-Trần Minh An,5,5A
-```
-
-1. Kiểm tra cả tệp trước khi ghi. Có một dòng sai thì không ghi dòng nào, và trả danh sách lỗi kèm số dòng.
-2. Khối 1 đến 4 là lỗi: "Dòng 7: chưa hỗ trợ lớp 4."
-3. Tên đăng nhập: tên đệm cuối và tên, bỏ dấu, viết thường, nối dấu chấm và tên lớp. Nguyễn Hà My lớp 8A thành `hamy.8a`. Trùng thì thêm số: `hamy2.8a`.
-4. Mật khẩu ban đầu: 8 ký tự ngẫu nhiên, bỏ những ký tự dễ nhầm như `0`, `O`, `1`, `l`. Hiện một lần để in phát cho học sinh. Bắt đổi ở lần đăng nhập đầu.
-5. Nhập lại cùng tệp thì không tạo trùng. Khớp theo họ tên và lớp; hai em trùng cả hai thì báo để quản trị xử lý tay.
-
-Lên lớp: đầu năm học nhập danh sách mới với `school_year` mới. Tài khoản giữ nguyên, đổi `class_id`. Lên cấp thì học sinh thấy lộ trình của cấp mới, tiến độ cũ vẫn giữ trong bảng.
+Quản trị trường nhập danh sách lớp từ tệp Excel. Luật tạo tài khoản, quyền và danh sách việc ở [docs/13](13-tai-khoan-va-quan-tri.md).
 
 ## Dữ liệu cá nhân của học sinh
 

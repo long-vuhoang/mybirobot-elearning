@@ -193,7 +193,7 @@ Làm theo thứ tự này:
 
 **20 câu ôn thuộc bài chưa có nội dung,** nằm ở `lop5.c2.b5`, `thcs.c4.b4`, `thcs.c5.b5`, `thpt.c2.b4`, `thpt.c4.b7`, `thpt.c5.b4`. Khi bài đó được soạn thì phải soát lại các câu này.
 
-**Sáu bài chưa soạn được** vì web hoặc SDK chưa có công cụ: `lop5.c2.b4`, `thcs.c4.b3`, `thcs.c5.b4`, `thpt.c2.b2`, `thpt.c4.b4`, `thpt.c5.b3`. Lý do từng bài ở [DECISIONS.md](../DECISIONS.md), mục "Sau lần duyệt thứ nhất". Đừng soạn trước khi công cụ có.
+**Sáu bài chưa soạn được** vì web hoặc SDK chưa có công cụ: `lop5.c2.b4`, `thcs.c4.b3`, `thcs.c5.b4`, `thpt.c2.b2`, `thpt.c4.b4`, `thpt.c5.b3`. Lý do từng bài ở [quyết định Khung web](../ghi-chep/quyet-dinh/khung-web.md), mục "Sau lần duyệt thứ nhất". Đừng soạn trước khi công cụ có.
 
 ## Dừng lại hỏi khi
 
