@@ -12,7 +12,9 @@ Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn ch
 
 **Bản đang cho người ngoài dùng thử:** https://gentle-wood-bc51.longvh1905.workers.dev, đăng ngày 2026-12-30, cùng mã với `dev`. Sửa xong thì chủ dự án thử ở cổng 4173 trước, duyệt rồi mới đăng lại bằng lệnh trong [README.md](README.md). Máy của chủ dự án đã đăng nhập Cloudflare. **Đừng kéo thả thư mục lên trang quản trị:** mất mã nhận góp ý.
 
-Không còn nhánh nào chờ duyệt.
+Không còn nhánh nào chờ duyệt. Kho chỉ có nhánh `dev`, các nhánh cũ đã gộp hết và xóa ngày 2026-12-30.
+
+**Phiên 2026-12-30 kết thúc sạch:** trọn CI đạt, và một bản tải về thư mục trống, cài từ đầu, đã build đủ ba bản và đạt mọi kiểm thử không cần Docker.
 
 | Thứ tự đề xuất | Việc | Cần duyệt module | Ghi chú |
 |---|---|---|---|
@@ -220,6 +222,14 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 ## Chạy trên máy mới
 
 Cần Node từ 22.18 và Git.
+
+Kho chưa có trên GitHub. Mang sang máy khác bằng tệp `mybirobot-hoc-ban-giao-2026-12-30.bundle`, nằm cạnh thư mục dự án:
+
+```bash
+git clone -b dev mybirobot-hoc-ban-giao-2026-12-30.bundle mybirobot-hoc
+```
+
+Bản có đủ các nhánh cũ trước khi dọn là `mybirobot-hoc-du-phong-truoc-khi-don.bundle`. `test-results/` không đi theo kho, gồm cả `docs-p5.patch` của việc số 6.
 
 Kho cũ kéo bản mới về cũng phải chạy lại `npm ci`, vì có thêm gói `packages/grading`, `game/sim`, `game/play` và `apps/mailbox`.
 
