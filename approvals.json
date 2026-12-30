@@ -615,5 +615,12 @@
     "reason": "Tài khoản và quản trị trường, đợt 5 (A20 tới A24): xóa hẳn học sinh, nhật ký, sao lưu và khôi phục, thử 500 em và hai trường, hướng dẫn cho quản trị",
     "approvedBy": "chủ dự án",
     "date": "2026-12-30"
+  },
+  {
+    "branch": "viec/dung-server",
+    "modules": ["cloud", "api", "rules"],
+    "reason": "Dựng máy chủ, S1 tới S5: đóng gói API thành container, Worker mới trên Cloudflare, chính sách bảo mật, tự chạy lại khi hỏng, chạy thử trọn bộ trên máy",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-30"
   }
 ]

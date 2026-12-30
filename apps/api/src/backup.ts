@@ -17,7 +17,8 @@ const IMAGE = process.env.POSTGRES_IMAGE ?? 'postgres:18-alpine', KEEP = 14;
 const OURS = /^mybirobot-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.dump$/;
 
 /** Địa chỉ và mật khẩu đi bằng biến môi trường, không nằm trong dòng lệnh, vì ai dùng chung máy cũng xem được dòng lệnh. */
-const accessOf = (url: string): Record<string, string> => { const { hostname, port, username, password, pathname } = new URL(url); return { PGHOST: hostname, PGPORT: port || '5432', PGUSER: decodeURIComponent(username), PGPASSWORD: decodeURIComponent(password), PGDATABASE: decodeURIComponent(pathname.slice(1)) }; };
+/** Dịch vụ thuê ngoài đòi mã hóa đường truyền. sslmode trong địa chỉ được giữ nguyên, và chứng chỉ thì so với danh sách có sẵn của hệ thống. */
+export const accessOf = (url: string): Record<string, string> => { const { hostname, port, username, password, pathname, searchParams } = new URL(url), ssl = searchParams.get('sslmode'); return { ...(ssl && { PGSSLMODE: ssl }), ...(ssl === 'verify-full' && { PGSSLROOTCERT: 'system' }), PGHOST: hostname, PGPORT: port || '5432', PGUSER: decodeURIComponent(username), PGPASSWORD: decodeURIComponent(password), PGDATABASE: decodeURIComponent(pathname.slice(1)) }; };
 
 /** Chạy một lệnh của PostgreSQL. from và to là tệp nối vào đầu vào, đầu ra của nó. */
 async function run(url: string, command: string[], { from, to }: { from?: string; to?: string }): Promise<void> {

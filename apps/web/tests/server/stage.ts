@@ -53,12 +53,18 @@ export async function openServerStage(): Promise<ServerStage> {
         await new Promise((resolve) => setTimeout(resolve, 300));
       }
     }
-    const server = spawn(process.execPath, [join(ROOT, 'apps/api/src/server.ts')], { env, stdio: ['ignore', 'pipe', 'inherit'] });
-    api = server;
-    const { listening } = JSON.parse(String(await new Promise((resolve) => server.stdout.once('data', resolve)))) as { listening: string };
-    server.stdout.resume();
-    process.env.API_URL = `http://${listening}`;
+    // Có TEST_SITE_URL thì thử một bộ đang chạy sẵn, web và API cùng một địa chỉ như khi triển khai. Phải kèm TEST_DATABASE_URL của chính bộ đó.
+    const site = process.env.TEST_SITE_URL;
+    if (site) process.env.API_URL = site;
+    else {
+      const server = spawn(process.execPath, [join(ROOT, 'apps/api/src/server.ts')], { env, stdio: ['ignore', 'pipe', 'inherit'] });
+      api = server;
+      const { listening } = JSON.parse(String(await new Promise((resolve) => server.stdout.once('data', resolve)))) as { listening: string };
+      server.stdout.resume();
+      process.env.API_URL = `http://${listening}`;
+    }
     stage = await openStage('dist-may-chu');
+    if (site) stage = { ...stage, origin: site };
   } catch (error) { await close(); throw error; }
 
   const cookies = new Map<string, string>();

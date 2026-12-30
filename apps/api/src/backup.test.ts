@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { createApp } from './app.ts';
-import { backUp, restore } from './backup.ts';
+import { accessOf, backUp, restore } from './backup.ts';
 import { openContent } from './content.ts';
 import { connect, type Sql } from './db.ts';
 import { addDemo, DEMO_PASSWORD, DEMO_SCHOOL } from './demo.ts';
@@ -61,6 +61,10 @@ test('không nối được cơ sở dữ liệu: báo lỗi, không để lại
   const empty = await mkdtemp(join(folder, 'hong-'));
   await assert.rejects(backUp('postgres://postgres@127.0.0.1:1/khong_co', empty), /pg_dump/);
   assert.deepEqual(await readdir(empty), []);
+});
+test('thuê cơ sở dữ liệu ngoài: giữ đúng mức mã hóa trong địa chỉ, và mật khẩu có ký tự lạ vẫn đúng', () => {
+  assert.deepEqual(accessOf('postgres://chu:p%40ss%2F1@db.vi-du:6543/hoc?sslmode=verify-full'), { PGSSLMODE: 'verify-full', PGSSLROOTCERT: 'system', PGHOST: 'db.vi-du', PGPORT: '6543', PGUSER: 'chu', PGPASSWORD: 'p@ss/1', PGDATABASE: 'hoc' });
+  assert.deepEqual(Object.keys(accessOf('postgres://chu@127.0.0.1/hoc')).filter((name) => name.startsWith('PGSSL')), []);
 });
 test('chỉ giữ 14 tệp gần nhất, và không đụng tới tệp khác trong thư mục', async () => {
   const many = await mkdtemp(join(folder, 'nhieu-'));

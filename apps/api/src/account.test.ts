@@ -5,7 +5,7 @@ import { after, before, beforeEach, test } from 'node:test';
 import { apiErrorSchema, type Me, meSchema, settingsSchema } from 'contracts';
 import { createApp, type LogLine } from './app.ts';
 import { openContent } from './content.ts';
-import { upgrade } from './db.ts';
+import { connect, upgrade } from './db.ts';
 import { addDemo, DEMO_PASSWORD, DEMO_STUDENTS } from './demo.ts';
 import { openTestDb, type TestDb } from './testDb.ts';
 import { MAX_TRIES } from './tries.ts';
@@ -208,12 +208,22 @@ test('không thêm tài khoản mẫu vào cơ sở dữ liệu đã có trườ
   assert.equal((await db.sql`select 1 from users`).length, 3);
 });
 
+test('nơi chạy hỏi thăm: sống thì 200, mất cơ sở dữ liệu thì 503 và nói rõ, không cần đăng nhập, không lộ gì khác', async () => {
+  const fine = await call('GET', '/health');
+  assert.deepEqual([fine.status, await fine.json()], [200, { database: true }]);
+  const lost = connect('postgres://postgres@127.0.0.1:1/khong_co'), response = await createApp(lost, openContent({ drafts: false }), () => undefined).request('/api/v1/health');
+  assert.deepEqual([response.status, await response.json()], [503, { database: false }]);
+  await lost.end({ timeout: 1 });
+});
 test('chạy như thật: mở cổng, đăng nhập qua mạng, nhận tín hiệu tắt thì tắt gọn', async () => {
   const child = spawn(process.execPath, [new URL('./server.ts', import.meta.url).pathname], { env: { ...process.env, DATABASE_URL: db.url, PORT: '0' }, stdio: ['ignore', 'pipe', 'inherit'] });
   try {
     const { listening } = JSON.parse(String(await new Promise((resolve) => child.stdout.once('data', resolve)))) as { listening: string };
     const response = await fetch(`http://${listening}/api/v1/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ schoolCode: 'THU', username: 'hamy.8a', password: DEMO_PASSWORD }) });
     assert.equal(meSchema.parse(await response.json()).username, 'hamy.8a');
+    // Đăng xuất là 204. Worker của Cloudflare gọi thì phải có thân, gọi thẳng thì vẫn trống như thường.
+    const leave = async (headers: Record<string, string>): Promise<unknown[]> => { const out = await fetch(`http://${listening}/api/v1/auth/logout`, { method: 'POST', headers: { cookie: response.headers.getSetCookie()[0]!.split(';')[0]!, ...headers } }); return [out.status, await out.text(), out.headers.get('x-empty-status'), out.headers.getSetCookie().length]; };
+    assert.deepEqual([await leave({ 'x-no-empty': '1' }), await leave({})], [[200, '-', '204', 1], [204, '', null, 1]]);
     child.kill('SIGTERM');
     assert.deepEqual(await new Promise((resolve) => child.once('exit', (code, signal) => resolve([code, signal]))), [0, null]);
   } finally { child.kill('SIGKILL'); }

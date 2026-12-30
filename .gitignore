@@ -5,6 +5,7 @@ dist-duyet/
 dist-may-chu/
 test-results/
 .env*
+.dev.vars*
 # Tệp sao lưu có họ tên học sinh, không bao giờ vào kho.
 *.dump
 *.dang-ghi

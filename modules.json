@@ -39,6 +39,7 @@
     { "id": "grader", "what": "Máy chấm: lấy bài nộp từ hàng đợi, chạy lại trong container và tự đo số sao", "paths": ["apps/grader/**"], "entry": [], "uses": ["contracts", "grading", "lab2d", "scoring", "sdk"], "npm": ["node:*", "postgres", "vite"] },
     { "id": "mailbox", "what": "Mã chạy trên Cloudflare: phát bản demo và gửi góp ý vào hòm thư", "paths": ["apps/mailbox/**"], "entry": ["apps/mailbox/src/worker.ts"], "uses": ["contracts"], "npm": [] },
 
+    { "id": "cloud", "what": "Đưa web và API thật lên Cloudflare: đóng gói API thành container, Worker đứng trước nó", "paths": ["apps/cloud/**"], "entry": [], "uses": [], "npm": ["node:*", "vite", "cloudflare:workers"] },
     { "id": "content/lop5", "what": "Bài học lớp 5", "paths": ["content/course.lop5.json", "content/{lessons,labs,banks}/lop5.*.json", "content/demos/lop5.*"], "entry": [], "uses": [], "npm": [] },
     { "id": "content/thcs", "what": "Bài học THCS", "paths": ["content/course.thcs.json", "content/{lessons,labs,banks}/thcs.*.json", "content/demos/thcs.*"], "entry": [], "uses": [], "npm": [] },
     { "id": "content/thpt", "what": "Bài học THPT", "paths": ["content/course.thpt.json", "content/{lessons,labs,banks}/thpt.*.json", "content/demos/thpt.*"], "entry": [], "uses": [], "npm": [] },

@@ -11,7 +11,7 @@ Những chỗ tài liệu không nói tới, hoặc bản dựng khác tài li�
 | Phòng thực hành 2D: con lắc, xe đẩy, mạng nơ-ron | [phong-2d.md](ghi-chep/quyet-dinh/phong-2d.md) |
 | Phòng thực hành 3D: khung 3D, viết code, ghép khối, robot tay | [phong-3d.md](ghi-chep/quyet-dinh/phong-3d.md) |
 | Ôn chương và kiểm định: câu ôn, điểm chương, màn Kiểm định policy | [on-chuong-kiem-dinh.md](ghi-chep/quyet-dinh/on-chuong-kiem-dinh.md) |
-| Máy chủ: đăng nhập, tiến độ, web nối máy chủ, đổi mật khẩu lần đầu | [may-chu.md](ghi-chep/quyet-dinh/may-chu.md) |
+| Máy chủ: đăng nhập, tiến độ, web nối máy chủ, đổi mật khẩu lần đầu, đưa lên Cloudflare | [may-chu.md](ghi-chep/quyet-dinh/may-chu.md) |
 | Tài khoản và quản trị trường: nhập danh sách, phiếu, quyền | [tai-khoan.md](ghi-chep/quyet-dinh/tai-khoan.md) |
 | Máy chấm: hàng đợi, container, chống code phá | [may-cham.md](ghi-chep/quyet-dinh/may-cham.md) |
 | Học sinh mới: phần chào và phần hướng dẫn | [hoc-sinh-moi.md](ghi-chep/quyet-dinh/hoc-sinh-moi.md) |

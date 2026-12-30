@@ -60,6 +60,7 @@ Không dùng `git commit --no-verify`, không nới luật trong `modules.json`,
 | Bài học | `npm run check:content`, và `npm run test:build` nếu là bài lý thuyết |
 | Máy chấm, `grading`, `lab2d` | `npm run test:grader`, cần Docker |
 | Máy chủ API, hoặc `web/data` | `npm run test:api`, `npm run test:server`, cần Docker |
+| `apps/cloud`, hoặc `server.ts` của API | `npm run build:server`, `npm run test:cloud`, cần Docker và mạng |
 | Phiên bản thư viện, SDK, policy | `npm run test:sdk` |
 | Trước khi gộp | `npm run ci`, tức là tất cả |
 
@@ -90,6 +91,6 @@ Phần lớn lỗi do chủ dự án tìm ra trên iPhone thật, sau khi mọi 
 ## Viết tài liệu
 
 - Một tệp một chủ đề. Tệp quá chừng 12 KB mà có hai chủ đề không liên quan thì tách, để lại tệp cũ làm mục lục.
-- Giữ nguyên tên `docs/01` tới `docs/14`, vì mã và tài liệu khác trỏ tới các tên đó.
+- Giữ nguyên tên `docs/01` tới `docs/15`, vì mã và tài liệu khác trỏ tới các tên đó.
 - Một điều chỉ ghi ở một nơi, nơi khác đặt đường dẫn.
 - Lỗi đáng nhớ thì ghi vào `ghi-chep/de-sai/`, quyết định thì ghi vào `ghi-chep/quyet-dinh/`.
