@@ -2,7 +2,7 @@
 
 Đọc tệp này nếu bạn được giao việc có mã **A1 tới A24**. Mọi thứ về nghiệp vụ của phần này nằm ở đây, không cần tìm trong `STATUS.md`. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ và **đợt 1**. Xong A1 tới A4, A5 đang chờ chủ dự án duyệt ảnh. Việc kế tiếp: xin duyệt đợt 2.
+**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **đợt 1 đã xong và đã gộp**, **đợt 2 đã duyệt**. Việc kế tiếp: **A6**.
 
 ## Mục tiêu
 
@@ -27,6 +27,7 @@ Chủ dự án duyệt ngày 2026-12-30. Muốn đổi thì phải hỏi lại.
 | Đọc tệp ở đâu | Trong trình duyệt của quản trị. Chỉ gửi ba cột đó lên máy chủ, cột thừa như ngày sinh không rời khỏi máy |
 | Mật khẩu ban đầu | Chỉ hiện một lần để in. Mất phiếu thì đặt lại, không có cách xem lại |
 | Quản trị quên mật khẩu | Chủ dự án chạy lệnh `--reset-admin` trên máy chủ. Không thu email nên không tự đặt lại được |
+| Năm học | Web điền sẵn theo ngày, quản trị đổi được trước khi nhập |
 | Học sinh nghỉ | Khóa tài khoản, giữ nguyên bài. Xóa hẳn là nút riêng, phải gõ lại họ tên |
 
 ## Luật nghiệp vụ
@@ -101,21 +102,21 @@ Mỗi đợt một nhánh, mỗi mã một commit. Chủ dự án thử xong m�
 
 ### Đợt 1. Nền
 
-**Đã duyệt.** Nhánh `viec/tai-khoan-nen`. Module: `contracts`, `api`, `rules`.
+**Xong, đã gộp ngày 2026-12-30.** Module: `contracts`, `api`, `rules`.
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
-| A1 | Kiểu dữ liệu cho phần quản trị | Kiểm tra kiểu đạt, màn cũ không đổi | Xong, chờ duyệt |
-| A2 | Sinh tên đăng nhập và mật khẩu, hàm thuần | Đúng với tên có dấu, tên một chữ, tên trùng | Xong, chờ duyệt |
-| A3 | Lệnh tạo trường và quản trị đầu tiên, lệnh cấp lại mật khẩu quản trị | Quản trị đăng nhập được qua API. Chạy lại không tạo trùng | Xong, chờ duyệt |
-| A4 | Chặn quyền theo bảng ở trên | Học sinh, quản trị trường khác, quản trị chưa đổi mật khẩu đều bị từ chối | Xong, chờ duyệt |
-| A5 | Ảnh thiết kế các màn quản trị, nền tối và sáng | Chủ dự án duyệt ảnh. Chưa duyệt thì chưa làm đợt 3 | Đã dựng, **chờ duyệt ảnh** |
+| A1 | Kiểu dữ liệu cho phần quản trị | Kiểm tra kiểu đạt, màn cũ không đổi | Xong, đã duyệt |
+| A2 | Sinh tên đăng nhập và mật khẩu, hàm thuần | Đúng với tên có dấu, tên một chữ, tên trùng | Xong, đã duyệt |
+| A3 | Lệnh tạo trường và quản trị đầu tiên, lệnh cấp lại mật khẩu quản trị | Quản trị đăng nhập được qua API. Chạy lại không tạo trùng | Xong, đã duyệt |
+| A4 | Chặn quyền theo bảng ở trên | Học sinh, quản trị trường khác, quản trị chưa đổi mật khẩu đều bị từ chối | Xong, đã duyệt |
+| A5 | Ảnh thiết kế các màn quản trị, nền tối và sáng | Chủ dự án duyệt ảnh. Chưa duyệt thì chưa làm đợt 3 | Xong, đã duyệt |
 
 Mẫu của A5: mở `docs/mau/quan-tri/index.html` bằng trình duyệt, bấm qua lại được, cần `npm ci` trước để có phông. Ảnh ở `docs/mau/quan-tri/anh`: `-sang`, `-toi` là máy tính, `-doc` là điện thoại. Mã trong đó chỉ để vẽ mẫu, đừng chép vào web.
 
 ### Đợt 2. Máy chủ nhận danh sách
 
-**Chưa duyệt.** Module dự kiến: `api`, `rules`.
+**Đã duyệt.** Nhánh `viec/nhap-danh-sach`. Module: `api`, `rules`.
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
@@ -168,7 +169,6 @@ Chưa hỏi chủ dự án. Tới việc nào thì hỏi ở việc đó.
 
 | Điều | Hỏi ở |
 |---|---|
-| Năm học lấy từ đâu. Ảnh mẫu đang vẽ: web điền sẵn theo ngày, quản trị đổi được | A6 |
 | Trường có tệp danh sách mẫu đã thay hết tên không, để làm mẫu Excel cho sát | A10 |
 
 ## Để sau
