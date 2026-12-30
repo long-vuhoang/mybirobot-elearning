@@ -50,3 +50,13 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 | Phiếu in | 12 phiếu một tờ A4, mỗi lớp bắt đầu ở tờ mới, có mã trường | Phát theo lớp. Đăng nhập cần cả mã trường |
 | Cấp lại phiếu | Hỏi lại ngay trên trang trước khi làm | Phiếu đã phát hết dùng được |
 | Nhật ký của việc hàng loạt | Thêm `count` vào `AuditEntry` | Biết nhập bao nhiêu em, không phải ghi từng em một |
+
+## A6 tới A8: nhập danh sách
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| So họ tên | Không phân biệt chữ hoa, chữ thường và cách mã hóa dấu. Khác dấu thì là hai em | Trường hay viết hoa cả họ tên |
+| So tên lớp | `8 A`, `8a` và `8A` là một lớp, giữ cách viết có trước | Gõ khác nhau giữa hai lần nhập thì không sinh ra lớp thứ hai |
+| Hai em trùng họ tên và lớp ngay trong tệp | Báo lỗi ở dòng sau, chỉ rõ dòng trước | Không biết là hai em thật hay chép nhầm |
+| Băm mật khẩu cho 500 em | Tám em một lượt, xong hết rồi mới mở giao dịch | Đo trên 2 nhân: 4,3 giây, trong lúc đó người khác đăng nhập chờ lâu nhất 0,1 giây |
+| Gửi trùng, hoặc mất mạng lúc đang trả lời | Lần sau thấy các em đã có, không tạo thêm, không trả lại phiếu | Trả lại phiếu thì phải lưu mật khẩu chưa băm. Mất phiếu thì cấp lại (A15) |
