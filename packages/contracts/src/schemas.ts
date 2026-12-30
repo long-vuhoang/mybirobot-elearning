@@ -198,6 +198,14 @@ export const auditEntrySchema = z.strictObject({ id, at: text, actor: text.nulla
 export const opinionSchema = z.strictObject({ fit: z.enum(['too_easy', 'right', 'hard', 'too_hard']), liking: z.enum(['love', 'like', 'neutral', 'dislike']), more: z.enum(['yes', 'maybe', 'no']), helps: z.enum(['a_lot', 'a_little', 'not_yet', 'not_taught']) });
 export const opinionReplySchema = z.strictObject({ opinion: opinionSchema.nullable() });
 const pollFields = { title: z.string().max(500), picture: z.enum(['kitten', 'robot', 'none', 'own']), questions: z.array(z.strictObject({ id: text, ask: z.string().max(2000), kind: z.enum(['yes_no', 'one', 'many']), options: z.array(z.string().max(500)).max(50), other: z.boolean() })).max(50) };
+const share = z.number().int().min(0).max(100).nullable(), tally = <K extends string>(...keys: [K, ...K[]]) => z.record(z.enum(keys), count);
+const watchSchema = z.union([z.strictObject({ why: z.literal('idle'), days: count }), z.strictObject({ why: z.literal('hard'), percent: count, chapter: count }), z.strictObject({ why: z.literal('stuck'), lesson: text, tries: count })]);
+const pupilFields = { id, displayName: text, signedIn: z.boolean(), chapter: count.nullable(), done: count, first: share, mark: text.nullable(), daysAgo: count.nullable(), watch: watchSchema.nullable() };
+export const classLearningSchema = z.strictObject({ lessons: count, pupils: z.array(z.strictObject(pupilFields)) });
+export const studentLearningSchema = z.strictObject({ ...pupilFields, class: z.strictObject({ id, name: text }), lessons: count, stars: count, maxStars: count, hints: count, chapters: z.array(z.strictObject({ id, title: text, done: count, of: count, first: share, stars: count, maxStars: count, mark: text.nullable() })), again: z.array(z.strictObject({ lesson: text, chapter: count, wrong: count, of: count, hints: count })) });
+export const effectSchema = z.strictObject({ students: count, signedIn: count, first: share, weeks: z.array(z.strictObject({ from: z.iso.date(), students: count })), chapters: z.array(z.strictObject({ id, title: text, finished: count, first: share, mark: text.nullable() })), hard: z.array(z.strictObject({ ask: text, lesson: text, chapter: count, wrong: count, of: count })), rooms: z.array(z.strictObject({ id, name: text, students: count, signedIn: count, first: share, watch: count })) });
+export const opinionResultSchema = z.strictObject({ chapterId: id, title: text, votes: count, counts: z.strictObject({ fit: tally('too_easy', 'right', 'hard', 'too_hard'), liking: tally('love', 'like', 'neutral', 'dislike'), more: tally('yes', 'maybe', 'no'), helps: tally('a_lot', 'a_little', 'not_yet', 'not_taught') }).nullable(), leftOut: z.array(text) });
+export const pollResultSchema = z.strictObject({ votes: count, questions: z.array(z.strictObject({ id, picks: z.array(count), other: count })).nullable(), others: z.array(z.strictObject({ id, questionId: id, text })), leftOut: z.array(text) });
 /** Chỉ xét khuôn. Đủ câu, đủ đáp án chưa thì pollFault xét, để báo được đúng chỗ. */
 export const pollDraftSchema = z.strictObject(pollFields);
 export const pollAskSchema = z.strictObject({ ...pollFields, id });
@@ -249,3 +257,8 @@ same<typeof pollDraftSchema, T.PollDraft>(true);
 same<typeof pollAskSchema, T.PollAsk>(true);
 same<typeof pollSchema, T.Poll>(true);
 same<typeof pollReplySchema, T.PollReply>(true);
+same<typeof classLearningSchema, T.ClassLearning>(true);
+same<typeof studentLearningSchema, T.StudentLearning>(true);
+same<typeof effectSchema, T.Effect>(true);
+same<typeof opinionResultSchema, T.OpinionResult>(true);
+same<typeof pollResultSchema, T.PollResult>(true);

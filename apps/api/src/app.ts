@@ -40,7 +40,7 @@ export function createApp(sql: Sql, content: Content, log: (line: LogLine) => vo
   app.route('/api/v1', robotRoutes(sql, content));
   app.route('/api/v1', surveyRoutes(sql, content));
   app.route('/api/v1', pollRoutes(sql, content));
-  app.route('/api/v1', adminRoutes(sql));
+  app.route('/api/v1', adminRoutes(sql, content));
   app.notFound((c) => c.json(new Failure('NOT_FOUND', 'Không có đường dẫn này.').toBody(), 404));
   app.onError((error, c) => {
     const failure = error instanceof Failure ? error : new Failure('INTERNAL', 'Máy chủ đang gặp trục trặc. Lát nữa thử lại nhé.');

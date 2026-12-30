@@ -1,7 +1,7 @@
 {
   "trunk": "dev",
   "modules": [
-    { "id": "contracts", "what": "Hợp đồng dữ liệu: kiểu và schema của nội dung, API, policy", "shared": true, "paths": ["packages/contracts/**"], "entry": ["packages/contracts/src/{index,network,poll,roster,slider}.ts"], "uses": [], "npm": ["zod"], "pure": true },
+    { "id": "contracts", "what": "Hợp đồng dữ liệu: kiểu và schema của nội dung, API, policy", "shared": true, "paths": ["packages/contracts/**"], "entry": ["packages/contracts/src/{index,network,poll,report,roster,slider}.ts"], "uses": [], "npm": ["zod"], "pure": true },
     { "id": "scoring", "what": "Công thức điểm, sao và XP", "shared": true, "paths": ["packages/scoring/**"], "entry": ["packages/scoring/src/scoring.mjs"], "uses": [], "npm": [], "pure": true },
     { "id": "lab2d", "what": "Con lắc và xe đẩy học bằng mạng nơ-ron, kết quả giống nhau trên mọi máy", "shared": true, "paths": ["packages/lab2d/**"], "entry": ["packages/lab2d/src/index.ts"], "uses": [], "npm": [], "pure": true },
     { "id": "grading", "what": "Chấm sao bài thực hành 2D và 3D, dùng chung cho web và máy chấm", "shared": true, "paths": ["packages/grading/**"], "entry": ["packages/grading/src/{lab2d,lab3d}/index.ts"], "uses": ["contracts", "lab2d", "scoring", "sdk"], "npm": [], "pure": true },
