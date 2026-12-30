@@ -625,3 +625,5 @@ Chủ dự án trả lời phỏng vấn ngày 2026-12-29.
 | Chạy chưa đạt cũng cuộn tới dải kết quả | Có | Lời nhận xét vì sao chưa đạt nằm ở đó, trước đây phải tự cuộn mới thấy |
 | Tên web thay logo | Space Grotesk 700, 24 px ở thanh trên, 38 px ở màn đăng nhập. Chữ khác vẫn là Be Vietnam Pro | Chủ dự án yêu cầu và duyệt sửa `ui` ngày 2026-12-30. Chỉ tải một độ đậm, bộ chữ Latin |
 | Các mốc thu gọn của thanh trên | 1100, 930 và 580 px, trước là 1040, 810 và 480 | Tên web rộng hơn hình logo cũ. Đo từ 481 tới 1400 px với chuỗi 365 ngày và tên lớp dài: không chỗ nào tràn |
+| Gửi góp ý khi chưa có tên miền | Cloudflare chuyển cho một đoạn mã nhỏ trong tài khoản Google của chủ dự án, đoạn đó gửi thư. Không lưu góp ý ở đâu | Cloudflare chỉ cho gửi thư từ một tên miền trong tài khoản. Chủ dự án chưa có tên miền và chọn chỉ gửi thư, ngày 2026-12-30. Đoạn mã Google chỉ gửi được tới đúng một địa chỉ |
+| Máy chủ thật cho đợt dùng thử | Chưa đăng, dùng bản demo | Máy chủ cần PostgreSQL và Docker để chấm bài, Cloudflare Workers không chạy được. Vài người dùng thử thì bản demo là đủ, mỗi người có dữ liệu riêng trong trình duyệt |

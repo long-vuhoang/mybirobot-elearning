@@ -3,11 +3,22 @@ import { compose, MAX_BYTES, readFeedback } from './letter.ts';
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
-  MAIL: { send(letter: { from: string; to: string; subject: string; text: string }): Promise<unknown> };
   LIMIT?: { limit(by: { key: string }): Promise<{ success: boolean }> };
-  FROM: string; TO: string;
+  /** Địa chỉ đoạn mã gửi thư trong tài khoản Google, xem google/gui-thu.gs. Là bí mật, đặt bằng lệnh, không nằm trong kho. */
+  MAIL_URL?: string;
 }
 const say = (status: number): Response => new Response(null, { status, headers: { 'cache-control': 'no-store' } });
+
+const PATIENCE_MS = 15_000;
+/** Trả về lý do hỏng, null là đã gửi. Google báo lỗi bằng một trang chữ với mã 200, nên phải đọc đúng chữ "ok" mới tính là gửi được. */
+async function send(url: string | undefined, letter: { subject: string; text: string }): Promise<string | null> {
+  if (!url) return 'chưa đặt MAIL_URL';
+  try {
+    const answer = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(letter), signal: AbortSignal.timeout(PATIENCE_MS) });
+    if (!answer.ok) return `Google trả ${answer.status}`;
+    return (await answer.text()).trim() === 'ok' ? null : 'Google không nhận';
+  } catch (error) { return (error as Error).name; }
+}
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -21,10 +32,11 @@ export default {
     if (env.LIMIT && !(await env.LIMIT.limit({ key: request.headers.get('cf-connecting-ip') ?? 'chung' })).success) return say(429);
     const body = await request.text(), feedback = body.length <= MAX_BYTES ? readFeedback(body) : null;
     if (!feedback) return say(400);
-    try { await env.MAIL.send({ from: env.FROM, to: env.TO, ...compose(feedback) }); } catch (error) {
-      // Chỉ ghi mã lỗi của Cloudflare, ví dụ địa chỉ nhận chưa được xác nhận.
+    const trouble = await send(env.MAIL_URL, compose(feedback));
+    if (trouble) {
+      // Chỉ ghi vì sao hỏng, không ghi nội dung góp ý hay địa chỉ bí mật.
       // biome-ignore lint/suspicious/noConsole: Cloudflare chỉ nhận log qua console
-      console.error(JSON.stringify({ mail: 'hỏng', code: (error as { code?: string }).code ?? (error as Error).name }));
+      console.error(JSON.stringify({ mail: 'hỏng', why: trouble }));
       return say(502);
     }
     return say(204);

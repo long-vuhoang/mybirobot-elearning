@@ -42,13 +42,7 @@ Các lệnh này cần `npm run build:review` trước.
 
 Bản demo đặt trên Cloudflare, miễn phí: tệp tĩnh, và một đoạn mã nhỏ ở `apps/mailbox` gửi góp ý vào hòm thư. Mỗi người xem có dữ liệu riêng trong trình duyệt của họ.
 
-**Làm một lần, trên trang quản trị Cloudflare:**
-
-1. Đưa tên miền vào Cloudflare (đổi nameserver theo hướng dẫn của họ).
-2. Trong tên miền đó, mở **Email Routing**, bật lên, thêm `richardvukales@gmail.com` làm địa chỉ đích. Cloudflare gửi một thư xác nhận, mở ra và bấm đồng ý.
-3. Sửa `FROM` trong `apps/mailbox/wrangler.jsonc` thành một địa chỉ của tên miền, ví dụ `gop-y@<tên miền>`. Địa chỉ này không cần có hòm thư thật.
-
-**Cách nhanh, không cần dòng lệnh:** chạy `npm run build:review` rồi kéo thả thư mục `apps/web/dist-duyet` lên trang quản trị Cloudflare. Xem web, học và chơi đều được. Riêng nút góp ý không gửi được thư, vì mã nhận thư chỉ lên theo cách bên dưới.
+Địa chỉ: https://gentle-wood-bc51.longvh1905.workers.dev
 
 **Mỗi lần có bản mới:**
 
@@ -58,13 +52,22 @@ npx wrangler@latest login     # chỉ lần đầu, mở trình duyệt để đ
 npx wrangler@latest deploy --config apps/mailbox/wrangler.jsonc
 ```
 
-Lệnh in ra địa chỉ `mybirobot-demo.<tài khoản>.workers.dev`. Mở ra, bấm phong bì ở góc phải trên, gửi thử một góp ý rồi xem hòm thư. Gắn tên miền: vào dự án **mybirobot-demo**, mục **Domains**, thêm ví dụ `demo.<tên miền>`.
+Đừng kéo thả thư mục lên trang quản trị nữa: làm vậy thì mất đoạn mã nhận góp ý, nút Gửi sẽ báo chưa gửi được.
+
+**Làm một lần để nhận được thư góp ý.** Không cần tên miền: đoạn mã trên Cloudflare chuyển góp ý cho một đoạn mã nhỏ trong tài khoản Google, đoạn đó gửi thư.
+
+1. Mở https://script.google.com bằng tài khoản Google của bạn, bấm **New project**, dán cả tệp `apps/mailbox/google/gui-thu.gs` vào, bấm lưu.
+2. Ở thanh trên, chọn hàm **thu** rồi bấm **Run**. Google hỏi quyền gửi thư thì đồng ý. Trong hòm thư sẽ có một lá "Thư thử".
+3. Bấm **Deploy**, **New deployment**, loại **Web app**, **Execute as: Me**, **Who has access: Anyone**. Chép địa chỉ kết thúc bằng `/exec`.
+4. Chạy `npx wrangler@latest secret put MAIL_URL --config apps/mailbox/wrangler.jsonc` rồi dán địa chỉ đó. Đây là bí mật, đừng đưa vào kho hay gửi cho người khác.
+
+Google cho gửi 100 thư mỗi ngày với tài khoản thường. Thư không đi thì web báo chưa gửi được và giữ nguyên chữ đã viết. Xem lý do: `npx wrangler@latest tail --config apps/mailbox/wrangler.jsonc`.
 
 Chặn người lạ, vì bốn phim báo chí trong phần chào chưa xin phép: mục **Zero Trust**, **Access**, tạo ứng dụng cho **cả hai địa chỉ** (tên miền riêng và `workers.dev`), chỉ cho phép email của người được mời. Xong thì mở bằng cửa sổ ẩn danh để chắc là bị hỏi.
 
 Đừng bật Web Analytics hay các tính năng tự chèn mã của Cloudflare: CSP của web chặn mã lạ và báo lỗi.
 
-Thử cả phần gửi thư ngay trên máy, không gửi thật: `npx wrangler@latest dev --config apps/mailbox/wrangler.jsonc`, nội dung thư in ra cửa sổ lệnh. Bản ở cổng 4173 không có mã nhận thư nên bấm Gửi sẽ báo chưa gửi được.
+Thử trên máy: `npx wrangler@latest dev --config apps/mailbox/wrangler.jsonc`. Bản ở cổng 4173 không có mã nhận thư nên bấm Gửi sẽ báo chưa gửi được.
 
 ## Chạy với máy chủ thật
 
