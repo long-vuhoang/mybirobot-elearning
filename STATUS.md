@@ -41,7 +41,10 @@ Việc chỉ chủ dự án làm được, như chơi thử trên máy yếu hay
 
 Làm việc ở nhánh `dev`. Nhánh `main` là bản ổn định, chủ dự án duyệt tạo ngày 2026-12-31 với nhãn `v0.1.0`. Chỉ đưa vào `main` bằng pull request do chủ dự án duyệt.
 
-Kho: https://github.com/long-vuhoang/mybirobot-elearning. **Phải luôn để riêng tư:** trong kho có đáp án ngân hàng câu ôn, lời giải bài thực hành, và bốn phim chưa xin phép.
+Kho: https://github.com/long-vuhoang/mybirobot-elearning. **Kho công khai,** chủ dự án quyết định ngày 2026-12-31 sau khi đã biết trong kho có đáp án 240 câu ôn, lời giải bài thực hành và bốn phim chưa xin phép. Vì vậy:
+
+- **Không bao giờ đưa vào kho** dữ liệu học sinh, mật khẩu, `.dev.vars`, địa chỉ cơ sở dữ liệu hay tệp sao lưu. Đã đẩy lên là coi như lộ, xóa đi cũng không thu lại được.
+- Trước khi học sinh thật dùng, ngân hàng câu ôn phải soạn lại và cất ngoài kho này, vì đáp án hiện tại ai cũng xem được.
 
 | Giai đoạn trong [docs/09](docs/09-ke-hoach-dung.md) | Trạng thái |
 |---|---|
@@ -233,7 +236,7 @@ Cần Node từ 22.18 và Git.
 git clone -b dev https://github.com/long-vuhoang/mybirobot-elearning.git mybirobot-hoc
 ```
 
-Cần tài khoản được mời vào kho. `test-results/` không đi theo kho, gồm cả `docs-p5.patch` của việc số 6.
+`test-results/` không đi theo kho, gồm cả `docs-p5.patch` của việc số 6.
 
 Kho cũ kéo bản mới về cũng phải chạy lại `npm ci`, vì có thêm gói `packages/grading`, `game/sim`, `game/play` và `apps/mailbox`.
 
