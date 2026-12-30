@@ -2,7 +2,7 @@
 
 Đọc tệp này nếu bạn được giao việc có mã **A1 tới A24**. Mọi thứ về nghiệp vụ của phần này nằm ở đây, không cần tìm trong `STATUS.md`. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **đợt 1 đã xong và đã gộp**, **đợt 2 đã duyệt**. Việc kế tiếp: **A6**.
+**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **đợt 1 đã xong và đã gộp**, **đợt 2 đã duyệt**. Xong A6. Việc kế tiếp: **A7**.
 
 ## Mục tiêu
 
@@ -120,7 +120,7 @@ Mẫu của A5: mở `docs/mau/quan-tri/index.html` bằng trình duyệt, bấm
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
-| A6 | Kiểm tra danh sách, chưa ghi (luật 1 tới 5) | Báo đủ lỗi kèm số dòng, gồm học sinh lớp 4 | Chưa làm |
+| A6 | Kiểm tra danh sách, chưa ghi (luật 1 tới 5) | Báo đủ lỗi kèm số dòng, gồm học sinh lớp 4 | Xong, chờ duyệt |
 | A7 | Tạo lớp và tài khoản (luật 6 tới 8) | Hỏng giữa chừng thì không còn em nào dở dang | Chưa làm |
 | A8 | Nhập lại cùng tệp (luật 9 tới 11) | Không tạo trùng, hai em trùng tên cùng lớp thì báo | Chưa làm |
 
