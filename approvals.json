@@ -629,5 +629,12 @@
     "reason": "Lệnh bật cả bộ trên máy chủ dự án với tài khoản mẫu, có địa chỉ tạm để người khác vào thử, và đưa sơ đồ máy chủ, luồng dữ liệu vào docs/15",
     "approvedBy": "chủ dự án",
     "date": "2026-12-31"
+  },
+  {
+    "branch": "viec/may-cham-cloudflare",
+    "modules": ["grader", "cloud", "api", "rules"],
+    "reason": "Đưa máy chấm lên Cloudflare: máy chấm là một container chỉ bật khi có bài nộp, mỗi lần chạy code học sinh là một container riêng không có mạng. Cách tính sao giữ nguyên",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-31"
   }
 ]

@@ -49,6 +49,12 @@ export async function giveBack(sql: postgres.Sql, { id, tries }: Pick<Job, 'id' 
   return row?.status === 'failed';
 }
 
+/** Còn bài nào phải chấm không, kể cả bài đang chờ tới lượt thử lại. */
+export const hasWork = async (sql: postgres.Sql): Promise<boolean> => (await sql`select 1 from submissions where status = 'provisional' and tries < ${MAX_TRIES} limit 1`).length > 0;
+
+/** Nhận lại ngay những bài mà máy chấm trước chết khi đang cầm. Chỉ dùng khi chắc chắn không còn máy chấm nào khác, nếu không hai máy chấm cùng một bài. */
+export const adopt = async (sql: postgres.Sql): Promise<number> => (await sql`update submissions set locked_until = null where status = 'provisional' and locked_until > now()`).count;
+
 export interface LogLine { submission?: string; lesson?: string; stars?: number; clientStars?: number; ms?: number; tries?: number; error?: string; gaveUp?: boolean }
 export interface WorkOptions { grade(lessonId: string, payload: SubmissionPayload): Promise<Verdict>; log(line: LogLine): void; signal: AbortSignal; idleMs?: number; /** Báo đang cầm bài nào, null là vừa xong. */ onHold?(job: Pick<Job, 'id' | 'tries'> | null): void }
 

@@ -4,7 +4,7 @@ import { type Evidence, extraScenes, gradeRun } from 'grading/lab3d';
 import { LESSONS } from 'lessons';
 import { RobotError, type RobotErrorCode, type RunReport, type Scene } from 'mybirobot-sdk';
 import { loadNodeEngine } from 'sim-core/node';
-import { openSandbox, type Sandbox, type Stopped } from './sandbox.ts';
+import { openSandbox, type Sandbox, SandboxLost, type Stopped, steady } from './sandbox.ts';
 import type { Verdict } from './verdict.ts';
 
 const WALL_LIMIT_MS = 20_000;
@@ -17,13 +17,17 @@ const engineOf = (): ReturnType<typeof loadNodeEngine> => { loading ??= loadNode
 const SAID: Record<Stopped, [RobotErrorCode, string]> = {
   timeout: ['STUDENT_TIMEOUT', 'Chương trình chạy quá lâu trên máy chủ.'],
   exited: ['STUDENT_CODE', 'Chương trình dừng đột ngột.'],
+  lost: ['STUDENT_CODE', 'Chương trình dừng đột ngột.'],
   broken: ['STUDENT_CODE', 'Chương trình gửi dữ liệu lạ cho máy chấm.'],
 };
 const stoppedBy = (why: Stopped): RobotError => new RobotError(...SAID[why]);
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** Chạy một chương trình trong một cảnh. Lỗi của học sinh nằm trong report.error. Chỉ ném khi chính máy chấm hỏng. */
-export async function simulate(scene: Scene, code: string, { blocks = null, seed = SEED, limitMs = WALL_LIMIT_MS, sandbox = openSandbox() }: { blocks?: number | null; seed?: number; limitMs?: number; sandbox?: Promise<Sandbox> } = {}): Promise<Evidence> {
+export async function simulate(scene: Scene, code: string, { blocks = null, seed = SEED, limitMs = WALL_LIMIT_MS, sandbox }: { blocks?: number | null; seed?: number; limitMs?: number; sandbox?: Promise<Sandbox> } = {}): Promise<Evidence> {
+  return steady((last, first) => attempt(scene, code, blocks, seed, limitMs, (first && sandbox) || openSandbox(), last));
+}
+async function attempt(scene: Scene, code: string, blocks: number | null, seed: number, limitMs: number, sandbox: Promise<Sandbox>, last: boolean): Promise<Evidence> {
   const [room, engine] = await Promise.all([sandbox, engineOf()]), session = engine.createSession(scene);
   try {
     await session.reset(seed);
@@ -35,6 +39,7 @@ export async function simulate(scene: Scene, code: string, { blocks = null, seed
       session.execute(name, args).then((value) => reply({ kind: 'reply', id, value }), (cause) => reply({ kind: 'failure', id, error: RobotError.from(cause).toData() }));
       return undefined;
     }, limitMs);
+    if ('stopped' in result && result.stopped === 'lost' && !last) throw new SandboxLost();
     const error = 'value' in result ? result.value.error : stoppedBy(result.stopped);
     await session.cancel();
     const measured = session.report(), report: RunReport = { ...measured, ok: error === null && measured.ok, error: error?.toData() ?? measured.error };

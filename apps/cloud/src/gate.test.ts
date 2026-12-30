@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { answer, type Env } from './gate.ts';
+import { answer as answerOf, type Env } from './gate.ts';
 
+const later: Promise<unknown>[] = [], answer = (request: Request, env: Env): Promise<Response> => answerOf(request, env, { waitUntil: (work) => { later.push(work); } });
 interface Seen { files: string[]; api: string[]; keys: string[]; hints: unknown[] }
 const open = (more: Partial<Env> = {}, api = async (_: Request): Promise<Response> => new Response('{}')): { env: Env; seen: Seen } => {
   const seen: Seen = { files: [], api: [], keys: [], hints: [] };
@@ -47,4 +48,22 @@ test('quá hạn mức thì 429 đúng khuôn, và không đụng tới API', as
 test('không gọi được API thì 503, để web giữ bài trong máy và tự gửi lại', async () => {
   const { env } = open({}, async () => { throw new Error('đứt'); }), response = await answer(ask('/api/v1/me'), env);
   assert.deepEqual([response.status, response.headers.get('retry-after'), await code(response)], [503, '5', 'INTERNAL']);
+});
+
+test('nộp bài hay hỏi lại bài chờ chấm thì đánh thức máy chấm; việc khác và bài bị từ chối thì không', async () => {
+  let wakes = 0, status = 200;
+  const { env } = open({ GRADER: { idFromName: (name) => name, get: () => ({ wake: async () => { wakes++; } }) } }, async () => new Response('{}', { status }));
+  await answer(ask('/api/v1/me/lessons/thcs.c1.b3/submissions', { method: 'POST' }), env);
+  await answer(ask('/api/v1/me/submissions/0b1f'), env);
+  assert.equal(wakes, 2);
+  await answer(ask('/api/v1/me/progress'), env);
+  await answer(ask('/api/v1/me/lessons/thcs.c1.b3/attempts', { method: 'POST' }), env);
+  status = 403;
+  await answer(ask('/api/v1/me/lessons/thcs.c1.b3/submissions', { method: 'POST' }), env);
+  assert.equal(wakes, 2);
+});
+test('máy chấm không bật được thì em vẫn nhận câu trả lời như thường', async () => {
+  const { env } = open({ GRADER: { idFromName: (name) => name, get: () => ({ wake: async () => { throw new Error('hỏng'); } }) } });
+  assert.equal((await answer(ask('/api/v1/me/lessons/thcs.c1.b3/submissions', { method: 'POST' }), env)).status, 200);
+  await Promise.all(later);
 });

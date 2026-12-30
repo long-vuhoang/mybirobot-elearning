@@ -1,11 +1,12 @@
-/** Chạy trọn bộ như trên Cloudflare, ngay trên máy này: Worker phát web, container API, PostgreSQL. Rồi chạy kiểm thử web với máy chủ thật qua đúng địa chỉ đó, và tắt ngang từng phần giữa lúc một em đang học.
- *    npm run build:server && npm run test:cloud        cần Docker và mạng (lần đầu tải wrangler), chừng hai phút
+/** Chạy trọn bộ như trên Cloudflare, ngay trên máy này: Worker phát web, container API, máy chấm, hộp chạy code, và PostgreSQL. Rồi chạy kiểm thử web với máy chủ thật qua đúng địa chỉ đó, và tắt ngang từng phần giữa lúc một em đang học.
+ *    npm run build:server && npm run test:cloud        cần Docker và mạng (lần đầu tải wrangler), chừng năm phút
  *  Không đăng gì lên mạng và không cần tài khoản Cloudflare. */
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { SOLUTIONS } from 'lessons/solutions';
 import type { Page } from 'playwright-core';
 import { arrived, button } from '../helpers.ts';
 import { lessonOf, openLesson, openServerStage, signIn } from './stage.ts';
@@ -20,8 +21,8 @@ const until = async (what: string, right: () => Promise<boolean> | boolean, with
 const healthy = async (): Promise<boolean> => (await fetch(`${SITE}/api/v1/health`)).status === 200;
 
 const database = docker('run', '--detach', '--rm', '--publish', '127.0.0.1::5432', '--tmpfs', '/var/lib/postgresql', '--env', 'POSTGRES_HOST_AUTH_METHOD=trust', 'postgres:18-alpine', '-c', 'fsync=off');
-const apis = (): string[] => docker('ps', '--format', '{{.ID}} {{.Names}}', '--filter', 'name=mybirobot-thu-ApiServer').split('\n').filter((line) => line && !line.endsWith('-proxy')).map((line) => line.split(' ')[0]!);
-const crash = (): void => { docker('kill', '--signal', 'KILL', apis()[0]!); };
+const running = (kind: 'ApiServer' | 'Grader' | 'Sandbox'): string[] => docker('ps', '--format', '{{.ID}} {{.Names}}', '--filter', `name=mybirobot-thu-${kind}`).split('\n').filter((line) => line && !line.endsWith('-proxy')).map((line) => line.split(' ')[0]!);
+const apis = (): string[] => running('ApiServer'), kill = (id: string): void => { docker('kill', '--signal', 'KILL', id); }, crash = (): void => kill(apis()[0]!);
 const empty = async (): Promise<void> => { docker('exec', database, 'psql', '-U', 'postgres', '-qc', 'drop schema public cascade; create schema public;'); if (apis().length) crash(); await until('API lên lại', healthy); };
 let wrangler: ReturnType<typeof spawn> | undefined;
 try {
@@ -85,6 +86,18 @@ try {
     const answers = await Promise.all(Array.from({ length: 200 }, async () => (await fetch(`${SITE}/api/v1/me`)).status));
     assert.deepEqual([[...new Set(answers)], apis().length], [[401], 1], '200 yêu cầu tới lúc API vừa chết: đều có trả lời, và chỉ một container được bật');
     say('200 yêu cầu tới lúc API vừa chết: đều được trả lời, chỉ một container.');
+
+    // Nộp chín bài của ba em, rồi giết máy chấm và vài hộp giữa lúc đang chấm. Bài nào cũng phải có sao thật, không bài nào bị đổ oan.
+    const id = 'thpt.c1.b3', good = SOLUTIONS['3.1']!, HUY = 'quanghuy.11b';
+    await all.stand(HUY, id);
+    for (let i = 0; i < 9; i++) await all.hand(HUY, id, { kind: 'lab3d', mode: 'code', code: `${good}\n// ${i}` }, 3);
+    await until('máy chấm bắt đầu mở hộp', () => running('Sandbox').length > 0, 60_000);
+    for (const room of running('Sandbox').slice(0, 2)) try { kill(room); } catch { /* vừa xong việc */ }
+    await sleep(1500);
+    kill(running('Grader')[0]!);
+    const rows = (): string => docker('exec', database, 'psql', '-U', 'postgres', '-Atc', `select status || ' ' || coalesce(stars::text, '-') || ' ' || count(*) from submissions where lesson_id = '${id}' group by status, stars`);
+    say(`Giết hai hộp và máy chấm giữa lúc chấm: chín bài đều có ba sao thật sau ${Math.round(await until('chín bài được chấm', () => rows() === 'verified 3 9', 120_000).catch((error: Error) => { throw new Error(`${error.message}, đang có: ${rows().replaceAll('\n', ', ')}`); }) / 1000)} giây.`);
+    say(`Hết việc: máy chấm và mọi hộp tự tắt sau ${Math.round(await until('máy chấm tự tắt', () => !running('Grader').length && !running('Sandbox').length, 120_000) / 1000)} giây.`);
   } finally { await all.close(); }
   assert.doesNotMatch(readFileSync(LOG, 'utf8'), /không tới được container/, 'đường tới container bị đứt, xem workerd#7597 trong apps/api/src/server.ts');
   say('Đạt hết.');
@@ -93,6 +106,8 @@ try {
   throw error;
 } finally {
   if (wrangler?.pid && wrangler.exitCode === null) { const gone = new Promise((resolve) => { wrangler!.once('exit', resolve); }); process.kill(-wrangler.pid, 'SIGINT'); await Promise.race([gone, sleep(15_000)]); }
+  // wrangler bị tắt vội thì để sót container của nó.
+  for (const id of docker('ps', '--all', '--quiet', '--filter', 'name=mybirobot-thu-').split('\n').filter(Boolean)) try { docker('rm', '--force', id); } catch { /* đang tự xóa */ }
   docker('rm', '--force', database);
   rmSync(folder, { recursive: true, force: true });
 }

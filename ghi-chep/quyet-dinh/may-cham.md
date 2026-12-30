@@ -23,3 +23,18 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 | XP của sao | Tính vào lúc nộp, không phải lúc chấm | Nộp tối Chủ nhật thì thuộc về tuần cũ, dù máy chấm chậm |
 | Bộ đọc khối hỏng | Thử bằng chương trình mẫu trước khi kết luận bài sai | Nếu không, một lần nâng Blockly hỏng sẽ cho cả trường 0 sao mà không ai biết |
 | Ảnh container | Không bao giờ tự tải | Ảnh phải do người vận hành chọn và tải sẵn |
+
+## Máy chấm trên Cloudflare
+
+Sơ đồ và số đo ở [docs/15](../../docs/15-dua-may-chu-len-mang.md).
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Nơi chạy code học sinh | Mỗi lần một container riêng, không cùng container với máy chấm | Máy chấm giữ khóa cơ sở dữ liệu. Tài liệu của Cloudflare nói mọi tiến trình trong một container có quyền như nhau, nên nhốt bằng người dùng khác là không đủ |
+| Cách nói chuyện với hộp | Vẫn là đầu vào và đầu ra chuẩn, nối qua một ống TCP | Chương trình trong hộp và cách chấm không phải sửa, nên kết quả không lệch. Ống tự điều tiết khi code gửi dồn dập |
+| Báo hủy hộp | Đi đường điều khiển riêng, không dựa vào việc đóng ống | Code gửi lệnh mà không đọc trả lời thì ống nghẽn, tín hiệu đóng kẹt lại và hộp bị bỏ sót |
+| Chương trình dừng, có mã thoát | Hỏi lại xem hộp còn chạy lệnh được không rồi mới kết luận | Cả hộp sập cũng ra mã 137. Bản đầu tin mã đó và chấm 0 sao oan cho một bài đúng |
+| Mất hộp giữa chừng | Chạy lại trong hộp mới. Ba lần đều mất thì là tại code | Cứ trả bài về hàng thì ai cố làm sập máy sẽ được giữ sao tạm |
+| Lúc nào bật, lúc nào tắt | Nộp bài hoặc hỏi lại bài chờ chấm thì bật, hết việc một phút thì tắt. Còn việc thì có chuông 30 giây một lần | Neon Free chỉ có 100 giờ máy mỗi tháng. Chuông để máy chấm chết thì vẫn có người bật lên |
+| Máy chấm mới bật | Nhận lại ngay mọi bài đang bị giữ | Trên Cloudflare chỉ có một máy chấm, nên bài bị giữ là của máy vừa chết |
+| Giới hạn trong hộp | Bỏ mọi quyền, không ghi tệp, tối đa 256 MB. Không đặt số tiến trình | Bản chạy thử của Cloudflare không chặn bộ nhớ, bài thử chiếm bộ nhớ từng ăn hết RAM của máy người dựng. Số tiến trình thì nhân Linux đếm chung giữa các hộp |

@@ -12,7 +12,7 @@ Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn ch
 
 **Bản đang cho người ngoài dùng thử:** https://gentle-wood-bc51.longvh1905.workers.dev, đăng ngày 2026-12-30, cùng mã với `dev`. Sửa xong thì chủ dự án thử ở cổng 4173 trước, duyệt rồi mới đăng lại bằng lệnh trong [README.md](README.md). Máy của chủ dự án đã đăng nhập Cloudflare. **Đừng kéo thả thư mục lên trang quản trị:** mất mã nhận góp ý.
 
-Đang mở một nhánh: `viec/bat-ca-bo` (lệnh `npm run share`), chờ duyệt. Các nhánh cũ đã gộp hết và xóa ngày 2026-12-30.
+Đang mở một nhánh: `viec/may-cham-cloudflare`, chờ duyệt. Các nhánh cũ đã gộp hết và xóa ngày 2026-12-30.
 
 **Phiên 2026-12-30 kết thúc sạch:** trọn CI đạt, và một bản tải về thư mục trống, cài từ đầu, đã build đủ ba bản và đạt mọi kiểm thử không cần Docker.
 
@@ -84,10 +84,10 @@ Kiểm ngày 2026-12-30.
 
 - [x] Gói chạy web và API trên Cloudflare: HTTPS, CSP, container, tự chạy lại khi hỏng. Đã thử trên máy này, chưa đăng.
 - [ ] Thuê PostgreSQL và nâng gói Cloudflare: chủ dự án chọn và trả tiền. Đăng xong phải đo lại tải, vì bản chạy thử không nói được tốc độ thật.
-- [ ] Gói chạy máy chấm trên máy riêng.
+- [x] Máy chấm trên Cloudflare: tự bật khi có bài, code học sinh chạy trong máy ảo riêng không mạng. Không cần thuê máy riêng. Đã thử trên máy này, chưa đăng.
 - [x] Tạo trường, lớp, học sinh, và đặt lại mật khẩu: khu quản trị trường, xem [docs/13](docs/13-tai-khoan-va-quan-tri.md).
 - [ ] Sao lưu cơ sở dữ liệu hằng ngày. Đã có lệnh sao lưu và khôi phục, cách dùng ở [README.md](README.md). Còn phải đặt lịch chạy trên máy chủ và chép tệp sang nơi khác.
-- [ ] Máy chấm phải nằm trên máy riêng, theo `docs/02`. Chưa đo trên máy nhỏ, và chưa thử trên máy ARM xem kết quả chấm có trùng từng số không.
+- [ ] Đo máy chấm trên Cloudflare thật: thời gian mở hộp, và kết quả có trùng từng số không.
 - [ ] Người chuyên môn duyệt bài học, sửa ngân hàng câu ôn, xin phép phim báo chí.
 - [ ] Người phụ trách pháp lý xem phần dữ liệu trẻ em. Đặt máy ở nước ngoài thì có thể phải lập hồ sơ chuyển dữ liệu ra nước ngoài.
 - [ ] Thử trên laptop yếu và máy tính bảng thật. iPhone thật đã thử bản demo, chưa thử bản nối máy chủ.

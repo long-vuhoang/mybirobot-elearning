@@ -66,14 +66,17 @@ flowchart LR
   em[Trình duyệt] -->|một địa chỉ, HTTPS| w[Cloudflare Worker: phát web]
   w -->|/api| c[Cloudflare Container: API]
   c --> db[(PostgreSQL thuê ngoài)]
-  g[Máy chấm: máy riêng có Docker] --> db
+  w -.->|có bài nộp thì đánh thức| g[Cloudflare Container: máy chấm]
+  g <-->|lấy bài, ghi sao| db
+  g <-->|lệnh robot| h[Cloudflare Container: hộp chạy code, mỗi lần một cái mới]
 ```
 
 - Web và API phải chung một địa chỉ. Cookie đăng nhập không đi giữa hai tên miền con của `workers.dev`.
-- Cloudflare không cho thuê PostgreSQL, nên phải thuê nơi khác. **Chưa chọn**, so giá ở dưới.
-- Máy chấm chạy code của học sinh nên phải có máy riêng có Docker. Không đặt trong Cloudflare Container: tài liệu của họ nói tiến trình trong đó có quyền như `root` dù chạy bằng người dùng nào. Máy chấm chưa có thì học sinh vẫn học và nộp bài được, chỉ chưa có sao chính thức. Hướng đang cân nhắc: xem mục "Đưa cả máy chấm lên Cloudflare".
+- Cloudflare không cho thuê PostgreSQL, nên phải thuê nơi khác. Bắt đầu bằng Neon Free, so giá ở dưới.
+- Máy chấm có khóa cơ sở dữ liệu nên **không bao giờ chạy code học sinh**. Mỗi lần chạy code là một container mới: không mạng, không có khóa nào, xong là hủy. Mỗi container của Cloudflare là một máy ảo riêng.
+- Máy chấm chỉ bật khi có bài nộp. Hết việc một phút thì tự tắt. Nhờ vậy Neon Free đủ giờ.
 
-Mã ở `apps/cloud`: `src/gate.ts` là cửa vào và hạn mức, `src/keeper.ts` bật và trông container, `build.ts` gom ảnh, `wrangler.jsonc` là cấu hình.
+Mã ở `apps/cloud`: `src/gate.ts` là cửa vào và hạn mức, `src/keeper.ts` bật và trông container API, `src/foreman.ts` trông máy chấm, `src/room.ts` là hộp chạy code, `build.ts` gom ba ảnh, `wrangler.jsonc` là cấu hình. Đầu bên kia của đường nối là `apps/grader/src/hub.ts`.
 
 ## Thử trên máy
 
@@ -81,9 +84,11 @@ Mã ở `apps/cloud`: `src/gate.ts` là cửa vào và hạn mức, `src/keeper.
 npm run build:server && npm run test:cloud
 ```
 
-Cần Docker. Lệnh này mở Worker, container API và cơ sở dữ liệu tạm, chạy 21 kiểm thử web với máy chủ thật qua đúng một địa chỉ, rồi tắt ngang API và cơ sở dữ liệu giữa lúc một em đang học. Chừng hai phút. Không nằm trong `npm run ci` vì phải tải wrangler từ mạng.
+Cần Docker. Lệnh này mở Worker, container API và cơ sở dữ liệu tạm, chạy các kiểm thử web với máy chủ thật qua đúng một địa chỉ, rồi tắt ngang API, cơ sở dữ liệu, máy chấm và hộp chạy code giữa chừng. Chừng năm phút. Không nằm trong `npm run ci` vì phải tải wrangler từ mạng.
 
-**Sửa `apps/cloud`, hoặc `server.ts` của API, thì phải chạy lại lệnh này.**
+**Sửa `apps/cloud`, `server.ts` của API, hoặc `hub.ts`, `sandbox.ts` của máy chấm thì phải chạy lại lệnh này.**
+
+Muốn chạy các bài thử code phá (`apps/grader/src/lab3d.test.ts`, `grade.test.ts`) bằng hộp của Cloudflare thay cho Docker: dựng ảnh bằng `node apps/cloud/build.ts --tests`, mở `wrangler dev`, nộp một bài để đánh thức, rồi đọc log của container máy chấm. Dòng cuối là `KET QUA: 0` thì đạt.
 
 ## Thuê PostgreSQL ở đâu
 
@@ -95,34 +100,25 @@ Tra ngày 2026-12-31 trên trang của từng hãng. Cả ba đều có PostgreS
 | DigitalOcean, gói nhỏ nhất | 15 USD cố định | Hằng ngày, giữ 7 ngày, không tính thêm | Có bản 18. Phải tải chứng chỉ riêng của họ, nên phải sửa thêm mã. Tối đa 22 kết nối |
 | Supabase, gói Pro | 25 USD cố định | Hằng ngày, giữ 7 ngày | Phải tải chứng chỉ riêng của họ. Kèm nhiều thứ dự án không dùng. Chưa tra có bản 18 không |
 
-Máy chấm hỏi cơ sở dữ liệu liên tục, nên khi máy chấm bật thì Neon không tự tắt được: tính theo mức 19 USD.
+Mức 19 USD là khi chạy suốt tháng. Máy chấm tự tắt khi hết việc, nên thực tế chỉ tính những giờ có người học.
 
-Cộng với Cloudflare: gói 5 USD, và container 1 GB chừng 6 USD nếu bật suốt tháng, ít hơn nếu đêm tắt, chưa kể CPU. **Tổng chừng 20 tới 35 USD mỗi tháng, chưa có máy chấm.**
+Cộng với Cloudflare: gói 5 USD, và các container, xem bảng ước tính ở dưới.
 
 Dữ liệu đặt ở Singapore nghĩa là đưa ra nước ngoài. Dùng tài khoản mẫu thì không sao. Có học sinh thật thì phải xong phần pháp lý trước.
 
-**Bắt đầu bằng Neon Free**, chủ dự án chọn ngày 2026-12-31. Có 1 GB, dữ liệu của 500 em học hết lộ trình ước chừng 100 tới 150 MB. Mỗi tháng có 100 giờ máy, tức 400 giờ ở cỡ nhỏ nhất, hết thì cơ sở dữ liệu dừng tới tháng sau. Vì vậy phải khóa cỡ tối đa ở mức nhỏ nhất, và máy chấm không được hỏi liên tục cả ngày đêm. Chỉ quay lại được trong 6 giờ, nên phải tự chạy `npm run api:backup` mỗi ngày.
+**Bắt đầu bằng Neon Free**, chủ dự án chọn ngày 2026-12-31. Có 1 GB, dữ liệu của 500 em học hết lộ trình ước chừng 100 tới 150 MB. Mỗi tháng có 100 giờ máy, tức 400 giờ ở cỡ nhỏ nhất, hết thì cơ sở dữ liệu dừng tới tháng sau. Vì vậy phải khóa cỡ tối đa ở mức nhỏ nhất. Chỉ quay lại được trong 6 giờ, nên phải tự chạy `npm run api:backup` mỗi ngày.
 
-## Đưa cả máy chấm lên Cloudflare
+## Ước tính mỗi tháng
 
-**Chưa làm, chưa được duyệt.** Ý tưởng: một container cho máy chấm, và mỗi lần chấm một container riêng, tắt mạng, chỉ chứa code của em. Mỗi container của Cloudflare là một máy ảo riêng, nên code có quyền `root` trong đó cũng không với tới gì khác. Khi đó không cần thuê máy riêng.
-
-- Phải viết lại phần mở hộp ở `apps/grader/src/sandbox.ts`, rồi thử lại mọi bài code phá và so điểm từng số.
-- Máy chấm chỉ bật khi có bài nộp. Có vậy Neon Free mới đủ giờ.
-- Chưa đo: mở một container ở đó mất bao lâu (tài liệu ghi 1 tới 3 giây, trên máy này là 0,35 giây).
-
-Ước tính mỗi tháng, tính từ bảng giá ngày 2026-12-31, chưa gồm thuế:
+Tính từ bảng giá ngày 2026-12-31, chưa gồm thuế, dùng Neon Free:
 
 | | Nhóm nhỏ dùng thử | 500 em, 26 ngày, mỗi ngày mở 10 giờ và mỗi em nộp một bài |
 |---|---|---|
 | Gói Workers Paid | 5 USD | 5 USD |
 | API, 1 GB | dưới 0,5 USD | chừng 2 USD |
-| Máy chấm, 2 GB | gần 0 | tối đa chừng 5 USD |
-| Hộp chạy code và CPU | gần 0 | chừng 2 tới 3 USD |
-| Neon Free | 0 | 0, nếu máy chấm chỉ bật khi có bài |
-| **Tổng** | **5 tới 6 USD** | **chừng 12 tới 15 USD** |
-
-Phần CPU giả định 10 giây CPU mỗi bài. Trên máy này đo được chừng 3 tới 5 giây.
+| Máy chấm, 2 GB, chỉ khi bật | gần 0 | tối đa chừng 5 USD |
+| Hộp chạy code và CPU | gần 0 | dưới 1 USD |
+| **Tổng** | **5 tới 6 USD** | **chừng 8 tới 13 USD** |
 
 ## Đăng lần đầu
 
@@ -151,6 +147,8 @@ Bản cho học sinh thật thì sửa `wrangler.jsonc`: `assets.directory` thà
 | Hỏng gì | Hệ thống tự làm gì | Em thấy gì |
 |---|---|---|
 | API chết giữa chừng | Bật lại ở yêu cầu kế tiếp. Trên máy thử hết chưa tới 1 giây | Học tiếp, câu trả lời tự gửi lại |
+| Máy chấm chết giữa chừng | Bật lại sau tối đa 30 giây và nhận lại ngay những bài đang chấm dở | Sao chính thức tới chậm hơn |
+| Hộp chạy code bị sập | Chấm lại trong hộp mới, tới ba lần. Ba lần đều sập thì coi là tại code | Không thấy gì |
 | Cơ sở dữ liệu mất kết nối | API vẫn sống và tự nối lại | Học tiếp trong bài đang mở. Chưa đăng nhập được |
 | Không ai dùng 20 phút | Tắt container cho đỡ tốn tiền | Người vào đầu tiên chờ thêm vài giây |
 | Đăng bản mới | Cho container cũ trả lời nốt, tối đa 10 giây, rồi thay | Có thể chờ vài giây |
@@ -168,4 +166,6 @@ Bản cho học sinh thật thì sửa `wrangler.jsonc`: `assets.directory` thà
 
 Bảng trên gọi thẳng container. Đi qua Worker chạy thử trên máy thì không lỗi nào trong bốn lần đo, nhưng chậm hơn: đăng nhập chừng 5 giây. Đường nối của bản chạy thử chỉ qua được khoảng 140 yêu cầu mỗi giây, còn gọi thẳng container thì gần 7.000.
 
-**Chưa biết, phải đo sau khi đăng:** tốc độ của đường nối đó trên Cloudflare thật, và khoảng cách tới cơ sở dữ liệu. Không ghim được vùng đặt container, chỉ gợi ý được "châu Á". Lúc dồn nhất, 500 em gửi chừng 120 yêu cầu mỗi giây.
+Máy chấm, cũng trên máy này: 40 bài robot nộp cùng lúc xong trong 22 giây, dùng tối đa 1,2 GB. Chấm qua hộp của Cloudflare và chấm bằng Docker ra **trùng từng số** ở cả 40 lần so, kể cả bản ghi chuyển động của robot.
+
+**Chưa biết, phải đo sau khi đăng:** thời gian mở một hộp (tài liệu ghi 1 tới 3 giây), thời gian mỗi lệnh robot đi qua lại giữa hộp và máy chấm, tốc độ của đường nối đó trên Cloudflare thật, và khoảng cách tới cơ sở dữ liệu. Không ghim được vùng đặt container, chỉ gợi ý được "châu Á". Lúc dồn nhất, 500 em gửi chừng 120 yêu cầu mỗi giây.

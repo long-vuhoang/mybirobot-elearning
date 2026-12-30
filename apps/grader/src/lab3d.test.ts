@@ -23,6 +23,8 @@ const writes = (text: string): string => `
     await new Promise((resolve) => setTimeout(resolve, 1));
   }
   await new Promise((resolve) => setTimeout(resolve, 3000));`;
+/** Đang chạy bằng hộp của Cloudflare, xem cloud-tests.ts. Ở đó không có Docker để hỏi. */
+const IN_HUB = !!process.env.SANDBOX_HUB, dockerOnly = { skip: IN_HUB && 'chỉ có ở cách Docker' };
 after(() => setTimeout(() => process.exit(), 50));
 
 test('lời giải mẫu đạt, chạy hai lần ra cùng kết quả', async () => {
@@ -86,7 +88,7 @@ test('quên await thì lần nào cũng báo lỗi như trên trình duyệt', a
   const codes = await Promise.all(Array.from({ length: 12 }, async () => (await regrade(job('1.3', code))).report.error?.code));
   assert.deepEqual([...new Set(codes)], ['BUSY']);
 });
-test('máy chấm không mở được container thì ném lỗi, không đổ cho học sinh', async () => {
+test('máy chấm không mở được container thì ném lỗi, không đổ cho học sinh', dockerOnly, async () => {
   process.env.SANDBOX_DOCKER = '/khong/co/docker';
   try { await assert.rejects(regrade(job('1.3')), { code: 'ENOENT' }); } finally { delete process.env.SANDBOX_DOCKER; }
   process.env.SANDBOX_IMAGE = 'khong-co-anh-nay:1';
@@ -180,10 +182,12 @@ test('không thấy gì của máy chấm: không biến môi trường, không 
   } finally { delete process.env.BI_MAT; }
 });
 test('không có mạng, kể cả tới chính máy chủ', async () => {
+  // Tính là nối được khi có byte trả về: bản chạy thử của Cloudflare nhận kết nối rồi mới bỏ đi. Cổng 22 thì tự chào trước nên không cần gửi gì.
   const seen = await probe(`const net = await import('node:net'), os = await import('node:os');
-    const reach = (host, port) => new Promise((resolve) => { const s = net.connect({ host, port, timeout: 800 }, () => resolve('NỐI ĐƯỢC')); s.on('error', (e) => resolve(e.code)); s.on('timeout', () => resolve('hết giờ')); });
-    throw new Error([Object.keys(os.networkInterfaces()).filter((n) => n !== 'lo').length, await reach('172.17.0.1', 22), await reach('1.1.1.1', 443), await fetch('http://example.com').then(() => 'NỐI ĐƯỢC', () => 'chặn')].join());`);
-  assert.match(seen, /0,E\w+,E\w+,chặn/);
+    const reach = (host, port) => new Promise((resolve) => { const s = net.connect({ host, port, timeout: 800 }); s.on('data', () => resolve('NỐI ĐƯỢC')); s.on('error', () => resolve('chặn')); s.on('close', () => resolve('chặn')); s.on('timeout', () => resolve('chặn')); });
+    const ask = (url) => fetch(url, { signal: AbortSignal.timeout(3000) }).then(() => 'NỐI ĐƯỢC', () => 'chặn');
+    throw new Error([Object.keys(os.networkInterfaces()).filter((n) => n !== 'lo').length, await reach('172.17.0.1', 22), await ask('https://1.1.1.1'), await ask('http://example.com')].join());`);
+  assert.match(seen, IN_HUB ? /\d,chặn,chặn,chặn/ : /0,chặn,chặn,chặn/);
 });
 test('không ghi được tệp nào, không phải root, không có quyền đặc biệt', async () => {
   const seen = await probe(`const fs = await import('node:fs'); const written = ['/', '/tmp', '/dev/shm', '/home/node', '/var/tmp', '/host.mjs'].filter((dir) => { try { fs.writeFileSync(dir === '/host.mjs' ? dir : dir + '/x', 'x'); return true; } catch { return false; } });
@@ -204,7 +208,7 @@ test('ghi rác ra luồng lỗi và console không làm hỏng bài đúng', asy
   const r = await regrade(job('1.3', `console.log('chào'); console.error('x'.repeat(1e6)); console.table([1]); process.stderr.write('y'.repeat(1e6));\n${GOOD}`));
   assert.equal(r.passed, true, r.message);
 });
-test('container bị xóa ngay khi xong, khi hết giờ, và khi mở ra mà không dùng', async () => {
+test('container bị xóa ngay khi xong, khi hết giờ, và khi mở ra mà không dùng', dockerOnly, async () => {
   const { execFileSync } = await import('node:child_process'), alive = (): string[] => execFileSync('docker', ['ps', '--all', '--quiet', '--filter', 'name=mybirobot-cham-'], { encoding: 'utf8' }).split('\n').filter(Boolean);
   await regrade(job('1.3', ''));
   await regrade(job('1.3', 'while (true) {}'), 500);

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, test } from 'node:test';
 import { promisify } from 'node:util';
 import postgres from 'postgres';
-import { giveBack, type Job, type LogLine, MAX_TRIES, settle, takeJob, work } from './queue.ts';
+import { adopt, giveBack, hasWork, type Job, type LogLine, MAX_TRIES, settle, takeJob, work } from './queue.ts';
 import type { Verdict } from './verdict.ts';
 
 const docker = async (...args: string[]): Promise<string> => (await promisify(execFile)('docker', args)).stdout.trim();
@@ -121,4 +121,16 @@ test('mất cơ sở dữ liệu thì máy chấm chờ, không chết', async (
   await work(gone, { idleMs: 20, signal: stop.signal, log: (line) => logs.push(line), grade: async () => verdict(1) });
   assert.ok(logs.length > 0 && logs.every(({ error }) => /không lấy được việc/.test(error ?? '')));
   await gone.end({ timeout: 0 });
+});
+test('máy chấm chết khi đang cầm bài: máy chấm mới nhận lại ngay, không chờ 5 phút; bài đã chấm thì không đụng tới', async () => {
+  assert.equal(await hasWork(sql), false);
+  const id = await hand(2), held = await take();
+  assert.equal(await takeJob(sql), null, 'đang có người cầm');
+  assert.equal(await hasWork(sql), true, 'bài đang có người cầm vẫn là còn việc, để máy chấm không bị tắt giữa chừng');
+  assert.equal(await adopt(sql), 1);
+  const again = await take();
+  assert.deepEqual([again.id, again.tries], [id, 2]);
+  assert.equal(await settle(sql, held, verdict(0)), false, 'kết quả tới muộn của máy chấm cũ thì bỏ');
+  assert.equal(await settle(sql, again, verdict(2)), true);
+  assert.deepEqual([await hasWork(sql), await adopt(sql), (await status(id)).status], [false, 0, 'verified']);
 });
