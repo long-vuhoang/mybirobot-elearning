@@ -4,6 +4,8 @@
   "name": "gentle-wood-bc51",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
+  // Chỉ một địa chỉ công khai. Không để mỗi lần đăng lại có thêm một địa chỉ xem trước.
+  "preview_urls": false,
   "assets": {
     "directory": "../web/dist-duyet",
     "binding": "ASSETS",
