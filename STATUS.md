@@ -1,6 +1,6 @@
 # Đang ở đâu
 
-Cập nhật: 2026-12-30. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
+Cập nhật: 2026-12-31. Tệp này là bản bàn giao. Sửa nó mỗi khi xong một việc.
 
 Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn chờ có robot và bàn tay làm mẫu (V1 tới V7) đã duyệt và gộp vào `dev` ngày 2026-12-29. Phần lắp robot, lướt chương, cần gạt ảo và slide mới trong phần chào đã gộp vào `dev` ngày 2026-12-29. Nút Qua bài, gợi ý trong phòng thực hành, số liệu vỏ và pin (V8 tới V10) đã gộp cùng ngày. Âm thanh, hòm thư góp ý, tay cầm hai cần gạt và bố cục điện thoại (V13 tới V36) đã duyệt và gộp ngày 2026-12-30.
 
@@ -39,11 +39,13 @@ Việc chỉ chủ dự án làm được, như chơi thử trên máy yếu hay
 
 ## Đã xong
 
-Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa tạo: chỉ tạo khi chủ dự án duyệt bản hoạt động đầy đủ đầu tiên.
+Làm việc ở nhánh `dev`. Nhánh `main` là bản ổn định, chủ dự án duyệt tạo ngày 2026-12-31 với nhãn `v0.1.0`. Chỉ đưa vào `main` bằng pull request do chủ dự án duyệt.
+
+Kho: https://github.com/long-vuhoang/mybirobot-elearning. **Phải luôn để riêng tư:** trong kho có đáp án ngân hàng câu ôn, lời giải bài thực hành, và bốn phim chưa xin phép.
 
 | Giai đoạn trong [docs/09](docs/09-ke-hoach-dung.md) | Trạng thái |
 |---|---|
-| 0. Nền móng | Xong. CI đã viết cho GitHub Actions nhưng chưa chạy lần nào |
+| 0. Nền móng | Xong. CI chạy ở GitHub Actions khi đẩy `dev`, `main` hoặc mở pull request |
 | 1. Khung web và bài lý thuyết | Xong, chủ dự án đã duyệt một lượt |
 | 2. Thực hành 2D | Xong, đã duyệt ảnh. Học bằng mạng nơ-ron, hình Gymnasium. Còn thiếu đo trên máy thật và so trên WebKit |
 | 3. Thực hành 3D, phần 1 | Xong, đã duyệt ảnh. Khung 3D và bài viết code (3.1, 3.4) |
@@ -222,19 +224,16 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 - Người có chuyên môn đọc lại bài học: `npm run content:print`, và mô tả của 74 bài trong `content/course.<cấp>.json`.
 - Ba việc còn lại trong [SDK-CHANGES.md](SDK-CHANGES.md).
 - Các màn chưa có thiết kế ở cuối `docs/05`.
-- Đưa kho lên GitHub, để CI chạy và `/code-review` tự đọc [REVIEW.md](REVIEW.md).
 
 ## Chạy trên máy mới
 
 Cần Node từ 22.18 và Git.
 
-Kho chưa có trên GitHub. Mang sang máy khác bằng tệp `mybirobot-hoc-ban-giao-2026-12-30.bundle`, nằm cạnh thư mục dự án:
-
 ```bash
-git clone -b dev mybirobot-hoc-ban-giao-2026-12-30.bundle mybirobot-hoc
+git clone -b dev https://github.com/long-vuhoang/mybirobot-elearning.git mybirobot-hoc
 ```
 
-Bản có đủ các nhánh cũ trước khi dọn là `mybirobot-hoc-du-phong-truoc-khi-don.bundle`. `test-results/` không đi theo kho, gồm cả `docs-p5.patch` của việc số 6.
+Cần tài khoản được mời vào kho. `test-results/` không đi theo kho, gồm cả `docs-p5.patch` của việc số 6.
 
 Kho cũ kéo bản mới về cũng phải chạy lại `npm ci`, vì có thêm gói `packages/grading`, `game/sim`, `game/play` và `apps/mailbox`.
 
@@ -246,4 +245,4 @@ npm run ci
 npm run review                         # http://localhost:4173
 ```
 
-Kết quả đúng khi bàn giao: `npm test` đạt 254, `npm run test:build` đạt 465 (hai đợt cộng lại), `npm run test:server` đạt 20, `npm run test:api` đạt 98, `npm run test:grader` đạt 90, `npm run test:sdk` đạt 119. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
+Kết quả đúng khi bàn giao: `npm test` đạt 355, `npm run test:build` đạt 526 (hai đợt cộng lại), `npm run test:server` đạt 24, `npm run test:api` đạt 179, `npm run test:grader` đạt 91, `npm run test:sdk` đạt 119, `npm run test:cloud` đạt hết. So kết quả giữa ba trình duyệt: `node apps/web/tests/browsers.ts`. Đo rò bộ nhớ phòng 3D: `node apps/web/tests/memory.ts`. Thiếu `CHROME_PATH` thì phần trình duyệt của SDK tự bỏ qua.
