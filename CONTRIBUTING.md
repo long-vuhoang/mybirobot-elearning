@@ -91,6 +91,6 @@ Phần lớn lỗi do chủ dự án tìm ra trên iPhone thật, sau khi mọi 
 ## Viết tài liệu
 
 - Một tệp một chủ đề. Tệp quá chừng 12 KB mà có hai chủ đề không liên quan thì tách, để lại tệp cũ làm mục lục.
-- Giữ nguyên tên `docs/01` tới `docs/15`, vì mã và tài liệu khác trỏ tới các tên đó.
+- Giữ nguyên tên `docs/01` tới `docs/16`, vì mã và tài liệu khác trỏ tới các tên đó.
 - Một điều chỉ ghi ở một nơi, nơi khác đặt đường dẫn.
 - Lỗi đáng nhớ thì ghi vào `ghi-chep/de-sai/`, quyết định thì ghi vào `ghi-chep/quyet-dinh/`.

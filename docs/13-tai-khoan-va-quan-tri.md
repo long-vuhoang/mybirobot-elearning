@@ -10,8 +10,8 @@ Quản trị của một trường tải lên tệp Excel danh sách lớp, web 
 
 | Có trong phần này | Không có, đừng làm thêm |
 |---|---|
-| Tạo trường, tài khoản quản trị | Màn giáo viên, chấm tay, tiến độ lớp |
-| Nhập danh sách từ Excel, in phiếu | Hiện điểm hay sao của học sinh cho quản trị |
+| Tạo trường, tài khoản quản trị | Màn giáo viên, chấm tay |
+| Nhập danh sách từ Excel, in phiếu | Tiến độ, sao và điểm của học sinh: từ 2026-12-31 quản trị được xem, làm ở [docs/16](16-do-hieu-qua.md) |
 | Tìm, đặt lại mật khẩu, khóa, thêm, sửa, chuyển lớp, xóa | Tự lên lớp cuối năm |
 | Tổng quan, nhật ký, sao lưu | Tự đăng ký, email, số điện thoại, tài khoản phụ huynh |
 | | Dựng server trên mạng: việc riêng, làm sau phần này |

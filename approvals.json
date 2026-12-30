@@ -636,5 +636,12 @@
     "reason": "Đưa máy chấm lên Cloudflare: máy chấm là một container chỉ bật khi có bài nộp, mỗi lần chạy code học sinh là một container riêng không có mạng. Cách tính sao giữ nguyên",
     "approvedBy": "chủ dự án",
     "date": "2026-12-31"
+  },
+  {
+    "branch": "viec/hieu-qua-tai-lieu",
+    "modules": ["rules"],
+    "reason": "Đo hiệu quả học tập, đợt 1 (E1, E2): nghiệp vụ ở docs/16, sửa docs/03 và docs/13 cho khớp, ảnh mẫu phiếu ý kiến và các màn cho nhà trường",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-31"
   }
 ]
