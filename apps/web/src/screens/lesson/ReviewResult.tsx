@@ -6,6 +6,7 @@ import { useHistoryState } from 'wouter/use-browser-location';
 import { findLesson, scoreParts, useCourse, useSettledScore, useVoice } from '../../data/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
 import { LoadFailed, MailButton, UpLink } from '../../shell/index.ts';
+import type { SurveyState } from './Survey.tsx';
 import { TEXT } from './text.ts';
 import './result.css';
 import './score.css';
@@ -43,7 +44,9 @@ export function ReviewResult({ id, level }: { id: string; level: Level }) {
         </div>
         <div className="result-actions scalable">
           <Link href={`/hoc/${id}`} replace className="button quiet">{!kid && best < score.questions ? TEXT.reviewForMore : TEXT.reviewAgain}</Link>
-          <UpLink href="/lo-trinh" state={{ finished: id, first: !!state.first }} className="button primary">{TEXT.onward}</UpLink>
+          {data.progress.survey === chapter.id
+            ? <Link href={`/hoc/${id}/y-kien`} replace state={{ finished: id, first: !!state.first } satisfies SurveyState} className="button primary">{TEXT.onward}</Link>
+            : <UpLink href="/lo-trinh" state={{ finished: id, first: !!state.first }} className="button primary">{TEXT.onward}</UpLink>}
         </div>
       </main>
     </div>

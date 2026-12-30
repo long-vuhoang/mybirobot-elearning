@@ -104,7 +104,7 @@ export async function openServerStage(): Promise<ServerStage> {
 }
 
 /** Đăng nhập bằng form như học sinh thật. */
-export async function signIn(page: Page, origin: string, username: Student, password = PASSWORD): Promise<void> {
+export async function signIn(page: Page, origin: string, username: string, password = PASSWORD): Promise<void> {
   await page.goto(`${origin}/dang-nhap`);
   await page.getByLabel('Mã trường').fill('THU');
   await page.getByLabel('Tên đăng nhập').fill(username);

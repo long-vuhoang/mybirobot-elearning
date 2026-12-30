@@ -174,6 +174,8 @@ export interface Progress {
   xp: number;
   /** correct là lần ôn có nhiều câu đúng nhất. Lớp 5: correct và score luôn là null, web chỉ hiện label. */
   chapters: Record<string, { correct: number | null; questions: number; stars: number; maxStars: number; score: number | null; label: string; /** Còn bài thực hành đang chấm lại nên điểm có thể đổi. */ provisional?: boolean }>;
+  /** Mã chương đang chờ em góp ý: chương xong gần nhất, chưa hỏi lần nào, và lớp đang mở phiếu. Không có thì là null. */
+  survey: string | null;
 }
 /** Trả về khi nộp xong lần ôn. Điểm chương nằm ở progress.chapters. */
 export interface ReviewFinish {
@@ -239,7 +241,7 @@ export interface RosterReply { problems: RosterProblem[]; warnings: RosterWarnin
 /** Phiếu phát cho học sinh. Mật khẩu chỉ có ở đây và chỉ gửi đúng một lần, máy chủ không giữ lại. */
 export interface AccountSlip { studentId: string; displayName: string; className: string; username: string; password: string }
 
-export interface SchoolClass { id: string; name: string; grade: number; schoolYear: string; students: number; /** Số em còn dùng mật khẩu nhà trường phát. */ onFirstPassword: number }
+export interface SchoolClass { id: string; name: string; grade: number; schoolYear: string; students: number; /** Số em còn dùng mật khẩu nhà trường phát. */ onFirstPassword: number; /** Lớp đang mở phiếu ý kiến. */ surveyOpen: boolean }
 export interface SchoolStudent { id: string; displayName: string; username: string; class: { id: string; name: string }; /** Còn dùng mật khẩu nhà trường phát, tức là chưa đăng nhập lần nào hoặc vừa được đặt lại. */ onFirstPassword: boolean; locked: boolean }
 export interface NewStudent { displayName: string; classId: string }
 /** Chỉ gửi những gì muốn đổi, ít nhất một thứ. */
@@ -247,9 +249,23 @@ export interface StudentChange { displayName?: string; classId?: string; locked?
 export interface SchoolOverview { classes: number; students: number; /** Số em đã tự đặt mật khẩu. */ signedIn: number; /** Số em có học trong tuần này, giờ Việt Nam. */ activeThisWeek: number }
 
 /** roster: nhập danh sách từ Excel. */
-export type AuditAction = 'roster' | 'add' | 'rename' | 'move' | 'lock' | 'unlock' | 'reset_password' | 'reissue' | 'delete';
+export type AuditAction = 'roster' | 'add' | 'rename' | 'move' | 'lock' | 'unlock' | 'reset_password' | 'reissue' | 'delete' | 'survey_open' | 'survey_close';
 /** student là null khi việc đó không nhắm vào một em, hoặc em đó đã bị xóa hẳn. actor là null khi tài khoản quản trị không còn, hoặc việc làm bằng lệnh trên máy chủ. */
-export interface AuditEntry { id: string; at: string; actor: string | null; action: AuditAction; student: string | null; /** Số em trong một việc làm hàng loạt: nhập danh sách, cấp lại phiếu. */ count: number | null }
+export interface AuditEntry { id: string; at: string; actor: string | null; action: AuditAction; student: string | null; /** Số em trong một việc làm hàng loạt: nhập danh sách, cấp lại phiếu. */ count: number | null; /** Lớp được mở hay tắt phiếu ý kiến. */ className: string | null }
+
+// ───────────── Phiếu ý kiến cuối chương ─────────────
+// Luật ở docs/16. Ẩn danh: không kiểu nào ở đây có mã hay tên của em trả lời.
+/** Bốn câu, mỗi câu một lựa chọn: chương dễ hay khó, có thích không, có muốn học tiếp về robot không, có giúp hiểu hơn bài ở lớp không. */
+export interface Opinion {
+  fit: 'too_easy' | 'right' | 'hard' | 'too_hard';
+  liking: 'love' | 'like' | 'neutral' | 'dislike';
+  more: 'yes' | 'maybe' | 'no';
+  helps: 'a_lot' | 'a_little' | 'not_yet' | /** Chưa học phần này ở lớp. */ 'not_taught';
+}
+/** opinion là null khi em bỏ qua: chỉ để không hỏi lại. */
+export interface OpinionReply { opinion: Opinion | null }
+/** Mở phiếu thì nhà trường phải xác nhận cả hai điều. Tắt thì không cần. */
+export type SurveySwitch = { open: true; /** Có thầy cô ở đó khi các em trả lời. */ supervised: true; /** Đã thông báo cho phụ huynh. */ parentsTold: true } | { open: false };
 
 // ───────────── Góp ý ─────────────
 /** Góp ý của người dùng thử, gửi thẳng vào hòm thư của dự án. Không có tên hay tài khoản của người gửi. */

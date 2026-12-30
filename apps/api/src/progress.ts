@@ -10,6 +10,9 @@ export interface Attempt { stepId: string; answer: number | null; correct: boole
 
 const isLab = ({ kind }: LessonRef): boolean => (['lab2d', 'lab3d', 'verify'] as Lesson['kind'][]).includes(kind);
 
+/** Chương xong gần nhất, tức là đã nộp bài ôn của nó. Các chương trước đó mà chưa hỏi thì thôi: hỏi muộn quá thì em không còn nhớ. */
+export const lastFinished = ({ course }: Track, opened: ReadonlyMap<string, Opened>): string | null => course.chapters.filter(({ lessons }) => lessons.some(({ id, kind }) => kind === 'review' && opened.get(id)?.done)).at(-1)?.id ?? null;
+
 /** Bài đầu tiên, bài đã từng mở, và bài ngay sau một bài đã xong. Điều cuối cần cho bài mới được chèn vào giữa lộ trình. */
 export function isOpen({ lessons }: Track, opened: ReadonlyMap<string, Opened>, index: number): boolean {
   return index === 0 || opened.has(lessons[index]!.id) || !!opened.get(lessons[index - 1]!.id)?.done;
@@ -19,9 +22,9 @@ export const nextOf = ({ lessons }: Track, opened: ReadonlyMap<string, Opened>):
 /** Đúng hay sai theo đáp án của bài. Thanh kéo có bước lẻ như 0,05 nên chừa một chút sai số làm tròn. Cùng luật với isCorrect của web/player. */
 export const isRight = ({ answer: right }: Step, answer: number): boolean => ('min' in right ? answer >= right.min - 1e-9 && answer <= right.max + 1e-9 : answer === right.choice);
 
-export interface Stored { opened: ReadonlyMap<string, Opened>; xp: number; days: string[]; today: string; /** Các lượt trả lời của bài kế tiếp. */ attempts: Attempt[]; /** Các câu của bài kế tiếp, trống nếu không phải bài lý thuyết. */ steps: Step[]; /** Số câu đúng của lần ôn tốt nhất, theo mã chương. */ reviews: ReadonlyMap<string, number>; /** Bài thực hành còn đang chấm lại. */ grading: ReadonlySet<string>; /** Đã trả lời mấy câu của lần ôn đang dở, khi bài kế tiếp là bài ôn. */ answered: number }
-export function progressOf(track: Track, contentVersion: string, { opened, xp, days, today, attempts, steps, reviews, grading, answered }: Stored): Progress {
-  const { course, lessons } = track, next = nextOf(track, opened);
+export interface Stored { /** Những chương đã hỏi ý kiến. null khi lớp không mở phiếu. */ asked: ReadonlySet<string> | null; opened: ReadonlyMap<string, Opened>; xp: number; days: string[]; today: string; /** Các lượt trả lời của bài kế tiếp. */ attempts: Attempt[]; /** Các câu của bài kế tiếp, trống nếu không phải bài lý thuyết. */ steps: Step[]; /** Số câu đúng của lần ôn tốt nhất, theo mã chương. */ reviews: ReadonlyMap<string, number>; /** Bài thực hành còn đang chấm lại. */ grading: ReadonlySet<string>; /** Đã trả lời mấy câu của lần ôn đang dở, khi bài kế tiếp là bài ôn. */ answered: number }
+export function progressOf(track: Track, contentVersion: string, { opened, xp, days, today, attempts, steps, reviews, grading, answered, asked }: Stored): Progress {
+  const { course, lessons } = track, next = nextOf(track, opened), finished = asked && lastFinished(track, opened);
   // Bài có thể vừa được bỏ bớt câu.
   const reviewing = next?.kind === 'review', at = !next ? 0 : reviewing ? answered : Math.min(opened.get(next.id)?.stepIndex ?? 0, Math.max(0, steps.length - 1)), best = stepXps(steps, attempts);
   return {
@@ -39,5 +42,6 @@ export function progressOf(track: Track, contentVersion: string, { opened, xp, d
         questions: REVIEW_QUESTIONS, stars, maxStars, provisional: score !== null && labs.some((lab) => grading.has(lab.id)),
       }];
     })),
+    survey: finished && !asked.has(finished) ? finished : null,
   };
 }

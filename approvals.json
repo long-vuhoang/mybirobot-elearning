@@ -643,5 +643,12 @@
     "reason": "Đo hiệu quả học tập, đợt 1 (E1, E2): nghiệp vụ ở docs/16, sửa docs/03 và docs/13 cho khớp, ảnh mẫu phiếu ý kiến và các màn cho nhà trường",
     "approvedBy": "chủ dự án",
     "date": "2026-12-31"
+  },
+  {
+    "branch": "viec/phieu-y-kien",
+    "modules": ["contracts", "api", "web/data", "web/screens/lesson", "web/screens/home", "web/screens/admin", "web/app", "rules"],
+    "reason": "Đo hiệu quả học tập, đợt 2 (E3, E4): lưu phiếu ý kiến ẩn danh, mở và tắt cho từng lớp, màn phiếu, thẻ mời ở Trang chủ",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-31"
   }
 ]

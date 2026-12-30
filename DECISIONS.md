@@ -13,6 +13,7 @@ Những chỗ tài liệu không nói tới, hoặc bản dựng khác tài li�
 | Ôn chương và kiểm định: câu ôn, điểm chương, màn Kiểm định policy | [on-chuong-kiem-dinh.md](ghi-chep/quyet-dinh/on-chuong-kiem-dinh.md) |
 | Máy chủ: đăng nhập, tiến độ, web nối máy chủ, đổi mật khẩu lần đầu, đưa lên Cloudflare | [may-chu.md](ghi-chep/quyet-dinh/may-chu.md) |
 | Tài khoản và quản trị trường: nhập danh sách, phiếu, quyền | [tai-khoan.md](ghi-chep/quyet-dinh/tai-khoan.md) |
+| Đo hiệu quả học tập: phiếu ý kiến, màn cho nhà trường | [hieu-qua.md](ghi-chep/quyet-dinh/hieu-qua.md) |
 | Máy chấm: hàng đợi, container, chống code phá | [may-cham.md](ghi-chep/quyet-dinh/may-cham.md) |
 | Học sinh mới: phần chào và phần hướng dẫn | [hoc-sinh-moi.md](ghi-chep/quyet-dinh/hoc-sinh-moi.md) |
 | Lắp và trang trí robot: xưởng lắp ráp, màn Robot của em | [robot.md](ghi-chep/quyet-dinh/robot.md) |

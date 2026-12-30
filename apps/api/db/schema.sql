@@ -14,6 +14,7 @@ create table classes (
   name text not null,                                  -- ví dụ 8A
   grade smallint not null check (grade between 5 and 12), -- lớp 1 đến 4 không thuộc phạm vi
   school_year text not null check (school_year ~ '^\d{4}-\d{4}$'),
+  survey_open boolean not null default false,          -- nhà trường đang mở phiếu ý kiến cho lớp này
   unique (school_id, school_year, name)
 );
 
@@ -170,6 +171,25 @@ create table review_attempts (
   check ((finished_at is null) = (correct_count is null))
 );
 create unique index one_open_review on review_attempts (user_id, chapter_id) where finished_at is null;
+
+-- Phiếu ý kiến cuối chương, luật ở docs/16. Hai bảng rời nhau để không ai tra ra được em nào trả lời gì, kể cả người giữ cơ sở dữ liệu.
+-- Bảng này chỉ để không hỏi lại: em đã trả lời hoặc bỏ qua. Không ghi giờ, và không cho biết là trả lời hay bỏ qua.
+create table survey_done (
+  user_id uuid not null references users on delete cascade,
+  chapter_id text not null,
+  primary key (user_id, chapter_id)
+);
+-- Đếm số phiếu giống hệt nhau, không lưu từng phiếu. Không có cột nào chỉ tới học sinh hay thời gian, đừng thêm.
+create table opinions (
+  class_id uuid not null references classes on delete cascade,
+  chapter_id text not null,
+  fit text not null check (fit in ('too_easy', 'right', 'hard', 'too_hard')),
+  liking text not null check (liking in ('love', 'like', 'neutral', 'dislike')),
+  more text not null check (more in ('yes', 'maybe', 'no')),
+  helps text not null check (helps in ('a_lot', 'a_little', 'not_yet', 'not_taught')),
+  votes integer not null default 1 check (votes > 0),
+  primary key (class_id, chapter_id, fit, liking, more, helps)
+);
 
 -- Việc của giáo viên và quản trị: đặt lại mật khẩu, nhập danh sách, chấm tay.
 create table audit_log (

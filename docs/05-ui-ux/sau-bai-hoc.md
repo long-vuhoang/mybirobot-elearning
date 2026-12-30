@@ -27,3 +27,11 @@ Hiện sau màn XP, và sau màn chuỗi ngày nếu có, khi bài vừa rồi �
 - Dòng của mình đứng ở chỗ cũ 0,8 giây rồi trượt lên từng bậc, khung nhìn lia theo. Mỗi bạn vượt qua là một tiếng vút cao dần, tới nơi thì pháo giấy bung cùng tiếng "ting ting". Cả đoạn không quá khoảng 3,5 giây.
 - Tới hạng mới: pháo giấy tung ra từ dòng của mình, hào quang vàng `--star` lấp lánh quanh dòng khoảng 2 giây rồi vụt tắt, và hiện câu "Em rất cừ, tiếp tục cố gắng nhé!". Bớt chuyển động thì chỉ còn câu cổ vũ.
 - Không vượt ai thì không có màn này.
+
+## Phiếu ý kiến
+
+Ảnh mẫu đã duyệt ở `docs/mau/hieu-qua`, luật ở [docs/16](../16-do-hieu-qua.md). Dùng khung của màn Kết quả. Hiện sau màn điểm chương khi thầy cô đang mở phiếu cho lớp.
+
+- **Màn mở đầu:** ba dòng có biểu tượng, nút Bỏ qua và Trả lời.
+- **Bốn câu, mỗi câu một màn:** chạm là chọn rồi tự sang câu sau 0,2 giây. Có Câu trước và Bỏ qua. Không chọn sẵn, không tô màu tốt xấu. Tiêu đề được chọn sẵn cho bàn phím và máy đọc màn hình.
+- **Thẻ mời ở Trang chủ:** dưới chuỗi ngày học, viền xanh thương hiệu, một nút Góp ý. Trả lời hay bỏ qua rồi thì mất.

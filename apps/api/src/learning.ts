@@ -71,7 +71,8 @@ export async function readProgress(tx: Tx, { user, track }: Student, content: Co
   const grading = await tx<{ lesson: string }[]>`select distinct lesson_id as lesson from submissions where user_id = ${user.id} and status = 'provisional'`;
   const chapter = next?.kind === 'review' ? track.course.chapters.find(({ lessons }) => lessons.includes(next))?.id : undefined;
   const [doing] = chapter ? await tx<{ answered: number }[]>`select (select count(*) from jsonb_object_keys(answers))::int as answered from review_attempts where user_id = ${user.id} and chapter_id = ${chapter} and finished_at is null` : [];
-  return progressOf(track, content.version, { reviews: new Map(reviews.map((row) => [row.chapter, row.correct])), grading: new Set(grading.map((row) => row.lesson)), answered: Math.min(doing?.answered ?? 0, REVIEW_QUESTIONS - 1), opened, xp: await xpOf(tx, user.id), days: days.map(({ day }) => day), today: clock!.today, attempts: steps.length ? await attemptsOf(tx, user.id, next!.id) : [], steps });
+  const [room] = await tx<{ open: boolean; asked: string[] }[]>`select survey_open as open, array(select chapter_id from survey_done where user_id = ${user.id}) as asked from classes where id = ${user.classId}`;
+  return progressOf(track, content.version, { asked: room?.open ? new Set(room.asked) : null, reviews: new Map(reviews.map((row) => [row.chapter, row.correct])), grading: new Set(grading.map((row) => row.lesson)), answered: Math.min(doing?.answered ?? 0, REVIEW_QUESTIONS - 1), opened, xp: await xpOf(tx, user.id), days: days.map(({ day }) => day), today: clock!.today, attempts: steps.length ? await attemptsOf(tx, user.id, next!.id) : [], steps });
 }
 
 /** Ghi bài đã xong và mở bài kế tiếp. */

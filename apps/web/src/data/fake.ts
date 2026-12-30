@@ -28,7 +28,7 @@ interface Pupil { name: string; username: string; className: string; grade: numb
 /** Những gì quản trị mẫu đã sửa, theo tên đăng nhập. Áp lên cả ba học sinh mẫu. */
 type Edit = Partial<Pick<Pupil, 'name' | 'className' | 'grade' | 'schoolYear'>> & { locked?: boolean; deleted?: true };
 /** Một dòng nhật ký của bản mẫu. who là tên đăng nhập. */
-interface Noted { at: string; action: AuditAction; who?: string; count?: number }
+interface Noted { at: string; action: AuditAction; who?: string; count?: number; /** Tên lớp. */ room?: string }
 const KEY = 'mybirobot.ban-duyet';
 const DELAY_MS = 120;
 
@@ -45,7 +45,7 @@ interface Learned {
   /** Các lần ôn theo từng chương, cũ trước mới sau. */
   reviews?: Record<string, FakeReview[]>;
 }
-interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null; /** Mã băm mật khẩu từng học sinh đã tự đặt. Chưa có thì vẫn là mật khẩu nhà trường phát. */ passwords?: Record<string, string>; /** Phần làm quen đã xem. Chưa có thì coi như xem hết: học sinh mẫu vào bằng nút lớp mẫu là thấy ngay web. */ seen?: Record<string, Intro[]>; /** Bộ trang trí robot của từng học sinh. */ robots?: Record<string, RobotLooks>; pupils?: Pupil[]; /** Mã băm mật khẩu ban đầu trên phiếu của học sinh nhập từ Excel. */ given?: Record<string, string>; edits?: Record<string, Edit>; audit?: Noted[] }
+interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null; /** Mã băm mật khẩu từng học sinh đã tự đặt. Chưa có thì vẫn là mật khẩu nhà trường phát. */ passwords?: Record<string, string>; /** Phần làm quen đã xem. Chưa có thì coi như xem hết: học sinh mẫu vào bằng nút lớp mẫu là thấy ngay web. */ seen?: Record<string, Intro[]>; /** Bộ trang trí robot của từng học sinh. */ robots?: Record<string, RobotLooks>; pupils?: Pupil[]; /** Mã băm mật khẩu ban đầu trên phiếu của học sinh nhập từ Excel. */ given?: Record<string, string>; edits?: Record<string, Edit>; audit?: Noted[]; /** Mã những lớp đang mở phiếu ý kiến. */ surveys?: string[]; /** Những chương đã hỏi ý kiến từng em. */ asked?: Record<string, string[]>; /** Số phiếu giống hệt nhau. Không có tên ai, như máy chủ. */ opinions?: Record<string, number> }
 /** Mật khẩu "nhà trường phát" của ba học sinh mẫu. Đổi rồi thì hết dùng được, như máy chủ thật. */
 export const HANDED_OUT = 'lan-dau';
 /** Ba nút lớp mẫu gửi mật khẩu này: vào thẳng, không phụ thuộc học sinh mẫu đang có mật khẩu gì. */
@@ -58,7 +58,8 @@ const isWritten = ({ kind, status }: LessonRef): boolean => kind === 'theory' &&
 const sum = (amounts: Record<string, number>): number => Object.values(amounts).reduce((total, amount) => total + amount, 0);
 
 /** Máy chủ thật sẽ tính như vậy: bài chưa xong đầu tiên là bài đang học, các bài sau khóa. */
-export function progressOf(course: Course, { done, steps, days, xp, attempts, reviews = {} }: Learned, stepsOf: (id: string) => Step[], contentVersion: string, today: string, /** Những bài đang mở. Bài đầu là bài đang học. */ opened = lessonsOf(course).filter((lesson) => !(lesson.id in done)).slice(0, 1)): Progress {
+export function progressOf(course: Course, { done, steps, days, xp, attempts, reviews = {} }: Learned, stepsOf: (id: string) => Step[], contentVersion: string, today: string, /** Những bài đang mở. Bài đầu là bài đang học. */ opened = lessonsOf(course).filter((lesson) => !(lesson.id in done)).slice(0, 1), /** Những chương đã hỏi ý kiến. null khi lớp không mở phiếu. */ asked: readonly string[] | null = null): Progress {
+  const finished = asked && course.chapters.filter((chapter) => chapter.lessons.some(({ id, kind }) => kind === 'review' && id in done)).at(-1)?.id;
   const next = opened[0], lessons = lessonsOf(course), reviewing = next?.kind === 'review';
   const open = reviewing ? reviews[course.chapters.find((chapter) => chapter.lessons.includes(next))!.id]?.find((review) => !review.done) : undefined;
   const at = !next ? 0 : reviewing ? Math.min(Object.keys(open?.answers ?? {}).length, REVIEW_QUESTIONS - 1) : steps[next.id] ?? 0;
@@ -75,6 +76,7 @@ export function progressOf(course: Course, { done, steps, days, xp, attempts, re
       const stars = labs.reduce((sum, lab) => sum + (done[lab.id] ?? 0), 0), maxStars = labs.length * 3, score = maxStars ? chapterScore({ correct, questions: REVIEW_QUESTIONS, stars, maxStars }) : null, numbers = course.level !== 'lop5';
       return [chapter.id, { correct: numbers ? correct : null, questions: REVIEW_QUESTIONS, stars, maxStars, score: numbers ? score : null, label: scoreLabel(course.level, score) }];
     })),
+    survey: finished && !asked.includes(finished) ? finished : null,
   };
 }
 
@@ -140,8 +142,9 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
   const progress = async (): Promise<Progress> => {
     const user = student(), { course, learned } = await learnedOf(user), tour = isTour(user.username), opened = tour ? openOnTour(course, learned.done) : undefined, next = opened ? opened[0] : lessonsOf(course).find((lesson) => !(lesson.id in learned.done));
     const steps = next && isWritten(next) ? (await content.lesson(next.id)).steps : [];
-    return progressOf(course, tour ? { ...learned, done: doneOnTour(course, learned.done) } : learned, () => steps, content.version, dayOf(new Date()), opened);
+    return progressOf(course, tour ? { ...learned, done: doneOnTour(course, learned.done) } : learned, () => steps, content.version, dayOf(new Date()), opened, askedOf(user.username));
   };
+  const askedOf = (username: string): readonly string[] | null => { const { surveys = [], asked = {} } = read(), member = members().find((one) => one.username === username); return member && surveys.includes(roomId(member)) ? asked[username] ?? [] : null; };
   const isPassword = async (username: string, password: string): Promise<boolean> => { const own = read().passwords?.[username]; if (own) return own === await hashOf(username, password); const given = read().given?.[username]; return given ? given === await hashOf(username, password) : password === HANDED_OUT; };
   /** Lần ôn của học sinh đang đăng nhập, theo mã. */
   const reviewAt = ({ reviews = {} }: Learned, id: string): { chapterId: string; review: FakeReview } => {
@@ -153,14 +156,14 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
   const mustManage = (): void => { if ('level' in account()) throw new ApiFailure('FORBIDDEN', 'Phần này chỉ dành cho quản trị của trường.'); };
   const pick = (below: number): number => crypto.getRandomValues(new Uint32Array(1))[0]! % below;
   const nameOf = (typed: string): string => { const fault = nameFault(typed); if (fault) throw new ApiFailure('INVALID', fault[0]!.toUpperCase() + fault.slice(1)); return properName(typed); };
-  const note = (action: AuditAction, more: Pick<Noted, 'who' | 'count'> = {}): void => write((saved) => { saved.audit = [...saved.audit ?? [], { at: new Date().toISOString(), action, ...more }]; });
+  const note = (action: AuditAction, more: Pick<Noted, 'who' | 'count' | 'room'> = {}): void => write((saved) => { saved.audit = [...saved.audit ?? [], { at: new Date().toISOString(), action, ...more }]; });
   /** Dấu gạch chéo như ở lớp 8/1 không nằm được trong địa chỉ trang. */
   const roomId = ({ className, schoolYear }: Pick<Pupil, 'className' | 'schoolYear'>): string => `${schoolYear}-${className.replaceAll('/', '~')}`;
   const studentOf = (one: Pupil & { locked: boolean }): SchoolStudent => { const { passwords = {}, given = {} } = read(); return { id: one.username, displayName: one.name, username: one.username, class: { id: roomId(one), name: one.className }, onFirstPassword: one.username in given && !(one.username in passwords), locked: one.locked }; };
   /** Bản mẫu không có lớp trống: lớp là do học sinh mà có. */
   const rooms = (): SchoolClass[] => {
     const all = new Map<string, SchoolClass>();
-    for (const one of members()) { const id = roomId(one), room = all.get(id) ?? { id, name: one.className, grade: one.grade, schoolYear: one.schoolYear, students: 0, onFirstPassword: 0 }; all.set(id, { ...room, students: room.students + 1, onFirstPassword: room.onFirstPassword + Number(studentOf(one).onFirstPassword) }); }
+    for (const one of members()) { const id = roomId(one), room = all.get(id) ?? { id, name: one.className, grade: one.grade, schoolYear: one.schoolYear, students: 0, onFirstPassword: 0, surveyOpen: !!read().surveys?.includes(id) }; all.set(id, { ...room, students: room.students + 1, onFirstPassword: room.onFirstPassword + Number(studentOf(one).onFirstPassword) }); }
     return [...all.values()].sort((a, b) => b.schoolYear.localeCompare(a.schoolYear) || a.grade - b.grade || a.name.localeCompare(b.name, 'vi', { numeric: true }));
   };
   const roomAt = (id: string): SchoolClass => { const room = rooms().find((one) => one.id === id); if (!room) throw new ApiFailure('NOT_FOUND', 'Không tìm thấy lớp này.'); return room; };
@@ -297,6 +300,17 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
       });
       return reply({ correct: user.level === 'lop5' ? null : correct, weakLessons: lessonsOf(course).filter(({ id }) => missed.has(id)).map(({ id }) => id), progress: await progress() });
     },
+    async sendOpinion(chapterId, opinion) {
+      const { username } = student(), asked = askedOf(username), member = members().find((one) => one.username === username);
+      if (!asked || !member) throw new ApiFailure('FORBIDDEN', 'Lớp hiện không mở phiếu ý kiến.');
+      if (!asked.includes(chapterId)) write((saved) => {
+        saved.asked = { ...saved.asked, [username]: [...asked, chapterId] };
+        if (!opinion) return;
+        const same = [roomId(member), chapterId, opinion.fit, opinion.liking, opinion.more, opinion.helps].join('|');
+        saved.opinions = { ...saved.opinions, [same]: (saved.opinions?.[same] ?? 0) + 1 };
+      });
+      return reply(undefined);
+    },
     // Cùng luật với máy chủ, vì dùng chung contracts/roster. Khác ở chỗ học sinh nằm trong trình duyệt này.
     async importRoster({ schoolYear, save, confirmed, rows }) {
       mustManage();
@@ -339,13 +353,22 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
       mustManage();
       await reply(null);
       if (tidy(displayName).toLowerCase() !== tidy(memberAt(id).name).toLowerCase()) throw new ApiFailure('INVALID', 'Họ tên gõ lại chưa đúng. Chưa xóa gì.');
-      write((saved) => { saved.pupils = saved.pupils?.filter(({ username }) => username !== id); saved.edits = { ...saved.edits, [id]: { deleted: true } }; for (const part of [saved.learned, saved.settings, saved.passwords, saved.given, saved.seen, saved.robots]) if (part) delete part[id]; });
+      write((saved) => { saved.pupils = saved.pupils?.filter(({ username }) => username !== id); saved.edits = { ...saved.edits, [id]: { deleted: true } }; for (const part of [saved.learned, saved.settings, saved.passwords, saved.given, saved.seen, saved.robots, saved.asked]) if (part) delete part[id]; });
       note('delete', { who: id });
     },
     async schoolAudit(before) {
       mustManage();
-      const names = new Map(members().map(({ username, name }) => [username, name])), all = (read().audit ?? []).map(({ at, action, who, count }, i): AuditEntry => ({ id: String(i + 1), at, action, actor: FAKE_ADMIN.name, student: (who && names.get(who)) || null, count: count ?? null })).reverse();
+      const names = new Map(members().map(({ username, name }) => [username, name])), all = (read().audit ?? []).map(({ at, action, who, count, room }, i): AuditEntry => ({ id: String(i + 1), at, action, actor: FAKE_ADMIN.name, student: (who && names.get(who)) || null, count: count ?? null, className: room ?? null })).reverse();
       return reply(all.filter(({ id }) => before === undefined || Number(id) < Number(before)).slice(0, 50));
+    },
+    async switchSurvey(classId, change) {
+      mustManage();
+      const { name, surveyOpen } = roomAt(classId);
+      if (surveyOpen !== change.open) {
+        write((saved) => { saved.surveys = [...(saved.surveys ?? []).filter((id) => id !== classId), ...(change.open ? [classId] : [])]; });
+        note(change.open ? 'survey_open' : 'survey_close', { room: name });
+      }
+      return reply(undefined);
     },
     async reissueSlips(classId) {
       mustManage();

@@ -149,6 +149,7 @@ export const progressSchema = z.strictObject({
   streak: z.strictObject({ days: count, today: z.boolean(), week: z.array(z.boolean()) }),
   xp: count,
   chapters: z.record(z.string(), z.strictObject({ correct: count.nullable(), questions: count, stars: count, maxStars: count, score: z.number().nullable(), label: text, provisional: z.boolean().optional() })),
+  survey: id.nullable(),
 });
 export const reviewFinishSchema = z.strictObject({ correct: count.nullable(), weakLessons: z.array(id), progress: progressSchema });
 export const stepAttemptSchema = z.strictObject({ stepId: id, answer: z.number().nullable(), correct: z.boolean(), usedHint: z.boolean(), at: text });
@@ -187,13 +188,16 @@ export const rosterWarningSchema = z.strictObject({ line: line.nullable(), messa
 export const rosterClassSchema = z.strictObject({ name: id, grade: count, added: count, kept: count });
 export const accountSlipSchema = z.strictObject({ studentId: id, displayName: id, className: id, username: id, password: id });
 export const rosterReplySchema = z.strictObject({ problems: z.array(rosterProblemSchema), warnings: z.array(rosterWarningSchema), classes: z.array(rosterClassSchema), slips: z.array(accountSlipSchema) });
-export const schoolClassSchema = z.strictObject({ id, name: text, grade: count, schoolYear: schoolYearSchema, students: count, onFirstPassword: count });
+export const schoolClassSchema = z.strictObject({ id, name: text, grade: count, schoolYear: schoolYearSchema, students: count, onFirstPassword: count, surveyOpen: z.boolean() });
 export const schoolStudentSchema = z.strictObject({ id, displayName: text, username: text, class: z.strictObject({ id, name: text }), onFirstPassword: z.boolean(), locked: z.boolean() });
 export const newStudentSchema = z.strictObject({ displayName: filled, classId: id });
 export const studentChangeSchema = z.strictObject({ displayName: filled.optional(), classId: id.optional(), locked: z.boolean().optional() }).refine((change) => Object.values(change).some((value) => value !== undefined));
 export const schoolOverviewSchema = z.strictObject({ classes: count, students: count, signedIn: count, activeThisWeek: count });
-export const auditActionSchema = z.enum(['roster', 'add', 'rename', 'move', 'lock', 'unlock', 'reset_password', 'reissue', 'delete']);
-export const auditEntrySchema = z.strictObject({ id, at: text, actor: text.nullable(), action: auditActionSchema, student: text.nullable(), count: count.nullable() });
+export const auditActionSchema = z.enum(['roster', 'add', 'rename', 'move', 'lock', 'unlock', 'reset_password', 'reissue', 'delete', 'survey_open', 'survey_close']);
+export const auditEntrySchema = z.strictObject({ id, at: text, actor: text.nullable(), action: auditActionSchema, student: text.nullable(), count: count.nullable(), className: text.nullable() });
+export const opinionSchema = z.strictObject({ fit: z.enum(['too_easy', 'right', 'hard', 'too_hard']), liking: z.enum(['love', 'like', 'neutral', 'dislike']), more: z.enum(['yes', 'maybe', 'no']), helps: z.enum(['a_lot', 'a_little', 'not_yet', 'not_taught']) });
+export const opinionReplySchema = z.strictObject({ opinion: opinionSchema.nullable() });
+export const surveySwitchSchema = z.union([z.strictObject({ open: z.literal(true), supervised: z.literal(true), parentsTold: z.literal(true) }), z.strictObject({ open: z.literal(false) })]);
 
 // ───────────── Schema và kiểu phải khớp cả hai chiều ─────────────
 type Same<S extends z.ZodType, U> = [z.output<S>] extends [U] ? ([U] extends [z.output<S>] ? true : never) : never;
@@ -233,3 +237,5 @@ same<typeof newStudentSchema, T.NewStudent>(true);
 same<typeof studentChangeSchema, T.StudentChange>(true);
 same<typeof schoolOverviewSchema, T.SchoolOverview>(true);
 same<typeof auditEntrySchema, T.AuditEntry>(true);
+same<typeof opinionReplySchema, T.OpinionReply>(true);
+same<typeof surveySwitchSchema, T.SurveySwitch>(true);
