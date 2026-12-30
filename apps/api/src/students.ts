@@ -1,7 +1,7 @@
 /** Quản lý lớp và học sinh, luật 12 tới 16 ở docs/13. Mọi việc ghi đều thêm một dòng nhật ký trong cùng giao dịch. */
 import { randomInt } from 'node:crypto';
-import { type AccountSlip, type AuditAction, newStudentSchema, type SchoolClass, type SchoolOverview, type SchoolStudent, schoolYearSchema, studentChangeSchema } from 'contracts';
-import { nameFault, plain, properName, usernameOf } from 'contracts/roster';
+import { type AccountSlip, type AuditAction, type AuditEntry, newStudentSchema, type SchoolClass, type SchoolOverview, type SchoolStudent, schoolYearSchema, studentChangeSchema } from 'contracts';
+import { nameFault, plain, properName, tidy, usernameOf } from 'contracts/roster';
 import type { Hono } from 'hono';
 import { readBody } from './account.ts';
 import type { Sql, Tx } from './db.ts';
@@ -11,9 +11,9 @@ import { type AdminEnv, classIn, studentIn } from './reach.ts';
 import { lockSchool } from './schools.ts';
 import type { User } from './sessions.ts';
 
-const SAY = { shape: 'Dữ liệu gửi lên không đúng khuôn.', find: 'Gõ ít nhất 2 chữ để tìm.', year: 'Năm học không đúng.', nobody: 'Lớp này không còn em nào chưa đăng nhập.' };
+const SAY = { shape: 'Dữ liệu gửi lên không đúng khuôn.', find: 'Gõ ít nhất 2 chữ để tìm.', year: 'Năm học không đúng.', nobody: 'Lớp này không còn em nào chưa đăng nhập.', wrongName: 'Họ tên gõ lại chưa đúng. Chưa xóa gì.' };
 /** Tìm ra nhiều hơn chừng này thì gõ thêm cho rõ, đừng bắt quản trị dò cả trang. */
-const MOST_FOUND = 50, SHORTEST_FIND = 2, LONGEST_FIND = 60;
+const MOST_FOUND = 50, SHORTEST_FIND = 2, LONGEST_FIND = 60, AUDIT_PAGE = 50;
 
 const note = (tx: Tx, admin: User, action: AuditAction, target: string) => tx`insert into audit_log (actor_id, action, target) values (${admin.id}, ${action}, ${target})`;
 
@@ -110,6 +110,31 @@ export function addStudentRoutes(routes: Hono<AdminEnv>, sql: Sql): void {
       await note(tx, admin, 'reset_password', id);
       return { studentId: id, displayName: now.displayName, className: (await classIn(tx, admin, now.classId)).name, username: now.username, password: secret!.password };
     }));
+  });
+
+  /** Xóa hẳn, không lấy lại được. Bài làm, XP và robot của em xóa theo nhờ khóa ngoại. Nhật ký chỉ còn một mã không tra ra được ai. */
+  routes.post('/school/students/:id/delete', async (c) => {
+    const admin = c.get('admin'), { displayName } = await readBody(c);
+    await sql.begin(async (tx) => {
+      const now = await studentIn(tx, admin, c.req.param('id'));
+      if (typeof displayName !== 'string' || tidy(displayName).toLocaleLowerCase('vi') !== tidy(now.displayName).toLocaleLowerCase('vi')) throw new Failure('INVALID', SAY.wrongName);
+      // Bảng này ghi theo tên đăng nhập chứ không theo mã, nên không tự xóa theo.
+      await signOut(tx, admin, [now]);
+      await tx`delete from users where id = ${now.id}`;
+      await note(tx, admin, 'delete', now.id);
+    });
+    return c.body(null, 204);
+  });
+
+  /** Nhật ký của trường, mới nhất trước, mỗi lần 50 dòng. ?before= là mã của dòng cuối đang có. Việc làm bằng lệnh trên máy chủ thì không có actor, nên tìm trường qua tài khoản được nhắm tới. */
+  routes.get('/school/audit', async (c) => {
+    const { schoolId } = c.get('admin'), before = c.req.query('before') ?? '';
+    if (!/^\d{0,15}$/.test(before)) throw new Failure('INVALID', SAY.shape);
+    const rows = await sql<(Omit<AuditEntry, 'at'> & { at: Date })[]>`
+      select a.id::text as id, a.created_at as at, w.display_name as actor, a.action, case when t.role = 'student' then t.display_name end as student, case when a.action in ('roster', 'reissue') then a.target::int end as count
+      from audit_log a left join users w on w.id = a.actor_id left join users t on t.id::text = a.target
+      where (w.school_id = ${schoolId} or (a.actor_id is null and t.school_id = ${schoolId})) ${before ? sql`and a.id < ${before}` : sql``} order by a.id desc limit ${AUDIT_PAGE}`;
+    return c.json(rows.map((row) => ({ ...row, at: row.at.toISOString() })) satisfies AuditEntry[]);
   });
 
   /** Cấp lại phiếu cho cả lớp, chỉ những em còn dùng mật khẩu nhà trường phát và không bị khóa. */

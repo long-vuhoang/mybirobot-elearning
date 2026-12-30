@@ -177,6 +177,51 @@ describe('quản lý lớp và học sinh', { concurrency: 4 }, () => {
     assert.deepEqual(await page.locator('.ad-slip header span:first-child').allTextContents(), ['Vũ Hoàng Long']);
     await page.context().close();
   });
+  test('xóa hẳn: phải gõ đúng họ tên mới bấm được; xong thì em biến mất, không đăng nhập được, phiếu chưa in cũng mất', async () => {
+    const { page, slips } = await school(PUPILS), { username, password } = slips.find(({ name }) => name === 'Lê Thị Ánh')!, yes = button(page, 'Xóa hẳn, không lấy lại'), typed = page.getByLabel('Gõ lại họ tên để xác nhận: Lê Thị Ánh');
+    await nav(page, 'Lớp và học sinh');
+    await link(page, /^Lớp 8B/).click();
+    await link(page, /Lê Thị Ánh/).click();
+    await button(page, 'Xóa hẳn').click();
+    for (const wrong of ['', 'Lê Thị', 'Le Thi Anh', 'Vũ Hoàng Long']) { await typed.fill(wrong); assert.equal(await yes.isDisabled(), true, wrong); }
+    await button(page, 'Thôi').click();
+    await button(page, 'Xóa hẳn').click();
+    assert.equal(await typed.inputValue(), '', 'mở lại thì phải gõ lại từ đầu');
+    await typed.fill('lê thị ÁNH');
+    await yes.click();
+    await page.getByText('2 học sinh').waitFor();
+    assert.deepEqual(await names(page), ['Đặng Văn Đức', 'Vũ Hoàng Long']);
+    assert.equal(await page.evaluate((who) => JSON.stringify(localStorage).replaceAll(`"deleted":true`, '').split(who).length - 1, 'Lê Thị Ánh'), 0, 'không còn họ tên trong trình duyệt');
+    await page.goBack();
+    assert.equal(await page.getByRole('heading', { name: 'Lê Thị Ánh' }).count(), 0);
+    await nav(page, 'Nhật ký');
+    await page.getByText('Xóa hẳn một học sinh').waitFor();
+    await signOut(page);
+    await signIn(page, username, password);
+    await page.getByRole('alert').getByText('chưa đúng').waitFor();
+    await page.context().close();
+  });
+  test('nhật ký: ghi đủ từng việc, mới nhất trước, giờ Việt Nam; dài thì xem dần từng 50 dòng', async () => {
+    const { page } = await school(PUPILS, { timezoneId: 'America/New_York' }), work = (): Promise<string[]> => page.locator('.ad-list tbody td:nth-child(2)').allTextContents();
+    await nav(page, 'Lớp và học sinh');
+    await link(page, /^Lớp 8B/).click();
+    await link(page, /Vũ Hoàng Long/).click();
+    for (const press of ['Khóa tài khoản', 'Mở khóa tài khoản', 'Đặt lại mật khẩu']) await button(page, press).click();
+    await page.locator('.ad-secret').waitFor();
+    await nav(page, 'Nhật ký');
+    await page.getByText('Đặt lại mật khẩu cho Vũ Hoàng Long').waitFor();
+    assert.deepEqual(await work(), ['Đặt lại mật khẩu cho Vũ Hoàng Long', 'Mở khóa tài khoản của Vũ Hoàng Long', 'Khóa tài khoản của Vũ Hoàng Long', 'Nhập danh sách: 4 học sinh']);
+    await page.evaluate(() => { const key = 'mybirobot.ban-duyet', all = JSON.parse(localStorage.getItem(key)!); all.audit = Array.from({ length: 120 }, (_, i) => ({ at: '2026-12-30T17:30:00.000Z', action: 'roster', count: i + 1 })); localStorage.setItem(key, JSON.stringify(all)); });
+    // Còn phiếu của em vừa đặt lại chưa in, nên trình duyệt hỏi trước khi tải lại.
+    page.once('dialog', (dialog) => void dialog.accept());
+    await page.reload();
+    await page.getByText('Nhập danh sách: 120 học sinh').waitFor();
+    assert.equal(await page.locator('.ad-list tbody td').first().textContent(), '31/12/2026, 00:30');
+    for (const wanted of [100, 120]) { await button(page, 'Xem cũ hơn').click(); await page.waitForFunction((n) => document.querySelectorAll('.ad-list tbody tr').length === n, wanted); }
+    assert.equal(await button(page, 'Xem cũ hơn').count(), 0);
+    assert.equal(new Set(await work()).size, 120);
+    await page.context().close();
+  });
   test('địa chỉ của lớp hay học sinh không có thật: nói rõ và có đường về', async () => {
     const { page } = await school([]);
     for (const [path, says] of [['/quan-tri/lop/khong-co', 'Không tìm thấy lớp này.'], ['/quan-tri/hoc-sinh/khong-co', 'Không tìm thấy học sinh này.'], ['/quan-tri/lop/%3Cscript%3E', 'Không tìm thấy lớp này.']] as const) { await page.goto(new URL(path, page.url()).href); await page.getByRole('heading', { name: says }).waitFor(); await link(page, 'Về danh sách lớp').click(); await page.getByRole('heading', { name: 'Lớp và học sinh' }).waitFor(); }
@@ -216,6 +261,11 @@ describe('quản lý lớp và học sinh', { concurrency: 4 }, () => {
     await button(page, 'Thôi').click();
     await button(page, 'Chuyển lớp').click();
     await look('một em, đang chuyển lớp');
+    await button(page, 'Xóa hẳn').click();
+    await look('một em, đang hỏi xóa');
+    await nav(page, 'Nhật ký');
+    await page.getByText('Nhập danh sách: 6 học sinh').waitFor();
+    await look('nhật ký');
     await page.context().close();
   });
 });

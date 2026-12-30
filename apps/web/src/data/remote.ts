@@ -144,6 +144,8 @@ export function createRemoteApi({ viewer, lesson, known, shelf, lock, onWaiting,
     addStudent: (student) => request('POST', '/school/students', { user: mustView(), body: student }),
     changeStudent: (id, change) => request('PATCH', `/school/students/${encodeURIComponent(id)}`, { user: mustView(), body: change }),
     resetPassword: (id) => request('POST', `/school/students/${encodeURIComponent(id)}/password`, { user: mustView() }),
+    deleteStudent: (id, displayName) => request('POST', `/school/students/${encodeURIComponent(id)}/delete`, { user: mustView(), body: { displayName } }),
+    schoolAudit: (before) => request('GET', `/school/audit${before === undefined ? '' : `?before=${encodeURIComponent(before)}`}`),
     reissueSlips: (classId) => request('POST', `/school/classes/${encodeURIComponent(classId)}/slips`, { user: mustView() }),
     submission: (id) => request('GET', `/me/submissions/${encodeURIComponent(id)}`),
     // Ôn chương không đi qua hàng chờ: đáp án chỉ có ở máy chủ nên mất mạng thì không chấm được.

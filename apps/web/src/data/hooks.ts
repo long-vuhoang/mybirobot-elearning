@@ -1,6 +1,6 @@
 /** Dữ liệu cho các màn: nội dung tĩnh và API, đều qua bộ nhớ đệm của React Query. */
 import type { AccountSlip, Course, Intro, Lab2dLesson, Lab3dLesson, Level, Me, NewStudent, PolicyPack, Progress, Review, ReviewAnswer, RobotLook, RobotLooks, RobotName, RosterImport, Settings, StepAttempt, StudentChange, Submission, SubmissionPayload, TheoryLesson, VerifyTask, XpGain } from 'contracts';
-import { QueryCache, QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { QueryCache, QueryClient, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { VOICES, type Voice } from '../lang/index.ts';
 import { type Api, ApiFailure, Unreachable } from './api.ts';
 import { type Unlocking, unlockingOf, visibleCourse } from './course.ts';
@@ -323,3 +323,8 @@ export const useAddStudent = () => useSchoolWork((student: NewStudent) => api.ad
 export const useResetPassword = () => useSchoolWork((studentId: string) => api.resetPassword(studentId), (slip) => keepSlips(`student/${slip.studentId}`, [slip]));
 export const useReissueSlips = () => useSchoolWork((classId: string) => api.reissueSlips(classId), (slips, classId) => keepSlips(`class/${classId}`, slips));
 export const useChangeStudent = (id: string) => useSchoolWork((change: StudentChange) => api.changeStudent(id, change), (student) => queryClient.setQueryData([SCHOOL, 'em', id], student));
+/** Xóa xong thì bỏ luôn mọi thứ đang nhớ về em đó, kể cả phiếu chưa in. */
+export const useDeleteStudent = (id: string) => useSchoolWork((displayName: string) => api.deleteStudent(id, displayName), () => { forgetSlips(`student/${id}`); queryClient.removeQueries({ queryKey: [SCHOOL, 'em', id] }); });
+/** Mỗi trang 50 dòng. Trang ngắn hơn là hết. */
+const AUDIT_PAGE = 50;
+export const useSchoolAudit = () => useInfiniteQuery({ queryKey: [SCHOOL, 'nhat-ky'], queryFn: ({ pageParam }) => api.schoolAudit(pageParam), initialPageParam: undefined as string | undefined, getNextPageParam: (last) => (last.length < AUDIT_PAGE ? undefined : last.at(-1)!.id), ...live });

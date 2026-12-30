@@ -35,6 +35,7 @@ Khung web: đăng nhập, trang chủ, lộ trình, trình phát bài lý thuy�
 | [docs/09-ke-hoach-dung.md](docs/09-ke-hoach-dung.md) | Dựng theo thứ tự nào, xong là khi nào |
 | [docs/12-nhat-ky-ticket.md](docs/12-nhat-ky-ticket.md) | Mục lục những việc đã làm xong, để tra khi cần |
 | [docs/13-tai-khoan-va-quan-tri.md](docs/13-tai-khoan-va-quan-tri.md) | Tạo và quản lý tài khoản, nhập Excel, màn quản trị trường: luật và việc A1 tới A24 |
+| [docs/14-huong-dan-quan-tri.md](docs/14-huong-dan-quan-tri.md) | Hướng dẫn một trang cho quản trị trường, viết cho thầy cô chứ không phải cho AI |
 | [DECISIONS.md](DECISIONS.md) | Mục lục quyết định khi dựng. Mỗi phần một tệp trong `ghi-chep/quyet-dinh/` |
 | [ghi-chep/de-sai/](ghi-chep/de-sai/) | Chỗ dễ sai khi sửa giao diện, và khi sửa mô phỏng, robot, Playground |
 

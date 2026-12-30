@@ -109,3 +109,17 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 | Dòng trong danh sách | Cả dòng là một đường dẫn, không dùng bảng | Bấm chỗ nào cũng được, bàn phím dừng một lần ở mỗi dòng |
 | Có học tuần này | Trả lời câu, nộp bài hoặc mở bài ôn, từ thứ Hai theo giờ Việt Nam | Cùng cách tính tuần với bảng xếp hạng |
 | Nút Xóa hẳn ở ảnh mẫu | Chưa hiện | Làm ở A20 |
+
+## A20 tới A24: an toàn
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Xác nhận xóa hẳn | Gõ lại họ tên, không phân biệt hoa thường nhưng phải đủ dấu. Máy chủ so lại | Việc duy nhất không lấy lại được |
+| Nhật ký của em đã xóa | Dòng vẫn còn, hiện là "một học sinh đã xóa" | Biết có người đã xóa, mà không giữ lại tên em |
+| Việc làm bằng lệnh trên máy chủ | Hiện là "Đơn vị vận hành" | Trường thấy được là có người cấp lại mật khẩu quản trị |
+| Giờ trong nhật ký | Luôn là giờ Việt Nam | Máy đặt sai múi giờ thì giờ vẫn đúng |
+| Sao lưu bằng gì | `pg_dump` trong ảnh Docker của PostgreSQL 18 | Cùng bản với máy chủ, không phải cài thêm. Máy chủ đã cần Docker để chấm bài |
+| Tệp sao lưu | Đọc thử hết tệp ngay sau khi ghi, giữ 14 tệp gần nhất, chỉ người vận hành đọc được | Đừng đợi tới lúc mất dữ liệu mới biết tệp hỏng. Tệp chưa mã hóa, nên chép đi nơi khác phải cẩn thận |
+| Khôi phục | Chỉ vào cơ sở dữ liệu trống, hỏng thì không để lại gì | Gõ nhầm địa chỉ cũng không ghi đè dữ liệu đang dùng |
+| Thử hai trường | Cùng danh sách, cùng tên lớp, 500 em mỗi trường | Chỗ dễ lẫn nhất. Đo ngày 2026-12-30 trên máy 20 nhân: 1.000 em cùng lúc, không lỗi, không lẫn, đăng nhập chờ lâu nhất 4,3 giây |
+| Màn từ 350 px trở xuống | Ẩn nút đổi nền | Bốn mục và ba nút không vừa. Trong Tài khoản vẫn đổi được |

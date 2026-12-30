@@ -5,6 +5,9 @@ dist-duyet/
 dist-may-chu/
 test-results/
 .env*
+# Tệp sao lưu có họ tên học sinh, không bao giờ vào kho.
+*.dump
+*.dang-ghi
 
 # Bản SDK gốc dự án giao. Bản dùng trong kho nằm ở packages/ và sdk/.
 /mybirobot_sdk/

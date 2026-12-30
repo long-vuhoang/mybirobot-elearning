@@ -608,5 +608,12 @@
     "reason": "Tài khoản và quản trị trường, đợt 4 (A13 tới A19): danh sách lớp và học sinh, đặt lại mật khẩu, cấp lại phiếu, khóa, thêm, sửa tên, chuyển lớp, tổng quan",
     "approvedBy": "chủ dự án",
     "date": "2026-12-30"
+  },
+  {
+    "branch": "viec/an-toan-tai-khoan",
+    "modules": ["api", "web/data", "web/screens/admin", "rules"],
+    "reason": "Tài khoản và quản trị trường, đợt 5 (A20 tới A24): xóa hẳn học sinh, nhật ký, sao lưu và khôi phục, thử 500 em và hai trường, hướng dẫn cho quản trị",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-30"
   }
 ]

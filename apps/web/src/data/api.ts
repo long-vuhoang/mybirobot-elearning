@@ -1,5 +1,5 @@
 /** Hợp đồng giữa các màn và máy chủ, theo docs/03. remote.ts gọi máy chủ thật, fake.ts là dữ liệu giả của bản dùng thử. */
-import type { AccountSlip, ApiError, ClassRank, Intro, LessonFinish, Me, NewStudent, Progress, Review, ReviewAnswer, ReviewFinish, RobotLook, RobotLooks, RobotName, RosterImport, RosterReply, SchoolClass, SchoolOverview, SchoolStudent, Settings, StepAttempt, StudentChange, Submission, SubmissionPayload, XpGain } from 'contracts';
+import type { AccountSlip, ApiError, AuditEntry, ClassRank, Intro, LessonFinish, Me, NewStudent, Progress, Review, ReviewAnswer, ReviewFinish, RobotLook, RobotLooks, RobotName, RosterImport, RosterReply, SchoolClass, SchoolOverview, SchoolStudent, Settings, StepAttempt, StudentChange, Submission, SubmissionPayload, XpGain } from 'contracts';
 
 export interface Api {
   login(input: { schoolCode: string; username: string; password: string }): Promise<Me>;
@@ -41,6 +41,10 @@ export interface Api {
   addStudent(student: NewStudent): Promise<AccountSlip>;
   changeStudent(id: string, change: StudentChange): Promise<SchoolStudent>;
   resetPassword(studentId: string): Promise<AccountSlip>;
+  /** Xóa hẳn, không lấy lại được. Phải gửi kèm đúng họ tên của em đó. */
+  deleteStudent(id: string, displayName: string): Promise<void>;
+  /** Nhật ký của trường, mới nhất trước. before là mã của dòng cuối đang có. */
+  schoolAudit(before?: string): Promise<AuditEntry[]>;
   /** Phiếu mới cho những em trong lớp còn dùng mật khẩu nhà trường phát. */
   reissueSlips(classId: string): Promise<AccountSlip[]>;
 }
