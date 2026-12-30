@@ -622,5 +622,12 @@
     "reason": "Dựng máy chủ, S1 tới S5: đóng gói API thành container, Worker mới trên Cloudflare, chính sách bảo mật, tự chạy lại khi hỏng, chạy thử trọn bộ trên máy",
     "approvedBy": "chủ dự án",
     "date": "2026-12-30"
+  },
+  {
+    "branch": "viec/bat-ca-bo",
+    "modules": ["cloud", "rules"],
+    "reason": "Lệnh bật cả bộ trên máy chủ dự án với tài khoản mẫu, có địa chỉ tạm để người khác vào thử, và đưa sơ đồ máy chủ, luồng dữ liệu vào docs/15",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-31"
   }
 ]
