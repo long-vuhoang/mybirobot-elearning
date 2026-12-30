@@ -22,7 +22,7 @@ Không còn nhánh nào chờ duyệt, tính tới 2026-12-31. Việc đăng lê
 | 2 | Sửa ngân hàng câu ôn | `content/lop5`, `content/thcs`, `content/thpt` | Ở 145 trên 240 câu, đáp án đúng là câu dài nhất nên dễ đoán. Phải xong trước khi học sinh thật dùng. Xem thêm mục "Việc nhỏ" |
 | 3 | **Tài khoản và quản trị trường, việc A1 tới A24** | **Xong**, đã gộp ngày 2026-12-30 | Luật, bẫy và việc còn để ngỏ ở [docs/13](docs/13-tai-khoan-va-quan-tri.md), không ghi chi tiết ở đây |
 | 4 | Gói triển khai máy chủ thật, việc S1 tới S5 | **Chạy được trên máy này**, đã gộp ngày 2026-12-31. Chưa đăng | `npm run share` để cho người khác vào thử, 0 đồng. Cách đăng, giá và việc còn lại ở [docs/15](docs/15-dua-may-chu-len-mang.md) |
-| 5 | **Đo hiệu quả học tập, việc E1 tới E19** | Nhánh `viec/xem-ket-qua` đã duyệt module | Hai loại phiếu đã gộp. Các màn xem kết quả (E5 tới E10, E19) đã dựng, chờ chủ dự án thử. Kế tiếp là đợt 4, bắt đầu bằng E11, cũng là việc số 2 ở trên. Luật và chia việc ở [docs/16](docs/16-do-hieu-qua.md) |
+| 5 | **Đo hiệu quả học tập, việc E1 tới E19** | Đợt 4 chưa duyệt | Phiếu và các màn xem kết quả (E1 tới E10, E15 tới E19) đã gộp ngày 2026-12-31. Kế tiếp là đợt 4, bắt đầu bằng E11, cũng là việc số 2 ở trên. Luật và chia việc ở [docs/16](docs/16-do-hieu-qua.md) |
 | 5b | Phần giáo viên | Chưa chia ticket | Chủ dự án bảo để sau. Bắt đầu bằng ảnh thiết kế |
 | 6 | Ghi ba trò mới vào `docs/05` | `rules` | Vài dòng. Bản soạn sẵn ở `test-results/docs-p5.patch`, chỉ có trên máy này, áp bằng `git apply`. Mất tệp thì viết lại từ `game/play/src/rules`. Sửa kèm câu "bốn trò chơi" của `game/play` trong `modules.json` thành bảy |
 
