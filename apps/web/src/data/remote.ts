@@ -1,5 +1,5 @@
 /** API gọi máy chủ thật, theo docs/03. Việc học đi qua hàng chờ ở outbox.ts nên mất mạng vẫn học tiếp được. */
-import type { ApiError, LessonFinish, Me, Progress, StepAttempt, Submission, TheoryLesson, XpGain } from 'contracts';
+import type { ApiError, LessonFinish, Me, Poll, PollAsk, Progress, StepAttempt, Submission, TheoryLesson, XpGain } from 'contracts';
 import { attemptXps, stepXps } from 'scoring';
 import { ApiFailure, type Api, Unreachable } from './api.ts';
 import { createOutbox, type Item, type Lock, type Shelf } from './outbox.ts';
@@ -31,13 +31,13 @@ export interface Remote extends Api {
 const keyOf = (...parts: string[]): string => parts.join('_').replace(/[^\w-]/g, '-').slice(0, 100);
 
 export function createRemoteApi({ viewer, lesson, known, shelf, lock, onWaiting, onCaughtUp, fetch: load = fetch }: RemoteOptions): Remote {
-  async function request<T>(method: string, path: string, { body, user = viewer() ?? null, key }: { body?: object; /** null là không kèm: chính là câu hỏi ai đang đăng nhập. */ user?: string | null; key?: string } = {}): Promise<T> {
+  async function request<T>(method: string, path: string, { body, file, user = viewer() ?? null, key }: { body?: object; /** Gửi nguyên một tệp thay cho JSON. */ file?: Blob; /** null là không kèm: chính là câu hỏi ai đang đăng nhập. */ user?: string | null; key?: string } = {}): Promise<T> {
     let response: Response, data: unknown;
     try {
       response = await load(`/api/v1${path}`, {
         method, signal: AbortSignal.timeout(WAIT_MS), cache: 'no-store',
         headers: { ...(body && { 'content-type': 'application/json' }), ...(user !== null && { 'x-user-id': user }), ...(key !== undefined && { 'idempotency-key': key }) },
-        ...(body && { body: JSON.stringify(body) }),
+        ...(body && { body: JSON.stringify(body) }), ...(file && { body: file }),
       });
       if (response.status === 204) return undefined as T;
       // Trang đăng nhập wifi của trường trả HTML với mã 200.
@@ -54,6 +54,7 @@ export function createRemoteApi({ viewer, lesson, known, shelf, lock, onWaiting,
   const send = ({ user, job }: Item): Promise<unknown> => {
     if (job.kind === 'attempt') return request('POST', `${at(job.lessonId)}/attempts`, { user, body: { attempts: [job.attempt] }, key: keyOf(job.lessonId, job.attempt.stepId, job.attempt.at) });
     if (job.kind === 'step') return request('PUT', `${at(job.lessonId)}/step`, { user, body: { stepIndex: job.stepIndex } });
+    if (job.kind === 'poll') return request('POST', `/me/polls/${encodeURIComponent(job.pollId)}/answers`, { user, body: { answers: job.answers } });
     if (job.kind === 'opinion') return request('POST', `/me/chapters/${encodeURIComponent(job.chapterId)}/opinion`, { user, body: { opinion: job.opinion } });
     return request('POST', `${at(job.lessonId)}/complete`, { user });
   };
@@ -79,6 +80,11 @@ export function createRemoteApi({ viewer, lesson, known, shelf, lock, onWaiting,
     const gained = progress?.lessons[lessonId]?.status === 'done' ? 0 : total(all) - total(before);
     return { worth: attemptXps(steps, all).slice(before.length).reduce((sum, xp) => sum + xp, 0), gained, xp: (progress?.xp ?? 0) + gained };
   }
+
+  /** Mất mạng thì phiếu nằm trong hàng chờ và tự gửi. Lớp vừa tắt phiếu thì thôi. Cả hai đều không phải việc của em. */
+  const postQuietly = async (id: string, job: Item['job']): Promise<void> => { const user = mustView(); try { await outbox.post(user, `${user}|${id}`, job); } catch (error) { if (!(error instanceof ApiFailure) || error.code === 'UNAUTHENTICATED') throw error; } };
+  /** Thay hình thì địa chỉ phải đổi, nếu không trang đang mở vẫn hiện hình cũ. */
+  let pictureNo = 1;
 
   /** Khóa của bài nộp chưa nhận được câu trả lời: bấm Nộp bài lần nữa với đúng bài đó thì vẫn là một lần nộp. */
   const pendingSubmissions = new Map<string, string>();
@@ -129,8 +135,16 @@ export function createRemoteApi({ viewer, lesson, known, shelf, lock, onWaiting,
       session.delete(lessonId);
       return finish;
     },
-    // Mất mạng thì phiếu nằm trong hàng chờ và tự gửi. Lớp vừa tắt phiếu thì thôi. Cả hai đều không phải việc của em.
-    async sendOpinion(chapterId, opinion) { const user = mustView(); try { await outbox.post(user, `${user}|y-kien|${chapterId}`, { kind: 'opinion', chapterId, opinion }); } catch (error) { if (!(error instanceof ApiFailure) || error.code === 'UNAUTHENTICATED') throw error; } },
+    sendOpinion: (chapterId, opinion) => postQuietly(`y-kien|${chapterId}`, { kind: 'opinion', chapterId, opinion }),
+    answerPoll: (pollId, answers) => postQuietly(`phieu|${pollId}`, { kind: 'poll', pollId, answers }),
+    nextPoll: async () => (await request<{ poll: PollAsk | null }>('GET', '/me/poll')).poll,
+    pollPicture: (id) => `/api/v1/polls/${encodeURIComponent(id)}/picture?v=${pictureNo}`,
+    polls: () => request('GET', '/school/polls'),
+    savePoll: (id, draft) => request(id === null ? 'POST' : 'PUT', id === null ? '/school/polls' : `/school/polls/${encodeURIComponent(id)}`, { user: mustView(), body: draft }),
+    async uploadPollPicture(id, file) { const poll = await request<Poll>('POST', `/school/polls/${encodeURIComponent(id)}/picture`, { user: mustView(), file }); pictureNo++; return poll; },
+    copyPoll: (id) => request('POST', `/school/polls/${encodeURIComponent(id)}/copy`, { user: mustView() }),
+    deletePoll: (id) => request('POST', `/school/polls/${encodeURIComponent(id)}/delete`, { user: mustView() }),
+    switchPoll: (id, classId, change) => request('POST', `/school/polls/${encodeURIComponent(id)}/classes/${encodeURIComponent(classId)}`, { user: mustView(), body: change }),
     async submitLab(lessonId, payload, stars) {
       const user = mustView(), same = JSON.stringify([user, lessonId, payload, stars]), key = pendingSubmissions.get(same) ?? crypto.randomUUID();
       pendingSubmissions.set(same, key);

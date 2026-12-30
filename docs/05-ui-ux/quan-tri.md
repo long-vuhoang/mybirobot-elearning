@@ -28,6 +28,15 @@ Màn đầu tiên sau khi quản trị đăng nhập. Một dải bốn số: l�
 - **Một học sinh:** sửa tên và chuyển lớp ngay tại dòng đó. Đặt lại mật khẩu thì mật khẩu mới hiện to ở đầu trang kèm nút In phiếu, chỉ hiện một lần.
 - **Xóa hẳn:** nằm cuối trang. Bấm thì mở dải cam ngay tại chỗ, phải gõ lại họ tên thì nút mới mở.
 
+## Khảo sát
+
+Ảnh mẫu đã duyệt ở `docs/mau/phieu-rieng`, luật ở [docs/16](../16-do-hieu-qua.md).
+
+- **Danh sách:** tên phiếu, đang mở cho lớp nào, số câu, số phiếu đã trả lời.
+- **Một phiếu:** mở và tắt cho từng lớp. Mở thì khung xác nhận hiện ở đầu trang. Có người trả lời rồi thì nút Sửa đổi thành Nhân bản để sửa.
+- **Soạn:** tên, hình trên lời mời, các câu. Lỗi ghi rõ câu nào thiếu gì, hiện ngay trên nút Lưu. Xem thử mở đúng hộp học sinh thấy, không ghi gì.
+- **Thanh trên có năm mục:** tên trường ẩn từ 1420 px trở xuống, chữ ẩn từ 1100 px, nút đổi nền ẩn từ 400 px.
+
 ## Nhật ký
 
 Bảng ba cột: lúc, việc, người làm. Mới nhất trước, 50 dòng một lần, bấm Xem cũ hơn để xem tiếp. Điện thoại bỏ cột người làm.

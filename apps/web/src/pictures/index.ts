@@ -1,2 +1,2 @@
 /** Hình minh họa tra theo tên. */
-export { pictureUrl } from './pictures.ts';
+export { movingUrl, pictureUrl } from './pictures.ts';

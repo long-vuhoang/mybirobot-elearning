@@ -191,6 +191,50 @@ create table opinions (
   primary key (class_id, chapter_id, fit, liking, more, helps)
 );
 
+-- Phiếu khảo sát do trường tự soạn, luật ở docs/16. Cũng ẩn danh: chỉ poll_done có mã học sinh, và nó không cho biết em trả lời gì, hay có trả lời không.
+create table polls (
+  id uuid primary key default gen_random_uuid(),
+  school_id uuid not null references schools on delete cascade,
+  title text not null,
+  picture text not null check (picture in ('kitten', 'robot', 'none', 'own')),
+  questions jsonb not null,                            -- PollQuestion[]
+  created_at timestamptz not null default now()
+);
+create table poll_pictures (
+  poll_id uuid primary key references polls on delete cascade,
+  type text not null check (type in ('image/gif', 'image/png', 'image/webp')),
+  bytes bytea not null check (length(bytes) <= 2097152)
+);
+create table poll_classes (
+  poll_id uuid not null references polls on delete cascade,
+  class_id uuid not null references classes on delete cascade,
+  open boolean not null,
+  answered integer not null default 0,                 -- số phiếu có trả lời, không tính em bỏ qua
+  primary key (poll_id, class_id)
+);
+create table poll_done (
+  poll_id uuid not null references polls on delete cascade,
+  user_id uuid not null references users on delete cascade,
+  primary key (poll_id, user_id)
+);
+-- Đếm từng đáp án riêng, không giữ tổ hợp cả phiếu: nhiều câu tự soạn ghép lại thì đủ để đoán ra một em. option là -1 với ô "Khác...".
+create table poll_votes (
+  poll_id uuid not null references polls on delete cascade,
+  class_id uuid not null references classes on delete cascade,
+  question_id text not null,
+  option smallint not null check (option >= -1),
+  votes integer not null default 1 check (votes > 0),
+  primary key (poll_id, class_id, question_id, option)
+);
+-- Chữ ở ô "Khác...". Mã ngẫu nhiên và không ghi giờ, để không biết ai gửi trước.
+create table poll_others (
+  id uuid primary key default gen_random_uuid(),
+  poll_id uuid not null references polls on delete cascade,
+  class_id uuid not null references classes on delete cascade,
+  question_id text not null,
+  text text not null
+);
+
 -- Việc của giáo viên và quản trị: đặt lại mật khẩu, nhập danh sách, chấm tay.
 create table audit_log (
   id bigint generated always as identity primary key,

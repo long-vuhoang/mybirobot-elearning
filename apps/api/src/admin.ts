@@ -5,6 +5,7 @@ import { readBody, sessionOf } from './account.ts';
 import type { Sql } from './db.ts';
 import { importRoster } from './enroll.ts';
 import { Failure } from './failure.ts';
+import { addPollRoutes } from './polls.ts';
 import type { AdminEnv } from './reach.ts';
 import { addStudentRoutes } from './students.ts';
 import { addSurveyRoutes } from './surveys.ts';
@@ -35,6 +36,7 @@ export function adminRoutes(sql: Sql): Hono<AdminEnv> {
   });
   addStudentRoutes(routes, sql);
   addSurveyRoutes(routes, sql);
+  addPollRoutes(routes, sql);
 
   return routes;
 }

@@ -4,9 +4,6 @@ import type { Topic } from './topics.ts';
 export const TEXT = {
   ...COMMON,
   hello: (name: string) => `Chào ${name}`,
-  ask: (v: Voice) => `Thầy cô mời ${v.you} góp ý`,
-  askNote: (title: string) => `1 phút, về chương ${title} vừa xong. Ẩn danh, không chấm điểm.`,
-  askYes: 'Góp ý',
   chapterLine: (no: number, title: string) => `Chương ${no}: ${title}`,
   chapterNo: (no: number) => `Chương ${no}`,
   orLearn: (title: string) => `Hoặc học: ${title}`,

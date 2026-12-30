@@ -650,5 +650,12 @@
     "reason": "Đo hiệu quả học tập, đợt 2 (E3, E4): lưu phiếu ý kiến ẩn danh, mở và tắt cho từng lớp, màn phiếu, thẻ mời ở Trang chủ",
     "approvedBy": "chủ dự án",
     "date": "2026-12-31"
+  },
+  {
+    "branch": "viec/phieu-cua-truong",
+    "modules": ["contracts", "api", "web/data", "web/app", "web/pictures", "web/screens/admin", "web/screens/home", "web/screens/lesson", "rules"],
+    "reason": "Phiếu khảo sát riêng của trường (E16 tới E18): lưu phiếu, màn soạn, popup của học sinh có mèo con năn nỉ. Phiếu cuối chương cũng hỏi bằng popup",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-31"
   }
 ]

@@ -10,10 +10,12 @@ import { Classes } from './Classes.tsx';
 import { ClassRoom } from './ClassRoom.tsx';
 import { Mark } from './marks.tsx';
 import { Overview } from './Overview.tsx';
+import { PollEditor, type Preview } from './PollEditor.tsx';
+import { PollRoom, Polls } from './Polls.tsx';
 import { Roster } from './Roster.tsx';
 import { Student } from './Student.tsx';
 import { TEXT } from './text.ts';
-import { AUDIT, CLASSES, HOME, ROSTER, STUDENTS } from './urls.ts';
+import { AUDIT, CLASSES, HOME, NEW_POLL, POLLS, ROSTER, STUDENTS } from './urls.ts';
 import './admin.css';
 
 /** within: các màn con cũng tính là đang ở mục này. */
@@ -22,8 +24,8 @@ function NavLink({ href, within = [], icon, label }: { href: string; within?: st
   return <Link href={href} replace={here === href} className="ad-link" aria-label={label} aria-current={active ? 'page' : undefined}>{icon}<span>{label}</span></Link>;
 }
 
-/** account: màn Tài khoản, do web/app đưa vào vì các màn không biết nhau. */
-export function Admin({ me, account }: { me: Me; account: ReactNode }) {
+/** account: màn Tài khoản. preview: hộp mời như học sinh thấy. Cả hai do web/app đưa vào vì các màn không biết nhau. */
+export function Admin({ me, account, preview }: { me: Me; account: ReactNode; preview: Preview }) {
   const slips = useAnySlips(), [here] = useLocation();
   // Sang mục khác, hay vừa có phiếu, thì xem từ đầu trang. Giữ chỗ cuộn cũ thì trên điện thoại không thấy nút In.
   // biome-ignore lint/correctness/useExhaustiveDependencies: đổi màn là về đầu trang
@@ -40,13 +42,17 @@ export function Admin({ me, account }: { me: Me; account: ReactNode }) {
       <header className="ad-bar">
         <div>
           <Link href={HOME} className="site-name">{TEXT.brand}</Link>
-          <nav aria-label={TEXT.nav}><NavLink href={HOME} icon={<Icon name="home" size={18} />} label={TEXT.overview} /><NavLink href={ROSTER} icon={<Mark name="upload" />} label={TEXT.roster} /><NavLink href={CLASSES} within={[CLASSES, STUDENTS]} icon={<Mark name="people" />} label={TEXT.classes} /><NavLink href={AUDIT} icon={<Mark name="log" />} label={TEXT.audit.title} /></nav>
+          <nav aria-label={TEXT.nav}><NavLink href={HOME} icon={<Icon name="home" size={18} />} label={TEXT.overview} /><NavLink href={ROSTER} icon={<Mark name="upload" />} label={TEXT.roster} /><NavLink href={CLASSES} within={[CLASSES, STUDENTS]} icon={<Mark name="people" />} label={TEXT.classes} /><NavLink href={POLLS} within={[POLLS]} icon={<Mark name="form" />} label={TEXT.poll.nav} /><NavLink href={AUDIT} icon={<Mark name="log" />} label={TEXT.audit.title} /></nav>
           <div className="ad-bar-end"><span className="ad-school">{me.school.name}</span><NavLink href="/tai-khoan" icon={<Icon name="account" size={18} />} label={TEXT.account} /><MailButton /><ThemeButton /></div>
         </div>
       </header>
       <Switch>
         <Route path={HOME}><Overview /></Route>
         <Route path={AUDIT}><Audit /></Route>
+        <Route path={POLLS}><Polls /></Route>
+        <Route path={NEW_POLL}><PollEditor id={null} preview={preview} /></Route>
+        <Route path={`${POLLS}/:id`}>{({ id }) => <PollRoom key={id} id={decodeURIComponent(id!)} />}</Route>
+        <Route path={`${POLLS}/:id/sua`}>{({ id }) => <PollEditor key={id} id={decodeURIComponent(id!)} preview={preview} />}</Route>
         <Route path={ROSTER}><Roster me={me} /></Route>
         <Route path={CLASSES}><Classes /></Route>
         <Route path={`${CLASSES}/:id`}>{({ id }) => <ClassRoom key={id} me={me} id={decodeURIComponent(id!)} />}</Route>
