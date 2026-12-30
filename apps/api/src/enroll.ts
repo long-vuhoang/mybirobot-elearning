@@ -23,7 +23,7 @@ async function planOf(sql: Sql | Tx, { schoolId }: User, schoolYear: string, pup
     select c.id, c.name, c.school_year as "schoolYear", coalesce(array_agg(u.display_name) filter (where u.role = 'student'), '{}') as students
     from classes c left join users u on u.class_id = c.id where c.school_id = ${schoolId} group by c.id`;
   const here = all.filter((room) => room.schoolYear === schoolYear), enrolled = all.flatMap((room) => room.students.map((displayName) => ({ displayName, className: room.name, schoolYear: room.schoolYear })));
-  return { ...planRoster(pupils, { rooms: here.map(({ name }) => name), enrolled }, schoolYear), rooms: new Map(here.map(({ id, name }) => [classKey(name), { id, name }])) };
+  return { ...planRoster(pupils, enrolled, schoolYear), rooms: new Map(here.map(({ id, name }) => [classKey(name), { id, name }])) };
 }
 
 export async function importRoster(sql: Sql, admin: User, { schoolYear, save, confirmed, rows }: RosterImport): Promise<RosterReply> {

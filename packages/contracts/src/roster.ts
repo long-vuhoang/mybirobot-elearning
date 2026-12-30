@@ -8,6 +8,19 @@ export type Pick = (below: number) => number;
 /** Hai cách mã hóa dấu tiếng Việt nhìn giống hệt nhau, và ô Excel hay thừa khoảng trắng. Đưa về một dạng trước khi so hay lưu. */
 export const tidy = (text: string): string => text.normalize('NFC').trim().replace(/\s+/g, ' ');
 
+/** Viết hoa chữ đầu mỗi tiếng, còn lại viết thường: "NGUYỄN hà my" thành "Nguyễn Hà My". Sau dấu nháy và gạch nối cũng viết hoa, như H'Hen. */
+export const properName = (text: string): string => tidy(text).toLocaleLowerCase('vi').replace(/(^|[ '’-])(\p{L})/gu, (_, before: string, letter: string) => before + letter.toLocaleUpperCase('vi'));
+/** Bỏ khoảng trắng, viết hoa: "10 a1" thành "10A1". */
+export const roomName = (text: string): string => tidy(text).replaceAll(' ', '').toLocaleUpperCase('vi');
+/** Vì sao họ tên này không dùng được, null là dùng được. Thêm hay sửa tên từng em cũng phải qua đây. */
+export function nameFault(text: string): string | null {
+  const name = tidy(text);
+  if (!name) return 'chưa có họ tên.';
+  if (/\p{N}/u.test(name)) return 'họ tên không được có số.';
+  // Dấu nháy và gạch nối có trong tên một số dân tộc.
+  return /^\p{L}[\p{L}\p{M} '’-]*$/u.test(name) ? null : 'họ tên có ký tự lạ, chỉ dùng chữ cái.';
+}
+
 /** Bỏ dấu, viết thường, chỉ giữ chữ cái và số. Chữ đ không có dạng tách dấu nên phải đổi riêng. */
 export const plain = (text: string): string => text.normalize('NFD').toLowerCase().replaceAll('đ', 'd').replace(/[^a-z0-9]/g, '');
 
@@ -38,23 +51,21 @@ const GRADE_LEAST = 5, GRADE_MOST = 12, CLASS_MOST = 30;
 export interface Pupil { line: number; displayName: string; grade: number; className: string }
 
 /** "8 a" và "8A" là một lớp. */
-export const classKey = (className: string): string => tidy(className).toLocaleLowerCase('vi').replaceAll(' ', '');
+export const classKey = roomName;
 /** Trường hay viết hoa cả họ tên, lần sau lại viết thường: vẫn là một em. */
 export const pupilKey = (displayName: string, className: string): string => `${tidy(displayName).toLocaleLowerCase('vi')}/${classKey(className)}`;
 
 type Fault = Omit<RosterProblem, 'line'>;
 function faultsOf({ displayName, grade, className }: RosterRow): Fault[] {
-  const name = tidy(displayName), level = tidy(grade), room = tidy(className), number = /^\d{1,2}$/.test(level) ? Number(level) : null, faults: Fault[] = [];
+  const wrongName = nameFault(displayName), level = tidy(grade), room = roomName(className), number = /^\d{1,2}$/.test(level) ? Number(level) : null, faults: Fault[] = [];
   const say = (column: Fault['column'], message: string): void => { faults.push({ column, message }); };
-  if (!name) say('displayName', 'chưa có họ tên.');
-  // Ký tự điều khiển và nửa ký tự lẻ thì cơ sở dữ liệu không lưu được.
-  else if (!/\p{L}/u.test(name) || /[\p{Cc}\p{Surrogate}]/u.test(name)) say('displayName', 'họ tên không đúng.');
+  if (wrongName) say('displayName', wrongName);
   if (!level) say('grade', 'chưa có khối.');
   else if (number !== null && number >= 1 && number < GRADE_LEAST) say('grade', `chưa hỗ trợ lớp ${number}.`);
   else if (number === null || number < GRADE_LEAST || number > GRADE_MOST) say('grade', `khối phải là số từ ${GRADE_LEAST} tới ${GRADE_MOST}.`);
   if (!room) say('className', 'chưa có lớp.');
-  else if (room.length > CLASS_MOST || /[\p{Cc}\p{Surrogate}]/u.test(room)) say('className', 'tên lớp không đúng.');
-  else if (!/^\d/.test(room)) say('className', 'tên lớp phải bắt đầu bằng số khối, ví dụ 8A.');
+  else if (!/^\d/.test(room)) say('className', 'tên lớp phải bắt đầu bằng số khối, ví dụ 8A hay 10A1.');
+  else if (room.length > CLASS_MOST || !/^[\p{L}\p{M}\d/.-]+$/u.test(room)) say('className', 'tên lớp không đúng, chỉ dùng chữ và số, ví dụ 8A, 10A1, 8/1.');
   // Khối đã sai thì báo khối là đủ, đừng báo hai lỗi cho một chỗ gõ nhầm.
   else if (number !== null && number >= GRADE_LEAST && number <= GRADE_MOST && Number(/^\d+/.exec(room)![0]) !== number) say('className', `khối ${number} nhưng lớp ghi ${room}.`);
   return faults;
@@ -71,7 +82,7 @@ export function checkRoster(rows: readonly RosterRow[]): { problems: RosterProbl
     }
     return faults.map(({ column, message }) => ({ line: row.line, column, message: `Dòng ${row.line}: ${message}` }));
   });
-  return { problems, pupils: problems.length ? [] : rows.map(({ line, displayName, grade, className }) => ({ line, displayName: tidy(displayName), grade: Number(tidy(grade)), className: tidy(className) })) };
+  return { problems, pupils: problems.length ? [] : rows.map(({ line, displayName, grade, className }) => ({ line, displayName: properName(displayName), grade: Number(tidy(grade)), className: roomName(className) })) };
 }
 
 // ───────────── So với những gì trường đang có ─────────────
@@ -81,12 +92,12 @@ const nameKey = (displayName: string): string => tidy(displayName).toLocaleLower
 /** Tên lớp luôn bắt đầu bằng khối. */
 const gradeOf = (className: string): number => Number.parseInt(tidy(className), 10);
 
-/** rooms: tên các lớp đã có trong năm học này, kể cả lớp chưa có em nào. enrolled: học sinh của mọi năm học. */
-export function planRoster(pupils: readonly Pupil[], { rooms, enrolled }: { rooms: readonly string[]; enrolled: readonly Enrolled[] }, schoolYear: string): RosterPlan {
-  const names = new Map(rooms.map((name) => [classKey(name), name])), here = enrolled.filter((one) => one.schoolYear === schoolYear), known = new Set(here.map((one) => pupilKey(one.displayName, one.className)));
+/** enrolled: học sinh trường đang có, của mọi năm học. */
+export function planRoster(pupils: readonly Pupil[], enrolled: readonly Enrolled[], schoolYear: string): RosterPlan {
+  const here = enrolled.filter((one) => one.schoolYear === schoolYear), known = new Set(here.map((one) => pupilKey(one.displayName, one.className)));
   const classes = new Map<string, RosterClass>(), added: Pupil[] = [], listed = new Set(pupils.map((one) => pupilKey(one.displayName, one.className)));
   for (const pupil of pupils) {
-    const key = classKey(pupil.className), room = classes.get(key) ?? { name: names.get(key) ?? pupil.className, grade: pupil.grade, added: 0, kept: 0 };
+    const key = classKey(pupil.className), room = classes.get(key) ?? { name: roomName(pupil.className), grade: pupil.grade, added: 0, kept: 0 };
     classes.set(key, room);
     if (known.has(pupilKey(pupil.displayName, pupil.className))) room.kept++; else { room.added++; added.push(pupil); }
   }

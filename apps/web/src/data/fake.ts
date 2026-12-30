@@ -1,6 +1,6 @@
 /** API giả của giai đoạn 1: ba học sinh mẫu, tiến độ lưu trong trình duyệt để tải lại trang không mất. */
 import type { AccountSlip, Course, Intro, LessonRef, Level, Me, Progress, Review, RobotLooks, Settings, Step, StepAttempt, Submission, SubmissionPayload, TheoryLesson } from 'contracts';
-import { checkRoster, classKey, easyPassword, planRoster, usernameOf } from 'contracts/roster';
+import { checkRoster, easyPassword, planRoster, usernameOf } from 'contracts/roster';
 import { attemptXps, chapterScore, levelOfGrade, REVIEW_QUESTIONS, scoreLabel, starXp, stepsToRedo, stepXps } from 'scoring';
 import { ApiFailure, type Api } from './api.ts';
 import { isLab, lessonsOf, shortName } from './course.ts';
@@ -265,15 +265,15 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
       const { problems, pupils } = checkRoster(rows);
       if (problems.length) return { problems, warnings: [], classes: [], slips: [] };
       const now = [...DEMO_USERS.map((user) => ({ ...user, schoolYear: DEMO_YEAR })), ...read().pupils ?? []], enrolled = now.map((one) => ({ displayName: one.name, className: one.className, schoolYear: one.schoolYear }));
-      const { added, warnings, classes } = planRoster(pupils, { rooms: [...new Set(enrolled.filter((one) => one.schoolYear === schoolYear).map((one) => one.className))], enrolled }, schoolYear);
+      const { added, warnings, classes } = planRoster(pupils, enrolled, schoolYear);
       if (!save || !added.length || (warnings.length && !confirmed)) return { problems, warnings, classes, slips: [] };
       const pick = (below: number): number => crypto.getRandomValues(new Uint32Array(1))[0]! % below, taken = new Set([...USERS, ...now].map(({ username }) => username)), given: Record<string, string> = {}, made: Pupil[] = [], slips: AccountSlip[] = [];
       for (const { displayName, className, grade } of added) {
-        const username = usernameOf(displayName, taken, pick), password = easyPassword(8, pick), room = classes.find((one) => classKey(one.name) === classKey(className))!.name;
+        const username = usernameOf(displayName, taken, pick), password = easyPassword(8, pick);
         taken.add(username);
         given[username] = await hashOf(username, password);
-        made.push({ name: displayName, username, className: room, grade, schoolYear });
-        slips.push({ studentId: username, displayName, className: room, username, password });
+        made.push({ name: displayName, username, className, grade, schoolYear });
+        slips.push({ studentId: username, displayName, className, username, password });
       }
       write((saved) => { saved.pupils = [...saved.pupils ?? [], ...made]; saved.given = { ...saved.given, ...given }; });
       return { problems, warnings, classes, slips };

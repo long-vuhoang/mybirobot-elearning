@@ -1,5 +1,6 @@
 /** Nhập danh sách lớp từ Excel: chọn tệp, xem lại, tạo tài khoản, in phiếu. */
 import { type Me, ROSTER_LIMITS, type RosterReply, type RosterRow } from 'contracts';
+import { properName, roomName } from 'contracts/roster';
 import { type DragEvent, useRef, useState } from 'react';
 import { Button } from 'ui';
 import { Unreachable, useImportRoster, useSlips } from '../../data/index.ts';
@@ -111,7 +112,7 @@ function Ready({ reply: { classes, warnings }, rows, agreed, saving, onAgree, on
         <summary>{TEXT.allRows(rows.length)}</summary>
         <div className="ad-list"><table>
           <thead><tr><th className="ad-num ad-wide">{TEXT.line}</th><th>{TEXT.name}</th><th>{TEXT.grade}</th><th>{TEXT.className_}</th></tr></thead>
-          <tbody>{rows.map((row) => <tr key={row.line}><td className="ad-num ad-wide">{row.line}</td><td><b>{row.displayName}</b></td><td>{row.grade}</td><td>{row.className}</td></tr>)}</tbody>
+          <tbody>{rows.map((row) => <tr key={row.line}><td className="ad-num ad-wide">{row.line}</td><td><b>{properName(row.displayName)}</b></td><td>{row.grade}</td><td>{roomName(row.className)}</td></tr>)}</tbody>
         </table></div>
       </details>
     </>

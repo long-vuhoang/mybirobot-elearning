@@ -40,6 +40,12 @@ Chủ dự án duyệt ngày 2026-12-30. Muốn đổi thì phải hỏi lại.
 4. Khối phải khớp số đầu của tên lớp. Khối 8 mà lớp 7A là lỗi.
 5. Máy chủ kiểm tra lại từ đầu, không tin phần trình duyệt đã kiểm.
 
+Chủ dự án thêm ngày 2026-12-30, áp dụng cho cả thêm và sửa từng em:
+
+- **Họ tên** chỉ có chữ cái, dấu nháy và gạch nối (`H'Hen Niê`). Có số hay ký tự khác là lỗi. Web tự viết hoa chữ đầu mỗi tiếng: `NGUYỄN hà my` lưu thành `Nguyễn Hà My`.
+- **Tên lớp** bỏ khoảng trắng và viết hoa: `10 a1` lưu thành `10A1`. Chỉ dùng chữ, số, `/`, `.`, `-`, bắt đầu bằng khối.
+- Hàm dùng chung: `nameFault`, `properName`, `roomName` trong `packages/contracts/src/roster.ts`.
+
 **Tạo tài khoản**
 
 6. Tên đăng nhập: tên, rồi chữ cái đầu của họ và tên đệm, rồi số ngẫu nhiên. Bỏ dấu, viết thường, không có tên lớp. Vũ Hoàng Long thành `longvh20`. Số thường có hai chữ số, trùng nhiều lần trong trường thì tự dài thêm.
@@ -104,7 +110,7 @@ Quản trị cũng phải đổi mật khẩu ban đầu rồi mới dùng đư�
 - **Thân yêu cầu tối đa 256 KB, web chờ tối đa 15 giây.** Danh sách 500 em phải lọt cả hai. Băm mật khẩu trước khi mở giao dịch.
 - **Tên tiếng Việt có hai cách mã hóa dấu** nhìn giống hệt nhau. Đưa về NFC trước khi so tên. Chữ `đ` không tự thành `d` khi bỏ dấu.
 - **Xóa hẳn một em:** phần lớn bảng tự xóa theo `users`, riêng `login_tries` giữ tên đăng nhập và phải xóa tay.
-- **Lớp 8/1 bị Excel đổi thành ngày.** `sheet.ts` đã đổi ngược lại dựa vào khối. Tệp mẫu để sẵn kiểu chữ cho cả ba cột.
+- **Excel tự đổi tên lớp.** Gõ `8/1` thành ngày, gõ `10E1` thành số 100. `sheet.ts` đã đổi ngược lại dựa vào khối. Tệp mẫu để sẵn kiểu chữ cho cả ba cột.
 - **CSP chặn Worker tạo từ mã,** nên thư viện Excel phải dùng cửa `universal-single-thread`.
 - **Chỉ dùng học sinh giả,** cho tới khi phần pháp lý trong `docs/03` được xác nhận. Không đưa tệp danh sách thật vào kho.
 

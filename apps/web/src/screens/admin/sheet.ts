@@ -15,8 +15,11 @@ const NAMES: Record<Column, string> = { displayName: TEXT.name, grade: TEXT.grad
 /** Phía trên dòng tiêu đề thường có tên trường, tên danh sách. */
 const LOOK_DOWN = 20;
 
-/** Gõ lớp 8/1 thì Excel tự đổi thành ngày 8 tháng 1. Máy cài kiểu Mỹ thì thành ngày 1 tháng 8, nên dựa vào khối để biết số nào đứng trước. */
+/** Lớp có chữ E, từ 10E1 tới 10E20. */
+const MOST_E = 20;
+/** Excel tự đổi hai kiểu tên lớp. Gõ 8/1 thành ngày 8 tháng 1, máy cài kiểu Mỹ thì thành ngày 1 tháng 8. Gõ 10E1 thành số 100, vì tưởng là 10 nhân 10. Dựa vào khối để đổi ngược lại. */
 function classOf(cell: Cell, grade: string): string {
+  if (typeof cell === 'number') { const nth = Array.from({ length: MOST_E }, (_, i) => i + 1).find((one) => Number(`${grade}E${one}`) === cell); return nth === undefined ? wordOf(cell) : `${grade}E${nth}`; }
   if (!(cell instanceof Date)) return wordOf(cell);
   const day = cell.getUTCDate(), month = cell.getUTCMonth() + 1, ways = [`${day}/${month}`, `${month}/${day}`];
   return ways.find((way) => way.startsWith(`${grade}/`)) ?? ways[0]!;

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomInt } from 'node:crypto';
 import { test } from 'node:test';
-import { checkRoster, easyPassword, type Enrolled, planRoster, tidy, usernameOf } from './roster.ts';
+import { checkRoster, easyPassword, type Enrolled, planRoster, properName, roomName, tidy, usernameOf } from './roster.ts';
 import type { RosterRow } from './types.ts';
 
 const random = (below: number): number => randomInt(below);
@@ -49,7 +49,7 @@ const says = (...rows: RosterRow[]): string[] => checkRoster(rows).problems.map(
 
 test('danh sách đúng: dọn khoảng trắng, khối thành số', () => {
   assert.deepEqual(checkRoster([row(2, '  Nguyễn  Hà My ', ' 8 ', ' 8A '), row(3, 'Trần An', '08', '8A'), row(4, 'Lê Huy', '12', '12 Tin')]), { problems: [], pupils: [
-    { line: 2, displayName: 'Nguyễn Hà My', grade: 8, className: '8A' }, { line: 3, displayName: 'Trần An', grade: 8, className: '8A' }, { line: 4, displayName: 'Lê Huy', grade: 12, className: '12 Tin' },
+    { line: 2, displayName: 'Nguyễn Hà My', grade: 8, className: '8A' }, { line: 3, displayName: 'Trần An', grade: 8, className: '8A' }, { line: 4, displayName: 'Lê Huy', grade: 12, className: '12TIN' },
   ] });
 });
 test('có học sinh lớp 4: báo đúng dòng, và không trả về em nào', () => {
@@ -66,11 +66,23 @@ test('khối gõ sai', () => {
 });
 test('tên lớp: khối 1 không khớp lớp 10, không bắt đầu bằng số, dài quá', () => {
   assert.deepEqual(says(row(2, 'An', '10', '1A')), ['className|Dòng 2: khối 10 nhưng lớp ghi 1A.']);
-  assert.deepEqual(says(row(2, 'An', '8', 'Chuyên Toán')), ['className|Dòng 2: tên lớp phải bắt đầu bằng số khối, ví dụ 8A.']);
-  assert.deepEqual(says(row(2, 'An', '8', `8${'A'.repeat(40)}`)), ['className|Dòng 2: tên lớp không đúng.']);
+  assert.deepEqual(says(row(2, 'An', '8', 'Chuyên Toán')), ['className|Dòng 2: tên lớp phải bắt đầu bằng số khối, ví dụ 8A hay 10A1.']);
+  assert.deepEqual(says(row(2, 'An', '8', `8${'A'.repeat(40)}`)), ['className|Dòng 2: tên lớp không đúng, chỉ dùng chữ và số, ví dụ 8A, 10A1, 8/1.']);
 });
-test('họ tên không có chữ, hoặc có ký tự cơ sở dữ liệu không lưu được', () => {
-  for (const name of ['123', '---', 'An\0', 'An\ud800']) assert.deepEqual(says(row(2, name)), ['displayName|Dòng 2: họ tên không đúng.'], JSON.stringify(name));
+test('họ tên có số hay ký tự lạ thì từ chối, nói rõ vì sao', () => {
+  for (const name of ['Nguyễn Văn An 2', '123', 'An1', 'Lê ３ Na']) assert.deepEqual(says(row(2, name)), ['displayName|Dòng 2: họ tên không được có số.'], name);
+  for (const name of ['---', 'An (A)', 'Lê Na @', 'An_Bình', 'Lê, Na', 'An\0', 'An\ud800', 'Lê Na 🙂']) assert.deepEqual(says(row(2, name)), ['displayName|Dòng 2: họ tên có ký tự lạ, chỉ dùng chữ cái.'], JSON.stringify(name));
+  for (const name of ['H’Hen Niê', "H'Hen Niê", 'Y-Moan Êban', 'Nguyễn Hà My'.normalize('NFD'), 'An']) assert.deepEqual(says(row(2, name)), [], name);
+});
+test('họ tên và tên lớp được viết lại cho đúng kiểu', () => {
+  for (const [typed, wanted] of [['NGUYỄN HÀ MY', 'Nguyễn Hà My'], ['nguyễn  hà my', 'Nguyễn Hà My'], ['đỗ thị ÁNH', 'Đỗ Thị Ánh'], ['NGuyễn hÀ My', 'Nguyễn Hà My'], ["H'HEN NIÊ", "H'Hen Niê"], ['Y-MOAN êban', 'Y-Moan Êban'], ['ĐẶNG ƯNG'.normalize('NFD'), 'Đặng Ưng']] as const) assert.equal(properName(typed), wanted.normalize('NFC'));
+  for (const [typed, wanted] of [['10 a1', '10A1'], ['10A2', '10A2'], [' 10 D 1 ', '10D1'], ['8a', '8A'], ['12 tin', '12TIN'], ['11đ', '11Đ'], ['8 / 1', '8/1']] as const) assert.equal(roomName(typed), wanted);
+  assert.deepEqual(checkRoster([row(2, 'TRẦN an', '10', '10 a1')]).pupils, [{ line: 2, displayName: 'Trần An', grade: 10, className: '10A1' }]);
+});
+test('lớp 10A1, 10A2, 10D1, 10A10 đều là khối 10; xếp theo số chứ không theo chữ', () => {
+  const rooms = ['10D1', '10 a10', '10A2', '10a1', '9A1'], { problems, pupils } = checkRoster(rooms.map((room, i) => row(i + 2, 'Lê Na', String(Number.parseInt(room, 10)), room)));
+  assert.deepEqual([problems, planRoster(pupils, [], '2026-2027').classes.map(({ name }) => name)], [[], ['9A1', '10A1', '10A2', '10A10', '10D1']]);
+  for (const room of ['10A@', '10A1!', '10_A1']) assert.match(says(row(2, 'An', '10', room))[0]!, /tên lớp không đúng/);
 });
 test('hai em trùng họ tên và lớp: báo dòng sau, chỉ rõ dòng trước, dù viết hoa hay mã hóa dấu khác nhau', () => {
   const twin = 'null|Dòng 9: trùng họ tên và lớp với dòng 2. Để lại một dòng, em còn lại thêm riêng sau.';
@@ -79,9 +91,9 @@ test('hai em trùng họ tên và lớp: báo dòng sau, chỉ rõ dòng trướ
 });
 
 const YEAR = '2026-2027', at = (displayName: string, className: string, schoolYear = YEAR): Enrolled => ({ displayName, className, schoolYear });
-const plan = (rows: RosterRow[], enrolled: Enrolled[], rooms = [...new Set(enrolled.filter((one) => one.schoolYear === YEAR).map((one) => one.className))]) => planRoster(checkRoster(rows).pupils, { rooms, enrolled }, YEAR);
-test('so với trường: em đã có thì giữ, lớp giữ cách viết có trước', () => {
-  const { classes, added, warnings } = plan([row(2, 'NGUYỄN HÀ MY', '8', '8a'), row(3, 'Lê Na', '8', '8 a')], [at('Nguyễn Hà My', '8A')]);
+const plan = (rows: RosterRow[], enrolled: Enrolled[]) => planRoster(checkRoster(rows).pupils, enrolled, YEAR);
+test('so với trường: em đã có thì giữ, dù lần trước hay lần này gõ khác kiểu', () => {
+  const { classes, added, warnings } = plan([row(2, 'NGUYỄN HÀ MY', '8', '8a'), row(3, 'Lê Na', '8', '8 a')], [at('nguyễn hà MY', '8 a')]);
   assert.deepEqual([classes, added.map(({ line }) => line), warnings], [[{ name: '8A', grade: 8, added: 1, kept: 1 }], [3], []]);
 });
 test('trùng họ tên với em ở lớp khác: cảnh báo, trừ khi em kia vẫn có mặt trong tệp, hoặc khác khối', () => {

@@ -81,6 +81,21 @@ describe('khu quản trị', { concurrency: 4 }, () => {
     await button(page, 'Tạo 1 tài khoản').waitFor();
     await page.context().close();
   });
+  test('viết lại họ tên và tên lớp cho đúng kiểu, thấy được trước khi tạo; tên có số thì báo', async () => {
+    const page = await admin();
+    await upload(page, excel([['NGUYỄN văn an', 10, '10 a1'], ['trần thị bình', 10, '10A2'], ['LÊ NA', 10, '10 d1'], ['Vũ Chi', 10, 100]]));
+    await button(page, 'Tạo 4 tài khoản').waitFor();
+    assert.deepEqual(await table(page), ['10A1 | 1 | 0', '10A2 | 1 | 0', '10D1 | 1 | 0', '10E1 | 1 | 0']);
+    await page.getByText('Xem 4 dòng trong tệp').click();
+    assert.deepEqual(await page.locator('.ad-rows td b').allTextContents(), ['Nguyễn Văn An', 'Trần Thị Bình', 'Lê Na', 'Vũ Chi']);
+    await button(page, 'Tạo 4 tài khoản').click();
+    await page.locator('.ad-slip').first().waitFor();
+    assert.deepEqual((await slipsOf(page)).map(([who]) => who), ['Nguyễn Văn An 10A1', 'Trần Thị Bình 10A2', 'Lê Na 10D1', 'Vũ Chi 10E1']);
+    await button(page, 'Đã in xong, nhập tệp khác').click();
+    await upload(page, excel([['Nguyễn Văn An 2', 10, '10A1']]));
+    await page.getByText('Dòng 2: họ tên không được có số.').waitFor();
+    await page.context().close();
+  });
   test('tệp không đọc được: nói đúng lý do, và vẫn chọn tệp khác được', async () => {
     const page = await admin(), alert = page.getByRole('alert');
     for (const [file, says] of [

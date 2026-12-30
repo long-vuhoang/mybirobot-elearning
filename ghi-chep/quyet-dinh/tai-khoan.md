@@ -74,3 +74,12 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 | Mất mạng đúng lúc đang tạo | Nói rõ là không biết đã xong chưa, có nút Kiểm tra lại | Báo "chưa tạo được" là sai, có thể máy chủ đã làm xong |
 | Cảnh báo chuyển lớp | Chỉ khi cùng khối, và em kia không có mặt trong tệp | Trường đông thì trùng họ tên là chuyện thường. Cảnh báo nhiều quá thì không ai đọc |
 | Cài đặt của quản trị | Chỉ có nền và cỡ chữ | Khu này không có âm thanh hay chuyển động |
+
+## Sau khi chủ dự án thử đợt 3
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Họ tên có số | Là lỗi, phải sửa trong Excel | Chủ dự án yêu cầu ngày 2026-12-30. Hai em trùng tên thì tên đăng nhập đã khác nhau, không cần thêm số vào họ tên |
+| Viết hoa họ tên | Web tự viết lại, không báo lỗi | Trường hay để cả danh sách chữ hoa. Bắt sửa tay 500 dòng thì không ai làm |
+| Tên lớp | Bỏ khoảng trắng, viết hoa, thay cho luật "giữ cách viết có trước" | Lớp nào cũng một kiểu viết trên phiếu và trong web |
+| Lớp 10E1 | Ô là số 100 mà khối 10 thì hiểu là 10E1 | Excel tưởng `10E1` là 10 nhân 10 |

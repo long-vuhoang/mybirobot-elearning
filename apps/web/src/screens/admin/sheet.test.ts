@@ -16,6 +16,7 @@ test('ngày sinh và cột thừa không bao giờ có trong dữ liệu gửi �
   assert.deepEqual('rows' in reading && reading.rows, [{ line: 2, displayName: 'An', grade: '8', className: '8A' }]);
 });
 test('lớp 8/1 bị Excel đổi thành ngày: máy kiểu Việt hay kiểu Mỹ đều hiểu lại đúng', () => assert.deepEqual(rows(HEAD, ['An', 8, day(1, 8)], ['Bình', 8, day(8, 1)], ['Chi', 8, '8/2'], ['Dũng', 11, day(12, 11)]), [[2, 'An', '8', '8/1'], [3, 'Bình', '8', '8/1'], [4, 'Chi', '8', '8/2'], [5, 'Dũng', '11', '11/12']]));
+test('lớp 10E1 bị Excel đổi thành số 100: hiểu lại đúng', () => assert.deepEqual(rows(HEAD, ['An', 10, 100], ['Bình', 10, 1000], ['Chi', 8, 80], ['Dũng', 10, '10E1'], ['Giang', 9, 9]), [[2, 'An', '10', '10E1'], [3, 'Bình', '10', '10E2'], [4, 'Chi', '8', '8E1'], [5, 'Dũng', '10', '10E1'], [6, 'Giang', '9', '9']]));
 test('ô thiếu vẫn gửi lên để máy chủ báo đúng dòng', () => assert.deepEqual(rows(HEAD, ['An'], [null, 8, '8A']), [[2, 'An', '', ''], [3, '', '8', '8A']]));
 test('thiếu cột nào thì nói đúng cột đó', () => {
   assert.match(String(rows(['Họ tên', 'Lớp'], ['An', '8A'])), /^Không thấy cột Khối\./);
