@@ -1,0 +1,52 @@
+# Quyết định: tài khoản và quản trị trường
+
+Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md). Luật nghiệp vụ ở [docs/13](../../docs/13-tai-khoan-va-quan-tri.md).
+
+## A1: kiểu dữ liệu
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Kiểm tra danh sách và tạo tài khoản | Một lệnh, `save` là false thì chỉ kiểm tra | Hai lần đi qua đúng một đoạn mã, nên không có chuyện xem trước thì được mà tạo thì hỏng |
+| Khối trong danh sách gửi lên | Để dạng chữ | Ô gõ "tám" cũng phải tới được máy chủ để báo đúng dòng. Đòi số ngay thì cả tệp bị từ chối mà không biết vì đâu |
+| Cột thừa | Từ chối cả yêu cầu | Lỡ web gửi kèm ngày sinh thì hỏng ngay lúc thử, không lặng lẽ thu dữ liệu |
+| Mỗi lần nhập tối đa | 500 em | `docs/13` yêu cầu 500 em phải lọt. Băm mật khẩu tốn CPU mà web chỉ chờ 15 giây. Đo lại ở A23 rồi mới nâng |
+| Khóa, sửa tên, chuyển lớp | Một kiểu `StudentChange`, chỉ gửi thứ muốn đổi | Bớt ba kiểu gần giống nhau |
+| Học sinh trong màn quản trị | Không có điểm, sao, XP | `docs/13`. Schema từ chối nếu có ai thêm vào |
+| Học sinh đã xóa trong nhật ký | `student` là null | Xóa hẳn thì không nơi nào còn giữ tên em |
+
+## A2: tên đăng nhập và mật khẩu ban đầu
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Dạng tên đăng nhập | `longvh20`: tên, chữ đầu của họ và tên đệm, số ngẫu nhiên. Bỏ tên lớp | Chủ dự án yêu cầu ngày 2026-12-30, thay cho `hamy.8a`. Lên lớp hay chuyển lớp thì tên không bị sai |
+| Bao nhiêu chữ số | Hai, trùng năm lần liền thì thêm một chữ số | Chủ dự án cho dài ngắn tùy ý. Ngắn thì học sinh dễ nhớ |
+| Mật khẩu ban đầu gồm chữ gì | Phụ âm thường và số 2 tới 9, bỏ `d`, `w` và mọi nguyên âm | Bộ gõ tiếng Việt đang bật thì nguyên âm, `d`, `w` bị đổi thành chữ có dấu. Chỉ chữ thường nên không phải bấm Shift |
+| 25 ký tự, dài 8 có đủ khó đoán không | Đủ, khoảng 150 tỉ khả năng | Mỗi tài khoản chỉ được sai 10 lần trong 15 phút, và phải đổi ngay lần đầu |
+
+## A3: lệnh tạo trường
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Tên đăng nhập của quản trị | Trường nào cũng là `quantri` | Tên của học sinh luôn kết thúc bằng số nên không trùng. Dễ đọc qua điện thoại |
+| Chạy lại lệnh tạo trường | Không đổi gì, kể cả tên trường | Gõ nhầm mã của trường khác thì không làm hỏng trường đó |
+| Trường đã có mà chưa có quản trị | Tạo thêm quản trị | Dùng được với trường mẫu `THU` để thử |
+| Cấp lại mật khẩu | Đăng xuất mọi nơi, và bỏ luôn lệnh chặn 15 phút | Quên mật khẩu thì thường đã gõ sai tới lúc bị chặn |
+| Ghi nhật ký | Có ghi việc cấp lại, `actor` là null | Trường xem nhật ký thấy được là có người đã cấp lại |
+
+## A4: chặn quyền
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Đường dẫn của lệnh quản trị | Chung tiền tố `/school`, thay cho `/imports/students` và `/users/:id` trong bản `docs/03` cũ | Chốt chặn đứng trước cả nhóm, lệnh thêm sau không thể quên kiểm quyền |
+| Lớp hay học sinh của trường khác | `404`, câu báo giống hệt mã không có thật | Báo `403` là lộ ra mã đó có tồn tại |
+
+## A5: ảnh mẫu các màn quản trị
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Xem trước danh sách dùng được | Hiện số em theo từng lớp, không hiện từng dòng | 117 dòng thì không ai đọc hết. Số em của lớp sai là thấy ngay. Vẫn có nút xem từng dòng |
+| Danh sách có lỗi | Chỉ hiện các dòng sai, câu báo nằm ngay dưới tên | Quản trị cần biết sửa dòng nào trong Excel |
+| Màu của phiếu | Giấy trắng mực đen ở cả hai nền, dùng màu `Canvas` của trình duyệt | In ra đúng như trên màn. Mã màu riêng thì chỉ được đặt ở `ui` |
+| Phiếu in | 12 phiếu một tờ A4, mỗi lớp bắt đầu ở tờ mới, có mã trường | Phát theo lớp. Đăng nhập cần cả mã trường |
+| Cấp lại phiếu | Hỏi lại ngay trên trang trước khi làm | Phiếu đã phát hết dùng được |
+| Nhật ký của việc hàng loạt | Thêm `count` vào `AuditEntry` | Biết nhập bao nhiêu em, không phải ghi từng em một |

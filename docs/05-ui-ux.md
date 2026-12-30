@@ -24,4 +24,4 @@ Ghép từ thành phần ở [chung.md](05-ui-ux/chung.md), gửi ảnh để du
 
 - Con lắc điều khiển bằng tay, viết PD cho con lắc.
 - Lỗi tải trang, trình duyệt không hỗ trợ.
-- Toàn bộ phần giáo viên và quản trị.
+- Toàn bộ phần giáo viên. Phần quản trị trường có mẫu ở [docs/13](13-tai-khoan-va-quan-tri.md), đã duyệt ngày 2026-12-30.

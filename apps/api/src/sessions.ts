@@ -5,7 +5,7 @@ import type { Sql } from './db.ts';
 
 export interface User {
   id: string; username: string; displayName: string; role: Role; settings: Partial<Settings>; passwordHash: string; mustChangePassword: boolean; seen: Intro[];
-  schoolCode: string; schoolName: string;
+  schoolId: string; schoolCode: string; schoolName: string;
   classId: string | null; className: string | null; grade: number | null;
 }
 export interface Session { user: User; tokenHash: Buffer }
@@ -14,7 +14,7 @@ const hashOf = (token: string): Buffer => createHash('sha256').update(token).dig
 
 const userFields = (sql: Sql) => sql`
   u.id, u.username, u.display_name as "displayName", u.role, u.settings, u.password_hash as "passwordHash", u.must_change_password as "mustChangePassword", u.seen,
-  s.code as "schoolCode", s.name as "schoolName", c.id as "classId", c.name as "className", c.grade`;
+  s.id as "schoolId", s.code as "schoolCode", s.name as "schoolName", c.id as "classId", c.name as "className", c.grade`;
 
 export async function findUser(sql: Sql, schoolCode: string, username: string): Promise<User | null> {
   const [user] = await sql<User[]>`

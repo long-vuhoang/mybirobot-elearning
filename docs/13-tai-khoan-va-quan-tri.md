@@ -2,7 +2,7 @@
 
 Đọc tệp này nếu bạn được giao việc có mã **A1 tới A24**. Mọi thứ về nghiệp vụ của phần này nằm ở đây, không cần tìm trong `STATUS.md`. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ và **đợt 1**. Chưa viết dòng mã nào. Việc kế tiếp: **A1**.
+**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **đợt 1 đã xong và đã gộp**, **đợt 2 đã duyệt**. Việc kế tiếp: **A6**.
 
 ## Mục tiêu
 
@@ -26,6 +26,8 @@ Chủ dự án duyệt ngày 2026-12-30. Muốn đổi thì phải hỏi lại.
 | Tệp nhập | Một mẫu `.xlsx` tải từ web, ba cột: Họ tên, Khối, Lớp. Thay cho tệp CSV trong bản tài liệu đầu |
 | Đọc tệp ở đâu | Trong trình duyệt của quản trị. Chỉ gửi ba cột đó lên máy chủ, cột thừa như ngày sinh không rời khỏi máy |
 | Mật khẩu ban đầu | Chỉ hiện một lần để in. Mất phiếu thì đặt lại, không có cách xem lại |
+| Quản trị quên mật khẩu | Chủ dự án chạy lệnh `--reset-admin` trên máy chủ. Không thu email nên không tự đặt lại được |
+| Năm học | Web điền sẵn theo ngày, quản trị đổi được trước khi nhập |
 | Học sinh nghỉ | Khóa tài khoản, giữ nguyên bài. Xóa hẳn là nút riêng, phải gõ lại họ tên |
 
 ## Luật nghiệp vụ
@@ -40,7 +42,7 @@ Chủ dự án duyệt ngày 2026-12-30. Muốn đổi thì phải hỏi lại.
 
 **Tạo tài khoản**
 
-6. Tên đăng nhập: tên đệm cuối và tên, bỏ dấu, viết thường, nối dấu chấm và tên lớp. Nguyễn Hà My lớp 8A thành `hamy.8a`. Trùng trong trường thì thêm số: `hamy2.8a`.
+6. Tên đăng nhập: tên, rồi chữ cái đầu của họ và tên đệm, rồi số ngẫu nhiên. Bỏ dấu, viết thường, không có tên lớp. Vũ Hoàng Long thành `longvh20`. Số thường có hai chữ số, trùng nhiều lần trong trường thì tự dài thêm.
 7. Mật khẩu ban đầu: 8 ký tự ngẫu nhiên, bỏ ký tự dễ nhầm như `0`, `O`, `1`, `l`. Lấy từ nguồn ngẫu nhiên dùng cho bảo mật, không dùng `Math.random`.
 8. Lần đăng nhập đầu bắt đổi mật khẩu. Phần này đã có sẵn.
 
@@ -54,7 +56,7 @@ Chủ dự án duyệt ngày 2026-12-30. Muốn đổi thì phải hỏi lại.
 
 12. Đặt lại mật khẩu: mật khẩu cũ và mọi phiên đang mở hết dùng được, lần sau phải đổi mật khẩu.
 13. Khóa: đăng xuất ngay. Mở khóa: bài và XP còn nguyên.
-14. Sửa tên hay chuyển lớp: giữ nguyên tên đăng nhập và tiến độ, dù tên đăng nhập còn mang tên lớp cũ.
+14. Sửa tên hay chuyển lớp: giữ nguyên tên đăng nhập và tiến độ.
 15. "Chưa đăng nhập lần nào" nghĩa là còn đang dùng mật khẩu ban đầu, tức `must_change_password`. Em vừa được đặt lại mật khẩu cũng nằm trong nhóm này.
 16. Mọi việc ghi của quản trị đều thêm một dòng vào `audit_log`, trong cùng giao dịch.
 
@@ -73,14 +75,18 @@ Quản trị cũng phải đổi mật khẩu ban đầu rồi mới dùng đư�
 |---|---|---|
 | Bảng `schools`, `classes`, `users`, `audit_log`, cột `disabled_at` | `apps/api/db/schema.sql` | Đã đủ để bắt đầu. Chưa có mã nào ghi `audit_log` |
 | Thêm cột cho cơ sở dữ liệu cũ | `upgrade` trong `apps/api/src/db.ts` | Đổi lược đồ thì sửa cả hai nơi |
-| Tạo ba học sinh mẫu | `apps/api/src/demo.ts`, `setup.ts` | Dùng làm khuôn cho lệnh A3 |
-| Băm mật khẩu, độ dài tối thiểu | `apps/api/src/password.ts` | Dùng lại |
-| Biết ai đang gọi | `sessionOf` trong `account.ts`, `studentOf` trong `learning.ts` | Cần thêm một hàm tương tự cho quản trị |
+| Tạo ba học sinh mẫu | `apps/api/src/demo.ts`, `setup.ts` | Có |
+| Tạo trường, cấp lại mật khẩu quản trị | `apps/api/src/schools.ts` | `--add-school`, `--reset-admin`, cách chạy ở `README.md` |
+| Băm mật khẩu, sinh mật khẩu ban đầu | `apps/api/src/password.ts` | Dùng lại |
+| Sinh tên đăng nhập, đưa họ tên về một dạng | `apps/api/src/naming.ts` | `tidy` dùng trước khi so hay lưu họ tên |
+| Chặn quyền | `apps/api/src/admin.ts` | Lệnh mới đặt trong `adminRoutes`, đường dẫn bắt đầu bằng `/school/` thì tự được chặn. Lấy lớp, học sinh bằng `classIn`, `studentIn` để không lọt sang trường khác |
 | Tài khoản bị khóa | `sessions.ts` | Đã chặn đăng nhập và làm phiên cũ hết dùng được |
 | Vai trò `school_admin` | `packages/contracts/src/types.ts` | Có tên, chưa nơi nào dùng |
+| Kiểu dữ liệu của mọi lệnh từ A6 tới A21 | Mục "Quản trị trường" trong `types.ts` và `schemas.ts` | Đủ dùng. Vì sao như vậy: [quyết định Tài khoản](../ghi-chep/quyet-dinh/tai-khoan.md) |
 
 ## Bẫy
 
+- **Ba học sinh mẫu vẫn tên `hamy.8a`, `minhan.5a`, `quanghuy.11b`.** Đó là tài khoản thử, tên cố định, nhiều kiểm thử dựa vào. Đừng lấy làm mẫu cho tên đăng nhập thật.
 - **Đừng dùng `once` của `replies.ts` cho lệnh trả về mật khẩu.** Nó lưu nguyên câu trả lời trong bảng `replies` bảy ngày, tức là lưu mật khẩu chưa băm. Mất mạng đúng lúc tạo xong thì dùng A15 để cấp lại.
 - **Không ghi mật khẩu hay họ tên vào log, `audit_log`, bộ nhớ trang hay địa chỉ trang.** `audit_log.target` chỉ ghi mã.
 - **Tài khoản không có lớp bị web đẩy về Đăng nhập.** `apps/web/src/app/App.tsx` kiểm `!me.class` trước cả bước đổi mật khẩu. A9 phải tách quản trị ra trước chỗ đó.
@@ -96,21 +102,21 @@ Mỗi đợt một nhánh, mỗi mã một commit. Chủ dự án thử xong m�
 
 ### Đợt 1. Nền
 
-**Đã duyệt.** Nhánh `viec/tai-khoan-nen`. Module: `contracts`, `api`, `rules`.
+**Xong, đã gộp ngày 2026-12-30.** Module: `contracts`, `api`, `rules`.
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
-| A1 | Kiểu dữ liệu cho phần quản trị | Kiểm tra kiểu đạt, màn cũ không đổi | Chưa làm |
-| A2 | Sinh tên đăng nhập và mật khẩu, hàm thuần | Đúng với tên có dấu, tên một chữ, tên trùng | Chưa làm |
-| A3 | Lệnh tạo trường và quản trị đầu tiên | Quản trị đăng nhập được qua API. Chạy lại không tạo trùng | Chưa làm |
-| A4 | Chặn quyền theo bảng ở trên | Học sinh, quản trị trường khác, quản trị chưa đổi mật khẩu đều bị từ chối | Chưa làm |
-| A5 | Ảnh thiết kế các màn quản trị, nền tối và sáng | Chủ dự án duyệt ảnh. Chưa duyệt thì chưa làm đợt 3 | Chưa làm |
+| A1 | Kiểu dữ liệu cho phần quản trị | Kiểm tra kiểu đạt, màn cũ không đổi | Xong, đã duyệt |
+| A2 | Sinh tên đăng nhập và mật khẩu, hàm thuần | Đúng với tên có dấu, tên một chữ, tên trùng | Xong, đã duyệt |
+| A3 | Lệnh tạo trường và quản trị đầu tiên, lệnh cấp lại mật khẩu quản trị | Quản trị đăng nhập được qua API. Chạy lại không tạo trùng | Xong, đã duyệt |
+| A4 | Chặn quyền theo bảng ở trên | Học sinh, quản trị trường khác, quản trị chưa đổi mật khẩu đều bị từ chối | Xong, đã duyệt |
+| A5 | Ảnh thiết kế các màn quản trị, nền tối và sáng | Chủ dự án duyệt ảnh. Chưa duyệt thì chưa làm đợt 3 | Xong, đã duyệt |
 
-A5 ghép từ thành phần có sẵn trong `packages/ui`, theo luật 11 của `AGENTS.md`. Cần ảnh cho: tổng quan, nhập danh sách lúc có lỗi và lúc không, phiếu in, danh sách lớp, một học sinh.
+Mẫu của A5: mở `docs/mau/quan-tri/index.html` bằng trình duyệt, bấm qua lại được, cần `npm ci` trước để có phông. Ảnh ở `docs/mau/quan-tri/anh`: `-sang`, `-toi` là máy tính, `-doc` là điện thoại. Mã trong đó chỉ để vẽ mẫu, đừng chép vào web.
 
 ### Đợt 2. Máy chủ nhận danh sách
 
-**Chưa duyệt.** Module dự kiến: `api`, `rules`.
+**Đã duyệt.** Nhánh `viec/nhap-danh-sach`. Module: `api`, `rules`.
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
@@ -163,8 +169,6 @@ Chưa hỏi chủ dự án. Tới việc nào thì hỏi ở việc đó.
 
 | Điều | Hỏi ở |
 |---|---|
-| Năm học lấy từ đâu: quản trị chọn, hay web tự đoán theo ngày | A6 |
-| Quản trị quên mật khẩu thì đặt lại bằng lệnh, hay cách khác | A3 |
 | Trường có tệp danh sách mẫu đã thay hết tên không, để làm mẫu Excel cho sát | A10 |
 
 ## Để sau

@@ -53,8 +53,7 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `GET /classes/:id/progress` | Giáo viên | Tiến độ và điểm từng em |
 | `GET /classes/:id/submissions?status=needs_teacher` | Giáo viên | Bài cần chấm tay |
 | `POST /submissions/:id/mark` | Giáo viên | Chấm phần viết của bài kiểm định |
-| `POST /users/:id/reset-password` | Giáo viên, quản trị | Sinh mật khẩu mới, hiện một lần |
-| `POST /imports/students` | Quản trị | Nhập danh sách lớp |
+| `/school/...` | Quản trị trường | Nhập danh sách, quản lý lớp và học sinh. Chưa có lệnh nào, thêm dần theo [docs/13](13-tai-khoan-va-quan-tri.md) |
 
 Bốn quy tắc chung:
 

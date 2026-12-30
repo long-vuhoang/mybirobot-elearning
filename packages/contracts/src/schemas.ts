@@ -175,6 +175,25 @@ export const apiErrorSchema = z.strictObject({
   error: z.strictObject({ code: z.enum(['UNAUTHENTICATED', 'FORBIDDEN', 'NOT_FOUND', 'INVALID', 'LOCKED', 'RATE_LIMITED', 'INTERNAL']), message: text }),
 });
 
+// ───────────── Quản trị trường ─────────────
+/** Băm 500 mật khẩu vẫn kịp trong thời gian web chờ. Web chặn trước để nói rõ, máy chủ kiểm lại. cell: số chữ dài nhất của một ô. */
+export const ROSTER_LIMITS = { rows: 500, cell: 200 } as const;
+const cell = z.string().max(ROSTER_LIMITS.cell), filled = cell.trim().min(1), line = z.number().int().min(1);
+export const schoolYearSchema = z.string().regex(/^\d{4}-\d{4}$/).refine((year) => Number(year.slice(5)) === Number(year.slice(0, 4)) + 1);
+export const rosterRowSchema = z.strictObject({ line, displayName: cell, grade: cell, className: cell });
+export const rosterImportSchema = z.strictObject({ schoolYear: schoolYearSchema, save: z.boolean(), rows: z.array(rosterRowSchema).min(1).max(ROSTER_LIMITS.rows) });
+export const rosterProblemSchema = z.strictObject({ line, column: z.enum(['displayName', 'grade', 'className']).nullable(), message: z.string().min(1) });
+export const rosterClassSchema = z.strictObject({ name: id, grade: count, added: count, kept: count });
+export const accountSlipSchema = z.strictObject({ studentId: id, displayName: id, className: id, username: id, password: id });
+export const rosterReplySchema = z.strictObject({ problems: z.array(rosterProblemSchema), classes: z.array(rosterClassSchema), slips: z.array(accountSlipSchema) });
+export const schoolClassSchema = z.strictObject({ id, name: text, grade: count, schoolYear: schoolYearSchema, students: count, onFirstPassword: count });
+export const schoolStudentSchema = z.strictObject({ id, displayName: text, username: text, class: z.strictObject({ id, name: text }), onFirstPassword: z.boolean(), locked: z.boolean() });
+export const newStudentSchema = z.strictObject({ displayName: filled, classId: id });
+export const studentChangeSchema = z.strictObject({ displayName: filled.optional(), classId: id.optional(), locked: z.boolean().optional() }).refine((change) => Object.values(change).some((value) => value !== undefined));
+export const schoolOverviewSchema = z.strictObject({ classes: count, students: count, signedIn: count, activeThisWeek: count });
+export const auditActionSchema = z.enum(['roster', 'add', 'rename', 'move', 'lock', 'unlock', 'reset_password', 'reissue', 'delete']);
+export const auditEntrySchema = z.strictObject({ id, at: text, actor: text.nullable(), action: auditActionSchema, student: text.nullable(), count: count.nullable() });
+
 // ───────────── Schema và kiểu phải khớp cả hai chiều ─────────────
 type Same<S extends z.ZodType, U> = [z.output<S>] extends [U] ? ([U] extends [z.output<S>] ? true : never) : never;
 const same = <S extends z.ZodType, U>(_: Same<S, U>): void => undefined;
@@ -205,3 +224,11 @@ same<typeof classRankSchema, T.ClassRank>(true);
 same<typeof submissionPayloadSchema, T.SubmissionPayload>(true);
 same<typeof submissionSchema, T.Submission>(true);
 same<typeof apiErrorSchema, T.ApiError>(true);
+same<typeof rosterImportSchema, T.RosterImport>(true);
+same<typeof rosterReplySchema, T.RosterReply>(true);
+same<typeof schoolClassSchema, T.SchoolClass>(true);
+same<typeof schoolStudentSchema, T.SchoolStudent>(true);
+same<typeof newStudentSchema, T.NewStudent>(true);
+same<typeof studentChangeSchema, T.StudentChange>(true);
+same<typeof schoolOverviewSchema, T.SchoolOverview>(true);
+same<typeof auditEntrySchema, T.AuditEntry>(true);

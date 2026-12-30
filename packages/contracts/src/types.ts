@@ -222,6 +222,33 @@ export interface Submission { id: string; lessonId: string; status: SubmissionSt
 
 export interface ApiError { error: { code: 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'INVALID' | 'LOCKED' | 'RATE_LIMITED' | 'INTERNAL'; message: string } }
 
+// ───────────── Quản trị trường ─────────────
+// Luật ở docs/13. Không kiểu nào ở đây có điểm, sao hay XP: quản trị không xem kết quả học của từng em.
+/** Một dòng trong tệp Excel, giữ nguyên chữ quản trị đã gõ. Khối để dạng chữ, vì ô gõ sai cũng phải tới được máy chủ để báo đúng dòng. */
+export interface RosterRow { /** Số dòng quản trị nhìn thấy trong Excel. */ line: number; displayName: string; grade: string; className: string }
+/** save là false thì chỉ kiểm tra, không ghi gì. */
+export interface RosterImport { /** Dạng 2026-2027. */ schoolYear: string; save: boolean; rows: RosterRow[] }
+/** column là null khi lỗi không thuộc riêng ô nào, ví dụ hai em trùng cả tên và lớp. message là câu hiện được ngay. */
+export interface RosterProblem { line: number; column: 'displayName' | 'grade' | 'className' | null; message: string }
+/** added: số em sẽ được tạo, hoặc vừa tạo. kept: số em đã có từ trước, giữ nguyên. */
+export interface RosterClass { name: string; grade: number; added: number; kept: number }
+/** Còn problems thì chưa ghi dòng nào. slips chỉ có khi vừa ghi xong. */
+export interface RosterReply { problems: RosterProblem[]; classes: RosterClass[]; slips: AccountSlip[] }
+/** Phiếu phát cho học sinh. Mật khẩu chỉ có ở đây và chỉ gửi đúng một lần, máy chủ không giữ lại. */
+export interface AccountSlip { studentId: string; displayName: string; className: string; username: string; password: string }
+
+export interface SchoolClass { id: string; name: string; grade: number; schoolYear: string; students: number; /** Số em còn dùng mật khẩu nhà trường phát. */ onFirstPassword: number }
+export interface SchoolStudent { id: string; displayName: string; username: string; class: { id: string; name: string }; /** Còn dùng mật khẩu nhà trường phát, tức là chưa đăng nhập lần nào hoặc vừa được đặt lại. */ onFirstPassword: boolean; locked: boolean }
+export interface NewStudent { displayName: string; classId: string }
+/** Chỉ gửi những gì muốn đổi, ít nhất một thứ. */
+export interface StudentChange { displayName?: string; classId?: string; locked?: boolean }
+export interface SchoolOverview { classes: number; students: number; /** Số em đã tự đặt mật khẩu. */ signedIn: number; /** Số em có học trong tuần này, giờ Việt Nam. */ activeThisWeek: number }
+
+/** roster: nhập danh sách từ Excel. */
+export type AuditAction = 'roster' | 'add' | 'rename' | 'move' | 'lock' | 'unlock' | 'reset_password' | 'reissue' | 'delete';
+/** student là null khi việc đó không nhắm vào một em, hoặc em đó đã bị xóa hẳn. actor là null khi tài khoản quản trị không còn, hoặc việc làm bằng lệnh trên máy chủ. */
+export interface AuditEntry { id: string; at: string; actor: string | null; action: AuditAction; student: string | null; /** Số em trong một việc làm hàng loạt: nhập danh sách, cấp lại phiếu. */ count: number | null }
+
 // ───────────── Góp ý ─────────────
 /** Góp ý của người dùng thử, gửi thẳng vào hòm thư của dự án. Không có tên hay tài khoản của người gửi. */
 export interface Feedback {
