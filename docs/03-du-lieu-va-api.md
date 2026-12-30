@@ -53,7 +53,8 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `GET /classes/:id/progress` | Giáo viên | Tiến độ và điểm từng em |
 | `GET /classes/:id/submissions?status=needs_teacher` | Giáo viên | Bài cần chấm tay |
 | `POST /submissions/:id/mark` | Giáo viên | Chấm phần viết của bài kiểm định |
-| `/school/...` | Quản trị trường | Nhập danh sách, quản lý lớp và học sinh. Chưa có lệnh nào, thêm dần theo [docs/13](13-tai-khoan-va-quan-tri.md) |
+| `POST /school/roster` | Quản trị trường | Nhận `RosterImport`, trả `RosterReply`. `save` là false thì chỉ kiểm tra. Còn lỗi thì không ghi dòng nào. Không nhận `Idempotency-Key`, vì câu trả lời có mật khẩu |
+| `/school/...` khác | Quản trị trường | Quản lý lớp và học sinh, thêm dần theo [docs/13](13-tai-khoan-va-quan-tri.md) |
 
 Bốn quy tắc chung:
 

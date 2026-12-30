@@ -2,7 +2,7 @@
 
 Đọc tệp này nếu bạn được giao việc có mã **A1 tới A24**. Mọi thứ về nghiệp vụ của phần này nằm ở đây, không cần tìm trong `STATUS.md`. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **đợt 1 đã xong và đã gộp**, **đợt 2 đã duyệt**. Việc kế tiếp: **A6**.
+**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **đợt 1 và đợt 2 đã xong và đã gộp**, **đợt 3 đã duyệt**. Việc kế tiếp: **A9**.
 
 ## Mục tiêu
 
@@ -79,6 +79,8 @@ Quản trị cũng phải đổi mật khẩu ban đầu rồi mới dùng đư�
 | Tạo trường, cấp lại mật khẩu quản trị | `apps/api/src/schools.ts` | `--add-school`, `--reset-admin`, cách chạy ở `README.md` |
 | Băm mật khẩu, sinh mật khẩu ban đầu | `apps/api/src/password.ts` | Dùng lại |
 | Sinh tên đăng nhập, đưa họ tên về một dạng | `apps/api/src/naming.ts` | `tidy` dùng trước khi so hay lưu họ tên |
+| Kiểm tra danh sách | `apps/api/src/roster.ts` | Hàm thuần |
+| Tạo lớp và tài khoản, sinh mật khẩu cho nhiều em | `apps/api/src/enroll.ts` | Việc nào thêm tài khoản cũng phải giữ `lockSchool` |
 | Chặn quyền | `apps/api/src/admin.ts` | Lệnh mới đặt trong `adminRoutes`, đường dẫn bắt đầu bằng `/school/` thì tự được chặn. Lấy lớp, học sinh bằng `classIn`, `studentIn` để không lọt sang trường khác |
 | Tài khoản bị khóa | `sessions.ts` | Đã chặn đăng nhập và làm phiên cũ hết dùng được |
 | Vai trò `school_admin` | `packages/contracts/src/types.ts` | Có tên, chưa nơi nào dùng |
@@ -116,17 +118,17 @@ Mẫu của A5: mở `docs/mau/quan-tri/index.html` bằng trình duyệt, bấm
 
 ### Đợt 2. Máy chủ nhận danh sách
 
-**Đã duyệt.** Nhánh `viec/nhap-danh-sach`. Module: `api`, `rules`.
+**Xong, đã gộp ngày 2026-12-30.** Module: `api`, `rules`.
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
-| A6 | Kiểm tra danh sách, chưa ghi (luật 1 tới 5) | Báo đủ lỗi kèm số dòng, gồm học sinh lớp 4 | Chưa làm |
-| A7 | Tạo lớp và tài khoản (luật 6 tới 8) | Hỏng giữa chừng thì không còn em nào dở dang | Chưa làm |
-| A8 | Nhập lại cùng tệp (luật 9 tới 11) | Không tạo trùng, hai em trùng tên cùng lớp thì báo | Chưa làm |
+| A6 | Kiểm tra danh sách, chưa ghi (luật 1 tới 5) | Báo đủ lỗi kèm số dòng, gồm học sinh lớp 4 | Xong, đã duyệt |
+| A7 | Tạo lớp và tài khoản (luật 6 tới 8) | Hỏng giữa chừng thì không còn em nào dở dang | Xong, đã duyệt |
+| A8 | Nhập lại cùng tệp (luật 9 tới 11) | Không tạo trùng, hai em trùng tên cùng lớp thì báo | Xong, đã duyệt |
 
 ### Đợt 3. Màn nhập danh sách
 
-**Chưa duyệt.** Module dự kiến: `web/screens/admin` (mới), `web/app`, `web/data`, `rules`. Cần A5 được duyệt trước.
+**Đã duyệt.** Nhánh `viec/man-nhap-danh-sach`. Module: `web/screens/admin` (mới), `web/app`, `web/data`, `web/screens/login`, `web/screens/account`, `contracts`, `api`, `rules`.
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
@@ -169,6 +171,8 @@ Chưa hỏi chủ dự án. Tới việc nào thì hỏi ở việc đó.
 
 | Điều | Hỏi ở |
 |---|---|
+| Em chuyển lớp giữa năm mà quản trị nhập tệp mới: luật 9 khớp theo lớp, nên em đó có thêm tài khoản thứ hai. Có nên báo khi trùng họ tên với em ở lớp khác không | A11 |
+| Chọn nhầm năm học thì cả danh sách được tạo mới lại từ đầu. Có nên hỏi lại khi trường đã có học sinh ở năm khác không | A11 |
 | Trường có tệp danh sách mẫu đã thay hết tên không, để làm mẫu Excel cho sát | A10 |
 
 ## Để sau

@@ -1,13 +1,16 @@
 /** Phần quản trị trường, luật và bảng quyền ở docs/13. Mọi đường dẫn bắt đầu bằng /school đều qua chốt chặn dưới đây, nên lệnh thêm sau không thể quên kiểm quyền. */
+import { ROSTER_LIMITS, rosterImportSchema } from 'contracts';
 import { Hono, type MiddlewareHandler } from 'hono';
-import { sessionOf } from './account.ts';
+import { readBody, sessionOf } from './account.ts';
 import type { Sql, Tx } from './db.ts';
+import { importRoster } from './enroll.ts';
 import { Failure } from './failure.ts';
 import type { User } from './sessions.ts';
 
 const SAY = {
   adminsOnly: 'Phần này chỉ dành cho quản trị của trường.',
   firstPassword: 'Cần đặt mật khẩu mới trước khi quản lý trường.',
+  badRoster: `Danh sách không đúng khuôn, hoặc dài quá ${ROSTER_LIMITS.rows} học sinh.`,
   noClass: 'Không tìm thấy lớp này.',
   noStudent: 'Không tìm thấy học sinh này.',
 };
@@ -44,5 +47,13 @@ export async function studentIn(sql: Sql | Tx, { schoolId }: User, id: string): 
 export function adminRoutes(sql: Sql): Hono<AdminEnv> {
   const routes = new Hono<AdminEnv>();
   routes.use('/school/*', adminsOnly(sql));
+
+  // Không dùng Idempotency-Key: nhớ câu trả lời để gửi lại là lưu mật khẩu chưa băm. Gửi trùng thì lần sau thấy các em đã có, không tạo thêm.
+  routes.post('/school/roster', async (c) => {
+    const { success, data } = rosterImportSchema.safeParse(await readBody(c));
+    if (!success) throw new Failure('INVALID', SAY.badRoster);
+    return c.json(await importRoster(sql, c.get('admin'), data));
+  });
+
   return routes;
 }

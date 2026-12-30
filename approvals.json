@@ -587,5 +587,12 @@
     "reason": "Chủ dự án yêu cầu tách tài liệu dài thành tệp ngắn theo chủ đề, giữ nguyên STATUS.md. Khai báo thư mục ghi-chep/ thuộc notes",
     "approvedBy": "chủ dự án",
     "date": "2026-12-30"
+  },
+  {
+    "branch": "viec/nhap-danh-sach",
+    "modules": ["api", "rules"],
+    "reason": "Tài khoản và quản trị trường, đợt 2 (A6 tới A8): kiểm tra danh sách, tạo lớp và tài khoản, nhập lại không trùng",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-30"
   }
 ]
