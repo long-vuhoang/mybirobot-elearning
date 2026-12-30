@@ -9,9 +9,12 @@ const { open, checkQuiet } = withStage();
 const HEAD = ['Họ tên', 'Khối', 'Lớp'], AN: XlsxCell[] = ['Lê An', 8, '8A'], SHEET = 'xl/worksheets/sheet1.xml', MB = 1024 * 1024;
 const file = (buffer: Buffer, name = 'thu.xlsx') => ({ name, mimeType: 'application/octet-stream', buffer });
 /** Tệp có một em đúng, rồi sửa phần bên trong của trang tính. */
-const bent = (change: (xml: string) => string, options?: Parameters<typeof zip>[1], more: Record<string, string | Buffer> = {}): Buffer => { const parts = partsOf({ 'Danh sách': [HEAD, AN] }); return zip({ ...parts, [SHEET]: change(parts[SHEET]!), ...more }, options); };
+const bent = (change: (xml: string) => string | Buffer, options?: Parameters<typeof zip>[1], more: Record<string, string | Buffer> = {}): Buffer => { const parts = partsOf({ 'Danh sách': [HEAD, AN] }); return zip({ ...parts, [SHEET]: change(parts[SHEET]!), ...more }, options); };
 const addRows = (rows: string) => (xml: string): string => xml.replace('</sheetData>', `${rows}</sheetData>`);
 const cell = (at: string, text: string): string => `<c r="${at}" t="inlineStr"><is><t>${text}</t></is></c>`;
+
+/** Thêm chừng này MB khoảng trắng vào cuối. Nối bằng Buffer và chỉ vừa đủ quá mức cho phép: tạo hàng trăm MB chữ thì tiến trình kiểm thử đứng im vài giây, các bài chạy cạnh hỏng oan. */
+const swollen = (megabytes: number) => (xml: string): Buffer => Buffer.concat([Buffer.from(xml), Buffer.alloc(megabytes * MB, ' ')]);
 
 async function admin(): Promise<Page> {
   const page = await open('/dang-nhap', null);
@@ -46,14 +49,28 @@ describe('tệp Excel lạ', { concurrency: 3 }, () => {
   test('tệp cố làm sập trang: báo không đọc được trong vài giây, trang vẫn dùng tiếp được', async () => {
     const page = await admin();
     for (const [what, buffer] of Object.entries({
-      'bom nén 300 MB trong một tệp nhỏ': bent((xml) => xml + ' '.repeat(300 * MB), { packed: true }),
-      'bom nén ghi gian là chỉ có 1 KB': bent((xml) => xml + ' '.repeat(100 * MB), { packed: true, claim: 1024 }),
+      'bom nén bung ra 60 MB': bent(swollen(60), { packed: true }),
+      'bung ra ngay trên mức cho phép': bent(swollen(10), { packed: true }),
+      'bom nén ghi gian là chỉ có 1 KB': bent(swollen(60), { packed: true, claim: 1024 }),
       'ghi gian là 4 GB': bent((xml) => xml, { packed: true, claim: 0xfffffff0 }),
       'địa chỉ ô không có thật': bent(addRows(`<row r="99999999999">${cell('ZZZZZZ99999999999', 'x')}</row>`)),
       'ô ở xa viết kiểu lạ để lách': bent(addRows(`<row a=">" r='1048576'><c a=">" r='XFD1048576'><v>1</v></c></row>`)),
       'dòng ở xa không đóng thẻ': bent((xml) => xml.replace('</sheetData>', '<row r="1048576">'.repeat(200_000))),
     })) { const said = await outcome(page, buffer); assert.ok(said === 'nhận' || said.startsWith('Không đọc được tệp này'), `${what}: ${said}`); }
     assert.equal(await outcome(page, xlsxOf({ a: [HEAD, AN] })), 'nhận', 'sau tất cả, tệp đúng vẫn nhập được');
+    await page.context().close();
+  });
+  test('tệp nặng nhất còn được nhận: trang không đứng quá 3 giây', async () => {
+    const page = await admin();
+    for (const buffer of [bent(swollen(9), { packed: true }), bent((xml) => xml.replace('</sheetData>', `${'<row r="3"/>'.repeat(700_000)}</sheetData>`), { packed: true })]) {
+      await page.evaluate(() => { const store = window as { longest?: number }; let last = performance.now(); store.longest = 0; setInterval(() => { const now = performance.now(); store.longest = Math.max(store.longest!, now - last); last = now; }, 20); });
+      await page.locator('input[type=file]').setInputFiles(file(buffer));
+      await button(page, 'Tạo 1 tài khoản').or(page.locator('main > [role=alert]')).first().waitFor({ timeout: 15_000 });
+      const longest = await page.evaluate(() => (window as { longest?: number }).longest!);
+      assert.ok(longest < 3000, `trang đứng ${Math.round(longest)} ms`);
+      await page.reload();
+      await page.locator('.ad-drop').waitFor();
+    }
     await page.context().close();
   });
   test('không phải tệp Excel, hoặc hỏng: nói rõ phải làm gì', async () => {

@@ -3,8 +3,8 @@ import { rosterOf, type Reading, type Sheet } from './sheet.ts';
 import { TEXT } from './text.ts';
 
 const MB = 1024 * 1024, TOO_BIG = 5 * MB;
-/** Tệp nén vài KB có thể bung ra hàng GB. Danh sách 500 em chỉ chừng 0,2 MB. */
-const MOST_UNPACKED = 50 * MB;
+/** Tệp nén vài KB có thể bung ra hàng GB. Đo: danh sách 5000 dòng sáu cột là 2 MB, còn thư viện đọc 49 MB thì trang đứng 12 giây. */
+const MOST_UNPACKED = 10 * MB;
 /** Thư viện dựng bảng tới tận ô xa nhất. Một ô lạc ở XFD1048576 là 17 tỉ ô, hết sạch bộ nhớ. */
 const LAST_ROW = 5000, NEAR_COLUMN = /^[A-Z]{1,2}$/;
 /** Hình, biểu đồ, macro không liên quan tới danh sách thì không mở. */

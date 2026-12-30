@@ -92,6 +92,6 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 | Ký tự ẩn, chữ toàn khổ, kiểu dấu nháy | Tự sửa, không báo lỗi | Quản trị không nhìn thấy nên không biết sửa gì |
 | Từ tục và tên gõ tạm | Cảnh báo, phải xác nhận | Chặn hẳn thì có ngày chặn nhầm tên thật. Chỉ tính từ có đủ dấu, để "Dung", "Phuc" không bị nhắc |
 | Ô ở quá dòng 5000 hoặc quá cột ZZ | Bỏ ô đó, vẫn đọc tệp | Thường chỉ là ô trống có định dạng do tô màu cả cột |
-| Tệp bung ra quá 50 MB | Không đọc | Danh sách 500 em chỉ chừng 0,2 MB |
+| Tệp bung ra quá 10 MB | Không đọc | Danh sách 5000 dòng chỉ chừng 2 MB. Đo: để tới 49 MB thì trang đứng 12 giây |
 | Mở tệp nén | `fflate`, đúng bản mà thư viện đọc Excel đang dùng | Phải xem bên trong trước khi đưa cho thư viện |
 | Tệp CSV | Chưa đọc, báo cách lưu lại thành .xlsx | CSV tiếng Việt từ Excel hay hỏng dấu. Một kiểu tệp thì ít lỗi hơn |
