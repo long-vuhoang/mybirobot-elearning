@@ -47,14 +47,21 @@ THPT thì xưng "bạn" và "mình", như phần còn lại của web.
 **Luật**
 
 1. Lớp chưa được mở phiếu thì em không thấy gì cả.
-2. Màn đầu nói ba điều bằng lời các em hiểu: để làm gì, thầy cô thấy gì, và không tính điểm. Có nút Bỏ qua ngay ở đó.
+2. Màn đầu có nút Bỏ qua, và dùng đúng lời chủ dự án viết ngày 2026-12-31. THPT thì đổi "em" thành "bạn":
+   - Tiêu đề: "Em có thích thú với bài học vừa rồi không, dành 1 phút góp ý nhé!"
+   - "Câu trả lời của em sẽ giúp cải thiện bài học tốt và hiệu quả hơn nữa."
+   - "Tất cả đều ẩn danh, thầy cô không biết ai trả lời, chúng mình cứ mạnh dạn nhé."
+   - "3 Không: Không chấm điểm, Không đánh giá và Không có đúng sai."
 3. Bỏ qua được ở bất kỳ câu nào. Bỏ qua thì không lưu các câu đã chọn, và không hỏi lại chương đó.
 4. Mỗi em một phiếu cho mỗi chương. Ôn lại chương thì không hỏi nữa.
 5. Lớp được mở phiếu sau khi em đã xong chương: Trang chủ có một thẻ mời trả lời cho chương xong gần nhất. Nhờ vậy thầy cô mở phiếu trong giờ là cả lớp trả lời được.
 6. Không XP, không sao, không âm thanh thưởng. Có thưởng thì em trả lời để lấy thưởng.
 7. Không tô màu tốt hay xấu cho lựa chọn nào, và không chọn sẵn.
 8. Mất mạng thì giữ trong máy và tự gửi lại, như câu trả lời trong bài.
-9. Máy chủ lưu kèm mã học sinh, chỉ để mỗi em một phiếu và để xóa được khi xóa em đó. Không lệnh nào của `/school/` trả về phiếu của một em.
+9. **Ẩn danh thật, vì đã hứa với các em.** Lưu hai bảng rời nhau: một bảng chỉ ghi em nào đã trả lời hay bỏ qua chương nào, để không hỏi lại; một bảng ghi câu trả lời kèm lớp và chương, không có mã học sinh. Bảng câu trả lời không ghi giờ và không có số thứ tự tăng dần, vì dò theo đó là ra được em nào. Log cũng không ghi câu trả lời. Hệ quả:
+   - Không ai tra ngược được, kể cả người quản lý máy chủ.
+   - Xóa hẳn một em thì xóa được dòng "đã trả lời", còn phiếu thì ở lại vì không biết là của em nào.
+   - Không so được ý kiến với kết quả học của từng em, chỉ so được theo lớp và chương.
 10. Mở và tắt phiếu của một lớp đều ghi vào Nhật ký.
 
 **Mức 5 phiếu** tính cho đúng nhóm đang xem: một chương của một lớp có 4 phiếu thì không hiện, dù cả khối có 100. Khi kết quả cả khối mà trừ đi các lớp đã hiện ra được một lớp chưa đủ 5 phiếu, thì cũng không được hiện con số làm lộ lớp đó: màn cả khối ghi rõ gồm những lớp nào.
