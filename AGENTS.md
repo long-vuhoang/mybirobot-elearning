@@ -7,7 +7,7 @@ Bạn là AI tiếp tục dựng web và soạn bài học robot humanoid cho h�
 1. Đọc tệp này, rồi [STATUS.md](STATUS.md): đang ở đâu, việc tiếp theo là gì.
 2. Đọc [ARCHITECTURE.md](ARCHITECTURE.md): mã chia module thế nào, thêm thứ gì thì sửa ở đâu.
 3. Đọc [CONTRIBUTING.md](CONTRIBUTING.md): cách làm việc, khi nào phải xin duyệt, chạy kiểm tra gì.
-4. Đọc tệp `docs/` ứng với việc sắp làm, theo bảng bên dưới.
+4. Đọc tệp `docs/` ứng với việc sắp làm, theo bảng bên dưới. Gặp tệp mục lục thì chỉ mở tệp con đúng việc, đừng đọc hết.
 
 **Ràng buộc quan trọng nhất:** mỗi việc chỉ sửa trong một module. Phải đụng tới module khác hoặc module dùng chung thì dừng lại, xin chủ dự án duyệt trước.
 
@@ -28,13 +28,15 @@ Khung web: đăng nhập, trang chủ, lộ trình, trình phát bài lý thuy�
 | [docs/02-kien-truc.md](docs/02-kien-truc.md) | Hệ thống gồm những phần nào, chạy ở đâu, nối với nhau thế nào |
 | [docs/03-du-lieu-va-api.md](docs/03-du-lieu-va-api.md) | Bảng dữ liệu, API, tài khoản do trường cấp |
 | [docs/04-khuon-noi-dung.md](docs/04-khuon-noi-dung.md) | Một bài học trông như thế nào dưới dạng dữ liệu |
-| [docs/05-ui-ux.md](docs/05-ui-ux.md) | Từng màn, từng thành phần, màu, khoảng cách, câu chữ |
+| [docs/05-ui-ux.md](docs/05-ui-ux.md) | Mục lục giao diện. Mỗi nhóm màn một tệp trong `docs/05-ui-ux/` |
 | [docs/06-luong-hoc-va-cham-diem.md](docs/06-luong-hoc-va-cham-diem.md) | Trạng thái khi học, mở bài, sao, điểm chương |
 | [docs/07-thuc-hanh-2d.md](docs/07-thuc-hanh-2d.md) | Con lắc và xe đẩy học bằng mạng nơ-ron trên CPU |
 | [docs/08-sdk-va-policy.md](docs/08-sdk-va-policy.md) | Nối `mybirobot_sdk`, chấm lại, gói policy |
 | [docs/09-ke-hoach-dung.md](docs/09-ke-hoach-dung.md) | Dựng theo thứ tự nào, xong là khi nào |
-| [docs/12-nhat-ky-ticket.md](docs/12-nhat-ky-ticket.md) | Những việc đã làm xong, để tra khi cần |
+| [docs/12-nhat-ky-ticket.md](docs/12-nhat-ky-ticket.md) | Mục lục những việc đã làm xong, để tra khi cần |
 | [docs/13-tai-khoan-va-quan-tri.md](docs/13-tai-khoan-va-quan-tri.md) | Tạo và quản lý tài khoản, nhập Excel, màn quản trị trường: luật và việc A1 tới A24 |
+| [DECISIONS.md](DECISIONS.md) | Mục lục quyết định khi dựng. Mỗi phần một tệp trong `ghi-chep/quyet-dinh/` |
+| [ghi-chep/de-sai/](ghi-chep/de-sai/) | Chỗ dễ sai khi sửa giao diện, và khi sửa mô phỏng, robot, Playground |
 
 `reference/` có:
 
@@ -69,4 +71,4 @@ Khung web: đăng nhập, trang chủ, lộ trình, trình phát bài lý thuy�
 
 Làm lần lượt từng giai đoạn trong `docs/09`. Cuối mỗi giai đoạn: chạy hết kiểm thử, chụp ảnh các màn vừa làm ở nền tối và nền sáng, đặt cạnh ảnh trong `reference/ui/man-hinh`, ghi những chỗ khác nhau và lý do. Chỉ báo xong khi mọi tiêu chí của giai đoạn đó đạt.
 
-Gặp chỗ tài liệu không nói tới: chọn cách đơn giản nhất không phá luật ở trên, ghi vào `DECISIONS.md`, rồi làm tiếp. Dừng lại hỏi khi lựa chọn đó ảnh hưởng tới điểm số, dữ liệu học sinh, hợp đồng dữ liệu, hoặc phải sửa ngoài module đang làm.
+Gặp chỗ tài liệu không nói tới: chọn cách đơn giản nhất không phá luật ở trên, ghi vào tệp đúng phần theo mục lục `DECISIONS.md`, rồi làm tiếp. Dừng lại hỏi khi lựa chọn đó ảnh hưởng tới điểm số, dữ liệu học sinh, hợp đồng dữ liệu, hoặc phải sửa ngoài module đang làm.

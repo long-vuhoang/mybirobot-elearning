@@ -134,28 +134,14 @@ Quên một mắt xích thì máy báo: thiếu hình trong bảng đăng ký ho
 
 ## Những chỗ dễ sai
 
+| Sắp sửa | Đọc trước |
+|---|---|
+| Giao diện, css, bố cục điện thoại, âm thanh | [ghi-chep/de-sai/giao-dien.md](ghi-chep/de-sai/giao-dien.md) |
+| Phòng 2D, phòng 3D, lắp robot, Playground, Worker | [ghi-chep/de-sai/mo-phong.md](ghi-chep/de-sai/mo-phong.md) |
+
+Dữ liệu, nội dung và SDK:
+
 - **Ôn chương không đi qua hàng chờ.** Đáp án chỉ có ở máy chủ nên mất mạng thì báo để thử lại. Bản dùng thử không được mang ngân hàng câu theo, nên `fakeReview.ts` mượn câu của bài lý thuyết.
 - **Gói policy đi chung phiên bản với nội dung.** `tools/public-content.ts` tính cả thư mục `policies/`, và chỉ phát phần để xem. Bản dùng thử không có đáp án bài kiểm định, nên `fakeVerify.ts` suy ra từ bảng số liệu.
-- **Trong `game/play`, luật và cảnh dùng chung một bộ số.** Cổng, bục, vạch đích vẽ theo hằng số của `rules`. Sửa số ở `rules` thì hình tự đổi theo, đừng ghi số riêng trong `scenery.ts`.
-- **Worker của Playground xếp mọi việc thành một hàng.** Đụng tới mô phỏng ngoài hàm `queue` thì hai việc có thể chạy chồng nhau và robot giật.
-- **`game/sim` đọc hướng thân trễ một nhịp vật lý, 2,5 ms.** Mã gốc lúc train cũng vậy. Gọi `refresh()` giữa hai bước để lấy số mới thì policy nghĩ khác bản gốc.
-- **Đổi mô hình hay policy ở `game/sim`:** chạy lại `node game/sim/tools/import.ts <kho train>`, rồi `game/sim/tools/reference.py` để có lượt ghi mới cho kiểm thử.
-- **Tệp robot ở `web/scene3d/robots` được đóng gói từ SDK.** Đổi mô hình trong SDK thì chạy lại `node apps/web/tests/robot-files.ts`, kiểm thử sẽ nhắc. Thêm phụ kiện thì sửa `dress.ts`, thêm tên trong `text.ts` của màn Robot, rồi chạy `node apps/web/tests/wear-pictures.ts`.
-- **Bố cục điện thoại nằm ở bốn chỗ.** Bài lý thuyết: `player.css` và `useFit.ts`, phần sau đo chỗ trống rồi mới thu hình. Phòng 3D: các mốc 1000, 720 px và chiều cao 500 px trong `lab3d.css`. Xưởng: `.lap[data-phone]` ở cuối `build.css`, cùng mốc với `usePhone.ts`. Trang trí: cuối `robot.css`.
-- **Tay cầm dùng chung ở `game/build/src/pad`.** Playground chỉnh hình của nó qua `[data-sticks]`, `[data-hand]`, `[data-buttons]`, vì lớp css thuộc `game/build`.
-- **Tốc độ của cần gạt ở hai nơi:** `throttle.ts` cho Playground, đầu `Build.tsx` cho xưởng. Các số đều đã đo, lý do ở `DECISIONS.md`.
-- **Hai tệp `smallMemory.ts` giống nhau có chủ đích,** một ở `game/sim`, một ở `web/lab3d`. Bỏ đi thì iPhone không mở được mô phỏng, mà kiểm thử trên máy tính vẫn chạy bình thường nếu thiếu `iphone.test.ts`.
-- **Khung 3D của bài học không nhận thao tác kéo.** Xoay bằng `viewCube.ts`. Thêm lại thì trên điện thoại sẽ không cuộn được trang.
-- **Hai nơi giữ kích thước hình khi màn thấp.** `player.css` đặt biến `--widget-around`, `--widget-min`, `--image-around`. `widgets.css` đọc các biến đó. Thêm biến mới thì có giá trị mặc định ở nơi đọc.
-- **`sin`, `cos`, `exp` trong `lab2d` tự viết có chủ đích.** Thay bằng `Math.sin` thì kết quả học khác nhau giữa các trình duyệt.
-- **Worker chạy code học sinh phải có tên bắt đầu bằng `student-`.** `vite.config.ts` xếp nó vào `/student/`, nơi máy chủ gắn CSP chặn mạng. Đặt tên khác thì code học sinh gọi được mạng.
-- **Worker mô phỏng phải có tên bắt đầu bằng `simulation`.** Nó nằm ở `/simulation/`, nơi CSP cho MuJoCo sinh mã. Nếu không, robot không nạp được.
-- **`web/lab3d` chỉ được `import()` từ `players.tsx`.** Import thường thì mọi trang phải tải three.js và SDK.
-- **Dọn khung 3D bằng `useLayoutEffect`.** Dọn bằng `useEffect` thì khung vẽ đã rời khỏi trang, và `OrbitControls` ở xưởng, màn trang trí giữ lại cả màn cũ. Kiểm tra bằng `node apps/web/tests/memory.ts`.
-- **Nút thoát đặt thêm một mốc trong lịch sử trình duyệt.** Nhờ vậy nút Quay lại mới hỏi được. Chuyển trang từ trong bài bằng cách khác thì xem lại `ExitButton.tsx`.
-- **Biến CSS `--at` đã được đăng ký bằng `@property` trong `entry.css`.** Đăng ký có hiệu lực cho cả trang và biến này không kế thừa, nên nơi khác đặt trùng tên thì luôn ra 0.
-- **Màn tải phải cao hơn mọi lớp của Blockly** (tới 99999), nếu không cột khối nổi lên trên.
-- **Âm lượng của Web Audio mặc định mở hết.** Không đặt `gain.value` về gần 0 trước thì mỗi tiếng lẫn một tiếng lách tách.
-- **`three` ghim ở 0.180.0** bằng `overrides` trong `package.json`.
 - **`sdk/packages` và `sdk/node_modules` là liên kết tượng trưng.** Trên Windows cần `git config core.symlinks true`.
 - **Bản phát hành ẩn cả chương còn bài đang soạn hoặc chưa có màn.** Xem giao diện bằng `npm run review`.

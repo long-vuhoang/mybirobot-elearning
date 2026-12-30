@@ -580,5 +580,12 @@
     "reason": "Tài khoản và quản trị trường, đợt 1 (A1 tới A5): kiểu dữ liệu, sinh tên đăng nhập, lệnh tạo trường, chặn quyền, ảnh thiết kế, và tài liệu docs/13",
     "approvedBy": "chủ dự án",
     "date": "2026-12-30"
+  },
+  {
+    "branch": "viec/tach-tai-lieu",
+    "modules": ["rules"],
+    "reason": "Chủ dự án yêu cầu tách tài liệu dài thành tệp ngắn theo chủ đề, giữ nguyên STATUS.md. Khai báo thư mục ghi-chep/ thuộc notes",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-30"
   }
 ]

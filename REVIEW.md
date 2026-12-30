@@ -34,7 +34,7 @@ Tối đa năm Nit mỗi lần review. Còn nữa thì ghi một dòng tổng s�
 - Định dạng mã. Formatter tắt có chủ đích, dòng dài là bình thường.
 - Nội dung của `reference/`, `package-lock.json`, `policies/**/*.f32`.
 - Chất lượng mã bên trong SDK: `sdk/` và năm gói `mybirobot-sdk`, `sim-core`, `viewer-adapter`, `blockly-bridge`, `lessons`. Chỉ báo việc chúng bị sửa.
-- Những lựa chọn đã ghi trong `DECISIONS.md`, và các việc `STATUS.md` ghi là chưa có hoặc đang chờ. Ví dụ: `web/data/fake.ts` là API giả, bản phát hành đang trống, đáp án "yếu nhất" của bài kiểm định còn nằm ở trình duyệt.
+- Những lựa chọn đã ghi trong `ghi-chep/quyet-dinh/`, mục lục ở `DECISIONS.md`, và các việc `STATUS.md` ghi là chưa có hoặc đang chờ. Ví dụ: `web/data/fake.ts` là API giả, bản phát hành đang trống, đáp án "yếu nhất" của bài kiểm định còn nằm ở trình duyệt.
 
 ## Luôn kiểm tra
 
