@@ -8,11 +8,11 @@ Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn ch
 
 1. Chạy `npm ci`, rồi `npm run review` và mở http://localhost:4173.
 2. Đọc mục "Vì sao phiên 2026-12-30 nhiều lỗi" trong [CONTRIBUTING.md](CONTRIBUTING.md) trước khi sửa giao diện.
-3. Hỏi chủ dự án đã có góp ý nào từ người dùng thử chưa, và muốn làm việc nào. Mọi việc trong bảng đều **chưa được duyệt**, đừng tự làm.
+3. Hỏi chủ dự án đã có góp ý nào từ người dùng thử chưa, và muốn làm việc nào. Trừ việc 3, mọi việc trong bảng đều **chưa được duyệt**, đừng tự làm.
 
 **Bản đang cho người ngoài dùng thử:** https://gentle-wood-bc51.longvh1905.workers.dev, đăng ngày 2026-12-30, cùng mã với `dev`. Sửa xong thì chủ dự án thử ở cổng 4173 trước, duyệt rồi mới đăng lại bằng lệnh trong [README.md](README.md). Máy của chủ dự án đã đăng nhập Cloudflare. **Đừng kéo thả thư mục lên trang quản trị:** mất mã nhận góp ý.
 
-Không còn nhánh nào chờ duyệt. Kho chỉ có nhánh `dev`, các nhánh cũ đã gộp hết và xóa ngày 2026-12-30.
+Nhánh đang mở: `viec/tai-khoan-nen`, cho việc 3. Các nhánh cũ đã gộp hết và xóa ngày 2026-12-30.
 
 **Phiên 2026-12-30 kết thúc sạch:** trọn CI đạt, và một bản tải về thư mục trống, cài từ đầu, đã build đủ ba bản và đạt mọi kiểm thử không cần Docker.
 
@@ -20,7 +20,7 @@ Không còn nhánh nào chờ duyệt. Kho chỉ có nhánh `dev`, các nhánh c
 |---|---|---|---|
 | 1 | Đọc góp ý của những người đang dùng thử bản demo | Không | Bản demo ở https://gentle-wood-bc51.longvh1905.workers.dev. Góp ý tới hòm thư của chủ dự án, chủ dự án chuyển lại điều cần sửa. Cách đăng bản mới ở [README.md](README.md) |
 | 2 | Sửa ngân hàng câu ôn | `content/lop5`, `content/thcs`, `content/thpt` | Ở 145 trên 240 câu, đáp án đúng là câu dài nhất nên dễ đoán. Phải xong trước khi học sinh thật dùng. Xem thêm mục "Việc nhỏ" |
-| 3 | Lệnh tạo trường, lớp, học sinh từ danh sách, và lệnh đặt lại mật khẩu | `api`, `rules` | Hiện chỉ có `--demo` tạo ba học sinh mẫu. Có lệnh này thì thử được với một lớp thật mà chưa cần làm màn giáo viên |
+| 3 | **Tài khoản và quản trị trường, việc A1 tới A24** | Đợt 1 đã duyệt | Chưa viết mã, việc kế tiếp là A1. Mọi thứ ở [docs/13](docs/13-tai-khoan-va-quan-tri.md), không ghi chi tiết ở đây |
 | 4 | Gói triển khai máy chủ thật | `api`, `grader`, `rules` | Xem mục "Triển khai" |
 | 5 | Phần giáo viên | Chưa chia ticket | Chủ dự án bảo để sau. Bắt đầu bằng ảnh thiết kế |
 | 6 | Ghi ba trò mới vào `docs/05` | `rules` | Vài dòng. Bản soạn sẵn ở `test-results/docs-p5.patch`, chỉ có trên máy này, áp bằng `git apply`. Mất tệp thì viết lại từ `game/play/src/rules`. Sửa kèm câu "bốn trò chơi" của `game/play` trong `modules.json` thành bảy |
@@ -32,6 +32,7 @@ Việc chỉ chủ dự án làm được, như chơi thử trên máy yếu hay
 | Bạn là | Đọc tiếp |
 |---|---|
 | AI viết mã | Mục "Việc tiếp theo cho AI viết mã" bên dưới |
+| AI làm tài khoản và quản trị trường | [docs/13-tai-khoan-va-quan-tri.md](docs/13-tai-khoan-va-quan-tri.md) |
 | AI kiểm tra, dựng, review bài học | [docs/10-soan-bai-hoc.md](docs/10-soan-bai-hoc.md) |
 | AI kiểm định phần việc của AI khác | [docs/11-kiem-dinh.md](docs/11-kiem-dinh.md) |
 

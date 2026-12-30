@@ -573,5 +573,12 @@
     "reason": "Dọn kho: chuyển ticket đã xong sang docs/12-nhat-ky-ticket.md",
     "approvedBy": "chủ dự án",
     "date": "2026-12-30"
+  },
+  {
+    "branch": "viec/tai-khoan-nen",
+    "modules": ["contracts", "api", "rules"],
+    "reason": "Tài khoản và quản trị trường, đợt 1 (A1 tới A5): kiểu dữ liệu, sinh tên đăng nhập, lệnh tạo trường, chặn quyền, ảnh thiết kế, và tài liệu docs/13",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-30"
   }
 ]
