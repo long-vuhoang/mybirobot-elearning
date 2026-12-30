@@ -2,7 +2,7 @@
 
 Đọc tệp này nếu bạn được giao việc có mã **A1 tới A24**. Mọi thứ về nghiệp vụ của phần này nằm ở đây, không cần tìm trong `STATUS.md`. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **đợt 1 đã xong và đã gộp**, **đợt 2 đã duyệt**. Xong A6 tới A8, chờ duyệt. Việc kế tiếp: xin duyệt đợt 3.
+**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **đợt 1 và đợt 2 đã xong và đã gộp**, **đợt 3 đã duyệt**. Việc kế tiếp: **A9**.
 
 ## Mục tiêu
 
@@ -118,17 +118,17 @@ Mẫu của A5: mở `docs/mau/quan-tri/index.html` bằng trình duyệt, bấm
 
 ### Đợt 2. Máy chủ nhận danh sách
 
-**Đã duyệt.** Nhánh `viec/nhap-danh-sach`. Module: `api`, `rules`.
+**Xong, đã gộp ngày 2026-12-30.** Module: `api`, `rules`.
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
-| A6 | Kiểm tra danh sách, chưa ghi (luật 1 tới 5) | Báo đủ lỗi kèm số dòng, gồm học sinh lớp 4 | Xong, chờ duyệt |
-| A7 | Tạo lớp và tài khoản (luật 6 tới 8) | Hỏng giữa chừng thì không còn em nào dở dang | Xong, chờ duyệt |
-| A8 | Nhập lại cùng tệp (luật 9 tới 11) | Không tạo trùng, hai em trùng tên cùng lớp thì báo | Xong, chờ duyệt |
+| A6 | Kiểm tra danh sách, chưa ghi (luật 1 tới 5) | Báo đủ lỗi kèm số dòng, gồm học sinh lớp 4 | Xong, đã duyệt |
+| A7 | Tạo lớp và tài khoản (luật 6 tới 8) | Hỏng giữa chừng thì không còn em nào dở dang | Xong, đã duyệt |
+| A8 | Nhập lại cùng tệp (luật 9 tới 11) | Không tạo trùng, hai em trùng tên cùng lớp thì báo | Xong, đã duyệt |
 
 ### Đợt 3. Màn nhập danh sách
 
-**Chưa duyệt.** Module dự kiến: `web/screens/admin` (mới), `web/app`, `web/data`, `rules`. Cần A5 được duyệt trước.
+**Đã duyệt.** Nhánh `viec/man-nhap-danh-sach`. Module: `web/screens/admin` (mới), `web/app`, `web/data`, `web/screens/login`, `web/screens/account`, `contracts`, `api`, `rules`.
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
