@@ -14,3 +14,14 @@ Xưng hô với quản trị là "thầy cô". Thanh trên riêng, không có L�
 ## Phiếu
 
 Giấy trắng mực đen ở cả hai nền. Hai cột, 12 phiếu một tờ A4, mỗi lớp bắt đầu ở tờ mới. Phiếu có họ tên, lớp, mã trường, tên đăng nhập, mật khẩu, địa chỉ web. Lọc theo lớp thì chỉ in lớp đó. Điện thoại xem một cột, in ra vẫn hai cột.
+
+## Tổng quan
+
+Màn đầu tiên sau khi quản trị đăng nhập. Một dải bốn số: lớp, học sinh, đã đăng nhập, có học tuần này. Bên dưới là danh sách lớp, mỗi lớp một thanh cho biết bao nhiêu em đã đăng nhập. Có từ hai năm học trở lên thì hiện ô chọn năm. Trường chưa có lớp nào thì chỉ có lời mời nhập danh sách.
+
+## Lớp và học sinh
+
+- **Ô tìm:** trong cả trường, từ hai chữ, gõ không dấu cũng ra. Kết quả kèm tên lớp. Xóa ô tìm thì về danh sách lớp.
+- **Một lớp:** thêm học sinh và cấp lại phiếu đều mở ngay trong trang, không dùng hộp thoại. Cấp lại phiếu thì hỏi lại trước khi làm.
+- **Tình trạng:** Đang dùng, Chưa đăng nhập (cam), Đã khóa (có ổ khóa).
+- **Một học sinh:** sửa tên và chuyển lớp ngay tại dòng đó. Đặt lại mật khẩu thì mật khẩu mới hiện to ở đầu trang kèm nút In phiếu, chỉ hiện một lần.

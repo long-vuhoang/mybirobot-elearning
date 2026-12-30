@@ -95,3 +95,17 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 | Tệp bung ra quá 10 MB | Không đọc | Danh sách 5000 dòng chỉ chừng 2 MB. Đo: để tới 49 MB thì trang đứng 12 giây |
 | Mở tệp nén | `fflate`, đúng bản mà thư viện đọc Excel đang dùng | Phải xem bên trong trước khi đưa cho thư viện |
 | Tệp CSV | Chưa đọc, báo cách lưu lại thành .xlsx | CSV tiếng Việt từ Excel hay hỏng dấu. Một kiểu tệp thì ít lỗi hơn |
+
+## A13 tới A19: quản lý
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Thứ tự trong lớp | Theo tên, rồi mới tới họ | Danh sách ở trường xếp như vậy |
+| Tìm học sinh | Lấy cả trường về máy chủ rồi so sau khi bỏ dấu | Trường vài nghìn em thì chỉ mất vài mili giây, không phải cài thêm phần mở rộng cho PostgreSQL |
+| Khóa rồi mở khóa | Phiên cũ không sống lại | Không xóa phiên thì mở khóa trong 8 giờ là máy cũ vào được mà không cần mật khẩu |
+| Đặt lại mật khẩu cho em đang bị khóa | Nút bị tắt, nhắc mở khóa trước | Phiếu của em đang khóa không dùng được |
+| Thêm em trùng cả họ tên và lớp | Hỏi lại một lần rồi cho thêm | Luật 10: đây là lối duy nhất cho hai em trùng tên thật |
+| Chuyển lớp | Chỉ trong cùng năm học | Lên lớp là việc khác, chưa làm |
+| Dòng trong danh sách | Cả dòng là một đường dẫn, không dùng bảng | Bấm chỗ nào cũng được, bàn phím dừng một lần ở mỗi dòng |
+| Có học tuần này | Trả lời câu, nộp bài hoặc mở bài ôn, từ thứ Hai theo giờ Việt Nam | Cùng cách tính tuần với bảng xếp hạng |
+| Nút Xóa hẳn ở ảnh mẫu | Chưa hiện | Làm ở A20 |

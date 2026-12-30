@@ -1,3 +1,3 @@
 /** Biểu tượng riêng của khu quản trị, cùng nét với biểu tượng ở ui. Luôn là trang trí. */
-const MARKS = { upload: 'M12 15V4M7 9l5-5 5 5M4 15v5h16v-5', done: 'M4 12.5 9.5 18 20 7', warn: 'M12 9v5M12 17v.1M12 3.5 2.5 20h19z' } as const;
+const MARKS = { upload: 'M12 15V4M7 9l5-5 5 5M4 15v5h16v-5', done: 'M4 12.5 9.5 18 20 7', warn: 'M12 9v5M12 17v.1M12 3.5 2.5 20h19z', back: 'M15 5l-7 7 7 7', lock: 'M8 11V8a4 4 0 0 1 8 0v3M5 11h14v9H5z', people: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 0 1 0 7M18 14c2.5.6 4 3 4 7' } as const;
 export const Mark = ({ name, size = 18 }: { name: keyof typeof MARKS; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={MARKS[name]} /></svg>;

@@ -54,7 +54,14 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `GET /classes/:id/submissions?status=needs_teacher` | Giáo viên | Bài cần chấm tay |
 | `POST /submissions/:id/mark` | Giáo viên | Chấm phần viết của bài kiểm định |
 | `POST /school/roster` | Quản trị trường | Nhận `RosterImport`, trả `RosterReply`. `save` là false thì chỉ kiểm tra. Còn lỗi thì không ghi dòng nào. Không nhận `Idempotency-Key`, vì câu trả lời có mật khẩu |
-| `/school/...` khác | Quản trị trường | Quản lý lớp và học sinh, thêm dần theo [docs/13](13-tai-khoan-va-quan-tri.md) |
+| `GET /school/classes` | Quản trị trường | `SchoolClass[]`, năm học mới nhất trước |
+| `GET /school/overview?year=2026-2027` | Quản trị trường | `SchoolOverview` của năm học đó |
+| `GET /school/students?class=<mã>` hoặc `?find=<chữ>` | Quản trị trường | `SchoolStudent[]`. Tìm thì từ 2 chữ, không phân biệt dấu, tối đa 50 em |
+| `GET /school/students/:id` | Quản trị trường | `SchoolStudent` |
+| `POST /school/students` | Quản trị trường | Nhận `NewStudent`, trả `AccountSlip` |
+| `PATCH /school/students/:id` | Quản trị trường | Nhận `StudentChange`: họ tên, lớp, khóa. Khóa thì hủy mọi phiên |
+| `POST /school/students/:id/password` | Quản trị trường | Đặt lại mật khẩu, trả `AccountSlip`. Hủy mọi phiên |
+| `POST /school/classes/:id/slips` | Quản trị trường | Cấp lại phiếu cho các em còn dùng mật khẩu nhà trường phát, trả `AccountSlip[]` |
 
 Bốn quy tắc chung:
 

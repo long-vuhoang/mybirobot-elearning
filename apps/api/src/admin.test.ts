@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
 import { apiErrorSchema } from 'contracts';
-import { classIn, studentIn } from './admin.ts';
 import { createApp } from './app.ts';
 import { openContent } from './content.ts';
 import { addDemo, DEMO_PASSWORD, DEMO_SCHOOL } from './demo.ts';
 import { Failure } from './failure.ts';
+import { classIn, studentIn } from './reach.ts';
 import { ADMIN_USERNAME, addSchool } from './schools.ts';
 import { findUser, type User } from './sessions.ts';
 import { openTestDb, type TestDb } from './testDb.ts';

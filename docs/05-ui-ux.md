@@ -16,7 +16,7 @@ Chỉ mở tệp đúng màn đang làm, kèm [chung.md](05-ui-ux/chung.md).
 | [sau-bai-hoc.md](05-ui-ux/sau-bai-hoc.md) | Kết quả, màn kết thúc, chuỗi ngày, lên hạng |
 | [robot.md](05-ui-ux/robot.md) | Tự tay lắp robot, Robot của em |
 | [playground.md](05-ui-ux/playground.md) | Mời vào chơi, màn chờ, lúc còn khóa, các trò |
-| [quan-tri.md](05-ui-ux/quan-tri.md) | Khu quản trị trường: nhập danh sách, phiếu |
+| [quan-tri.md](05-ui-ux/quan-tri.md) | Khu quản trị trường: tổng quan, lớp và học sinh, nhập danh sách, phiếu |
 | [am-thanh.md](05-ui-ux/am-thanh.md) | Mọi tiếng trong web và lúc nào kêu |
 
 ## Màn chưa có thiết kế
@@ -25,4 +25,4 @@ Ghép từ thành phần ở [chung.md](05-ui-ux/chung.md), gửi ảnh để du
 
 - Con lắc điều khiển bằng tay, viết PD cho con lắc.
 - Lỗi tải trang, trình duyệt không hỗ trợ.
-- Toàn bộ phần giáo viên. Các màn quản trị trường còn lại đã có mẫu được duyệt ở `docs/mau/quan-tri`.
+- Toàn bộ phần giáo viên. Màn Nhật ký của quản trị trường đã có mẫu được duyệt ở `docs/mau/quan-tri`.

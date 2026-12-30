@@ -19,6 +19,7 @@ const swollen = (megabytes: number) => (xml: string): Buffer => Buffer.concat([B
 async function admin(): Promise<Page> {
   const page = await open('/dang-nhap', null);
   await button(page, 'Quản trị trường').click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Nhập danh sách' }).click();
   await page.locator('.ad-drop').waitFor();
   return page;
 }

@@ -15,7 +15,8 @@ const THREE: XlsxCell[][] = [['Vũ Hoàng Long', 8, '8A'], ['Lê Na', 8, '8B'], 
 async function admin(options: BrowserContextOptions = {}): Promise<Page> {
   const page = await open('/dang-nhap', null, 'dark', options);
   await button(page, 'Quản trị trường').click();
-  await page.waitForURL('**/quan-tri/nhap');
+  await page.waitForURL('**/quan-tri');
+  await page.getByRole('navigation').getByRole('link', { name: 'Nhập danh sách' }).click();
   await page.getByRole('heading', { name: 'Nhập danh sách' }).waitFor();
   return page;
 }
@@ -29,8 +30,8 @@ describe('khu quản trị', { concurrency: 4 }, () => {
   test('học sinh không mở được khu này, và không hề tải mã của nó', async () => {
     const page = await open('/tai-khoan', 'hamy.8a'), asked: string[] = [];
     page.on('request', (request) => asked.push(request.url()));
-    for (const path of ['/quan-tri', '/quan-tri/nhap']) { await page.goto(new URL(path, page.url()).href); await page.getByRole('heading', { name: 'Không tìm thấy trang này' }).waitFor(); }
-    assert.deepEqual(asked.filter((url) => /admin|quan-tri\/|universal|mau-danh-sach/i.test(new URL(url).pathname.replace('/quan-tri/nhap', ''))), []);
+    for (const path of ['/quan-tri', '/quan-tri/nhap', '/quan-tri/lop']) { await page.goto(new URL(path, page.url()).href); await page.getByRole('heading', { name: 'Không tìm thấy trang này' }).waitFor(); }
+    assert.deepEqual(asked.filter((url) => /admin|quan-tri\/|universal|mau-danh-sach/i.test(new URL(url).pathname.replace(/^\/quan-tri(\/nhap|\/lop)?$/, ''))), []);
     await page.context().close();
   });
   test('đăng nhập bằng tay: phải đặt mật khẩu mới, xưng hô là thầy cô; đường dẫn của học sinh đưa về khu quản trị', async () => {
@@ -40,8 +41,8 @@ describe('khu quản trị', { concurrency: 4 }, () => {
     await page.getByLabel(/^Mật khẩu mới/).fill('mat-khau-rieng');
     await page.getByLabel('Nhập lại mật khẩu mới').fill('mat-khau-rieng');
     await button(page, 'Lưu và tiếp tục').click();
-    await page.getByRole('heading', { name: 'Nhập danh sách' }).waitFor();
-    for (const path of ['/', '/lo-trinh', '/hoc/thcs.c2.b2', '/playground', '/quan-tri']) { await page.goto(new URL(path, page.url()).href); await page.waitForURL('**/quan-tri/nhap'); }
+    await page.getByRole('heading', { name: 'Tổng quan' }).waitFor();
+    for (const path of ['/', '/lo-trinh', '/hoc/thcs.c2.b2', '/playground']) { await page.goto(new URL(path, page.url()).href); await page.waitForURL('**/quan-tri'); }
     await page.getByRole('link', { name: 'Tài khoản' }).click();
     await page.getByRole('heading', { name: 'Thông tin của thầy cô' }).waitFor();
     const text = await page.locator('main').innerText();
@@ -149,6 +150,7 @@ describe('khu quản trị', { concurrency: 4 }, () => {
     await page.getByRole('link', { name: 'Tài khoản' }).click();
     await button(page, 'Đăng xuất').click();
     await button(page, 'Quản trị trường').click();
+    await page.getByRole('navigation').getByRole('link', { name: 'Nhập danh sách' }).click();
     await page.getByText('Kéo tệp Excel vào đây').waitFor();
     assert.equal(await page.locator('.ad-slip').count(), 0);
     await page.context().close();
