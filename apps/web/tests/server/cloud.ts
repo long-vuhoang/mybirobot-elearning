@@ -1,5 +1,5 @@
 /** Chạy trọn bộ như trên Cloudflare, ngay trên máy này: Worker phát web, container API, máy chấm, hộp chạy code, và PostgreSQL. Rồi chạy kiểm thử web với máy chủ thật qua đúng địa chỉ đó, và tắt ngang từng phần giữa lúc một em đang học.
- *    npm run build:server && npm run test:cloud        cần Docker và mạng (lần đầu tải wrangler), chừng năm phút
+ *    npm run build && npm run build:server && npm run test:cloud        cần Docker và mạng (lần đầu tải wrangler), chừng năm phút
  *  Không đăng gì lên mạng và không cần tài khoản Cloudflare. */
 import assert from 'node:assert/strict';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
