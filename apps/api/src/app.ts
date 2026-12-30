@@ -2,6 +2,7 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { accountRoutes } from './account.ts';
+import { adminRoutes } from './admin.ts';
 import type { Content } from './content.ts';
 import type { Sql } from './db.ts';
 import { Failure } from './failure.ts';
@@ -32,6 +33,7 @@ export function createApp(sql: Sql, content: Content, log: (line: LogLine) => vo
   app.route('/api/v1', learningRoutes(sql, content));
   app.route('/api/v1', reviewRoutes(sql, content));
   app.route('/api/v1', robotRoutes(sql, content));
+  app.route('/api/v1', adminRoutes(sql));
   app.notFound((c) => c.json(new Failure('NOT_FOUND', 'Không có đường dẫn này.').toBody(), 404));
   app.onError((error, c) => {
     const failure = error instanceof Failure ? error : new Failure('INTERNAL', 'Máy chủ đang gặp trục trặc. Lát nữa thử lại nhé.');

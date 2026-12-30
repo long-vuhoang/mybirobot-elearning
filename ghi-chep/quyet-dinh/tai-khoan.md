@@ -32,3 +32,10 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 | Trường đã có mà chưa có quản trị | Tạo thêm quản trị | Dùng được với trường mẫu `THU` để thử |
 | Cấp lại mật khẩu | Đăng xuất mọi nơi, và bỏ luôn lệnh chặn 15 phút | Quên mật khẩu thì thường đã gõ sai tới lúc bị chặn |
 | Ghi nhật ký | Có ghi việc cấp lại, `actor` là null | Trường xem nhật ký thấy được là có người đã cấp lại |
+
+## A4: chặn quyền
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Đường dẫn của lệnh quản trị | Chung tiền tố `/school`, thay cho `/imports/students` và `/users/:id` trong bản `docs/03` cũ | Chốt chặn đứng trước cả nhóm, lệnh thêm sau không thể quên kiểm quyền |
+| Lớp hay học sinh của trường khác | `404`, câu báo giống hệt mã không có thật | Báo `403` là lộ ra mã đó có tồn tại |

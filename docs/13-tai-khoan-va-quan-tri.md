@@ -2,7 +2,7 @@
 
 Đọc tệp này nếu bạn được giao việc có mã **A1 tới A24**. Mọi thứ về nghiệp vụ của phần này nằm ở đây, không cần tìm trong `STATUS.md`. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ và **đợt 1**. Xong A1 tới A3. Việc kế tiếp: **A4**.
+**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ và **đợt 1**. Xong A1 tới A4. Việc kế tiếp: **A5**.
 
 ## Mục tiêu
 
@@ -78,7 +78,7 @@ Quản trị cũng phải đổi mật khẩu ban đầu rồi mới dùng đư�
 | Tạo trường, cấp lại mật khẩu quản trị | `apps/api/src/schools.ts` | `--add-school`, `--reset-admin`, cách chạy ở `README.md` |
 | Băm mật khẩu, sinh mật khẩu ban đầu | `apps/api/src/password.ts` | Dùng lại |
 | Sinh tên đăng nhập, đưa họ tên về một dạng | `apps/api/src/naming.ts` | `tidy` dùng trước khi so hay lưu họ tên |
-| Biết ai đang gọi | `sessionOf` trong `account.ts`, `studentOf` trong `learning.ts` | Cần thêm một hàm tương tự cho quản trị |
+| Chặn quyền | `apps/api/src/admin.ts` | Lệnh mới đặt trong `adminRoutes`, đường dẫn bắt đầu bằng `/school/` thì tự được chặn. Lấy lớp, học sinh bằng `classIn`, `studentIn` để không lọt sang trường khác |
 | Tài khoản bị khóa | `sessions.ts` | Đã chặn đăng nhập và làm phiên cũ hết dùng được |
 | Vai trò `school_admin` | `packages/contracts/src/types.ts` | Có tên, chưa nơi nào dùng |
 | Kiểu dữ liệu của mọi lệnh từ A6 tới A21 | Mục "Quản trị trường" trong `types.ts` và `schemas.ts` | Đủ dùng. Vì sao như vậy: [quyết định Tài khoản](../ghi-chep/quyet-dinh/tai-khoan.md) |
@@ -108,7 +108,7 @@ Mỗi đợt một nhánh, mỗi mã một commit. Chủ dự án thử xong m�
 | A1 | Kiểu dữ liệu cho phần quản trị | Kiểm tra kiểu đạt, màn cũ không đổi | Xong, chờ duyệt |
 | A2 | Sinh tên đăng nhập và mật khẩu, hàm thuần | Đúng với tên có dấu, tên một chữ, tên trùng | Xong, chờ duyệt |
 | A3 | Lệnh tạo trường và quản trị đầu tiên, lệnh cấp lại mật khẩu quản trị | Quản trị đăng nhập được qua API. Chạy lại không tạo trùng | Xong, chờ duyệt |
-| A4 | Chặn quyền theo bảng ở trên | Học sinh, quản trị trường khác, quản trị chưa đổi mật khẩu đều bị từ chối | Chưa làm |
+| A4 | Chặn quyền theo bảng ở trên | Học sinh, quản trị trường khác, quản trị chưa đổi mật khẩu đều bị từ chối | Xong, chờ duyệt |
 | A5 | Ảnh thiết kế các màn quản trị, nền tối và sáng | Chủ dự án duyệt ảnh. Chưa duyệt thì chưa làm đợt 3 | Chưa làm |
 
 A5 ghép từ thành phần có sẵn trong `packages/ui`, theo luật 11 của `AGENTS.md`. Cần ảnh cho: tổng quan, nhập danh sách lúc có lỗi và lúc không, phiếu in, danh sách lớp, một học sinh.
