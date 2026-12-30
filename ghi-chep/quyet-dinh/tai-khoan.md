@@ -21,3 +21,13 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 | Họ tên chỉ có hai chữ, như Trần An | `an.8a`, không phải `tranan.8a` | Luật ghi "tên đệm cuối và tên". Hai chữ thì chữ đầu là họ |
 | Mật khẩu ban đầu gồm chữ gì | Phụ âm thường và số 2 tới 9, bỏ `d`, `w` và mọi nguyên âm | Bộ gõ tiếng Việt đang bật thì nguyên âm, `d`, `w` bị đổi thành chữ có dấu. Chỉ chữ thường nên không phải bấm Shift |
 | 25 ký tự, dài 8 có đủ khó đoán không | Đủ, khoảng 150 tỉ khả năng | Mỗi tài khoản chỉ được sai 10 lần trong 15 phút, và phải đổi ngay lần đầu |
+
+## A3: lệnh tạo trường
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Tên đăng nhập của quản trị | Trường nào cũng là `quantri` | Học sinh luôn có dấu chấm và tên lớp nên không trùng. Dễ đọc qua điện thoại |
+| Chạy lại lệnh tạo trường | Không đổi gì, kể cả tên trường | Gõ nhầm mã của trường khác thì không làm hỏng trường đó |
+| Trường đã có mà chưa có quản trị | Tạo thêm quản trị | Dùng được với trường mẫu `THU` để thử |
+| Cấp lại mật khẩu | Đăng xuất mọi nơi, và bỏ luôn lệnh chặn 15 phút | Quên mật khẩu thì thường đã gõ sai tới lúc bị chặn |
+| Ghi nhật ký | Có ghi việc cấp lại, `actor` là null | Trường xem nhật ký thấy được là có người đã cấp lại |

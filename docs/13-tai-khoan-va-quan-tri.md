@@ -2,7 +2,7 @@
 
 Đọc tệp này nếu bạn được giao việc có mã **A1 tới A24**. Mọi thứ về nghiệp vụ của phần này nằm ở đây, không cần tìm trong `STATUS.md`. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ và **đợt 1**. Xong A1, A2. Việc kế tiếp: **A3**.
+**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ và **đợt 1**. Xong A1 tới A3. Việc kế tiếp: **A4**.
 
 ## Mục tiêu
 
@@ -26,6 +26,7 @@ Chủ dự án duyệt ngày 2026-12-30. Muốn đổi thì phải hỏi lại.
 | Tệp nhập | Một mẫu `.xlsx` tải từ web, ba cột: Họ tên, Khối, Lớp. Thay cho tệp CSV trong bản tài liệu đầu |
 | Đọc tệp ở đâu | Trong trình duyệt của quản trị. Chỉ gửi ba cột đó lên máy chủ, cột thừa như ngày sinh không rời khỏi máy |
 | Mật khẩu ban đầu | Chỉ hiện một lần để in. Mất phiếu thì đặt lại, không có cách xem lại |
+| Quản trị quên mật khẩu | Chủ dự án chạy lệnh `--reset-admin` trên máy chủ. Không thu email nên không tự đặt lại được |
 | Học sinh nghỉ | Khóa tài khoản, giữ nguyên bài. Xóa hẳn là nút riêng, phải gõ lại họ tên |
 
 ## Luật nghiệp vụ
@@ -73,7 +74,8 @@ Quản trị cũng phải đổi mật khẩu ban đầu rồi mới dùng đư�
 |---|---|---|
 | Bảng `schools`, `classes`, `users`, `audit_log`, cột `disabled_at` | `apps/api/db/schema.sql` | Đã đủ để bắt đầu. Chưa có mã nào ghi `audit_log` |
 | Thêm cột cho cơ sở dữ liệu cũ | `upgrade` trong `apps/api/src/db.ts` | Đổi lược đồ thì sửa cả hai nơi |
-| Tạo ba học sinh mẫu | `apps/api/src/demo.ts`, `setup.ts` | Dùng làm khuôn cho lệnh A3 |
+| Tạo ba học sinh mẫu | `apps/api/src/demo.ts`, `setup.ts` | Có |
+| Tạo trường, cấp lại mật khẩu quản trị | `apps/api/src/schools.ts` | `--add-school`, `--reset-admin`, cách chạy ở `README.md` |
 | Băm mật khẩu, sinh mật khẩu ban đầu | `apps/api/src/password.ts` | Dùng lại |
 | Sinh tên đăng nhập, đưa họ tên về một dạng | `apps/api/src/naming.ts` | `tidy` dùng trước khi so hay lưu họ tên |
 | Biết ai đang gọi | `sessionOf` trong `account.ts`, `studentOf` trong `learning.ts` | Cần thêm một hàm tương tự cho quản trị |
@@ -104,7 +106,7 @@ Mỗi đợt một nhánh, mỗi mã một commit. Chủ dự án thử xong m�
 |---|---|---|---|
 | A1 | Kiểu dữ liệu cho phần quản trị | Kiểm tra kiểu đạt, màn cũ không đổi | Xong, chờ duyệt |
 | A2 | Sinh tên đăng nhập và mật khẩu, hàm thuần | Đúng với tên có dấu, tên một chữ, tên trùng | Xong, chờ duyệt |
-| A3 | Lệnh tạo trường và quản trị đầu tiên | Quản trị đăng nhập được qua API. Chạy lại không tạo trùng | Chưa làm |
+| A3 | Lệnh tạo trường và quản trị đầu tiên, lệnh cấp lại mật khẩu quản trị | Quản trị đăng nhập được qua API. Chạy lại không tạo trùng | Xong, chờ duyệt |
 | A4 | Chặn quyền theo bảng ở trên | Học sinh, quản trị trường khác, quản trị chưa đổi mật khẩu đều bị từ chối | Chưa làm |
 | A5 | Ảnh thiết kế các màn quản trị, nền tối và sáng | Chủ dự án duyệt ảnh. Chưa duyệt thì chưa làm đợt 3 | Chưa làm |
 
@@ -166,7 +168,6 @@ Chưa hỏi chủ dự án. Tới việc nào thì hỏi ở việc đó.
 | Điều | Hỏi ở |
 |---|---|
 | Năm học lấy từ đâu: quản trị chọn, hay web tự đoán theo ngày | A6 |
-| Quản trị quên mật khẩu thì đặt lại bằng lệnh, hay cách khác | A3 |
 | Trường có tệp danh sách mẫu đã thay hết tên không, để làm mẫu Excel cho sát | A10 |
 
 ## Để sau

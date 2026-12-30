@@ -80,6 +80,8 @@ docker run --detach --rm --name mybirobot-db --publish 127.0.0.1:5432:5432 --env
 export DATABASE_URL=postgres://postgres@127.0.0.1:5432/postgres
 npm run api:setup -- --demo    # tạo bảng và ba học sinh mẫu, in ra mật khẩu
 npm run api:setup -- --first-login hamy.8a    # tùy chọn: xem màn đặt mật khẩu lần đầu và phần chào
+npm run api:setup -- --add-school THU "Trường dùng thử"    # tùy chọn: tài khoản quản trị của trường mẫu, in ra mật khẩu
+npm run api:setup -- --reset-admin THU    # quản trị quên mật khẩu
 SHOW_DRAFTS=1 npm run api      # http://127.0.0.1:3001/api/v1, hiện cả chương chưa đủ nội dung như bản duyệt
 npm run grader                 # ở cửa sổ khác: máy chấm. Cần ảnh node:22.18.0-bookworm, hoặc đặt SANDBOX_IMAGE
 npm run review:server          # ở cửa sổ khác: http://localhost:4174, bấm một lớp mẫu là vào

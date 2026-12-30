@@ -246,7 +246,7 @@ export interface SchoolOverview { classes: number; students: number; /** Số em
 
 /** roster: nhập danh sách từ Excel. */
 export type AuditAction = 'roster' | 'add' | 'rename' | 'move' | 'lock' | 'unlock' | 'reset_password' | 'reissue' | 'delete';
-/** student là null khi việc đó không nhắm vào một em, hoặc em đó đã bị xóa hẳn. actor là null khi tài khoản quản trị không còn. */
+/** student là null khi việc đó không nhắm vào một em, hoặc em đó đã bị xóa hẳn. actor là null khi tài khoản quản trị không còn, hoặc việc làm bằng lệnh trên máy chủ. */
 export interface AuditEntry { id: string; at: string; actor: string | null; action: AuditAction; student: string | null }
 
 // ───────────── Góp ý ─────────────
