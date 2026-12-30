@@ -7,7 +7,8 @@ import { Unreachable, useImportRoster, useSlips } from '../../data/index.ts';
 import { Mark } from './marks.tsx';
 import templateUrl from './mau-danh-sach.xlsx?url';
 import { Note } from './Note.tsx';
-import { readRoster, schoolYearOf, yearsAround } from './sheet.ts';
+import { readRoster } from './readRoster.ts';
+import { schoolYearOf, yearsAround } from './sheet.ts';
 import { Slips } from './Slips.tsx';
 import { TEXT } from './text.ts';
 

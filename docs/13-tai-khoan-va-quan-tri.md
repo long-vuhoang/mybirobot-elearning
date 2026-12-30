@@ -42,8 +42,8 @@ Chủ dự án duyệt ngày 2026-12-30. Muốn đổi thì phải hỏi lại.
 
 Chủ dự án thêm ngày 2026-12-30, áp dụng cho cả thêm và sửa từng em:
 
-- **Họ tên** chỉ có chữ cái, dấu nháy và gạch nối (`H'Hen Niê`). Có số hay ký tự khác là lỗi. Web tự viết hoa chữ đầu mỗi tiếng: `NGUYỄN hà my` lưu thành `Nguyễn Hà My`.
-- **Tên lớp** bỏ khoảng trắng và viết hoa: `10 a1` lưu thành `10A1`. Chỉ dùng chữ, số, `/`, `.`, `-`, bắt đầu bằng khối.
+- **Họ tên** chỉ có chữ cái Latinh, dấu nháy và gạch nối (`H'Hen Niê`), dài nhất 60 chữ. Có số, biểu tượng cảm xúc, chữ Nga, chữ Hán hay ký tự khác là lỗi. Ký tự ẩn chép từ web hay Word thì tự bỏ. Web tự viết hoa chữ đầu mỗi tiếng: `NGUYỄN hà my` lưu thành `Nguyễn Hà My`.
+- **Tên lớp** bỏ khoảng trắng và viết hoa: `10 a1` lưu thành `10A1`, `08A` thành `8A`. Chỉ dùng chữ, số, `/`, `.`, `-`, bắt đầu bằng khối, dài nhất 20 chữ.
 - Hàm dùng chung: `nameFault`, `properName`, `roomName` trong `packages/contracts/src/roster.ts`.
 
 **Tạo tài khoản**
@@ -64,6 +64,7 @@ Chủ dự án duyệt ngày 2026-12-30. Không phải lỗi, nhưng quản tr�
 
 - Em trong tệp trùng họ tên với em cùng khối ở lớp khác, mà em kia không có mặt trong tệp: có thể là chuyển lớp.
 - Em trong tệp trùng họ tên với học sinh của năm học khác: có thể là chọn nhầm năm.
+- Họ tên có từ tục, hoặc là chữ gõ tạm như Test, Null, Học sinh. Danh sách từ ở `nameDoubt` trong `packages/contracts/src/roster.ts`. Chỉ nhắc chứ không chặn, vì có thể là tên thật.
 
 **Quản lý**
 
@@ -111,6 +112,7 @@ Quản trị cũng phải đổi mật khẩu ban đầu rồi mới dùng đư�
 - **Tên tiếng Việt có hai cách mã hóa dấu** nhìn giống hệt nhau. Đưa về NFC trước khi so tên. Chữ `đ` không tự thành `d` khi bỏ dấu.
 - **Xóa hẳn một em:** phần lớn bảng tự xóa theo `users`, riêng `login_tries` giữ tên đăng nhập và phải xóa tay.
 - **Excel tự đổi tên lớp.** Gõ `8/1` thành ngày, gõ `10E1` thành số 100. `sheet.ts` đã đổi ngược lại dựa vào khối. Tệp mẫu để sẵn kiểu chữ cho cả ba cột.
+- **Tệp Excel có thể cố làm sập trang.** Một ô ở `XFD1048576` hay một tệp nén bung ra hàng GB là hết bộ nhớ. `readRoster.ts` dọn tệp trước khi đưa cho thư viện, đừng đưa thẳng.
 - **CSP chặn Worker tạo từ mã,** nên thư viện Excel phải dùng cửa `universal-single-thread`.
 - **Chỉ dùng học sinh giả,** cho tới khi phần pháp lý trong `docs/03` được xác nhận. Không đưa tệp danh sách thật vào kho.
 
@@ -194,5 +196,7 @@ Chưa hỏi chủ dự án. Tới việc nào thì hỏi ở việc đó.
 Lên lớp: đầu năm học nhập danh sách mới với `school_year` mới, tài khoản giữ nguyên và đổi `class_id`. Lên cấp thì học sinh thấy lộ trình của cấp mới, tiến độ cũ vẫn giữ. Luật 9 chỉ khớp trong cùng năm học nên **chưa làm được việc này**, phải thiết kế thêm.
 
 ## Kiểm tra
+
+Sửa bộ lọc, máy chủ nhận danh sách hay phần đọc Excel thì chạy ba tệp thử dữ liệu lạ: `packages/contracts/src/roster.hostile.test.ts`, `apps/api/src/hostile.test.ts`, `apps/web/tests/admin-hostile.test.ts`. Thêm cách phá mới thì thêm vào đúng tệp đó.
 
 Theo bảng trong `CONTRIBUTING.md`. Sửa `api` thì chạy `npm run test:api` và `npm run test:server`, cần Docker. Có giao diện thì chạy `phone.test.ts` và tự xem ảnh.

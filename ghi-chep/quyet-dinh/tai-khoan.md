@@ -83,3 +83,15 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 | Viết hoa họ tên | Web tự viết lại, không báo lỗi | Trường hay để cả danh sách chữ hoa. Bắt sửa tay 500 dòng thì không ai làm |
 | Tên lớp | Bỏ khoảng trắng, viết hoa, thay cho luật "giữ cách viết có trước" | Lớp nào cũng một kiểu viết trên phiếu và trong web |
 | Lớp 10E1 | Ô là số 100 mà khối 10 thì hiểu là 10E1 | Excel tưởng `10E1` là 10 nhân 10 |
+
+## Thử dữ liệu lạ và dữ liệu tấn công
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Chữ Nga, Hy Lạp, Hán trong họ tên | Từ chối | Nhìn giống chữ Latinh nhưng là chữ khác, tên đăng nhập ra vô nghĩa và em không gõ được tên mình |
+| Ký tự ẩn, chữ toàn khổ, kiểu dấu nháy | Tự sửa, không báo lỗi | Quản trị không nhìn thấy nên không biết sửa gì |
+| Từ tục và tên gõ tạm | Cảnh báo, phải xác nhận | Chặn hẳn thì có ngày chặn nhầm tên thật. Chỉ tính từ có đủ dấu, để "Dung", "Phuc" không bị nhắc |
+| Ô ở quá dòng 5000 hoặc quá cột ZZ | Bỏ ô đó, vẫn đọc tệp | Thường chỉ là ô trống có định dạng do tô màu cả cột |
+| Tệp bung ra quá 50 MB | Không đọc | Danh sách 500 em chỉ chừng 0,2 MB |
+| Mở tệp nén | `fflate`, đúng bản mà thư viện đọc Excel đang dùng | Phải xem bên trong trước khi đưa cho thư viện |
+| Tệp CSV | Chưa đọc, báo cách lưu lại thành .xlsx | CSV tiếng Việt từ Excel hay hỏng dấu. Một kiểu tệp thì ít lỗi hơn |

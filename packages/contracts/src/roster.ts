@@ -5,20 +5,43 @@ import type { RosterClass, RosterProblem, RosterRow, RosterWarning } from './typ
 export type Pick = (below: number) => number;
 
 // ───────────── Tên đăng nhập và mật khẩu ban đầu ─────────────
-/** Hai cách mã hóa dấu tiếng Việt nhìn giống hệt nhau, và ô Excel hay thừa khoảng trắng. Đưa về một dạng trước khi so hay lưu. */
-export const tidy = (text: string): string => text.normalize('NFC').trim().replace(/\s+/g, ' ');
+/** NFKC tách vài ký tự hiếm thành dấu nháy và chữ, nên sửa dấu nháy cả trước lẫn sau. */
+const straight = (text: string): string => text.replace(/[’‘ʼ`´′＇]/g, "'");
+/** Đưa chữ về một dạng trước khi so hay lưu. Hai cách mã hóa dấu tiếng Việt nhìn giống hệt nhau, chữ chép từ web hay Word có ký tự ẩn, chữ kiểu toàn khổ hay in đậm toán học, và mỗi máy gõ một kiểu dấu nháy. */
+export const tidy = (text: string): string => straight(straight(text).replace(/\p{Cf}/gu, '').normalize('NFKC')).trim().replace(/\s+/g, ' ');
 
+/** Chữ ß viết hoa thành hai chữ SS, chỉ giữ hoa chữ đầu. */
+const capital = (letter: string): string => { const [first = '', ...rest] = letter.toLocaleUpperCase('vi'); return first + rest.join('').toLocaleLowerCase('vi'); };
 /** Viết hoa chữ đầu mỗi tiếng, còn lại viết thường: "NGUYỄN hà my" thành "Nguyễn Hà My". Sau dấu nháy và gạch nối cũng viết hoa, như H'Hen. */
-export const properName = (text: string): string => tidy(text).toLocaleLowerCase('vi').replace(/(^|[ '’-])(\p{L})/gu, (_, before: string, letter: string) => before + letter.toLocaleUpperCase('vi'));
-/** Bỏ khoảng trắng, viết hoa: "10 a1" thành "10A1". */
-export const roomName = (text: string): string => tidy(text).replaceAll(' ', '').toLocaleUpperCase('vi');
+export const properName = (text: string): string => tidy(text).toLocaleLowerCase('vi').replace(/(^|[ '-])(\p{L})/gu, (_, before: string, letter: string) => before + capital(letter)).normalize('NFC');
+/** Bỏ khoảng trắng và số 0 ở đầu, viết hoa: "10 a1" thành "10A1", "08A" thành "8A". */
+export const roomName = (text: string): string => tidy(text).replaceAll(' ', '').toLocaleUpperCase('vi').replace(/^0+(?=\d)/, '').normalize('NFC');
+
+const NAME_LONGEST = 60, ROOM_LONGEST = 20;
+/** Chỉ chữ Latinh: chữ Nga hay Hy Lạp nhìn giống hệt nhưng là chữ khác, em đó sẽ không gõ được tên mình. Mỗi chữ thêm tối đa một dấu rời, vì chữ của vài dân tộc như ơ̆ chưa có dạng liền. */
+const LETTER = '(?:(?=\\p{L})\\p{Script=Latin}\\p{M}?)';
+/** Dấu nháy và gạch nối có trong tên một số dân tộc, như H'Hen, Y-Moan. */
+const NAME = new RegExp(`^${LETTER}+(?:(?: |'|-|' |- )${LETTER}+)*$`, 'u'), ROOM = new RegExp(`^\\d{1,2}(?:${LETTER}|\\d)*(?:[/.-](?:${LETTER}|\\d)+)*$`, 'u');
 /** Vì sao họ tên này không dùng được, null là dùng được. Thêm hay sửa tên từng em cũng phải qua đây. */
 export function nameFault(text: string): string | null {
   const name = tidy(text);
   if (!name) return 'chưa có họ tên.';
-  if (/\p{N}/u.test(name)) return 'họ tên không được có số.';
-  // Dấu nháy và gạch nối có trong tên một số dân tộc.
-  return /^\p{L}[\p{L}\p{M} '’-]*$/u.test(name) ? null : 'họ tên có ký tự lạ, chỉ dùng chữ cái.';
+  if (name.length > NAME_LONGEST) return `họ tên dài quá ${NAME_LONGEST} chữ.`;
+  // Xét đúng dạng sẽ lưu: vài chữ hiếm viết thường lại thì thêm dấu.
+  const written = properName(name);
+  if (NAME.test(written)) return null;
+  return NAME.test(written.replace(/\p{N}+/gu, 'a')) || /^[\p{N} ]+$/u.test(name) ? 'họ tên không được có số.' : 'họ tên có ký tự lạ, chỉ dùng chữ cái.';
+}
+
+/** Từ tục có dấu thì mới tính: gõ không dấu thì "Dung", "Phuc" là tên thật. */
+const RUDE = new Set('địt đụ đéo lồn cặc buồi đĩ điếm cứt đái ỉa chó vãi dâm hiếp fuck shit bitch dick porn sex hitler'.split(' '));
+/** Chữ người ta hay gõ tạm để thử. */
+const FILLER = new Set(['test', 'null', 'undefined', 'none', 'nan', 'admin', 'user', 'abc', 'xyz', 'asdf', 'qwerty', 'học sinh', 'họ tên', 'họ và tên', 'không có', 'chưa có', 'chưa rõ']);
+/** Chỗ nên xem lại ở họ tên. Chỉ nhắc chứ không chặn, vì có thể là tên thật. */
+export function nameDoubt(text: string): string | null {
+  const name = tidy(text).toLocaleLowerCase('vi');
+  if (name.split(/[ '-]/).some((word) => RUDE.has(word))) return 'có từ không phù hợp';
+  return FILLER.has(name) ? 'không giống họ tên thật' : null;
 }
 
 /** Bỏ dấu, viết thường, chỉ giữ chữ cái và số. Chữ đ không có dạng tách dấu nên phải đổi riêng. */
@@ -46,7 +69,7 @@ const EASY = 'bcfghjkmnpqrstvxz23456789';
 export const easyPassword = (length: number, pick: Pick): string => Array.from({ length }, () => EASY[pick(EASY.length)]).join('');
 
 // ───────────── Kiểm tra danh sách ─────────────
-const GRADE_LEAST = 5, GRADE_MOST = 12, CLASS_MOST = 30;
+const GRADE_LEAST = 5, GRADE_MOST = 12;
 
 export interface Pupil { line: number; displayName: string; grade: number; className: string }
 
@@ -65,7 +88,7 @@ function faultsOf({ displayName, grade, className }: RosterRow): Fault[] {
   else if (number === null || number < GRADE_LEAST || number > GRADE_MOST) say('grade', `khối phải là số từ ${GRADE_LEAST} tới ${GRADE_MOST}.`);
   if (!room) say('className', 'chưa có lớp.');
   else if (!/^\d/.test(room)) say('className', 'tên lớp phải bắt đầu bằng số khối, ví dụ 8A hay 10A1.');
-  else if (room.length > CLASS_MOST || !/^[\p{L}\p{M}\d/.-]+$/u.test(room)) say('className', 'tên lớp không đúng, chỉ dùng chữ và số, ví dụ 8A, 10A1, 8/1.');
+  else if (room.length > ROOM_LONGEST || !ROOM.test(room)) say('className', 'tên lớp không đúng, chỉ dùng chữ và số, ví dụ 8A, 10A1, 8/1.');
   // Khối đã sai thì báo khối là đủ, đừng báo hai lỗi cho một chỗ gõ nhầm.
   else if (number !== null && number >= GRADE_LEAST && number <= GRADE_MOST && Number(/^\d+/.exec(room)![0]) !== number) say('className', `khối ${number} nhưng lớp ghi ${room}.`);
   return faults;
@@ -104,6 +127,7 @@ export function planRoster(pupils: readonly Pupil[], enrolled: readonly Enrolled
   // Chỉ xét cùng khối: trong một năm học không ai chuyển từ lớp 8 sang lớp 11. Em cùng tên ở lớp khác mà vẫn có mặt trong tệp thì rõ ràng là hai em. Vắng mặt thì có thể là chính em đó vừa chuyển lớp.
   const elsewhere = new Map(here.filter((one) => !listed.has(pupilKey(one.displayName, one.className))).map((one) => [`${gradeOf(one.className)}/${nameKey(one.displayName)}`, one.className]));
   const warnings: RosterWarning[] = added.flatMap(({ line, displayName, grade }) => { const room = elsewhere.get(`${grade}/${nameKey(displayName)}`); return room === undefined ? [] : [{ line, message: `Dòng ${line}: ${displayName} đã có tài khoản ở lớp ${room}. Nếu em chuyển lớp thì đừng tạo thêm.` }]; });
+  for (const { line, displayName } of added) { const doubt = nameDoubt(displayName); if (doubt) warnings.push({ line, message: `Dòng ${line}: họ tên "${displayName}" ${doubt}. Xem lại trước khi tạo.` }); }
   const fresh = new Set(added.map(({ displayName }) => nameKey(displayName))), years = new Map<string, Set<string>>();
   for (const one of enrolled) if (one.schoolYear !== schoolYear && fresh.has(nameKey(one.displayName))) years.set(one.schoolYear, (years.get(one.schoolYear) ?? new Set()).add(nameKey(one.displayName)));
   for (const [year, same] of [...years].sort()) warnings.unshift({ line: null, message: `${same.size} học sinh trùng họ tên với học sinh đã có ở năm học ${year}. Tạo tiếp thì mỗi em có hai tài khoản. Xem lại năm học đang chọn.` });

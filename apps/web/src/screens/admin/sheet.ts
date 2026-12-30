@@ -55,16 +55,6 @@ export function rosterOf(sheets: readonly Sheet[]): Reading {
   return { rows, ignored: sheets.filter((one) => one !== sheet && one.data.some((cells) => cells.some((cell) => wordOf(cell)))).map((one) => one.sheet) };
 }
 
-const TOO_BIG = 5 * 1024 * 1024;
-export async function readRoster(file: File): Promise<Reading> {
-  if (/\.xls$/i.test(file.name)) return { trouble: TEXT.trouble.oldExcel };
-  if (file.size > TOO_BIG) return { trouble: TEXT.trouble.tooBig };
-  // Chỉ tải khi có tệp. Bản này không mở Worker, vì CSP của trang chặn Worker tạo từ mã.
-  const reader = await import('read-excel-file/universal-single-thread').catch(() => null);
-  if (!reader) return { trouble: TEXT.trouble.noReader };
-  try { return rosterOf(await reader.default(file) as Sheet[]); } catch { return { trouble: TEXT.trouble.notExcel }; }
-}
-
 /** Từ tháng 7 là đã nhập danh sách cho năm học mới. */
 export const schoolYearOf = (today: Date): string => { const first = today.getFullYear() - (today.getMonth() < 6 ? 1 : 0); return `${first}-${first + 1}`; };
 export const yearsAround = (year: string): string[] => [-1, 0, 1].map((by) => { const first = Number(year.slice(0, 4)) + by; return `${first}-${first + 1}`; });

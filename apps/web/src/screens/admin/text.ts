@@ -49,7 +49,8 @@ export const TEXT = {
   slipNote: (you: string) => `Lần đầu đăng nhập, ${you} đặt mật khẩu mới.`,
   trouble: {
     oldExcel: 'Đây là tệp Excel kiểu cũ (.xls). Mở bằng Excel, chọn Lưu thành, rồi chọn kiểu .xlsx.',
-    notExcel: 'Không đọc được tệp này. Cần tệp Excel có đuôi .xlsx.',
+    csv: 'Web chưa đọc tệp CSV. Mở bằng Excel, chọn Lưu thành, rồi chọn kiểu .xlsx.',
+    notExcel: 'Không đọc được tệp này, có thể tệp hỏng. Mở bằng Excel, lưu lại thành .xlsx rồi thử lần nữa.',
     tooBig: 'Tệp này nặng quá 5 MB nên có lẽ không phải danh sách lớp.',
     noReader: 'Chưa tải được phần đọc Excel. Kiểm tra mạng rồi chọn lại tệp.',
     noColumn: (names: string) => `Không thấy cột ${names}. Dòng tiêu đề cần có Họ tên, Khối, Lớp như trong tệp mẫu.`,
