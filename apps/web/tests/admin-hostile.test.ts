@@ -61,19 +61,6 @@ describe('tệp Excel lạ', { concurrency: 3 }, () => {
     assert.equal(await outcome(page, xlsxOf({ a: [HEAD, AN] })), 'nhận', 'sau tất cả, tệp đúng vẫn nhập được');
     await page.context().close();
   });
-  test('tệp nặng nhất còn được nhận: trang không đứng quá 3 giây', async () => {
-    const page = await admin();
-    for (const buffer of [bent(swollen(9), { packed: true }), bent((xml) => xml.replace('</sheetData>', `${'<row r="3"/>'.repeat(700_000)}</sheetData>`), { packed: true })]) {
-      await page.evaluate(() => { const store = window as { longest?: number }; let last = performance.now(); store.longest = 0; setInterval(() => { const now = performance.now(); store.longest = Math.max(store.longest!, now - last); last = now; }, 20); });
-      await page.locator('input[type=file]').setInputFiles(file(buffer));
-      await button(page, 'Tạo 1 tài khoản').or(page.locator('main > [role=alert]')).first().waitFor({ timeout: 15_000 });
-      const longest = await page.evaluate(() => (window as { longest?: number }).longest!);
-      assert.ok(longest < 3000, `trang đứng ${Math.round(longest)} ms`);
-      await page.reload();
-      await page.locator('.ad-drop').waitFor();
-    }
-    await page.context().close();
-  });
   test('không phải tệp Excel, hoặc hỏng: nói rõ phải làm gì', async () => {
     const page = await admin(), good = xlsxOf({ a: [HEAD, AN] });
     for (const [what, buffer, name, says] of [

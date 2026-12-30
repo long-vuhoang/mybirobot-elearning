@@ -12,7 +12,7 @@ Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn ch
 
 **Bản đang cho người ngoài dùng thử:** https://gentle-wood-bc51.longvh1905.workers.dev, đăng ngày 2026-12-30, cùng mã với `dev`. Sửa xong thì chủ dự án thử ở cổng 4173 trước, duyệt rồi mới đăng lại bằng lệnh trong [README.md](README.md). Máy của chủ dự án đã đăng nhập Cloudflare. **Đừng kéo thả thư mục lên trang quản trị:** mất mã nhận góp ý.
 
-Đang mở một nhánh: `viec/dung-server`, chờ duyệt. Các nhánh cũ đã gộp hết và xóa ngày 2026-12-30.
+Đang mở một nhánh: `viec/bat-ca-bo` (lệnh `npm run share`), chờ duyệt. Các nhánh cũ đã gộp hết và xóa ngày 2026-12-30.
 
 **Phiên 2026-12-30 kết thúc sạch:** trọn CI đạt, và một bản tải về thư mục trống, cài từ đầu, đã build đủ ba bản và đạt mọi kiểm thử không cần Docker.
 
@@ -21,7 +21,7 @@ Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn ch
 | 1 | Đọc góp ý của những người đang dùng thử bản demo | Không | Bản demo ở https://gentle-wood-bc51.longvh1905.workers.dev. Góp ý tới hòm thư của chủ dự án, chủ dự án chuyển lại điều cần sửa. Cách đăng bản mới ở [README.md](README.md) |
 | 2 | Sửa ngân hàng câu ôn | `content/lop5`, `content/thcs`, `content/thpt` | Ở 145 trên 240 câu, đáp án đúng là câu dài nhất nên dễ đoán. Phải xong trước khi học sinh thật dùng. Xem thêm mục "Việc nhỏ" |
 | 3 | **Tài khoản và quản trị trường, việc A1 tới A24** | **Xong**, đã gộp ngày 2026-12-30 | Luật, bẫy và việc còn để ngỏ ở [docs/13](docs/13-tai-khoan-va-quan-tri.md), không ghi chi tiết ở đây |
-| 4 | Gói triển khai máy chủ thật, việc S1 tới S5 | **Chạy được trên máy này**, nhánh `viec/dung-server`, chờ duyệt | Cách chạy, số đo và việc còn lại ở [docs/15](docs/15-dua-may-chu-len-mang.md) |
+| 4 | Gói triển khai máy chủ thật, việc S1 tới S5 | **Chạy được trên máy này**, đã gộp ngày 2026-12-31. Chưa đăng | `npm run share` để cho người khác vào thử, 0 đồng. Cách đăng, giá và việc còn lại ở [docs/15](docs/15-dua-may-chu-len-mang.md) |
 | 5 | Phần giáo viên | Chưa chia ticket | Chủ dự án bảo để sau. Bắt đầu bằng ảnh thiết kế |
 | 6 | Ghi ba trò mới vào `docs/05` | `rules` | Vài dòng. Bản soạn sẵn ở `test-results/docs-p5.patch`, chỉ có trên máy này, áp bằng `git apply`. Mất tệp thì viết lại từ `game/play/src/rules`. Sửa kèm câu "bốn trò chơi" của `game/play` trong `modules.json` thành bảy |
 
@@ -182,7 +182,7 @@ Phần còn lại của giai đoạn 5 và giai đoạn 6 theo `docs/09`.
 - **Thử Safari mà không cần cài thư viện:** ảnh Docker `mcr.microsoft.com/playwright:v1.66.1-noble` có sẵn WebKit. Nó không có các giới hạn bộ nhớ của iPhone, nên mở được ở đó chưa chắc iPhone mở được.
 - **Vẽ 3D trong máy kiểm thử rất chậm** vì chạy bằng CPU. Kiểm thử về luồng học nên tắt WebGL, xem `apps/web/tests/robot-lab.ts`.
 - **Đừng chạy việc nặng khác trong lúc chạy `test:build`,** kể cả `npm test`. Các trang 3D mở quá giờ và báo lỗi oan. Bài nào chỉ đo chữ và nút ở màn 3D thì tắt phần tô hình, xem `withoutDrawing` trong `apps/web/tests/game.test.ts`.
-- **`sync.test.ts` và `lab2d.test.ts` đo thời gian thật** nên `test:build` chạy chúng sau cùng, từng tệp một. Viết kiểm thử mới có đo thời gian thì xếp vào đợt đó.
+- **`sync.test.ts`, `lab2d.test.ts` và `heavy-file.test.ts` đo thời gian thật** nên `test:build` chạy chúng sau cùng, từng tệp một. Viết kiểm thử mới có đo thời gian thì xếp vào đợt đó.
 - **Đóng một màn thì dùng `UpLink` hoặc `leaveTo` của `web/shell`,** đừng dùng `navigate` hay `Link` thường, nếu không bấm Quay lại sẽ mở lại màn vừa đóng. `back.test.ts` bắt lỗi này.
 - **Làm trò chơi thì đo trước, đặt luật sau.** Cho người chơi giả lái chậm tay chừng 0,2 giây, và thử cả cách lười nhất. Cách đó đã bắt được trò bóng cứ giữ nút là ghi bàn, và cổng patin đặt gần quá không ai qua nổi.
 - **`docs/**` và `modules.json` thuộc `rules`.** Việc nào có sửa tài liệu thì xin duyệt `rules` luôn từ đầu.

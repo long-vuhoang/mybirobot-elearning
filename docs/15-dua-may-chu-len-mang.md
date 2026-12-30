@@ -2,9 +2,64 @@
 
 Bản có tài khoản thật, khác bản demo. Lý do từng lựa chọn ở [ghi-chep/quyet-dinh/may-chu.md](../ghi-chep/quyet-dinh/may-chu.md), mục "S1 tới S5".
 
-**Hiện chỉ chạy thử trên máy của người dựng. Chưa đăng, chưa tốn tiền.**
+**Bản trên Cloudflare mới chạy thử trên máy của người dựng. Chưa đăng, chưa tốn tiền.**
 
-## Các phần nằm ở đâu
+## Chạy cả bộ trên máy mình, 0 đồng
+
+```bash
+npm run share                  # có địa chỉ tạm trên mạng để gửi cho người thử
+npm run share -- --local       # chỉ mở trên máy này
+npm run share -- --new-admin   # quên mật khẩu quản trị thì cấp lại
+```
+
+```mermaid
+flowchart LR
+  em[Trình duyệt của người thử] <-->|HTTPS| cf[Cloudflare: đường nối miễn phí]
+  subgraph may[Máy của bạn]
+    web[Cổng web] <-->|/api| api[API]
+    api <--> db[(PostgreSQL)]
+    g[Máy chấm] <-->|lấy bài, ghi sao| db
+    g --> hop[Hộp chạy code: không mạng, xong là xóa]
+  end
+  cf <--> web
+```
+
+- Cần Docker. Ctrl+C là tắt hết và địa chỉ hết dùng được. Dữ liệu còn cho lần sau, muốn làm lại từ đầu thì `docker volume rm mybirobot-thu-nha`.
+- Mỗi lần bật là một địa chỉ khác. Lệnh chỉ in địa chỉ khi nó dùng được. Có lúc Cloudflare công bố chậm vài phút.
+- **Chỉ dùng tài khoản mẫu.** Máy chấm nằm chung máy với cơ sở dữ liệu, trái với [docs/02](02-kien-truc.md), và ai có địa chỉ cũng vào được.
+- Đường nối này nhận tối đa 200 yêu cầu cùng lúc và Cloudflare không cam kết gì. Hợp cho nhóm nhỏ, không hợp cho cả trường.
+
+## Dữ liệu đi thế nào
+
+Giống nhau dù chạy ở đâu.
+
+```mermaid
+sequenceDiagram
+  participant T as Trình duyệt
+  participant A as API
+  participant D as PostgreSQL
+  participant G as Máy chấm
+  Note over T,D: Đăng nhập
+  T->>A: mã trường, tên đăng nhập, mật khẩu
+  A->>D: lấy mã băm, so, ghi phiên 8 giờ
+  A->>T: cookie phiên, tên, lớp
+  Note over T,D: Học bài lý thuyết
+  T->>T: biết đúng sai ngay, mất mạng thì giữ trong máy
+  T->>A: các câu trả lời
+  A->>D: lưu, cộng XP
+  Note over T,G: Nộp bài robot
+  T->>A: code hoặc khối lệnh, kèm sao tạm
+  A->>D: lưu, chờ chấm
+  G->>D: lấy bài, chạy lại trong hộp kín, ghi sao chính thức
+  T->>A: hỏi kết quả sau 2, 5, 10 giây
+  Note over T,D: Quản trị tạo tài khoản
+  T->>T: đọc tệp Excel ngay trên máy
+  T->>A: họ tên, lớp
+  A->>D: lưu tài khoản, mật khẩu chỉ lưu mã băm
+  A->>T: phiếu mật khẩu, chỉ hiện một lần
+```
+
+## Bản trên Cloudflare: các phần nằm ở đâu
 
 ```mermaid
 flowchart LR
@@ -16,7 +71,7 @@ flowchart LR
 
 - Web và API phải chung một địa chỉ. Cookie đăng nhập không đi giữa hai tên miền con của `workers.dev`.
 - Cloudflare không cho thuê PostgreSQL, nên phải thuê nơi khác. **Chưa chọn**, so giá ở dưới.
-- Máy chấm chạy code của học sinh nên phải có máy riêng có Docker. Không đặt trong Cloudflare Container: tài liệu của họ nói tiến trình trong đó có quyền như `root` dù chạy bằng người dùng nào. Máy chấm chưa có thì học sinh vẫn học và nộp bài được, chỉ chưa có sao chính thức.
+- Máy chấm chạy code của học sinh nên phải có máy riêng có Docker. Không đặt trong Cloudflare Container: tài liệu của họ nói tiến trình trong đó có quyền như `root` dù chạy bằng người dùng nào. Máy chấm chưa có thì học sinh vẫn học và nộp bài được, chỉ chưa có sao chính thức. Hướng đang cân nhắc: xem mục "Đưa cả máy chấm lên Cloudflare".
 
 Mã ở `apps/cloud`: `src/gate.ts` là cửa vào và hạn mức, `src/keeper.ts` bật và trông container, `build.ts` gom ảnh, `wrangler.jsonc` là cấu hình.
 
@@ -45,6 +100,29 @@ Máy chấm hỏi cơ sở dữ liệu liên tục, nên khi máy chấm bật t
 Cộng với Cloudflare: gói 5 USD, và container 1 GB chừng 6 USD nếu bật suốt tháng, ít hơn nếu đêm tắt, chưa kể CPU. **Tổng chừng 20 tới 35 USD mỗi tháng, chưa có máy chấm.**
 
 Dữ liệu đặt ở Singapore nghĩa là đưa ra nước ngoài. Dùng tài khoản mẫu thì không sao. Có học sinh thật thì phải xong phần pháp lý trước.
+
+**Bắt đầu bằng Neon Free**, chủ dự án chọn ngày 2026-12-31. Có 1 GB, dữ liệu của 500 em học hết lộ trình ước chừng 100 tới 150 MB. Mỗi tháng có 100 giờ máy, tức 400 giờ ở cỡ nhỏ nhất, hết thì cơ sở dữ liệu dừng tới tháng sau. Vì vậy phải khóa cỡ tối đa ở mức nhỏ nhất, và máy chấm không được hỏi liên tục cả ngày đêm. Chỉ quay lại được trong 6 giờ, nên phải tự chạy `npm run api:backup` mỗi ngày.
+
+## Đưa cả máy chấm lên Cloudflare
+
+**Chưa làm, chưa được duyệt.** Ý tưởng: một container cho máy chấm, và mỗi lần chấm một container riêng, tắt mạng, chỉ chứa code của em. Mỗi container của Cloudflare là một máy ảo riêng, nên code có quyền `root` trong đó cũng không với tới gì khác. Khi đó không cần thuê máy riêng.
+
+- Phải viết lại phần mở hộp ở `apps/grader/src/sandbox.ts`, rồi thử lại mọi bài code phá và so điểm từng số.
+- Máy chấm chỉ bật khi có bài nộp. Có vậy Neon Free mới đủ giờ.
+- Chưa đo: mở một container ở đó mất bao lâu (tài liệu ghi 1 tới 3 giây, trên máy này là 0,35 giây).
+
+Ước tính mỗi tháng, tính từ bảng giá ngày 2026-12-31, chưa gồm thuế:
+
+| | Nhóm nhỏ dùng thử | 500 em, 26 ngày, mỗi ngày mở 10 giờ và mỗi em nộp một bài |
+|---|---|---|
+| Gói Workers Paid | 5 USD | 5 USD |
+| API, 1 GB | dưới 0,5 USD | chừng 2 USD |
+| Máy chấm, 2 GB | gần 0 | tối đa chừng 5 USD |
+| Hộp chạy code và CPU | gần 0 | chừng 2 tới 3 USD |
+| Neon Free | 0 | 0, nếu máy chấm chỉ bật khi có bài |
+| **Tổng** | **5 tới 6 USD** | **chừng 12 tới 15 USD** |
+
+Phần CPU giả định 10 giây CPU mỗi bài. Trên máy này đo được chừng 3 tới 5 giây.
 
 ## Đăng lần đầu
 

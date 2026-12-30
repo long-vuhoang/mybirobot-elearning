@@ -28,4 +28,4 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 
 | Việc | Đã chọn | Vì sao |
 |---|---|---|
-| Kiểm thử đo thời gian thật: `sync.test.ts`, `lab2d.test.ts` | Chạy lần lượt sau các kiểm thử trình duyệt khác, không chạy chung. Ngưỡng giữ nguyên | Máy đang bận thì đo sai |
+| Kiểm thử đo thời gian thật: `sync.test.ts`, `lab2d.test.ts`, `heavy-file.test.ts` | Chạy lần lượt sau các kiểm thử trình duyệt khác, không chạy chung. Ngưỡng giữ nguyên | Máy đang bận thì đo sai |

@@ -73,6 +73,10 @@ Chặn người lạ, vì bốn phim báo chí trong phần chào chưa xin phé
 
 Thử trên máy: `npx wrangler@latest dev --config apps/mailbox/wrangler.jsonc`. Bản ở cổng 4173 không có mã nhận thư nên bấm Gửi sẽ báo chưa gửi được.
 
+## Cho người khác vào thử bản có tài khoản
+
+`npm run share` bật cả bộ trên máy này với tài khoản mẫu và in ra một địa chỉ tạm. Cần Docker. Chi tiết ở [docs/15](docs/15-dua-may-chu-len-mang.md).
+
 ## Chạy với máy chủ thật
 
 Xem web chạy với máy chủ thật. Cần Docker. Chỉ xem giao diện thì dùng `npm run review` ở trên, không cần bật gì.

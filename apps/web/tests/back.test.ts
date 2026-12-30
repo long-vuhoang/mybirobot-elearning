@@ -11,7 +11,8 @@ const trail = (page: Page): Promise<string[]> => page.evaluate(() => { const { c
 const path = (page: Page): string => new URL(page.url()).pathname;
 /** Màn chờ của Playground và của bài học đã đi hẳn. */
 const calm = async (page: Page): Promise<void> => { await page.locator('main').first().waitFor({ timeout: 30_000 }); await page.waitForFunction(() => !document.querySelector('.walk, .entry'), undefined, { timeout: 30_000 }); };
-const back = async (page: Page, to: string): Promise<void> => { await page.evaluate(() => { history.back(); }); await page.waitForURL(`**${to}`); await calm(page); }, forward = async (page: Page, to: string): Promise<void> => { await page.evaluate(() => { history.forward(); }); await page.waitForURL(`**${to}`); await calm(page); };
+// Bấm sau khi lệnh đã trả lời xong. Lùi sang trang tải riêng thì trang cũ mất ngay, và Playwright báo lỗi oan.
+const back = async (page: Page, to: string): Promise<void> => { await page.evaluate(() => { setTimeout(() => { history.back(); }); }); await page.waitForURL(`**${to}`); await calm(page); }, forward = async (page: Page, to: string): Promise<void> => { await page.evaluate(() => { setTimeout(() => { history.forward(); }); }); await page.waitForURL(`**${to}`); await calm(page); };
 const top = (page: Page, href: string) => page.locator(`.topbar a[href="${href}"]`).first();
 /** Học sinh đã trang trí robot, để vào thẳng sảnh Playground. */
 const player = async (from = '/', draws = true): Promise<Page> => {
