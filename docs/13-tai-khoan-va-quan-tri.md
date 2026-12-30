@@ -2,7 +2,7 @@
 
 Đọc tệp này nếu bạn được giao việc có mã **A1 tới A24**. Mọi thứ về nghiệp vụ của phần này nằm ở đây, không cần tìm trong `STATUS.md`. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ và **đợt 1**. Xong A1. Việc kế tiếp: **A2**.
+**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ và **đợt 1**. Xong A1, A2. Việc kế tiếp: **A3**.
 
 ## Mục tiêu
 
@@ -74,7 +74,8 @@ Quản trị cũng phải đổi mật khẩu ban đầu rồi mới dùng đư�
 | Bảng `schools`, `classes`, `users`, `audit_log`, cột `disabled_at` | `apps/api/db/schema.sql` | Đã đủ để bắt đầu. Chưa có mã nào ghi `audit_log` |
 | Thêm cột cho cơ sở dữ liệu cũ | `upgrade` trong `apps/api/src/db.ts` | Đổi lược đồ thì sửa cả hai nơi |
 | Tạo ba học sinh mẫu | `apps/api/src/demo.ts`, `setup.ts` | Dùng làm khuôn cho lệnh A3 |
-| Băm mật khẩu, độ dài tối thiểu | `apps/api/src/password.ts` | Dùng lại |
+| Băm mật khẩu, sinh mật khẩu ban đầu | `apps/api/src/password.ts` | Dùng lại |
+| Sinh tên đăng nhập, đưa họ tên về một dạng | `apps/api/src/naming.ts` | `tidy` dùng trước khi so hay lưu họ tên |
 | Biết ai đang gọi | `sessionOf` trong `account.ts`, `studentOf` trong `learning.ts` | Cần thêm một hàm tương tự cho quản trị |
 | Tài khoản bị khóa | `sessions.ts` | Đã chặn đăng nhập và làm phiên cũ hết dùng được |
 | Vai trò `school_admin` | `packages/contracts/src/types.ts` | Có tên, chưa nơi nào dùng |
@@ -102,7 +103,7 @@ Mỗi đợt một nhánh, mỗi mã một commit. Chủ dự án thử xong m�
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
 | A1 | Kiểu dữ liệu cho phần quản trị | Kiểm tra kiểu đạt, màn cũ không đổi | Xong, chờ duyệt |
-| A2 | Sinh tên đăng nhập và mật khẩu, hàm thuần | Đúng với tên có dấu, tên một chữ, tên trùng | Chưa làm |
+| A2 | Sinh tên đăng nhập và mật khẩu, hàm thuần | Đúng với tên có dấu, tên một chữ, tên trùng | Xong, chờ duyệt |
 | A3 | Lệnh tạo trường và quản trị đầu tiên | Quản trị đăng nhập được qua API. Chạy lại không tạo trùng | Chưa làm |
 | A4 | Chặn quyền theo bảng ở trên | Học sinh, quản trị trường khác, quản trị chưa đổi mật khẩu đều bị từ chối | Chưa làm |
 | A5 | Ảnh thiết kế các màn quản trị, nền tối và sáng | Chủ dự án duyệt ảnh. Chưa duyệt thì chưa làm đợt 3 | Chưa làm |

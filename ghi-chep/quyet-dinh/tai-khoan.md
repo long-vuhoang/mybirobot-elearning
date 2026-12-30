@@ -13,3 +13,11 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 | Khóa, sửa tên, chuyển lớp | Một kiểu `StudentChange`, chỉ gửi thứ muốn đổi | Bớt ba kiểu gần giống nhau |
 | Học sinh trong màn quản trị | Không có điểm, sao, XP | `docs/13`. Schema từ chối nếu có ai thêm vào |
 | Học sinh đã xóa trong nhật ký | `student` là null | Xóa hẳn thì không nơi nào còn giữ tên em |
+
+## A2: tên đăng nhập và mật khẩu ban đầu
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Họ tên chỉ có hai chữ, như Trần An | `an.8a`, không phải `tranan.8a` | Luật ghi "tên đệm cuối và tên". Hai chữ thì chữ đầu là họ |
+| Mật khẩu ban đầu gồm chữ gì | Phụ âm thường và số 2 tới 9, bỏ `d`, `w` và mọi nguyên âm | Bộ gõ tiếng Việt đang bật thì nguyên âm, `d`, `w` bị đổi thành chữ có dấu. Chỉ chữ thường nên không phải bấm Shift |
+| 25 ký tự, dài 8 có đủ khó đoán không | Đủ, khoảng 150 tỉ khả năng | Mỗi tài khoản chỉ được sai 10 lần trong 15 phút, và phải đổi ngay lần đầu |
