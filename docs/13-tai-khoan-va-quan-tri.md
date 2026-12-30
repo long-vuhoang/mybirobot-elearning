@@ -2,7 +2,7 @@
 
 Đọc tệp này nếu bạn được giao việc có mã **A1 tới A24**. Mọi thứ về nghiệp vụ của phần này nằm ở đây, không cần tìm trong `STATUS.md`. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ và **đợt 1**. Chưa viết dòng mã nào. Việc kế tiếp: **A1**.
+**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ và **đợt 1**. Xong A1. Việc kế tiếp: **A2**.
 
 ## Mục tiêu
 
@@ -78,6 +78,7 @@ Quản trị cũng phải đổi mật khẩu ban đầu rồi mới dùng đư�
 | Biết ai đang gọi | `sessionOf` trong `account.ts`, `studentOf` trong `learning.ts` | Cần thêm một hàm tương tự cho quản trị |
 | Tài khoản bị khóa | `sessions.ts` | Đã chặn đăng nhập và làm phiên cũ hết dùng được |
 | Vai trò `school_admin` | `packages/contracts/src/types.ts` | Có tên, chưa nơi nào dùng |
+| Kiểu dữ liệu của mọi lệnh từ A6 tới A21 | Mục "Quản trị trường" trong `types.ts` và `schemas.ts` | Đủ dùng. Vì sao như vậy: [quyết định Tài khoản](../ghi-chep/quyet-dinh/tai-khoan.md) |
 
 ## Bẫy
 
@@ -100,7 +101,7 @@ Mỗi đợt một nhánh, mỗi mã một commit. Chủ dự án thử xong m�
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
-| A1 | Kiểu dữ liệu cho phần quản trị | Kiểm tra kiểu đạt, màn cũ không đổi | Chưa làm |
+| A1 | Kiểu dữ liệu cho phần quản trị | Kiểm tra kiểu đạt, màn cũ không đổi | Xong, chờ duyệt |
 | A2 | Sinh tên đăng nhập và mật khẩu, hàm thuần | Đúng với tên có dấu, tên một chữ, tên trùng | Chưa làm |
 | A3 | Lệnh tạo trường và quản trị đầu tiên | Quản trị đăng nhập được qua API. Chạy lại không tạo trùng | Chưa làm |
 | A4 | Chặn quyền theo bảng ở trên | Học sinh, quản trị trường khác, quản trị chưa đổi mật khẩu đều bị từ chối | Chưa làm |
