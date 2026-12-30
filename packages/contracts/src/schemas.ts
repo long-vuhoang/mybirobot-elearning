@@ -192,7 +192,7 @@ export const newStudentSchema = z.strictObject({ displayName: filled, classId: i
 export const studentChangeSchema = z.strictObject({ displayName: filled.optional(), classId: id.optional(), locked: z.boolean().optional() }).refine((change) => Object.values(change).some((value) => value !== undefined));
 export const schoolOverviewSchema = z.strictObject({ classes: count, students: count, signedIn: count, activeThisWeek: count });
 export const auditActionSchema = z.enum(['roster', 'add', 'rename', 'move', 'lock', 'unlock', 'reset_password', 'reissue', 'delete']);
-export const auditEntrySchema = z.strictObject({ id, at: text, actor: text.nullable(), action: auditActionSchema, student: text.nullable() });
+export const auditEntrySchema = z.strictObject({ id, at: text, actor: text.nullable(), action: auditActionSchema, student: text.nullable(), count: count.nullable() });
 
 // ───────────── Schema và kiểu phải khớp cả hai chiều ─────────────
 type Same<S extends z.ZodType, U> = [z.output<S>] extends [U] ? ([U] extends [z.output<S>] ? true : never) : never;

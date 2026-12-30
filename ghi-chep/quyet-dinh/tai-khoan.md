@@ -39,3 +39,14 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 |---|---|---|
 | Đường dẫn của lệnh quản trị | Chung tiền tố `/school`, thay cho `/imports/students` và `/users/:id` trong bản `docs/03` cũ | Chốt chặn đứng trước cả nhóm, lệnh thêm sau không thể quên kiểm quyền |
 | Lớp hay học sinh của trường khác | `404`, câu báo giống hệt mã không có thật | Báo `403` là lộ ra mã đó có tồn tại |
+
+## A5: ảnh mẫu các màn quản trị
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Xem trước danh sách dùng được | Hiện số em theo từng lớp, không hiện từng dòng | 117 dòng thì không ai đọc hết. Số em của lớp sai là thấy ngay. Vẫn có nút xem từng dòng |
+| Danh sách có lỗi | Chỉ hiện các dòng sai, câu báo nằm ngay dưới tên | Quản trị cần biết sửa dòng nào trong Excel |
+| Màu của phiếu | Giấy trắng mực đen ở cả hai nền, dùng màu `Canvas` của trình duyệt | In ra đúng như trên màn. Mã màu riêng thì chỉ được đặt ở `ui` |
+| Phiếu in | 12 phiếu một tờ A4, mỗi lớp bắt đầu ở tờ mới, có mã trường | Phát theo lớp. Đăng nhập cần cả mã trường |
+| Cấp lại phiếu | Hỏi lại ngay trên trang trước khi làm | Phiếu đã phát hết dùng được |
+| Nhật ký của việc hàng loạt | Thêm `count` vào `AuditEntry` | Biết nhập bao nhiêu em, không phải ghi từng em một |
