@@ -193,10 +193,16 @@ export const schoolStudentSchema = z.strictObject({ id, displayName: text, usern
 export const newStudentSchema = z.strictObject({ displayName: filled, classId: id });
 export const studentChangeSchema = z.strictObject({ displayName: filled.optional(), classId: id.optional(), locked: z.boolean().optional() }).refine((change) => Object.values(change).some((value) => value !== undefined));
 export const schoolOverviewSchema = z.strictObject({ classes: count, students: count, signedIn: count, activeThisWeek: count });
-export const auditActionSchema = z.enum(['roster', 'add', 'rename', 'move', 'lock', 'unlock', 'reset_password', 'reissue', 'delete', 'survey_open', 'survey_close']);
-export const auditEntrySchema = z.strictObject({ id, at: text, actor: text.nullable(), action: auditActionSchema, student: text.nullable(), count: count.nullable(), className: text.nullable() });
+export const auditActionSchema = z.enum(['roster', 'add', 'rename', 'move', 'lock', 'unlock', 'reset_password', 'reissue', 'delete', 'survey_open', 'survey_close', 'poll_add', 'poll_edit', 'poll_open', 'poll_close', 'poll_delete']);
+export const auditEntrySchema = z.strictObject({ id, at: text, actor: text.nullable(), action: auditActionSchema, student: text.nullable(), count: count.nullable(), className: text.nullable(), poll: text.nullable() });
 export const opinionSchema = z.strictObject({ fit: z.enum(['too_easy', 'right', 'hard', 'too_hard']), liking: z.enum(['love', 'like', 'neutral', 'dislike']), more: z.enum(['yes', 'maybe', 'no']), helps: z.enum(['a_lot', 'a_little', 'not_yet', 'not_taught']) });
 export const opinionReplySchema = z.strictObject({ opinion: opinionSchema.nullable() });
+const pollFields = { title: z.string().max(500), picture: z.enum(['kitten', 'robot', 'none', 'own']), questions: z.array(z.strictObject({ id: text, ask: z.string().max(2000), kind: z.enum(['yes_no', 'one', 'many']), options: z.array(z.string().max(500)).max(50), other: z.boolean() })).max(50) };
+/** Chỉ xét khuôn. Đủ câu, đủ đáp án chưa thì pollFault xét, để báo được đúng chỗ. */
+export const pollDraftSchema = z.strictObject(pollFields);
+export const pollAskSchema = z.strictObject({ ...pollFields, id });
+export const pollSchema = z.strictObject({ ...pollFields, id, answered: count, classes: z.array(z.strictObject({ id, open: z.boolean(), answered: count })) });
+export const pollReplySchema = z.strictObject({ answers: z.array(z.strictObject({ questionId: id, picks: z.array(count).max(50), other: z.string().max(1000).nullable() })).max(50).nullable() });
 export const surveySwitchSchema = z.union([z.strictObject({ open: z.literal(true), supervised: z.literal(true), parentsTold: z.literal(true) }), z.strictObject({ open: z.literal(false) })]);
 
 // ───────────── Schema và kiểu phải khớp cả hai chiều ─────────────
@@ -239,3 +245,7 @@ same<typeof schoolOverviewSchema, T.SchoolOverview>(true);
 same<typeof auditEntrySchema, T.AuditEntry>(true);
 same<typeof opinionReplySchema, T.OpinionReply>(true);
 same<typeof surveySwitchSchema, T.SurveySwitch>(true);
+same<typeof pollDraftSchema, T.PollDraft>(true);
+same<typeof pollAskSchema, T.PollAsk>(true);
+same<typeof pollSchema, T.Poll>(true);
+same<typeof pollReplySchema, T.PollReply>(true);

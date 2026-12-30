@@ -477,6 +477,41 @@ test('phiếu ý kiến với máy chủ thật: quản trị mở phiếu, em �
   assert.equal(await page.getByRole('heading', { name: /dành 1 phút góp ý nhé/ }).count(), 0);
   await page.context().close(); await staff.context().close();
 });
+test('phiếu của trường với máy chủ thật: soạn, tải GIF, mở cho lớp; em thấy đúng hình trên popup, trả lời lúc mất mạng, có mạng thì tự gửi một lần', async () => {
+  const staff = await (await all.computer()).newPage(), gif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64'), errors: string[] = [];
+  await signIn(staff, origin, 'quantri', 'robot-bon-bon');
+  await staff.getByRole('navigation').getByRole('link', { name: 'Khảo sát' }).click();
+  await staff.getByRole('link', { name: 'Tạo phiếu' }).click();
+  await staff.getByLabel('Tên phiếu').fill('Phòng máy');
+  await staff.getByLabel('Nội dung câu 1').fill('Máy ở trường chạy có nhanh không?');
+  await staff.locator('input[type=file]').setInputFiles({ name: 'a.gif', mimeType: 'image/gif', buffer: gif });
+  await staff.getByRole('button', { name: 'Đổi hình khác', pressed: true }).waitFor();
+  await button(staff, 'Lưu').click();
+  await button(staff, 'Mở phiếu, Lớp 5A').click();
+  for (const check of await staff.getByRole('checkbox').all()) await check.check();
+  await button(staff, 'Mở phiếu').click();
+  await button(staff, 'Tắt phiếu, Lớp 5A').waitFor();
+  const page = await signedIn(AN), box = page.getByRole('dialog');
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  // Em này học hết lộ trình rồi, nên được mời vào Playground trước nếu chưa từng đóng hộp đó.
+  await box.waitFor();
+  if (await box.getByText('Playground vừa mở').count()) await page.keyboard.press('Escape');
+  await box.getByText('Phiếu Phòng máy, 1 câu hỏi').waitFor();
+  assert.equal(await box.locator('img').evaluate(async (img: HTMLImageElement) => { await img.decode(); return img.naturalWidth; }), 1);
+  assert.deepEqual(errors, []);
+  await page.context().setOffline(true);
+  await button(page, 'Trả lời').click();
+  await button(page, 'Không').click();
+  await box.waitFor({ state: 'detached' });
+  await page.context().setOffline(false);
+  await staff.getByRole('link', { name: 'Phiếu khảo sát' }).click();
+  for (const began = Date.now(); !(await staff.getByRole('link', { name: /^Phòng máy 5A 1 1$/ }).count());) { assert.ok(Date.now() - began < 20_000, 'phiếu chưa tới máy chủ'); await staff.waitForTimeout(700); await staff.reload(); await staff.getByRole('link', { name: /^Phòng máy/ }).waitFor(); }
+  await page.reload();
+  await page.getByRole('heading', { name: /^Chào / }).waitFor();
+  await page.waitForTimeout(500);
+  assert.equal(await box.count(), 0);
+  await page.context().close(); await staff.context().close();
+});
 test('bản phát hành không mang theo dữ liệu giả hay mật khẩu mẫu; bản nào cũng không lộ đáp án', () => {
   const web = join(import.meta.dirname, '../..'), code = readdirSync(join(web, 'dist/assets')).filter((name) => name.endsWith('.js')).map((name) => readFileSync(join(web, 'dist/assets', name), 'utf8')).join('\n');
   for (const secret of ['mybirobot.ban-duyet', 'robot-thu-nghiem', 'lan-dau', 'nút lớp mẫu']) assert.equal(code.includes(secret), false, secret);

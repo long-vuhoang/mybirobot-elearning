@@ -131,8 +131,9 @@ export function addStudentRoutes(routes: Hono<AdminEnv>, sql: Sql): void {
     const { schoolId } = c.get('admin'), before = c.req.query('before') ?? '';
     if (!/^\d{0,15}$/.test(before)) throw new Failure('INVALID', SAY.shape);
     const rows = await sql<(Omit<AuditEntry, 'at'> & { at: Date })[]>`
-      select a.id::text as id, a.created_at as at, w.display_name as actor, a.action, case when t.role = 'student' then t.display_name end as student, case when a.action in ('roster', 'reissue') then a.target::int end as count, k.name as "className"
-      from audit_log a left join users w on w.id = a.actor_id left join users t on t.id::text = a.target left join classes k on a.action in ('survey_open', 'survey_close') and k.id::text = a.target
+      select a.id::text as id, a.created_at as at, w.display_name as actor, a.action, case when t.role = 'student' then t.display_name end as student, p.title as poll, case when a.action in ('roster', 'reissue') then a.target::int end as count, k.name as "className"
+      from audit_log a left join users w on w.id = a.actor_id left join users t on t.id::text = a.target left join classes k on (a.action in ('survey_open', 'survey_close') and k.id::text = a.target) or (a.action in ('poll_open', 'poll_close') and k.id::text = split_part(a.target, '/', 2))
+        left join polls p on a.action like 'poll%' and p.id::text = split_part(a.target, '/', 1)
       where (w.school_id = ${schoolId} or (a.actor_id is null and t.school_id = ${schoolId})) ${before ? sql`and a.id < ${before}` : sql``} order by a.id desc limit ${AUDIT_PAGE}`;
     return c.json(rows.map((row) => ({ ...row, at: row.at.toISOString() })) satisfies AuditEntry[]);
   });

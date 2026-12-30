@@ -8,6 +8,7 @@ import { answerFake, correctIn, type FakeQuestion, type FakeReview, lendersOf, l
 import { gradeFake, type VerifyFile } from './fakeVerify.ts';
 import { fakeClassmates, mondayOf, rankRows } from './rank.ts';
 import { dayOf, shiftDay, streakOf } from './streak.ts';
+import { addPoll, answerPoll, copyPoll, drawPoll, editPoll, type FakePoll, nextPoll, pollAt, pollOf, switchPoll } from './fakePolls.ts';
 import { type DemoUser, doneOnTour, isTour, openOnTour, TOUR_USERS } from './tours.ts';
 
 interface Sample extends DemoUser { next: string; step: number }
@@ -28,7 +29,7 @@ interface Pupil { name: string; username: string; className: string; grade: numb
 /** Những gì quản trị mẫu đã sửa, theo tên đăng nhập. Áp lên cả ba học sinh mẫu. */
 type Edit = Partial<Pick<Pupil, 'name' | 'className' | 'grade' | 'schoolYear'>> & { locked?: boolean; deleted?: true };
 /** Một dòng nhật ký của bản mẫu. who là tên đăng nhập. */
-interface Noted { at: string; action: AuditAction; who?: string; count?: number; /** Tên lớp. */ room?: string }
+interface Noted { at: string; action: AuditAction; who?: string; count?: number; /** Tên lớp. */ room?: string; /** Mã phiếu của trường. */ poll?: string }
 const KEY = 'mybirobot.ban-duyet';
 const DELAY_MS = 120;
 
@@ -45,7 +46,7 @@ interface Learned {
   /** Các lần ôn theo từng chương, cũ trước mới sau. */
   reviews?: Record<string, FakeReview[]>;
 }
-interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null; /** Mã băm mật khẩu từng học sinh đã tự đặt. Chưa có thì vẫn là mật khẩu nhà trường phát. */ passwords?: Record<string, string>; /** Phần làm quen đã xem. Chưa có thì coi như xem hết: học sinh mẫu vào bằng nút lớp mẫu là thấy ngay web. */ seen?: Record<string, Intro[]>; /** Bộ trang trí robot của từng học sinh. */ robots?: Record<string, RobotLooks>; pupils?: Pupil[]; /** Mã băm mật khẩu ban đầu trên phiếu của học sinh nhập từ Excel. */ given?: Record<string, string>; edits?: Record<string, Edit>; audit?: Noted[]; /** Mã những lớp đang mở phiếu ý kiến. */ surveys?: string[]; /** Những chương đã hỏi ý kiến từng em. */ asked?: Record<string, string[]>; /** Số phiếu giống hệt nhau. Không có tên ai, như máy chủ. */ opinions?: Record<string, number> }
+interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null; /** Mã băm mật khẩu từng học sinh đã tự đặt. Chưa có thì vẫn là mật khẩu nhà trường phát. */ passwords?: Record<string, string>; /** Phần làm quen đã xem. Chưa có thì coi như xem hết: học sinh mẫu vào bằng nút lớp mẫu là thấy ngay web. */ seen?: Record<string, Intro[]>; /** Bộ trang trí robot của từng học sinh. */ robots?: Record<string, RobotLooks>; pupils?: Pupil[]; /** Mã băm mật khẩu ban đầu trên phiếu của học sinh nhập từ Excel. */ given?: Record<string, string>; edits?: Record<string, Edit>; audit?: Noted[]; /** Mã những lớp đang mở phiếu ý kiến. */ surveys?: string[]; /** Những chương đã hỏi ý kiến từng em. */ asked?: Record<string, string[]>; /** Số phiếu giống hệt nhau. Không có tên ai, như máy chủ. */ opinions?: Record<string, number>; /** Phiếu của trường, mới trước. */ polls?: FakePoll[] }
 /** Mật khẩu "nhà trường phát" của ba học sinh mẫu. Đổi rồi thì hết dùng được, như máy chủ thật. */
 export const HANDED_OUT = 'lan-dau';
 /** Ba nút lớp mẫu gửi mật khẩu này: vào thẳng, không phụ thuộc học sinh mẫu đang có mật khẩu gì. */
@@ -144,6 +145,8 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
     const steps = next && isWritten(next) ? (await content.lesson(next.id)).steps : [];
     return progressOf(course, tour ? { ...learned, done: doneOnTour(course, learned.done) } : learned, () => steps, content.version, dayOf(new Date()), opened, askedOf(user.username));
   };
+  const roomOf = (username: string): string | null => { const member = members().find((one) => one.username === username); return member ? roomId(member) : null; };
+  const keepPolls = (change: (polls: FakePoll[]) => FakePoll[]): void => { const polls = change(read().polls ?? []); write((saved) => { saved.polls = polls; }); };
   const askedOf = (username: string): readonly string[] | null => { const { surveys = [], asked = {} } = read(), member = members().find((one) => one.username === username); return member && surveys.includes(roomId(member)) ? asked[username] ?? [] : null; };
   const isPassword = async (username: string, password: string): Promise<boolean> => { const own = read().passwords?.[username]; if (own) return own === await hashOf(username, password); const given = read().given?.[username]; return given ? given === await hashOf(username, password) : password === HANDED_OUT; };
   /** Lần ôn của học sinh đang đăng nhập, theo mã. */
@@ -156,7 +159,7 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
   const mustManage = (): void => { if ('level' in account()) throw new ApiFailure('FORBIDDEN', 'Phần này chỉ dành cho quản trị của trường.'); };
   const pick = (below: number): number => crypto.getRandomValues(new Uint32Array(1))[0]! % below;
   const nameOf = (typed: string): string => { const fault = nameFault(typed); if (fault) throw new ApiFailure('INVALID', fault[0]!.toUpperCase() + fault.slice(1)); return properName(typed); };
-  const note = (action: AuditAction, more: Pick<Noted, 'who' | 'count' | 'room'> = {}): void => write((saved) => { saved.audit = [...saved.audit ?? [], { at: new Date().toISOString(), action, ...more }]; });
+  const note = (action: AuditAction, more: Pick<Noted, 'who' | 'count' | 'room' | 'poll'> = {}): void => write((saved) => { saved.audit = [...saved.audit ?? [], { at: new Date().toISOString(), action, ...more }]; });
   /** Dấu gạch chéo như ở lớp 8/1 không nằm được trong địa chỉ trang. */
   const roomId = ({ className, schoolYear }: Pick<Pupil, 'className' | 'schoolYear'>): string => `${schoolYear}-${className.replaceAll('/', '~')}`;
   const studentOf = (one: Pupil & { locked: boolean }): SchoolStudent => { const { passwords = {}, given = {} } = read(); return { id: one.username, displayName: one.name, username: one.username, class: { id: roomId(one), name: one.className }, onFirstPassword: one.username in given && !(one.username in passwords), locked: one.locked }; };
@@ -358,8 +361,27 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
     },
     async schoolAudit(before) {
       mustManage();
-      const names = new Map(members().map(({ username, name }) => [username, name])), all = (read().audit ?? []).map(({ at, action, who, count, room }, i): AuditEntry => ({ id: String(i + 1), at, action, actor: FAKE_ADMIN.name, student: (who && names.get(who)) || null, count: count ?? null, className: room ?? null })).reverse();
+      const names = new Map(members().map(({ username, name }) => [username, name])), all = (read().audit ?? []).map(({ at, action, who, count, room, poll }, i): AuditEntry => ({ id: String(i + 1), at, action, actor: FAKE_ADMIN.name, student: (who && names.get(who)) || null, count: count ?? null, className: room ?? null, poll: (poll && read().polls?.find((one) => one.id === poll)?.title) || null })).reverse();
       return reply(all.filter(({ id }) => before === undefined || Number(id) < Number(before)).slice(0, 50));
+    },
+    async nextPoll() { const { username } = student(), room = roomOf(username); return reply(room ? nextPoll(read().polls ?? [], room, username) : null); },
+    async answerPoll(id, answers) { const { username } = student(), room = roomOf(username); if (!room) throw new ApiFailure('FORBIDDEN', 'Phiếu này không còn mở.'); keepPolls((polls) => answerPoll(polls, id, room, username, answers)); return reply(undefined); },
+    pollPicture: (id) => read().polls?.find((one) => one.id === id)?.image ?? '',
+    async polls() { mustManage(); return reply((read().polls ?? []).map(pollOf)); },
+    async savePoll(id, draft) { mustManage(); const at = id ?? crypto.randomUUID(); keepPolls((polls) => (id === null ? addPoll(polls, at, draft) : editPoll(polls, at, draft))); note(id === null ? 'poll_add' : 'poll_edit', { poll: at }); return reply(pollOf(pollAt(read().polls!, at))); },
+    async uploadPollPicture(id, file) {
+      mustManage();
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      try { keepPolls((polls) => drawPoll(polls, id, `data:${file.type};base64,${btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))}`)); } catch (error) { if (error instanceof ApiFailure) throw error; throw new ApiFailure('INVALID', 'Bản dùng thử cất hình trong trình duyệt nên chỉ giữ được hình nhỏ. Chọn hình dưới 1 MB.'); }
+      return reply(pollOf(pollAt(read().polls!, id)));
+    },
+    async copyPoll(id) { mustManage(); const copy = crypto.randomUUID(); keepPolls((polls) => copyPoll(polls, id, copy)); note('poll_add', { poll: copy }); return reply(pollOf(pollAt(read().polls!, copy))); },
+    async deletePoll(id) { mustManage(); keepPolls((polls) => { pollAt(polls, id); return polls.filter((one) => one.id !== id); }); note('poll_delete', { poll: id }); return reply(undefined); },
+    async switchPoll(id, classId, change) {
+      mustManage();
+      const { name } = roomAt(classId), now = pollAt(read().polls ?? [], id).classes.find((one) => one.id === classId)?.open ?? false;
+      if (now !== change.open) { keepPolls((polls) => switchPoll(polls, id, classId, change.open)); note(change.open ? 'poll_open' : 'poll_close', { poll: id, room: name }); }
+      return reply(pollOf(pollAt(read().polls!, id)));
     },
     async switchSurvey(classId, change) {
       mustManage();

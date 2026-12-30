@@ -1,5 +1,5 @@
 /** Hợp đồng giữa các màn và máy chủ, theo docs/03. remote.ts gọi máy chủ thật, fake.ts là dữ liệu giả của bản dùng thử. */
-import type { AccountSlip, ApiError, AuditEntry, ClassRank, Intro, LessonFinish, Me, NewStudent, Opinion, Progress, Review, ReviewAnswer, ReviewFinish, RobotLook, RobotLooks, RobotName, RosterImport, RosterReply, SchoolClass, SchoolOverview, SchoolStudent, Settings, StepAttempt, StudentChange, Submission, SubmissionPayload, SurveySwitch, XpGain } from 'contracts';
+import type { AccountSlip, ApiError, AuditEntry, ClassRank, Intro, LessonFinish, Me, NewStudent, Opinion, Poll, PollAnswer, PollAsk, PollDraft, Progress, Review, ReviewAnswer, ReviewFinish, RobotLook, RobotLooks, RobotName, RosterImport, RosterReply, SchoolClass, SchoolOverview, SchoolStudent, Settings, StepAttempt, StudentChange, Submission, SubmissionPayload, SurveySwitch, XpGain } from 'contracts';
 
 export interface Api {
   login(input: { schoolCode: string; username: string; password: string }): Promise<Me>;
@@ -49,6 +49,19 @@ export interface Api {
   sendOpinion(chapterId: string, opinion: Opinion | null): Promise<void>;
   /** Mở hay tắt phiếu ý kiến cho một lớp. */
   switchSurvey(classId: string, change: SurveySwitch): Promise<void>;
+  /** Phiếu của trường đang chờ em trả lời, null là không có. */
+  nextPoll(): Promise<PollAsk | null>;
+  /** null là em không muốn trả lời, chỉ để không hỏi lại. */
+  answerPoll(id: string, answers: PollAnswer[] | null): Promise<void>;
+  /** Địa chỉ hình trường tải lên cho phiếu này. */
+  pollPicture(id: string): string;
+  polls(): Promise<Poll[]>;
+  /** id là null thì tạo phiếu mới. */
+  savePoll(id: string | null, draft: PollDraft): Promise<Poll>;
+  uploadPollPicture(id: string, file: Blob): Promise<Poll>;
+  copyPoll(id: string): Promise<Poll>;
+  deletePoll(id: string): Promise<void>;
+  switchPoll(id: string, classId: string, change: SurveySwitch): Promise<Poll>;
   /** Phiếu mới cho những em trong lớp còn dùng mật khẩu nhà trường phát. */
   reissueSlips(classId: string): Promise<AccountSlip[]>;
 }

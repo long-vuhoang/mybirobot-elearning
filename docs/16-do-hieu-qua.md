@@ -2,7 +2,7 @@
 
 Đọc tệp này nếu bạn được giao việc có mã **E1 tới E19**. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md). Phần tài khoản và quyền của quản trị ở [docs/13](13-tai-khoan-va-quan-tri.md).
 
-**Trạng thái (2026-12-31):** chủ dự án đã duyệt nghiệp vụ. Đợt 1 đã duyệt. Đợt 2 (phiếu ý kiến) đã dựng ở nhánh `viec/phieu-y-kien`, chờ duyệt. Chưa có màn xem kết quả: đó là đợt 3.
+**Trạng thái (2026-12-31):** chủ dự án đã duyệt nghiệp vụ. Đợt 1 đã duyệt. Đợt 2 (phiếu cuối chương) đã gộp. Phiếu riêng của trường (E16 tới E18) đã dựng ở nhánh `viec/phieu-cua-truong`, chờ duyệt. **Chưa có màn xem kết quả của cả hai loại phiếu:** đó là đợt 3.
 
 ## Mục tiêu
 
@@ -68,13 +68,13 @@ THPT thì xưng "bạn" và "mình", như phần còn lại của web.
 
 ## Phiếu riêng của trường
 
-Chủ dự án yêu cầu và duyệt ngày 2026-12-31. **Chưa có mã.** Trường tự soạn câu hỏi, tách hẳn với phiếu cuối chương. Phiếu cuối chương không cho sửa, vì hỏi giống nhau thì mới so được giữa các chương và các trường. Mọi luật ở mục "Đã chốt" vẫn áp dụng: có thầy cô, chỉ để nghiên cứu, ẩn danh, từ 5 phiếu mới hiện.
+Chủ dự án yêu cầu và duyệt ngày 2026-12-31. Trường tự soạn câu hỏi, tách hẳn với phiếu cuối chương. Phiếu cuối chương không cho sửa, vì hỏi giống nhau thì mới so được giữa các chương và các trường. Mọi luật ở mục "Đã chốt" vẫn áp dụng: có thầy cô, chỉ để nghiên cứu, ẩn danh, từ 5 phiếu mới hiện.
 
 **Soạn**
 
 11. Mỗi phiếu có tên và 1 tới 10 câu. Mỗi câu thuộc một trong ba loại: Có / Không, chọn một, chọn nhiều. Hai loại sau có 2 tới 8 đáp án do trường viết.
 12. Ô "Khác..." bật cho từng câu chọn một hoặc chọn nhiều, em gõ tối đa 100 chữ.
-13. Có phiếu trả lời đầu tiên là khóa câu hỏi. Muốn đổi thì nhân bản thành phiếu mới.
+13. Đang mở thì chưa sửa được, phải tắt ở mọi lớp trước. Có phiếu trả lời đầu tiên là khóa câu hỏi hẳn, muốn đổi thì nhân bản thành phiếu mới.
 14. Mở và tắt theo từng lớp, vẫn xác nhận hai điều như phiếu cuối chương. Tạo, mở, tắt, xóa đều vào Nhật ký.
 15. Màn soạn nhắc đừng hỏi điều riêng tư. Web không tự nhận ra được hết, nên đây là trách nhiệm của trường.
 
@@ -89,7 +89,7 @@ Chủ dự án yêu cầu và duyệt ngày 2026-12-31. **Chưa có mã.** Trư�
 **Ô "Khác..."**
 
 21. Máy chủ từ chối chữ có số điện thoại, email hay đường dẫn, và nói em sửa lại.
-22. Câu em viết lưu riêng, không nối được với các câu trả lời khác của cùng một em. Hiện theo bảng chữ cái, không theo thứ tự gửi.
+22. Web nhắc ngay khi đang gõ và chưa cho đi tiếp. Câu em viết lưu riêng, không nối được với các câu trả lời khác của cùng một em. Hiện theo bảng chữ cái, không theo thứ tự gửi.
 23. Quản trị xóa được câu không phù hợp. Xóa thì vẫn giữ số đếm "Khác".
 
 **GIF trường tải lên**
@@ -112,7 +112,11 @@ Lưu theo từng câu, đếm số lần chọn mỗi đáp án của mỗi lớ
 | Lúc nào thì hỏi, hỏi phiếu nào | `apps/web/src/app/Ask.tsx`. Vào Trang chủ là hỏi lại máy chủ, vì thầy cô có thể vừa mở phiếu |
 | Nhớ em bấm Để sau | `apps/web/src/data/putOff.ts`, quên khi đăng xuất |
 | Mèo con | `apps/web/src/pictures/kitten.svg`. Thêm `#still` vào địa chỉ thì đứng yên |
-| Nút mở, tắt cho lớp | `apps/web/src/screens/admin/SurveyBox.tsx` |
+| Nút mở, tắt cho lớp | `apps/web/src/screens/admin/SurveyBox.tsx`. Bước xác nhận dùng chung ở `Confirm.tsx` |
+| Phiếu của trường: luật dùng chung cho máy chủ, màn soạn và bản dùng thử | `packages/contracts/src/poll.ts`, hàm thuần |
+| Phiếu của trường: bảng `polls`, `poll_pictures`, `poll_classes`, `poll_done`, `poll_votes`, `poll_others` | `apps/api/src/polls.ts`, bài thử ở `polls.test.ts` |
+| Danh sách, mở cho lớp, màn soạn | `apps/web/src/screens/admin/Polls.tsx`, `PollEditor.tsx` |
+| Phiếu của trường trong hộp hỏi, và Xem thử | `apps/web/src/app/PollBox.tsx`. Khu quản trị nhận nó từ `App.tsx`, vì các màn không biết nhau |
 | Giữ lời hứa ẩn danh | Bài thử trong `apps/api/src/surveys.test.ts`. Thêm cột vào `opinions` là bài thử hỏng, có chủ ý |
 
 **Bẫy cho đợt 3:** mức 5 phiếu phải chặn ở máy chủ, không phải ở web. Số phiếu của nhóm chưa đủ 5 cũng chỉ trả về số lượng, không trả nội dung.
@@ -143,8 +147,8 @@ Lưu theo từng câu, đếm số lần chọn mỗi đáp án của mỗi lớ
 |---|---|---|---|
 | 1. Ảnh | E1 | Ảnh phiếu ý kiến | Đã duyệt |
 | | E2 | Ảnh các màn cho nhà trường | Đã duyệt |
-| 2. Phiếu | E3 | Bảng lưu phiếu, lệnh gửi phiếu, mở và tắt cho từng lớp | Xong, chờ duyệt |
-| | E4 | Màn phiếu trên web, thẻ mời ở Trang chủ, tự gửi lại khi mất mạng | Xong, chờ duyệt |
+| 2. Phiếu | E3 | Bảng lưu phiếu, lệnh gửi phiếu, mở và tắt cho từng lớp | Đã gộp |
+| | E4 | Màn phiếu trên web, thẻ mời ở Trang chủ, tự gửi lại khi mất mạng | Đã gộp |
 | 3. Màn cho trường | E5 | Tiến độ từng lớp | |
 | | E6 | Kết quả từng lớp, câu nhiều em vướng | |
 | | E7 | Trang học tập của một em | |
@@ -155,10 +159,10 @@ Lưu theo từng câu, đếm số lần chọn mỗi đáp án của mỗi lớ
 | | E12 | Ghi mỗi bài ứng với bài nào ở môn Khoa học tự nhiên, Toán, Vật lí | |
 | | E13 | Vài câu hỏi trước chương, để so trước và sau | |
 | | E14 | Báo cáo gộp mọi trường cho chủ dự án, không có tên học sinh | |
-| 5. Phiếu của trường | E15 | Ảnh mẫu phiếu riêng của trường | Chờ duyệt |
-| | E16 | Máy chủ: lưu phiếu, mở tắt theo lớp, nhận câu trả lời, GIF | |
-| | E17 | Màn soạn và xem thử | |
-| | E18 | Hộp mời và trả lời của học sinh. Đổi thẻ mời của phiếu cuối chương thành hộp này | |
+| 5. Phiếu của trường | E15 | Ảnh mẫu phiếu riêng của trường | Đã duyệt |
+| | E16 | Máy chủ: lưu phiếu, mở tắt theo lớp, nhận câu trả lời, GIF | Xong, chờ duyệt |
+| | E17 | Màn soạn và xem thử | Xong, chờ duyệt |
+| | E18 | Hộp mời và trả lời của học sinh. Đổi thẻ mời của phiếu cuối chương thành hộp này | Xong, chờ duyệt |
 | | E19 | Kết quả, làm chung với E8 | |
 
 ## Ảnh mẫu

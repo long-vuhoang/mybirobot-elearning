@@ -1,5 +1,5 @@
 /** Dữ liệu cho các màn: nội dung tĩnh và API, đều qua bộ nhớ đệm của React Query. */
-import type { AccountSlip, Course, Intro, Lab2dLesson, Lab3dLesson, Level, Me, NewStudent, Opinion, PolicyPack, Progress, Review, ReviewAnswer, RobotLook, RobotLooks, RobotName, RosterImport, Settings, StepAttempt, StudentChange, Submission, SubmissionPayload, SurveySwitch, TheoryLesson, VerifyTask, XpGain } from 'contracts';
+import type { AccountSlip, Course, Intro, Lab2dLesson, Lab3dLesson, Level, Me, NewStudent, Opinion, PolicyPack, Poll, PollAnswer, PollDraft, Progress, Review, ReviewAnswer, RobotLook, RobotLooks, RobotName, RosterImport, Settings, StepAttempt, StudentChange, Submission, SubmissionPayload, SurveySwitch, TheoryLesson, VerifyTask, XpGain } from 'contracts';
 import { QueryCache, QueryClient, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { VOICES, type Voice } from '../lang/index.ts';
 import { type Api, ApiFailure, Unreachable } from './api.ts';
@@ -111,7 +111,7 @@ let handedOut: string | null = null;
 const forget = (client: QueryClient): void => {
   handedOut = null;
   watch.stopAll();
-  for (const key of ['progress', 'rank', 'submission', 'review', 'robots', 'truong']) client.removeQueries({ queryKey: [key] });
+  for (const key of ['progress', 'rank', 'submission', 'review', 'robots', 'poll', 'truong']) client.removeQueries({ queryKey: [key] });
   client.setQueryData(WAITING, false);
   client.setQueryData(SLIPS, {});
   // Bấm Để sau là tới lần đăng nhập sau.
@@ -313,6 +313,13 @@ export function sendOpinion(chapterId: string, opinion: Opinion | null): void {
 }
 /** Hỏi lại tiến độ khi vào Trang chủ. Thầy cô có thể vừa mở phiếu ý kiến trong lúc web đang mở sẵn. */
 export const refreshProgress = (): void => { void queryClient.invalidateQueries(progressQuery); };
+/** Phiếu của trường đang chờ em trả lời. Hỏi lại mỗi lần vào màn. */
+export const useNextPoll = () => useQuery({ queryKey: ['poll'], staleTime: 0, queryFn: async () => { const poll = await api.nextPoll(); return poll && surveyed.has(`${shownUser()} ${poll.id}`) ? null : poll; } }).data ?? null;
+export function sendPoll(id: string, answers: PollAnswer[] | null): void {
+  surveyed.add(`${shownUser()} ${id}`);
+  api.answerPoll(id, answers).catch(() => undefined);
+}
+export const pollPicture = (id: string): string => api.pollPicture(id);
 
 // ───────────── Quản trị trường ─────────────
 const SCHOOL = 'truong';
@@ -337,6 +344,15 @@ export const useImportRoster = () => useSchoolWork((input: RosterImport) => api.
 export const useAddStudent = () => useSchoolWork((student: NewStudent) => api.addStudent(student), (slip) => keepSlips(`student/${slip.studentId}`, [slip]));
 export const useResetPassword = () => useSchoolWork((studentId: string) => api.resetPassword(studentId), (slip) => keepSlips(`student/${slip.studentId}`, [slip]));
 export const useReissueSlips = () => useSchoolWork((classId: string) => api.reissueSlips(classId), (slips, classId) => keepSlips(`class/${classId}`, slips));
+const POLLS = [SCHOOL, 'phieu'];
+export const usePolls = () => useQuery({ queryKey: POLLS, queryFn: () => api.polls(), ...live });
+/** Đặt ngay phiếu vừa đổi vào danh sách, để mở màn của nó là thấy, không chờ tải lại. */
+const keepPoll = (poll: Poll): void => { queryClient.setQueryData<Poll[]>(POLLS, (all) => all && (all.some(({ id }) => id === poll.id) ? all.map((one) => (one.id === poll.id ? poll : one)) : [poll, ...all])); };
+/** image: hình vừa chọn từ máy. Phiếu mới phải có trước rồi mới gửi hình được. */
+export const useSavePoll = () => useSchoolWork(async ({ id, draft, image, onMade }: { id: string | null; draft: PollDraft; image: Blob | null; /** Đã có phiếu, dù hình có thể gửi chưa xong. */ onMade(id: string): void }) => { const saved = await api.savePoll(id, image ? { ...draft, picture: 'none' } : draft); keepPoll(saved); onMade(saved.id); return image ? api.uploadPollPicture(saved.id, image) : saved; }, keepPoll);
+export const useCopyPoll = () => useSchoolWork((id: string) => api.copyPoll(id), keepPoll);
+export const useDeletePoll = () => useSchoolWork((id: string) => api.deletePoll(id), (_, id) => { queryClient.setQueryData<Poll[]>(POLLS, (all) => all?.filter((one) => one.id !== id)); });
+export const useSwitchPoll = () => useSchoolWork(({ id, classId, change }: { id: string; classId: string; change: SurveySwitch }) => api.switchPoll(id, classId, change), keepPoll);
 /** Mở hay tắt phiếu ý kiến cho một lớp. */
 export const useSwitchSurvey = () => useSchoolWork(({ classId, change }: { classId: string; change: SurveySwitch }) => api.switchSurvey(classId, change), () => undefined);
 export const useChangeStudent = (id: string) => useSchoolWork((change: StudentChange) => api.changeStudent(id, change), (student) => queryClient.setQueryData([SCHOOL, 'em', id], student));

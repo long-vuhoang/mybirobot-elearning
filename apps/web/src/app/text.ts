@@ -22,5 +22,9 @@ export const TEXT = {
       helps: { ask: (v: Voice) => `Chương này có giúp ${v.you} hiểu hơn bài ở lớp không?`, options: { a_lot: 'Giúp nhiều', a_little: 'Giúp một ít', not_yet: 'Chưa giúp', not_taught: (v: Voice) => `${v.Me} chưa học phần này ở lớp` } },
     },
   },
+  poll: {
+    begging: 'Giúp thầy cô 1 phút nha, năn nỉ đó!', asking: 'Giúp thầy cô 1 phút nhé!',
+    about: 'Phiếu', count: (n: number) => `, ${n} câu hỏi. Ẩn danh, không chấm điểm.`,
+  },
   invite: { title: (v: Voice) => `${v.You} học xong hết rồi!`, ask: (v: Voice) => `Playground vừa mở. ${v.You} có muốn vào chơi với robot không?`, yes: 'Vào chơi luôn', later: 'Để sau' },
 } as const;

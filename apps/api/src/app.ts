@@ -7,6 +7,7 @@ import type { Content } from './content.ts';
 import type { Sql } from './db.ts';
 import { Failure } from './failure.ts';
 import { learningRoutes } from './learning.ts';
+import { MAX_PICTURE, pollRoutes } from './polls.ts';
 import { reviewRoutes } from './reviewing.ts';
 import { robotRoutes } from './robot.ts';
 import { surveyRoutes } from './surveys.ts';
@@ -29,7 +30,8 @@ export function createApp(sql: Sql, content: Content, log: (line: LogLine) => vo
     // Chỉ ghi loại lỗi và mã lỗi. Câu lỗi của PostgreSQL có thể kèm dữ liệu.
     log({ id, method: c.req.method, path: c.req.path, status: c.res.status, ms: Math.round(performance.now() - began), ...(unexpected && { error: [unexpected.name, (unexpected as { code?: string }).code].filter(Boolean).join(' ') }) });
   });
-  app.use(bodyLimit({ maxSize: MAX_BODY, onError: (c) => c.json(new Failure('INVALID', 'Dữ liệu gửi lên quá lớn.').toBody(), 413) }));
+  const limit = (maxSize: number) => bodyLimit({ maxSize, onError: (c) => c.json(new Failure('INVALID', 'Dữ liệu gửi lên quá lớn.').toBody(), 413) }), usual = limit(MAX_BODY), forPicture = limit(MAX_PICTURE);
+  app.use((c, next) => (/\/school\/polls\/[^/]+\/picture$/.test(c.req.path) ? forPicture : usual)(c, next));
   // Nơi chạy hỏi xem API còn sống không. Mất cơ sở dữ liệu thì vẫn trả lời, để biết là hỏng ở đâu. Không có gì về người dùng nên ai hỏi cũng được.
   app.get('/api/v1/health', async (c) => { const database = await sql`select 1`.then(() => true, () => false); return c.json({ database }, database ? 200 : 503); });
   app.route('/api/v1', accountRoutes(sql));
@@ -37,6 +39,7 @@ export function createApp(sql: Sql, content: Content, log: (line: LogLine) => vo
   app.route('/api/v1', reviewRoutes(sql, content));
   app.route('/api/v1', robotRoutes(sql, content));
   app.route('/api/v1', surveyRoutes(sql, content));
+  app.route('/api/v1', pollRoutes(sql, content));
   app.route('/api/v1', adminRoutes(sql));
   app.notFound((c) => c.json(new Failure('NOT_FOUND', 'Không có đường dẫn này.').toBody(), 404));
   app.onError((error, c) => {

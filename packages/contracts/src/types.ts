@@ -249,9 +249,9 @@ export interface StudentChange { displayName?: string; classId?: string; locked?
 export interface SchoolOverview { classes: number; students: number; /** Số em đã tự đặt mật khẩu. */ signedIn: number; /** Số em có học trong tuần này, giờ Việt Nam. */ activeThisWeek: number }
 
 /** roster: nhập danh sách từ Excel. */
-export type AuditAction = 'roster' | 'add' | 'rename' | 'move' | 'lock' | 'unlock' | 'reset_password' | 'reissue' | 'delete' | 'survey_open' | 'survey_close';
+export type AuditAction = 'roster' | 'add' | 'rename' | 'move' | 'lock' | 'unlock' | 'reset_password' | 'reissue' | 'delete' | 'survey_open' | 'survey_close' | 'poll_add' | 'poll_edit' | 'poll_open' | 'poll_close' | 'poll_delete';
 /** student là null khi việc đó không nhắm vào một em, hoặc em đó đã bị xóa hẳn. actor là null khi tài khoản quản trị không còn, hoặc việc làm bằng lệnh trên máy chủ. */
-export interface AuditEntry { id: string; at: string; actor: string | null; action: AuditAction; student: string | null; /** Số em trong một việc làm hàng loạt: nhập danh sách, cấp lại phiếu. */ count: number | null; /** Lớp được mở hay tắt phiếu ý kiến. */ className: string | null }
+export interface AuditEntry { id: string; at: string; actor: string | null; action: AuditAction; student: string | null; /** Số em trong một việc làm hàng loạt: nhập danh sách, cấp lại phiếu. */ count: number | null; /** Lớp được mở hay tắt phiếu ý kiến. */ className: string | null; /** Tên phiếu của trường. null khi phiếu đã xóa. */ poll: string | null }
 
 // ───────────── Phiếu ý kiến cuối chương ─────────────
 // Luật ở docs/16. Ẩn danh: không kiểu nào ở đây có mã hay tên của em trả lời.
@@ -266,6 +266,22 @@ export interface Opinion {
 export interface OpinionReply { opinion: Opinion | null }
 /** Mở phiếu thì nhà trường phải xác nhận cả hai điều. Tắt thì không cần. */
 export type SurveySwitch = { open: true; /** Có thầy cô ở đó khi các em trả lời. */ supervised: true; /** Đã thông báo cho phụ huynh. */ parentsTold: true } | { open: false };
+
+// ───────────── Phiếu khảo sát của trường ─────────────
+// Trường tự soạn. Luật ở docs/16, phần kiểm tra ở poll.ts. Cũng ẩn danh như phiếu cuối chương.
+/** Hình trên lời mời. own là GIF hoặc ảnh trường tải lên. */
+export type PollPicture = 'kitten' | 'robot' | 'none' | 'own';
+/** options trống với câu Có / Không. other: có ô "Khác..." để tự viết. */
+export interface PollQuestion { id: string; ask: string; kind: 'yes_no' | 'one' | 'many'; options: string[]; other: boolean }
+export interface PollDraft { title: string; picture: PollPicture; questions: PollQuestion[] }
+/** Một phiếu như học sinh thấy. */
+export interface PollAsk extends PollDraft { id: string }
+/** classes chỉ gồm những lớp từng được mở phiếu này. answered không tính em bỏ qua. Đã có phiếu trả lời thì không sửa câu hỏi được nữa. */
+export interface Poll extends PollAsk { answered: number; classes: { id: string; open: boolean; answered: number }[] }
+/** picks là vị trí đáp án. Có / Không thì 0 là Có. */
+export interface PollAnswer { questionId: string; picks: number[]; other: string | null }
+/** null khi em không muốn trả lời: chỉ để không hỏi lại. */
+export interface PollReply { answers: PollAnswer[] | null }
 
 // ───────────── Góp ý ─────────────
 /** Góp ý của người dùng thử, gửi thẳng vào hòm thư của dự án. Không có tên hay tài khoản của người gửi. */

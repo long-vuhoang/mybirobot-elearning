@@ -1,5 +1,6 @@
 /** Hộp hỏi ý kiến: lời mời có hình, rồi từng câu một, tất cả trong một hộp giữa màn hình. Luật ở docs/16.
  *  Hình chỉ có ở lời mời, không có cạnh câu hỏi, để không làm lệch câu trả lời. Không chọn sẵn, không thưởng, và lúc nào cũng từ chối được. */
+import { isPrivate, OTHER_PRIVATE, POLL_LIMITS } from 'contracts/poll';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Button, Choice, Icon, StepDots } from 'ui';
 import { tapSound } from '../celebrate/index.ts';
@@ -11,7 +12,7 @@ export interface AskQuestion { id: string; ask: string; options: string[]; /** C
 export interface AskAnswer { picks: number[]; other: string | null }
 const NOTHING: AskAnswer = { picks: [], other: null };
 /** Để kịp thấy mình vừa chọn gì. */
-const SHOW_PICK_MS = 220, LONGEST_OTHER = 100;
+const SHOW_PICK_MS = 220;
 
 export interface AskBoxProps { picture: string | null; title: string; intro: ReactNode; questions: readonly AskQuestion[]; sound: boolean; kid: boolean; onSend(answers: AskAnswer[]): void; /** Lần đăng nhập sau hỏi lại. */ onLater(): void; /** Không bao giờ hỏi lại phiếu này. */ onNever(): void }
 
@@ -32,7 +33,7 @@ export function AskBox({ picture, title, intro, questions, sound, kid, onSend, o
     setBusy(true);
     setTimeout(() => { setBusy(false); goOn(all); }, SHOW_PICK_MS);
   };
-  const ready = now.picks.length > 0 || !!now.other?.trim(), toggle = (option: number): number[] => (now.picks.includes(option) ? now.picks.filter((one) => one !== option) : [...now.picks, option].sort((a, b) => a - b));
+  const secret = now.other !== null && isPrivate(now.other), ready = !secret && (now.other === null ? now.picks.length > 0 : !!now.other.trim()), toggle = (option: number): number[] => (now.picks.includes(option) ? now.picks.filter((one) => one !== option) : [...now.picks, option].sort((a, b) => a - b));
   return (
     // Bấm Esc là Để sau.
     <dialog ref={box} className="ask" data-kid={kid || undefined} aria-labelledby="ask-title" onCancel={(event) => { event.preventDefault(); onLater(); }}>
@@ -54,7 +55,7 @@ export function AskBox({ picture, title, intro, questions, sound, kid, onSend, o
               ? <Choice key={label} className="ask-many" picked={now.picks.includes(option)} verdict={null} onClick={() => change({ ...now, picks: toggle(option) })}><i>{now.picks.includes(option) && <Icon name="check" size={16} />}</i>{label}</Choice>
               : <Choice key={label} picked={now.picks.includes(option)} verdict={null} onClick={() => change({ picks: [option], other: null }, true)}>{label}</Choice>))}
             {question.other && <Choice className={question.many ? 'ask-many' : ''} picked={now.other !== null} verdict={null} onClick={() => change(question.many ? { ...now, other: now.other === null ? '' : null } : { picks: [], other: now.other ?? '' })}>{question.many && <i>{now.other !== null && <Icon name="check" size={16} />}</i>}{T.other}</Choice>}
-            {now.other !== null && <label className="ask-other"><span className="sr-only">{T.otherLabel}</span><input value={now.other} maxLength={LONGEST_OTHER} autoComplete="off" onChange={(event) => setAnswers({ ...answers, [question.id]: { ...now, other: event.target.value } })} /><span className="muted">{T.otherNote}</span></label>}
+            {now.other !== null && <label className="ask-other"><span className="sr-only">{T.otherLabel}</span><input value={now.other} maxLength={POLL_LIMITS.other} aria-invalid={secret || undefined} autoComplete="off" onChange={(event) => setAnswers({ ...answers, [question.id]: { ...now, other: event.target.value } })} /><span className={secret ? 'form-error' : 'muted'} role={secret ? 'alert' : undefined}>{secret ? OTHER_PRIVATE : T.otherNote}</span></label>}
           </div>
           <div className="ask-row">
             {at > 0 && <Button kind="quiet" onClick={() => { if (!busy) setAt(at - 1); }}>{T.back}</Button>}

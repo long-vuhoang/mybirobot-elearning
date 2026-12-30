@@ -14,8 +14,8 @@ const SAY = {
   noChapter: 'Không tìm thấy chương này.',
   notDone: 'Cần học xong chương này đã.',
   closed: 'Lớp hiện không mở phiếu ý kiến.',
-  confirm: 'Cần có thầy cô ở đó khi các em trả lời, và đã thông báo cho phụ huynh.',
 };
+export const SAY_CONFIRM = 'Cần có thầy cô ở đó khi các em trả lời, và đã thông báo cho phụ huynh.';
 
 export function surveyRoutes(sql: Sql, content: Content): Hono {
   const routes = new Hono();
@@ -47,7 +47,7 @@ export function addSurveyRoutes(routes: Hono<AdminEnv>, sql: Sql): void {
   /** Mở hay tắt phiếu cho một lớp. */
   routes.post('/school/classes/:id/survey', async (c) => {
     const admin = c.get('admin'), body = await readBody(c), { success, data } = surveySwitchSchema.safeParse(body);
-    if (!success) throw new Failure('INVALID', body.open === true ? SAY.confirm : SAY.shape);
+    if (!success) throw new Failure('INVALID', body.open === true ? SAY_CONFIRM : SAY.shape);
     await sql.begin(async (tx) => {
       const { id } = await classIn(tx, admin, c.req.param('id')), { count: changed } = await tx`update classes set survey_open = ${data.open} where id = ${id} and survey_open <> ${data.open}`;
       if (changed) await note(tx, admin, data.open ? 'survey_open' : 'survey_close', id);

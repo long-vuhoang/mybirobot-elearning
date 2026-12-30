@@ -13,6 +13,7 @@ import { Tour } from '../tour/index.ts';
 import { Ask } from './Ask.tsx';
 import { Gate } from './Gate.tsx';
 import { Invite } from './Invite.tsx';
+import { PollBox } from './PollBox.tsx';
 import { TEXT } from './text.ts';
 
 /** Tải hỏng thì bỏ qua phần chào, không để học sinh mới đứng trước màn trống. */
@@ -46,7 +47,7 @@ export function App() {
   if (me === undefined) return null;
   if (me === null || (!me.class && me.role !== 'school_admin')) return <Switch><Route path="/dang-nhap"><Login /></Route><Route><Redirect to="/dang-nhap" replace /></Route></Switch>;
   if (me.mustChangePassword) return <FirstPassword fullName={me.displayName} staff={!me.class} />;
-  if (!me.class) return <Suspense fallback={null}><Admin me={me} account={<Account me={me} />} /></Suspense>;
+  if (!me.class) return <Suspense fallback={null}><Admin me={me} account={<Account me={me} />} preview={(poll, image, close) => <PollBox poll={poll} image={image} sound={false} kid={false} onSend={close} onLater={close} onNever={close} />} /></Suspense>;
   if (!me.seen.includes('welcome')) return <Suspense fallback={null}><Welcome me={me} onDone={() => markSeen('welcome')} /></Suspense>;
   const { level } = me.class;
   return (
