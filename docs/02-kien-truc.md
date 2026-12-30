@@ -158,7 +158,7 @@ Mục tiêu:
 | Code học sinh treo trang | `ProgramRunner` của SDK tắt Worker sau 2 giây không phản hồi. Worker 2D cần cơ chế tương tự |
 | Học sinh sửa kết quả | Máy chủ chạy lại bài. Máy chấm đo kết quả trong tiến trình của nó, không nghe tiến trình chạy code |
 | Code học sinh phá máy chấm | Container không mạng, hệ thống tệp chỉ đọc, giới hạn CPU, bộ nhớ và thời gian. Không để khóa cơ sở dữ liệu trong container chạy code |
-| Chiếm được máy chấm là mở được mọi container | Máy chấm chạy trên một máy riêng, không chung với cơ sở dữ liệu hay API. Tài khoản cơ sở dữ liệu của nó chỉ cần đọc, sửa ba bảng `submissions`, `lesson_progress`, `xp_awards` |
+| Chiếm được máy chấm là mở được mọi container | Máy chấm chạy trên một máy riêng, không chung với cơ sở dữ liệu hay API. Trên Cloudflare thì máy chấm không mở được container nào: người trông coi bên ngoài mở hộ, và code học sinh ở một máy ảo khác, xem [docs/15](15-dua-may-chu-len-mang.md). Tài khoản cơ sở dữ liệu của nó chỉ cần đọc, sửa ba bảng `submissions`, `lesson_progress`, `xp_awards` |
 | Dò mật khẩu | Giới hạn 10 lần sai mỗi 15 phút cho mỗi tài khoản. Câu báo lỗi giống nhau cho sai trường, sai tên, sai mật khẩu |
 | Lộ phiên trên máy chung | Cookie `HttpOnly`, `Secure`, `SameSite=Lax`, không có Ghi nhớ đăng nhập |
 | Xem dữ liệu lớp khác | Mỗi truy vấn của giáo viên kiểm tra bảng `teacher_classes` ở máy chủ |

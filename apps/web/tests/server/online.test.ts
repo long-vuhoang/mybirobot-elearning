@@ -209,7 +209,8 @@ async function handPendulum(): Promise<Page> {
   return page;
 }
 const PENDULUM = 'lop5.c5.b3';
-test('máy chấm đang tắt: vẫn nộp và học tiếp được; bật lên thì sao chính thức và XP tự tới trang đang mở', async () => {
+// Trên Cloudflare máy chấm tự bật từ bài nộp trước, nên không có lúc nào nó tắt để thử. Phần đó cloud.ts thử.
+test('máy chấm đang tắt: vẫn nộp và học tiếp được; bật lên thì sao chính thức và XP tự tới trang đang mở', { skip: !!process.env.TEST_SITE_URL && 'máy chấm tự bật' }, async () => {
   const page = await handPendulum(), { xp } = await all.progress(AN);
   await button(page, 'Nộp bài').click({ timeout: 30_000 });
   await page.getByRole('status').getByText('Đang chấm lại').waitFor();

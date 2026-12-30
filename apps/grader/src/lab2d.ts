@@ -5,7 +5,7 @@ import type { Lab2dLesson, NetworkSettings } from 'contracts';
 import { isNetworkFor } from 'contracts/network';
 import { type CodeProblem, type Env, grade, type Lab2dPayload, type SeedResult, training } from 'grading/lab2d';
 import { CARDS, CARTPOLE_SETTINGS, finish, PENDULUM_SETTINGS, trainCart, trainPendulum } from 'lab2d';
-import { openSandbox, type Stopped } from './sandbox.ts';
+import { openSandbox, SandboxLost, type Stopped, steady } from './sandbox.ts';
 import type { Verdict } from './verdict.ts';
 
 /** Huấn luyện một seed trong container tốn một tới bốn giây. */
@@ -16,7 +16,7 @@ const REFUSED: { [R in CodeProblem['reason']]: (detail: string) => string } = {
   threw: (detail) => `Lỗi trong code: ${detail}`,
   'not-number': () => 'Hàm phải trả về một con số ở mọi trạng thái.',
 };
-const STOPPED: Record<Stopped, string> = { timeout: 'Hàm phần thưởng chạy quá lâu trên máy chủ.', exited: 'Chương trình dừng đột ngột.', broken: 'Chương trình gửi dữ liệu lạ cho máy chấm.' };
+const STOPPED: Record<Stopped, string> = { timeout: 'Hàm phần thưởng chạy quá lâu trên máy chủ.', exited: 'Chương trình dừng đột ngột.', lost: 'Chương trình dừng đột ngột.', broken: 'Chương trình gửi dữ liệu lạ cho máy chấm.' };
 /** Bài nộp hỏng do học sinh. Lỗi khác là máy chấm hỏng. */
 class Refused extends Error {}
 
@@ -37,7 +37,8 @@ export function replay(env: Env, rewards: readonly number[], seed: number, netwo
 }
 
 /** Chạy hàm phần thưởng của học sinh trong container. */
-async function rewardsFrom(env: Env, payload: Lab2dPayload, seed: number): Promise<number[]> {
+const rewardsFrom = (env: Env, payload: Lab2dPayload, seed: number): Promise<number[]> => steady((last) => attempt(env, payload, seed, last));
+async function attempt(env: Env, payload: Lab2dPayload, seed: number, last: boolean): Promise<number[]> {
   const room = await openSandbox();
   const result = await room.talk<number[] | Refused>({ kind: 'train', env, payload, seed }, ({ kind, rewards, problem }) => {
     if (kind === 'trained' && Array.isArray(rewards) && rewards.every((points) => typeof points === 'number' && Number.isFinite(points))) return rewards as number[];
@@ -45,6 +46,7 @@ async function rewardsFrom(env: Env, payload: Lab2dPayload, seed: number): Promi
     const say = kind === 'refused' && typeof reason === 'string' && Object.hasOwn(REFUSED, reason) ? REFUSED[reason as CodeProblem['reason']] : null;
     return new Refused(say ? say(String(typeof detail === 'string' ? detail : '').slice(0, 300)) : STOPPED.broken);
   }, WALL_LIMIT_MS);
+  if ('stopped' in result && result.stopped === 'lost' && !last) throw new SandboxLost();
   if ('stopped' in result) throw new Refused(STOPPED[result.stopped]);
   if (result.value instanceof Refused) throw result.value;
   return result.value;

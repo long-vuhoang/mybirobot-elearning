@@ -9,9 +9,14 @@
   // Đường dẫn không có tệp thì src/gate.ts quyết định, vì cách "single-page-application" có sẵn trả trang chủ cho cả tệp bị thiếu.
   "assets": { "directory": "../web/dist-may-chu", "binding": "ASSETS", "not_found_handling": "none", "run_worker_first": ["/api/*"] },
   // Cách durable_object: cách "default" cũ đã bị Cloudflare khai tử. Cỡ máy và lúc bật nằm ở src/keeper.ts.
-  "containers": [{ "name": "mybirobot-api", "class_name": "ApiServer", "scheduling_policy": "durable_object", "images": { "api": { "dockerfile": "dist/image/Dockerfile", "build_context": "dist/image" } } }],
-  "durable_objects": { "bindings": [{ "name": "API", "class_name": "ApiServer" }] },
-  "exports": { "ApiServer": { "type": "durable-object", "storage": "sqlite" } },
+  "containers": [
+    { "name": "mybirobot-api", "class_name": "ApiServer", "scheduling_policy": "durable_object", "images": { "api": { "dockerfile": "dist/image/Dockerfile", "build_context": "dist/image" } } },
+    // Máy chấm có khóa cơ sở dữ liệu. Hộp chạy code học sinh thì không có gì, và không có mạng.
+    { "name": "mybirobot-grader", "class_name": "Grader", "scheduling_policy": "durable_object", "images": { "grader": { "dockerfile": "dist/grader/Dockerfile", "build_context": "dist/grader" } } },
+    { "name": "mybirobot-sandbox", "class_name": "Sandbox", "scheduling_policy": "durable_object", "images": { "sandbox": { "dockerfile": "dist/sandbox/Dockerfile", "build_context": "dist/sandbox" } } }
+  ],
+  "durable_objects": { "bindings": [{ "name": "API", "class_name": "ApiServer" }, { "name": "GRADER", "class_name": "Grader" }, { "name": "SANDBOX", "class_name": "Sandbox" }] },
+  "exports": { "ApiServer": { "type": "durable-object", "storage": "sqlite" }, "Grader": { "type": "durable-object", "storage": "sqlite" }, "Sandbox": { "type": "durable-object", "storage": "sqlite" } },
   "vars": { "SHOW_DRAFTS": "1" },
   // Mỗi địa chỉ mạng, trong một phút. Đo ngày 2026-12-30: 500 em học dồn dập nhất là chừng 7.000 yêu cầu mỗi phút.
   "ratelimits": [

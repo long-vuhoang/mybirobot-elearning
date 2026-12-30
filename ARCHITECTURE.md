@@ -81,7 +81,7 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `api` | Riêng | Máy chủ API và cơ sở dữ liệu: đăng nhập, tiến độ, XP, xếp hạng, nhận bài nộp | `contracts`, `rules`, `scoring` |
 | `grader` | Riêng | Máy chấm: lấy bài nộp từ hàng đợi, chạy lại trong container và tự đo số sao | `contracts`, `grading`, `lab2d`, `scoring`, `sdk` |
 | `mailbox` | Riêng | Mã chạy trên Cloudflare: phát bản demo và gửi góp ý vào hòm thư | `contracts` |
-| `cloud` | Riêng | Đưa web và API thật lên Cloudflare: đóng gói API thành container, Worker đứng trước nó | Không |
+| `cloud` | Riêng | Đưa web, API và máy chấm lên Cloudflare: đóng gói thành container, Worker trông coi chúng, và lệnh bật cả bộ trên một máy | Không |
 | `content/lop5` | Riêng | Bài học lớp 5 | Không |
 | `content/thcs` | Riêng | Bài học THCS | Không |
 | `content/thpt` | Riêng | Bài học THPT | Không |

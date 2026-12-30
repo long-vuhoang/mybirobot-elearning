@@ -98,7 +98,8 @@ export async function openServerStage(): Promise<ServerStage> {
     hand: async (username, id, payload, stars) => { await call(username, 'POST', `/me/lessons/${id}/submissions`, { payload, stars }); },
     firstLogin(username) { execFileSync(process.execPath, [join(ROOT, 'apps/api/src/setup.ts'), '--first-login', username], { env, stdio: 'pipe' }); },
     newAdmin: () => / Mật khẩu: (\S+)/.exec(execFileSync(process.execPath, [join(ROOT, 'apps/api/src/setup.ts'), '--add-school', 'THU', 'Trường dùng thử'], { env, encoding: 'utf8' }))![1]!,
-    startGrader() { grader ??= spawn(process.execPath, [join(ROOT, 'apps/grader/src/main.ts')], { env: { ...env, GRADERS: '2' }, stdio: ['ignore', 'ignore', 'inherit'] }); },
+    // Bộ đang chạy sẵn trên Cloudflare thì máy chấm tự bật khi có bài nộp.
+    startGrader() { if (process.env.TEST_SITE_URL) return; grader ??= spawn(process.execPath, [join(ROOT, 'apps/grader/src/main.ts')], { env: { ...env, GRADERS: '2' }, stdio: ['ignore', 'ignore', 'inherit'] }); },
   };
 }
 
