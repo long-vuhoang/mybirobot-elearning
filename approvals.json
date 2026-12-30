@@ -664,5 +664,12 @@
     "reason": "Các màn xem kết quả cho nhà trường (E5 tới E10, E19): kết quả hai loại phiếu, tiến độ và kết quả từng lớp, từng em, màn Hiệu quả, tải Excel",
     "approvedBy": "chủ dự án",
     "date": "2026-12-31"
+  },
+  {
+    "branch": "viec/sua-tep-khoa",
+    "modules": ["rules"],
+    "reason": "Thêm gói apps/cloud còn thiếu vào package-lock.json, vì npm ci trên bản tải mới dừng ngay",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-31"
   }
 ]
