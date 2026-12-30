@@ -174,6 +174,7 @@ Phần còn lại của giai đoạn 5 và giai đoạn 6 theo `docs/09`.
 
 ## Những điều dễ mất thời gian
 
+- **Thêm hay bớt một gói trong `apps/`, `packages/`, `game/` thì chạy `npm install` để cập nhật `package-lock.json`,** rồi thử `npm ci` trên một bản `git clone` vào thư mục trống. Trên máy đang làm, thư viện đã cài sẵn nên thiếu cũng không thấy: ngày 2026-12-31 kho từng không cài được từ đầu vì vậy.
 - **Chạy đủ bộ kiểm thử một lần đạt chưa chắc là sạch.** Kiểm thử mới thì chạy lặp 5 tới 10 lần, cả lúc máy bận, rồi mới commit.
 - **Kiểm thử trong bài học phải chờ:** `entered(page)` cho màn tải, `arrived(page)` cho câu mới trượt vào, `leave(page)` để thoát. Đo vị trí hay độ tương phản khi còn đang chuyển động là sai.
 - **Lệnh của Playwright được tính là thao tác của người dùng.** Thử chuyện "chưa bấm gì" như chặn âm thanh thì phải để yên trang.
