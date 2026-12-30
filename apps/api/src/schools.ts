@@ -1,6 +1,6 @@
 /** Tạo trường và tài khoản quản trị của trường. Chỉ chạy bằng lệnh trên máy chủ, không có đường dẫn API nào tới đây. */
+import { tidy } from 'contracts/roster';
 import type { Sql, Tx } from './db.ts';
-import { tidy } from './naming.ts';
 import { firstPassword, hashPassword } from './password.ts';
 
 /** Tên đăng nhập của học sinh luôn kết thúc bằng số, nên không bao giờ trùng tên này. */

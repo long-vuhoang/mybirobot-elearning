@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Button, Field } from 'ui';
-import { DEMO_ENTRY, DEMO_PASSWORD, DEMO_SCHOOL, DEMO_USERS, SHOW_DRAFTS, TOUR_USERS, useLogin } from '../../data/index.ts';
+import { DEMO_ADMIN, DEMO_ENTRY, DEMO_PASSWORD, DEMO_SCHOOL, DEMO_USERS, SHOW_DRAFTS, TOUR_USERS, useLogin } from '../../data/index.ts';
 import { pictureUrl } from '../../pictures/index.ts';
 import { MailButton } from '../../shell/index.ts';
 import { TEXT } from './text.ts';
@@ -35,7 +35,8 @@ export function Login() {
             <fieldset className="demo">
               <legend>{TEXT.demoTitle}</legend>
               {DEMO_USERS.map((user) => <Button key={user.username} kind="quiet" onClick={() => login.mutate({ schoolCode: DEMO_SCHOOL, username: user.username, password: DEMO_ENTRY })}>{TEXT.className(user.className)}</Button>)}
-              <p className="muted small">{TEXT.demoNote(DEMO_SCHOOL, DEMO_USERS.map(({ username }) => username), DEMO_PASSWORD)}</p>
+              {DEMO_ADMIN && <Button kind="quiet" onClick={() => login.mutate({ schoolCode: DEMO_SCHOOL, username: DEMO_ADMIN!.username, password: DEMO_ENTRY })}>{TEXT.demoAdmin}</Button>}
+              <p className="muted small">{TEXT.demoNote(DEMO_SCHOOL, [...DEMO_USERS, ...(DEMO_ADMIN ? [DEMO_ADMIN] : [])].map(({ username }) => username), DEMO_PASSWORD)}</p>
             </fieldset>
           )}
         </form>

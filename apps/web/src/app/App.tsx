@@ -16,6 +16,9 @@ import { TEXT } from './text.ts';
 
 /** Tải hỏng thì bỏ qua phần chào, không để học sinh mới đứng trước màn trống. */
 function NoWelcome({ onDone }: { onDone(): void }) { useEffect(onDone, [onDone]); return null; }
+/** Học sinh không bao giờ cần khu quản trị, nên tải riêng. */
+const AdminLost = () => <LoadFailed retry={() => location.reload()} />;
+const Admin = lazy(() => import('../screens/admin/index.ts').then(({ Admin: Area }) => ({ default: Area }), () => ({ default: AdminLost })));
 const Welcome = lazy(() => import('../welcome/index.ts').then(({ Welcome: Slides }) => ({ default: Slides }), () => ({ default: NoWelcome })));
 
 /** Nhớ nền vừa dùng để tải lại trang không chớp tối rồi mới sáng. Lựa chọn thật nằm trong tài khoản.
@@ -40,8 +43,9 @@ export function App() {
 
   if (isError) return <LoadFailed retry={() => void refetch()} />;
   if (me === undefined) return null;
-  if (me === null || !me.class) return <Switch><Route path="/dang-nhap"><Login /></Route><Route><Redirect to="/dang-nhap" replace /></Route></Switch>;
-  if (me.mustChangePassword) return <FirstPassword fullName={me.displayName} />;
+  if (me === null || (!me.class && me.role !== 'school_admin')) return <Switch><Route path="/dang-nhap"><Login /></Route><Route><Redirect to="/dang-nhap" replace /></Route></Switch>;
+  if (me.mustChangePassword) return <FirstPassword fullName={me.displayName} staff={!me.class} />;
+  if (!me.class) return <Suspense fallback={null}><Admin me={me} account={<Account me={me} />} /></Suspense>;
   if (!me.seen.includes('welcome')) return <Suspense fallback={null}><Welcome me={me} onDone={() => markSeen('welcome')} /></Suspense>;
   const { level } = me.class;
   return (

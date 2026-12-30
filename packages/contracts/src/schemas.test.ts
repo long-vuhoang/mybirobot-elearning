@@ -28,7 +28,7 @@ test('câu ôn gửi xuống trình duyệt không được kèm đáp án, lờ
   assert.equal(review(question), true);
   for (const extra of [{ answer }, { feedback }, { lessonId: 'x' }]) assert.equal(review({ ...question, ...extra }), false);
 });
-const row = { line: 2, displayName: 'Nguyễn Hà My', grade: '8', className: '8A' }, roster = (more: object = {}): boolean => rosterImportSchema.safeParse({ schoolYear: '2026-2027', save: false, rows: [row], ...more }).success;
+const row = { line: 2, displayName: 'Nguyễn Hà My', grade: '8', className: '8A' }, roster = (more: object = {}): boolean => rosterImportSchema.safeParse({ schoolYear: '2026-2027', save: false, confirmed: false, rows: [row], ...more }).success;
 test('danh sách lớp: ô gõ sai hay bỏ trống vẫn nhận, để máy chủ báo đúng dòng', () => {
   assert.equal(roster(), true);
   for (const wrong of [{ grade: 'tám' }, { grade: '' }, { displayName: '' }, { className: '7A' }]) assert.equal(roster({ rows: [{ ...row, ...wrong }] }), true);

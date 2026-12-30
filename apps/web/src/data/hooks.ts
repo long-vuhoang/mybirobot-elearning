@@ -1,10 +1,10 @@
 /** Dữ liệu cho các màn: nội dung tĩnh và API, đều qua bộ nhớ đệm của React Query. */
-import type { Course, Intro, Lab2dLesson, Lab3dLesson, Level, Me, PolicyPack, Progress, Review, ReviewAnswer, RobotLook, RobotLooks, RobotName, Settings, StepAttempt, Submission, SubmissionPayload, TheoryLesson, VerifyTask, XpGain } from 'contracts';
+import type { AccountSlip, Course, Intro, Lab2dLesson, Lab3dLesson, Level, Me, PolicyPack, Progress, Review, ReviewAnswer, RobotLook, RobotLooks, RobotName, RosterImport, Settings, StepAttempt, Submission, SubmissionPayload, TheoryLesson, VerifyTask, XpGain } from 'contracts';
 import { QueryCache, QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { VOICES, type Voice } from '../lang/index.ts';
 import { type Api, ApiFailure, Unreachable } from './api.ts';
 import { type Unlocking, unlockingOf, visibleCourse } from './course.ts';
-import { createFakeApi, DEMO_ENTRY, HANDED_OUT } from './fake.ts';
+import { createFakeApi, DEMO_ENTRY, FAKE_ADMIN, HANDED_OUT } from './fake.ts';
 import type { PolicyReport } from './fakeVerify.ts';
 import { createWatch, pauseAfter } from './grading.ts';
 import { browserLock, browserShelf } from './outbox.ts';
@@ -89,6 +89,11 @@ export const useGrading = (submission: Submission | undefined): Grading | null =
   queryFn: (): Grading => { watch.start(submission!); return firstGrading(submission!); },
 }).data ?? null;
 
+/** Phiếu vừa tạo, chờ in. Có mật khẩu nên chỉ nằm trong trang: đóng, tải lại hay đăng xuất là mất. */
+const SLIPS = ['phieu'];
+export const useSlips = (): readonly AccountSlip[] | null => useQuery<AccountSlip[] | null>({ queryKey: SLIPS, queryFn: () => null, initialData: null, gcTime: Infinity }).data ?? null;
+export const forgetSlips = (): void => { queryClient.setQueryData(SLIPS, null); };
+
 /** Mật khẩu nhà trường phát, chỉ nhớ trong trang từ lúc đăng nhập tới lúc đổi xong. Không bao giờ cất vào bộ nhớ trình duyệt. */
 let handedOut: string | null = null;
 /** Đổi học sinh thì bỏ hết dữ liệu riêng của học sinh trước. Máy trường dùng chung. */
@@ -97,6 +102,7 @@ const forget = (client: QueryClient): void => {
   watch.stopAll();
   for (const key of ['progress', 'rank', 'submission', 'review', 'robots']) client.removeQueries({ queryKey: [key] });
   client.setQueryData(WAITING, false);
+  client.setQueryData(SLIPS, null);
 };
 /** Lần trước đóng tab lúc chưa có mạng thì trong máy có thể còn câu trả lời của học sinh này. */
 const catchUp = (me: Me | null): void => { if (me) setTimeout(() => remote?.wake(me.id)); };
@@ -124,8 +130,9 @@ const progressQuery = {
 };
 
 export const useMe = () => useQuery(meQuery);
-/** Cách xưng hô theo cấp học của học sinh đang đăng nhập. */
-export const useVoice = (): Voice => VOICES[useMe().data?.class?.level ?? 'thcs'];
+const STAFF: Voice = { you: 'thầy cô', You: 'Thầy cô', Me: 'Tôi' };
+/** Cách xưng hô theo cấp học của học sinh đang đăng nhập. Quản trị trường thì gọi là thầy cô. */
+export const useVoice = (): Voice => { const { data: me } = useMe(); return me && me.role !== 'student' ? STAFF : VOICES[me?.class?.level ?? 'thcs']; };
 export const useProgress = () => useQuery(progressQuery).data;
 /** Bạn cùng lớp học thêm lúc nào không biết, nên mở màn hay quay lại trang là tải lại. */
 export const useRank = () => useQuery({ queryKey: ['rank'], queryFn: () => api.rank(), staleTime: 0, refetchOnWindowFocus: true });
@@ -159,6 +166,8 @@ export function usePlaygroundLock(level: Level): Unlocking | null { const { data
 type LoginInput = Parameters<Api['login']>[0];
 /** Mật khẩu ban đầu của học sinh mẫu, ghi ở màn Đăng nhập. Máy chủ thật có mật khẩu mẫu riêng, chép từ apps/api/src/demo.ts. Bản phát hành không có đoạn này. */
 export const DEMO_PASSWORD = USES_SERVER ? 'robot-thu-nghiem' : HANDED_OUT;
+/** Nút vào thẳng khu quản trị. Chỉ có với dữ liệu giả: máy chủ thật sinh mật khẩu quản trị ngẫu nhiên, xem README.md. */
+export const DEMO_ADMIN = USES_SERVER ? null : FAKE_ADMIN;
 /** Máy chủ thật không có lối vào riêng cho ba nút lớp mẫu, nên nút đó gửi mật khẩu ban đầu. */
 const passwordOf = ({ password }: LoginInput): string => (USES_SERVER && SHOW_DRAFTS && password === DEMO_ENTRY ? DEMO_PASSWORD : password);
 export function useLogin() {
@@ -278,4 +287,16 @@ export const useFinishReview = () => {
 /** Điểm chương còn là điểm tạm thì hỏi lại tới khi chấm xong, cùng nhịp với bài nộp. Tải lại trang thì watch không còn, nên màn điểm phải tự hỏi. since: lúc mở màn. */
 export function useSettledScore(provisional: boolean, since: number): void {
   useQuery({ ...progressQuery, refetchInterval: provisional && (() => pauseAfter(Date.now() - since)) });
+}
+
+/** Kiểm tra danh sách lớp hoặc tạo tài khoản. Phiếu nhận được thì giữ lại ngay ở đây, để màn đã đóng vẫn không mất mật khẩu. */
+export function useImportRoster() {
+  const client = useQueryClient();
+  return useMutation({
+    // Câu trả lời có mật khẩu, không để nằm lại trong bộ nhớ đệm.
+    gcTime: 0,
+    mutationFn: (input: RosterImport) => api.importRoster(input),
+    onSuccess: ({ slips }) => { if (slips.length) client.setQueryData<AccountSlip[] | null>(SLIPS, slips); },
+    onError: (error) => { if (error instanceof ApiFailure && error.code === 'UNAUTHENTICATED') void client.invalidateQueries({ queryKey: ['me'] }); },
+  });
 }

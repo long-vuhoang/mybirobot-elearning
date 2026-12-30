@@ -594,5 +594,12 @@
     "reason": "Tài khoản và quản trị trường, đợt 2 (A6 tới A8): kiểm tra danh sách, tạo lớp và tài khoản, nhập lại không trùng",
     "approvedBy": "chủ dự án",
     "date": "2026-12-30"
+  },
+  {
+    "branch": "viec/man-nhap-danh-sach",
+    "modules": ["web/screens/admin", "web/app", "web/data", "web/screens/login", "web/screens/account", "contracts", "api", "rules"],
+    "reason": "Tài khoản và quản trị trường, đợt 3 (A9 tới A12): khu quản trị, đọc Excel bằng read-excel-file, xem trước, in phiếu, và cảnh báo khi có thể tạo trùng tài khoản",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-30"
   }
 ]

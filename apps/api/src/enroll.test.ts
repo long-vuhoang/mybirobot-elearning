@@ -22,14 +22,14 @@ async function newAdmin(code: string): Promise<string> {
 beforeEach(async () => { await db.sql`truncate schools, login_tries, audit_log cascade`; logs.length = 0; admin = await newAdmin('ABC'); });
 
 const pupil = (displayName: string, className = '8A'): Omit<RosterRow, 'line'> => ({ displayName, grade: /^\d+/.exec(className)![0], className });
-const sheet = (pupils: Omit<RosterRow, 'line'>[], more: Partial<RosterImport> = {}): object => ({ schoolYear: '2026-2027', save: true, rows: pupils.map((one, i) => ({ line: i + 2, ...one })), ...more });
+const sheet = (pupils: Omit<RosterRow, 'line'>[], more: Partial<RosterImport> = {}): object => ({ schoolYear: '2026-2027', save: true, confirmed: false, rows: pupils.map((one, i) => ({ line: i + 2, ...one })), ...more });
 const send = async (pupils: Omit<RosterRow, 'line'>[], more?: Partial<RosterImport>, cookie?: string): Promise<RosterReply> => { const response = await call('POST', '/school/roster', sheet(pupils, more), cookie); assert.equal(response.status, 200); return rosterReplySchema.parse(await response.json()); };
 const count = async (table: 'classes' | 'users' | 'audit_log' | 'replies'): Promise<number> => (await db.sql<{ n: number }[]>`select count(*)::int as n from ${db.sql(table)}`)[0]!.n;
 const THREE = [pupil('Nguyễn Hà My'), pupil('Vũ Hoàng Long'), pupil('Trần Minh An', '5A')];
 
 test('chỉ kiểm tra: nói sẽ tạo gì, theo thứ tự lớp, và không ghi gì', async () => {
   assert.deepEqual(await send([...THREE, pupil('Lê Huy', '10A'), pupil('Lê An', '8A10'), pupil('Lê Na', '8A2')], { save: false }), {
-    problems: [], slips: [], classes: [['5A', 5, 1], ['8A', 8, 2], ['8A2', 8, 1], ['8A10', 8, 1], ['10A', 10, 1]].map(([name, grade, added]) => ({ name, grade, added, kept: 0 })),
+    problems: [], warnings: [], slips: [], classes: [['5A', 5, 1], ['8A', 8, 2], ['8A2', 8, 1], ['8A10', 8, 1], ['10A', 10, 1]].map(([name, grade, added]) => ({ name, grade, added, kept: 0 })),
   });
   assert.deepEqual([await count('classes'), await count('users'), await count('audit_log')], [0, 1, 0]);
 });
@@ -94,8 +94,17 @@ test('hai trường không lẫn vào nhau, dù trùng tên lớp và tên học
   assert.equal(rows[0]!.n, 0);
   for (const { username, password } of theirs.slips) assert.equal((await login('XYZ', username, password)).status, 200);
 });
+test('có thể tạo trùng tài khoản thì phải xác nhận: em cùng tên ở lớp khác, hoặc chọn nhầm năm học', async () => {
+  await send(THREE);
+  for (const [pupils, more, says] of [[[pupil('Nguyễn Hà My', '8B')], {}, /Dòng 2: Nguyễn Hà My đã có tài khoản ở lớp 8A/], [THREE, { schoolYear: '2025-2026' }, /^3 học sinh trùng họ tên với học sinh đã có ở năm học 2026-2027/]] as const) {
+    const before = await count('users'), asked = await send([...pupils], more);
+    assert.deepEqual([asked.slips, asked.warnings.length, await count('users')], [[], 1, before]);
+    assert.match(asked.warnings[0]!.message, says);
+    assert.equal((await send([...pupils], { ...more, confirmed: true })).slips.length, pupils.length);
+  }
+});
 test('dữ liệu sai khuôn: cột thừa, quá 500 dòng, năm học sai, thiếu save', async () => {
   const many = Array.from({ length: 501 }, (_, i) => pupil(`Em ${'x'.repeat(i % 50)}`)), good = sheet(THREE) as { rows: object[] };
-  for (const body of [{ ...good, rows: [{ ...good.rows[0], ngaySinh: '2013' }] }, sheet(many), sheet(THREE, { schoolYear: '2026' }), sheet([]), { rows: good.rows }, {}]) assert.equal((await call('POST', '/school/roster', body)).status, 400);
+  for (const body of [{ ...good, rows: [{ ...good.rows[0], ngaySinh: '2013' }] }, sheet(many), sheet(THREE, { schoolYear: '2026' }), sheet([]), { ...good, confirmed: undefined }, { rows: good.rows }, {}]) assert.equal((await call('POST', '/school/roster', body)).status, 400);
   assert.equal(await count('users'), 1);
 });

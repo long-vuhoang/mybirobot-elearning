@@ -1,0 +1,100 @@
+/** Luật nhập danh sách lớp và tạo tài khoản, docs/13. Máy chủ và bản dùng thử dùng chung, để hai nơi không nói khác nhau. Hàm thuần: số ngẫu nhiên do nơi gọi đưa vào. */
+import type { RosterClass, RosterProblem, RosterRow, RosterWarning } from './types.ts';
+
+/** Cho một số ngẫu nhiên từ 0 tới below - 1, từ nguồn dùng được cho bảo mật. */
+export type Pick = (below: number) => number;
+
+// ───────────── Tên đăng nhập và mật khẩu ban đầu ─────────────
+/** Hai cách mã hóa dấu tiếng Việt nhìn giống hệt nhau, và ô Excel hay thừa khoảng trắng. Đưa về một dạng trước khi so hay lưu. */
+export const tidy = (text: string): string => text.normalize('NFC').trim().replace(/\s+/g, ' ');
+
+/** Bỏ dấu, viết thường, chỉ giữ chữ cái và số. Chữ đ không có dạng tách dấu nên phải đổi riêng. */
+export const plain = (text: string): string => text.normalize('NFD').toLowerCase().replaceAll('đ', 'd').replace(/[^a-z0-9]/g, '');
+
+/** Màn Đăng nhập nhận tới 64 chữ, chừa chỗ cho phần số. */
+const NAME_MOST = 40, INITIALS_MOST = 10;
+/** Số ngắn cho dễ nhớ. Cứ trùng chừng này lần thì thêm một chữ số, nên bao giờ cũng tìm được tên trống. */
+const DIGITS = 2, TRIES = 5;
+
+/** Tên, chữ cái đầu của họ và tên đệm, rồi số ngẫu nhiên: Vũ Hoàng Long thành longvh20. Không có tên lớp, nên lên lớp hay chuyển lớp vẫn đúng.
+ *  taken là mọi tên đã dùng trong trường. pick(n) cho một số từ 0 tới n - 1. */
+export function usernameOf(displayName: string, taken: ReadonlySet<string>, pick: Pick): string {
+  const words = tidy(displayName).split(' ').map(plain).filter(Boolean), initials = words.slice(0, -1).map((word) => word[0]).join('').slice(0, INITIALS_MOST);
+  // Họ tên không có chữ Latinh nào thì gọi chung là hs, tức học sinh.
+  const name = (words.at(-1) ?? 'hs').slice(0, NAME_MOST);
+  for (let nth = 0; ; nth++) {
+    const digits = DIGITS + Math.floor(nth / TRIES), username = `${name}${initials}${String(pick(10 ** digits)).padStart(digits, '0')}`;
+    if (!taken.has(username)) return username;
+  }
+}
+
+/** Không có 0, O, 1, l dễ nhầm khi chép từ giấy. Cũng không có nguyên âm, d và w: bộ gõ Telex hay VNI đang bật thì các chữ đó biến thành chữ có dấu, học sinh gõ đúng mà vẫn sai. */
+const EASY = 'bcfghjkmnpqrstvxz23456789';
+export const easyPassword = (length: number, pick: Pick): string => Array.from({ length }, () => EASY[pick(EASY.length)]).join('');
+
+// ───────────── Kiểm tra danh sách ─────────────
+const GRADE_LEAST = 5, GRADE_MOST = 12, CLASS_MOST = 30;
+
+export interface Pupil { line: number; displayName: string; grade: number; className: string }
+
+/** "8 a" và "8A" là một lớp. */
+export const classKey = (className: string): string => tidy(className).toLocaleLowerCase('vi').replaceAll(' ', '');
+/** Trường hay viết hoa cả họ tên, lần sau lại viết thường: vẫn là một em. */
+export const pupilKey = (displayName: string, className: string): string => `${tidy(displayName).toLocaleLowerCase('vi')}/${classKey(className)}`;
+
+type Fault = Omit<RosterProblem, 'line'>;
+function faultsOf({ displayName, grade, className }: RosterRow): Fault[] {
+  const name = tidy(displayName), level = tidy(grade), room = tidy(className), number = /^\d{1,2}$/.test(level) ? Number(level) : null, faults: Fault[] = [];
+  const say = (column: Fault['column'], message: string): void => { faults.push({ column, message }); };
+  if (!name) say('displayName', 'chưa có họ tên.');
+  // Ký tự điều khiển và nửa ký tự lẻ thì cơ sở dữ liệu không lưu được.
+  else if (!/\p{L}/u.test(name) || /[\p{Cc}\p{Surrogate}]/u.test(name)) say('displayName', 'họ tên không đúng.');
+  if (!level) say('grade', 'chưa có khối.');
+  else if (number !== null && number >= 1 && number < GRADE_LEAST) say('grade', `chưa hỗ trợ lớp ${number}.`);
+  else if (number === null || number < GRADE_LEAST || number > GRADE_MOST) say('grade', `khối phải là số từ ${GRADE_LEAST} tới ${GRADE_MOST}.`);
+  if (!room) say('className', 'chưa có lớp.');
+  else if (room.length > CLASS_MOST || /[\p{Cc}\p{Surrogate}]/u.test(room)) say('className', 'tên lớp không đúng.');
+  else if (!/^\d/.test(room)) say('className', 'tên lớp phải bắt đầu bằng số khối, ví dụ 8A.');
+  // Khối đã sai thì báo khối là đủ, đừng báo hai lỗi cho một chỗ gõ nhầm.
+  else if (number !== null && number >= GRADE_LEAST && number <= GRADE_MOST && Number(/^\d+/.exec(room)![0]) !== number) say('className', `khối ${number} nhưng lớp ghi ${room}.`);
+  return faults;
+}
+
+/** Tìm hết mọi lỗi của mọi dòng, không dừng ở lỗi đầu. Có lỗi thì pupils trống. */
+export function checkRoster(rows: readonly RosterRow[]): { problems: RosterProblem[]; pupils: Pupil[] } {
+  const seen = new Map<string, number>(), problems = rows.flatMap((row): RosterProblem[] => {
+    const faults = faultsOf(row);
+    if (!faults.length) {
+      const key = pupilKey(row.displayName, row.className), before = seen.get(key);
+      if (before === undefined) seen.set(key, row.line);
+      else faults.push({ column: null, message: `trùng họ tên và lớp với dòng ${before}. Để lại một dòng, em còn lại thêm riêng sau.` });
+    }
+    return faults.map(({ column, message }) => ({ line: row.line, column, message: `Dòng ${row.line}: ${message}` }));
+  });
+  return { problems, pupils: problems.length ? [] : rows.map(({ line, displayName, grade, className }) => ({ line, displayName: tidy(displayName), grade: Number(tidy(grade)), className: tidy(className) })) };
+}
+
+// ───────────── So với những gì trường đang có ─────────────
+export interface Enrolled { displayName: string; className: string; schoolYear: string }
+export interface RosterPlan { classes: RosterClass[]; added: Pupil[]; warnings: RosterWarning[] }
+const nameKey = (displayName: string): string => tidy(displayName).toLocaleLowerCase('vi');
+/** Tên lớp luôn bắt đầu bằng khối. */
+const gradeOf = (className: string): number => Number.parseInt(tidy(className), 10);
+
+/** rooms: tên các lớp đã có trong năm học này, kể cả lớp chưa có em nào. enrolled: học sinh của mọi năm học. */
+export function planRoster(pupils: readonly Pupil[], { rooms, enrolled }: { rooms: readonly string[]; enrolled: readonly Enrolled[] }, schoolYear: string): RosterPlan {
+  const names = new Map(rooms.map((name) => [classKey(name), name])), here = enrolled.filter((one) => one.schoolYear === schoolYear), known = new Set(here.map((one) => pupilKey(one.displayName, one.className)));
+  const classes = new Map<string, RosterClass>(), added: Pupil[] = [], listed = new Set(pupils.map((one) => pupilKey(one.displayName, one.className)));
+  for (const pupil of pupils) {
+    const key = classKey(pupil.className), room = classes.get(key) ?? { name: names.get(key) ?? pupil.className, grade: pupil.grade, added: 0, kept: 0 };
+    classes.set(key, room);
+    if (known.has(pupilKey(pupil.displayName, pupil.className))) room.kept++; else { room.added++; added.push(pupil); }
+  }
+  // Chỉ xét cùng khối: trong một năm học không ai chuyển từ lớp 8 sang lớp 11. Em cùng tên ở lớp khác mà vẫn có mặt trong tệp thì rõ ràng là hai em. Vắng mặt thì có thể là chính em đó vừa chuyển lớp.
+  const elsewhere = new Map(here.filter((one) => !listed.has(pupilKey(one.displayName, one.className))).map((one) => [`${gradeOf(one.className)}/${nameKey(one.displayName)}`, one.className]));
+  const warnings: RosterWarning[] = added.flatMap(({ line, displayName, grade }) => { const room = elsewhere.get(`${grade}/${nameKey(displayName)}`); return room === undefined ? [] : [{ line, message: `Dòng ${line}: ${displayName} đã có tài khoản ở lớp ${room}. Nếu em chuyển lớp thì đừng tạo thêm.` }]; });
+  const fresh = new Set(added.map(({ displayName }) => nameKey(displayName))), years = new Map<string, Set<string>>();
+  for (const one of enrolled) if (one.schoolYear !== schoolYear && fresh.has(nameKey(one.displayName))) years.set(one.schoolYear, (years.get(one.schoolYear) ?? new Set()).add(nameKey(one.displayName)));
+  for (const [year, same] of [...years].sort()) warnings.unshift({ line: null, message: `${same.size} học sinh trùng họ tên với học sinh đã có ở năm học ${year}. Tạo tiếp thì mỗi em có hai tài khoản. Xem lại năm học đang chọn.` });
+  return { added, warnings, classes: [...classes.values()].sort((a, b) => a.grade - b.grade || a.name.localeCompare(b.name, 'vi', { numeric: true })) };
+}

@@ -1,0 +1,16 @@
+# UI: khu quản trị trường
+
+Mục lục và cách đọc số đo: [docs/05](../05-ui-ux.md). Ảnh mẫu đã duyệt ở `docs/mau/quan-tri`, luật nghiệp vụ ở [docs/13](../13-tai-khoan-va-quan-tri.md).
+
+Xưng hô với quản trị là "thầy cô". Thanh trên riêng, không có Lộ trình, chuỗi ngày hay Playground.
+
+## Nhập danh sách
+
+- **Chọn tệp:** khung kéo thả, nút Chọn tệp, nút Tải tệp mẫu. Tệp không đọc được thì nói lý do và cách sửa ngay bên dưới.
+- **Có dòng sai:** dải cam, bảng chỉ gồm các dòng sai, câu báo nằm dưới tên. Nút Tạo tài khoản bị khóa.
+- **Dùng được:** dải xanh, bảng theo lớp gồm Tạo mới và Đã có tài khoản. Bấm "Xem ... dòng trong tệp" để xem từng em.
+- **Có thể trùng:** thêm dải cam liệt kê từng chỗ, tối đa 10. Phải đánh dấu "Tôi đã xem, vẫn tạo tài khoản" thì nút mới mở.
+
+## Phiếu
+
+Giấy trắng mực đen ở cả hai nền. Hai cột, 12 phiếu một tờ A4, mỗi lớp bắt đầu ở tờ mới. Phiếu có họ tên, lớp, mã trường, tên đăng nhập, mật khẩu, địa chỉ web. Lọc theo lớp thì chỉ in lớp đó. Điện thoại xem một cột, in ra vẫn hai cột.

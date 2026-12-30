@@ -28,6 +28,7 @@
     "mybirobot-sdk": "1.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "read-excel-file": "9.3.28",
     "scoring": "0.0.0",
     "sim-core": "1.0.0",
     "three": "^0.180.0",
