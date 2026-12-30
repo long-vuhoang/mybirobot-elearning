@@ -24,13 +24,13 @@ const csp: Plugin = {
   },
 };
 
-/** Cấu hình cho Cloudflare Pages, nơi đặt bản demo. Hai luật cùng khớp thì Cloudflare ghép giá trị lại, và trình duyệt áp cả hai CSP cùng lúc.
+/** Tệp _headers cho Cloudflare, nơi đặt cả bản demo lẫn bản nối máy chủ. Hai luật cùng khớp thì Cloudflare ghép giá trị lại, và trình duyệt áp cả hai CSP cùng lúc.
  *  Vì vậy hai thư mục Worker phải gỡ CSP chung ra (dấu !) rồi mới đặt CSP riêng, và phải đứng sau luật chung. */
 const FOREVER = '  Cache-Control: public, max-age=31536000, immutable';
 const own = (policy: string): string[] => ['  ! Content-Security-Policy', `  Content-Security-Policy: ${policy}`, FOREVER];
 const PAGES_HEADERS = [
-  // Bản demo không để máy tìm kiếm lưu lại.
-  '/*', `  Content-Security-Policy: ${CSP}`, '  X-Content-Type-Options: nosniff', '  Referrer-Policy: same-origin', '  X-Robots-Tag: noindex',
+  // Không để máy tìm kiếm lưu lại: bản demo thì chưa công bố, bản cho trường thì ngoài màn đăng nhập không có gì để tìm. Một năm tới trình duyệt chỉ vào bằng HTTPS.
+  '/*', `  Content-Security-Policy: ${CSP}`, '  X-Content-Type-Options: nosniff', '  Referrer-Policy: same-origin', '  X-Robots-Tag: noindex', '  Strict-Transport-Security: max-age=31536000',
   '/student/*', ...own(STUDENT_CSP), '/simulation/*', ...own(SIMULATION_CSP),
   // Tên tệp có mã băm hoặc số phiên bản, đổi nội dung là ra địa chỉ mới.
   '/assets/*', FOREVER, '/content/*', FOREVER, '',
@@ -55,7 +55,7 @@ const pagesFiles: Plugin = {
 const proxy = { '/api': process.env.API_URL ?? 'http://127.0.0.1:3001' };
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), csp, ...(mode === 'duyet' ? [pagesHeaders, pagesFiles] : []), contentPlugin(fileURLToPath(new URL('../../content', import.meta.url)))],
+  plugins: [react(), csp, ...(mode === 'development' ? [] : [pagesHeaders]), ...(mode === 'duyet' ? [pagesFiles] : []), contentPlugin(fileURLToPath(new URL('../../content', import.meta.url)))],
   server: { proxy },
   preview: { proxy },
   worker: {

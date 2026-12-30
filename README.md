@@ -11,6 +11,7 @@ Web học robot humanoid cho học sinh lớp 5, THCS và THPT. Phạm vi và lu
 | Chỗ dễ sai trước khi sửa mã | [ghi-chep/de-sai/](ghi-chep/de-sai/) |
 | Tài khoản và quản trị trường | [docs/13-tai-khoan-va-quan-tri.md](docs/13-tai-khoan-va-quan-tri.md) |
 | Hướng dẫn cho thầy cô quản trị | [docs/14-huong-dan-quan-tri.md](docs/14-huong-dan-quan-tri.md) |
+| Đưa máy chủ thật lên mạng | [docs/15-dua-may-chu-len-mang.md](docs/15-dua-may-chu-len-mang.md) |
 | Kiểm tra, dựng, review bài học | [docs/10-soan-bai-hoc.md](docs/10-soan-bai-hoc.md) |
 | Kiểm định phần việc của AI khác | [docs/11-kiem-dinh.md](docs/11-kiem-dinh.md) |
 
@@ -97,6 +98,8 @@ Cần Docker và `DATABASE_URL`. Tệp sao lưu có họ tên và bài làm củ
 npm run api:backup -- /duong-dan/sao-luu          # ghi một tệp mới, đọc thử lại, giữ 14 tệp gần nhất
 npm run api:restore -- /duong-dan/sao-luu/<tệp>   # chỉ vào cơ sở dữ liệu trống
 ```
+
+Cơ sở dữ liệu thuê ngoài thì thêm `?sslmode=verify-full` vào cuối `DATABASE_URL`.
 
 Muốn tự chạy mỗi đêm thì đặt lệnh đầu vào `cron` của máy chủ. Mỗi học kỳ khôi phục thử một lần sang cơ sở dữ liệu trống rồi đăng nhập thử.
 

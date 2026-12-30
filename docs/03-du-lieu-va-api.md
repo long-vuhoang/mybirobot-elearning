@@ -32,6 +32,7 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 
 | Lệnh | Ai | Việc |
 |---|---|---|
+| `GET /health` | Mọi người | Nơi chạy hỏi API còn sống không. `{ database }`, mất cơ sở dữ liệu thì `503` |
 | `POST /auth/login` | Mọi người | Nhận `schoolCode`, `username`, `password`. Đặt cookie, trả `Me` |
 | `POST /auth/logout` | Đã đăng nhập | Xóa phiên |
 | `GET /me` | Đã đăng nhập | `Me` |

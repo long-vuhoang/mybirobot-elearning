@@ -36,6 +36,7 @@ apps/
   web/            React, Vite
   api/            Node, HTTP JSON
   grader/         Node, lấy bài từ PostgreSQL rồi chấm
+  cloud/          đưa web và API lên Cloudflare, xem docs/15
 packages/
   contracts/      từ reference/contracts.ts, kèm schema kiểm tra lúc chạy
   scoring/        từ reference/scoring

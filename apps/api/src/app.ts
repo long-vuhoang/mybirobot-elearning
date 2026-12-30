@@ -29,6 +29,8 @@ export function createApp(sql: Sql, content: Content, log: (line: LogLine) => vo
     log({ id, method: c.req.method, path: c.req.path, status: c.res.status, ms: Math.round(performance.now() - began), ...(unexpected && { error: [unexpected.name, (unexpected as { code?: string }).code].filter(Boolean).join(' ') }) });
   });
   app.use(bodyLimit({ maxSize: MAX_BODY, onError: (c) => c.json(new Failure('INVALID', 'Dữ liệu gửi lên quá lớn.').toBody(), 413) }));
+  // Nơi chạy hỏi xem API còn sống không. Mất cơ sở dữ liệu thì vẫn trả lời, để biết là hỏng ở đâu. Không có gì về người dùng nên ai hỏi cũng được.
+  app.get('/api/v1/health', async (c) => { const database = await sql`select 1`.then(() => true, () => false); return c.json({ database }, database ? 200 : 503); });
   app.route('/api/v1', accountRoutes(sql));
   app.route('/api/v1', learningRoutes(sql, content));
   app.route('/api/v1', reviewRoutes(sql, content));

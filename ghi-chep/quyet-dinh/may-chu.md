@@ -69,3 +69,19 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 | Nút đăng xuất | "Không phải Hà My? Đăng xuất" | Lấy nhầm tờ giấy của bạn thì phải biết trước khi đặt mật khẩu |
 | Chỗ đặt mã | `web/screens/login`, `web/app` đưa nó ra trước mọi màn | Đổi xong thì địa chỉ đang mở hiện ra luôn |
 | Mật khẩu ở bản dùng thử | Quản lý như máy chủ thật, chỉ cất mã băm. Ba nút lớp mẫu vào thẳng, không cần mật khẩu | Trước đây nhận mọi mật khẩu, nên chủ dự án thử đổi mật khẩu mà thấy như không đổi được |
+
+## S1 tới S5: đưa lên Cloudflare
+
+Cách chạy và số đo ở [docs/15](../../docs/15-dua-may-chu-len-mang.md).
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Viết lại API thành Worker thuần | Không, chạy nguyên API trong container | Băm mật khẩu Argon2 cần thư viện dịch sẵn và nhiều CPU. Viết lại là phải kiểm lại toàn bộ luật tài khoản |
+| Cách bật container | `durable_object`, tự viết phần trông coi | Cách `default` và lớp `Container` có sẵn đã bị Cloudflare khai tử |
+| Số container | Một | Đủ cho 500 em. Nhiều container thì mỗi cái mở thêm kết nối tới cơ sở dữ liệu |
+| Cỡ | 4 nhân, 1 GB | Nút thắt là băm mật khẩu. 1 nhân thì có em chờ 22 giây, quá 15 giây web chờ. CPU tính tiền theo phần dùng thật nên nhiều nhân không đắt hơn |
+| Gọi hỏng giữa chừng | Xem dữ liệu thì tự gọi lại một lần, ghi dữ liệu thì trả 503 | Yêu cầu ghi có thể đã làm xong rồi mới đứt. Web giữ bài và tự gửi lại kèm mã chống trùng |
+| Câu trả lời trống (204) | Giữa Worker và container thì kèm một chữ, Worker bỏ đi trước khi về trình duyệt | Lỗi của Cloudflare, [workerd#7597](https://github.com/cloudflare/workerd/issues/7597): chạy thử thì yêu cầu kế tiếp bị đứt, có người đo trên bản thật thấy bị giữ lại vài chục giây. Tìm ra khi đo 500 em |
+| Đường dẫn không có tệp | Mở màn thì trả trang chủ, xin tệp thì 404 | Cách có sẵn của Cloudflare trả trang chủ cho cả tệp thiếu, kèm lệnh lưu một năm. Máy còn mở bản cũ sẽ giữ nhầm |
+| Hạn mức theo địa chỉ mạng | 1.200 lần đăng nhập và 20.000 yêu cầu mỗi phút | Cả trường ra mạng bằng một địa chỉ. Chặn dò mật khẩu từng tài khoản là việc của API |
+| Tắt khi vắng | Sau 20 phút | Ban đêm không ai học thì không trả tiền |
