@@ -72,8 +72,9 @@ Mũi tên là "được dùng". Không có đường ngược lại, và các m�
 | `web/screens/account` | Riêng | Màn Tài khoản và cài đặt | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang` |
 | `web/screens/rank` | Riêng | Màn Xếp hạng trong lớp | `contracts`, `web/data`, `web/lang`, `web/rank`, `web/shell` |
 | `web/screens/robot` | Riêng | Màn Robot của em: trang trí hai robot | `contracts`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/scene3d`, `web/shell` |
+| `web/screens/admin` | Riêng | Khu quản trị trường: nhập danh sách lớp từ Excel, in phiếu tài khoản | `contracts`, `ui`, `web/data`, `web/lang`, `web/shell` |
 | `web/screens/login` | Riêng | Màn Đăng nhập | `contracts`, `ui`, `web/data`, `web/lang`, `web/pictures`, `web/shell` |
-| `web/app` | Riêng | Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn | `contracts`, `game/play`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/pictures`, `web/screens/account`, `web/screens/home`, `web/screens/lesson`, `web/screens/login`, `web/screens/path`, `web/screens/rank`, `web/shell`, `web/tour`, `web/welcome` |
+| `web/app` | Riêng | Khởi động web và bảng đường dẫn, nơi duy nhất biết mọi màn | `contracts`, `game/play`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/pictures`, `web/screens/account`, `web/screens/admin`, `web/screens/home`, `web/screens/lesson`, `web/screens/login`, `web/screens/path`, `web/screens/rank`, `web/shell`, `web/tour`, `web/welcome` |
 | `game/play` | Riêng | MyBiRobot Playground: chọn robot, bốn trò chơi, luật chơi, sân 3D, bảng xếp hạng mẫu | `contracts`, `game/build`, `game/sim`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/scene3d`, `web/screens/robot`, `web/shell` |
 | `game/build` | Riêng | Tự tay lắp robot trước khi vào Playground: lắp vỏ, lắp mạch, pin và bật thử | `contracts`, `game/sim`, `ui`, `web/celebrate`, `web/data`, `web/lang`, `web/scene3d`, `web/shell` |
 | `game/sim` | Riêng | Bộ mô phỏng của Playground: robot, cảnh và policy trên MuJoCo. Tách hẳn SDK bài học | Không |

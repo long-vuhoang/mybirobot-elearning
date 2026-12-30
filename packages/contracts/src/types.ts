@@ -226,14 +226,16 @@ export interface ApiError { error: { code: 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NO
 // Luật ở docs/13. Không kiểu nào ở đây có điểm, sao hay XP: quản trị không xem kết quả học của từng em.
 /** Một dòng trong tệp Excel, giữ nguyên chữ quản trị đã gõ. Khối để dạng chữ, vì ô gõ sai cũng phải tới được máy chủ để báo đúng dòng. */
 export interface RosterRow { /** Số dòng quản trị nhìn thấy trong Excel. */ line: number; displayName: string; grade: string; className: string }
-/** save là false thì chỉ kiểm tra, không ghi gì. */
-export interface RosterImport { /** Dạng 2026-2027. */ schoolYear: string; save: boolean; rows: RosterRow[] }
+/** save là false thì chỉ kiểm tra, không ghi gì. confirmed: quản trị đã xem các cảnh báo và vẫn muốn tạo. */
+export interface RosterImport { /** Dạng 2026-2027. */ schoolYear: string; save: boolean; confirmed: boolean; rows: RosterRow[] }
 /** column là null khi lỗi không thuộc riêng ô nào, ví dụ hai em trùng cả tên và lớp. message là câu hiện được ngay. */
 export interface RosterProblem { line: number; column: 'displayName' | 'grade' | 'className' | null; message: string }
+/** Chỗ có thể tạo trùng tài khoản. Không phải lỗi, nhưng chưa confirmed thì chưa tạo. line là null khi nói về cả tệp. */
+export interface RosterWarning { line: number | null; message: string }
 /** added: số em sẽ được tạo, hoặc vừa tạo. kept: số em đã có từ trước, giữ nguyên. */
 export interface RosterClass { name: string; grade: number; added: number; kept: number }
 /** Còn problems thì chưa ghi dòng nào. slips chỉ có khi vừa ghi xong. */
-export interface RosterReply { problems: RosterProblem[]; classes: RosterClass[]; slips: AccountSlip[] }
+export interface RosterReply { problems: RosterProblem[]; warnings: RosterWarning[]; classes: RosterClass[]; slips: AccountSlip[] }
 /** Phiếu phát cho học sinh. Mật khẩu chỉ có ở đây và chỉ gửi đúng một lần, máy chủ không giữ lại. */
 export interface AccountSlip { studentId: string; displayName: string; className: string; username: string; password: string }
 

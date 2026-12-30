@@ -27,6 +27,8 @@ export interface ServerStage {
   hand(username: Student, id: string, payload: SubmissionPayload, stars: number): Promise<void>;
   /** Cho học sinh trở lại như chưa đăng nhập lần nào: phải đặt mật khẩu mới. */
   firstLogin(username: Student): void;
+  /** Tạo quản trị cho trường mẫu bằng đúng lệnh trong README. Trả về mật khẩu lệnh in ra. */
+  newAdmin(): string;
   /** Bật máy chấm. Trước đó bài nộp nằm chờ trong hàng. */
   startGrader(): void;
   close(): Promise<void>;
@@ -89,6 +91,7 @@ export async function openServerStage(): Promise<ServerStage> {
     progress: (username) => call(username, 'GET', '/me/progress') as Promise<Progress>,
     hand: async (username, id, payload, stars) => { await call(username, 'POST', `/me/lessons/${id}/submissions`, { payload, stars }); },
     firstLogin(username) { execFileSync(process.execPath, [join(ROOT, 'apps/api/src/setup.ts'), '--first-login', username], { env, stdio: 'pipe' }); },
+    newAdmin: () => / Mật khẩu: (\S+)/.exec(execFileSync(process.execPath, [join(ROOT, 'apps/api/src/setup.ts'), '--add-school', 'THU', 'Trường dùng thử'], { env, encoding: 'utf8' }))![1]!,
     startGrader() { grader ??= spawn(process.execPath, [join(ROOT, 'apps/grader/src/main.ts')], { env: { ...env, GRADERS: '2' }, stdio: ['ignore', 'ignore', 'inherit'] }); },
   };
 }

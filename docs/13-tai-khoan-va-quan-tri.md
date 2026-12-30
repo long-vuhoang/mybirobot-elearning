@@ -2,7 +2,7 @@
 
 Đọc tệp này nếu bạn được giao việc có mã **A1 tới A24**. Mọi thứ về nghiệp vụ của phần này nằm ở đây, không cần tìm trong `STATUS.md`. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **đợt 1 và đợt 2 đã xong và đã gộp**, **đợt 3 đã duyệt**. Việc kế tiếp: **A9**.
+**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **đợt 1 và đợt 2 đã xong và đã gộp**, **đợt 3 đã duyệt**. Xong A9 tới A12, chờ duyệt. Việc kế tiếp: xin duyệt đợt 4.
 
 ## Mục tiêu
 
@@ -40,6 +40,12 @@ Chủ dự án duyệt ngày 2026-12-30. Muốn đổi thì phải hỏi lại.
 4. Khối phải khớp số đầu của tên lớp. Khối 8 mà lớp 7A là lỗi.
 5. Máy chủ kiểm tra lại từ đầu, không tin phần trình duyệt đã kiểm.
 
+Chủ dự án thêm ngày 2026-12-30, áp dụng cho cả thêm và sửa từng em:
+
+- **Họ tên** chỉ có chữ cái Latinh, dấu nháy và gạch nối (`H'Hen Niê`), dài nhất 60 chữ. Có số, biểu tượng cảm xúc, chữ Nga, chữ Hán hay ký tự khác là lỗi. Ký tự ẩn chép từ web hay Word thì tự bỏ. Web tự viết hoa chữ đầu mỗi tiếng: `NGUYỄN hà my` lưu thành `Nguyễn Hà My`.
+- **Tên lớp** bỏ khoảng trắng và viết hoa: `10 a1` lưu thành `10A1`, `08A` thành `8A`. Chỉ dùng chữ, số, `/`, `.`, `-`, bắt đầu bằng khối, dài nhất 20 chữ.
+- Hàm dùng chung: `nameFault`, `properName`, `roomName` trong `packages/contracts/src/roster.ts`.
+
 **Tạo tài khoản**
 
 6. Tên đăng nhập: tên, rồi chữ cái đầu của họ và tên đệm, rồi số ngẫu nhiên. Bỏ dấu, viết thường, không có tên lớp. Vũ Hoàng Long thành `longvh20`. Số thường có hai chữ số, trùng nhiều lần trong trường thì tự dài thêm.
@@ -51,6 +57,14 @@ Chủ dự án duyệt ngày 2026-12-30. Muốn đổi thì phải hỏi lại.
 9. Khớp theo họ tên và lớp trong cùng năm học. Em đã có thì giữ nguyên, không đổi mật khẩu.
 10. Hai em trùng cả họ tên và lớp thì báo để quản trị xử lý tay, bằng cách thêm từng em (A17).
 11. Em có trong web mà vắng trong tệp thì để yên. Nhập danh sách không bao giờ khóa hay xóa ai.
+
+**Cảnh báo trước khi tạo**
+
+Chủ dự án duyệt ngày 2026-12-30. Không phải lỗi, nhưng quản trị phải đánh dấu đã xem thì mới tạo được. Máy chủ cũng đòi, không chỉ web.
+
+- Em trong tệp trùng họ tên với em cùng khối ở lớp khác, mà em kia không có mặt trong tệp: có thể là chuyển lớp.
+- Em trong tệp trùng họ tên với học sinh của năm học khác: có thể là chọn nhầm năm.
+- Họ tên có từ tục, hoặc là chữ gõ tạm như Test, Null, Học sinh. Danh sách từ ở `nameDoubt` trong `packages/contracts/src/roster.ts`. Chỉ nhắc chứ không chặn, vì có thể là tên thật.
 
 **Quản lý**
 
@@ -78,8 +92,9 @@ Quản trị cũng phải đổi mật khẩu ban đầu rồi mới dùng đư�
 | Tạo ba học sinh mẫu | `apps/api/src/demo.ts`, `setup.ts` | Có |
 | Tạo trường, cấp lại mật khẩu quản trị | `apps/api/src/schools.ts` | `--add-school`, `--reset-admin`, cách chạy ở `README.md` |
 | Băm mật khẩu, sinh mật khẩu ban đầu | `apps/api/src/password.ts` | Dùng lại |
-| Sinh tên đăng nhập, đưa họ tên về một dạng | `apps/api/src/naming.ts` | `tidy` dùng trước khi so hay lưu họ tên |
-| Kiểm tra danh sách | `apps/api/src/roster.ts` | Hàm thuần |
+| Luật kiểm tra danh sách, sinh tên đăng nhập, so với trường, cảnh báo | `packages/contracts/src/roster.ts` | Hàm thuần. Máy chủ và bản dùng thử dùng chung, đừng chép ra nơi khác |
+| Khu quản trị trên web | `apps/web/src/screens/admin` | Tải riêng, học sinh không tải. Mục mới thêm vào thanh trên ở `Admin.tsx`, địa chỉ mới thêm vào `pagePaths` ở `vite.config.ts` |
+| Dữ liệu giả của quản trị | `importRoster` trong `apps/web/src/data/fake.ts` | Học sinh nhập ở cổng 4173 nằm trong trình duyệt, đăng nhập được bằng phiếu |
 | Tạo lớp và tài khoản, sinh mật khẩu cho nhiều em | `apps/api/src/enroll.ts` | Việc nào thêm tài khoản cũng phải giữ `lockSchool` |
 | Chặn quyền | `apps/api/src/admin.ts` | Lệnh mới đặt trong `adminRoutes`, đường dẫn bắt đầu bằng `/school/` thì tự được chặn. Lấy lớp, học sinh bằng `classIn`, `studentIn` để không lọt sang trường khác |
 | Tài khoản bị khóa | `sessions.ts` | Đã chặn đăng nhập và làm phiên cũ hết dùng được |
@@ -96,6 +111,9 @@ Quản trị cũng phải đổi mật khẩu ban đầu rồi mới dùng đư�
 - **Thân yêu cầu tối đa 256 KB, web chờ tối đa 15 giây.** Danh sách 500 em phải lọt cả hai. Băm mật khẩu trước khi mở giao dịch.
 - **Tên tiếng Việt có hai cách mã hóa dấu** nhìn giống hệt nhau. Đưa về NFC trước khi so tên. Chữ `đ` không tự thành `d` khi bỏ dấu.
 - **Xóa hẳn một em:** phần lớn bảng tự xóa theo `users`, riêng `login_tries` giữ tên đăng nhập và phải xóa tay.
+- **Excel tự đổi tên lớp.** Gõ `8/1` thành ngày, gõ `10E1` thành số 100. `sheet.ts` đã đổi ngược lại dựa vào khối. Tệp mẫu để sẵn kiểu chữ cho cả ba cột.
+- **Tệp Excel có thể cố làm sập trang.** Một ô ở `XFD1048576` hay một tệp nén bung ra hàng GB là hết bộ nhớ. `readRoster.ts` dọn tệp trước khi đưa cho thư viện, đừng đưa thẳng.
+- **CSP chặn Worker tạo từ mã,** nên thư viện Excel phải dùng cửa `universal-single-thread`.
 - **Chỉ dùng học sinh giả,** cho tới khi phần pháp lý trong `docs/03` được xác nhận. Không đưa tệp danh sách thật vào kho.
 
 ## Việc cần làm
@@ -132,10 +150,10 @@ Mẫu của A5: mở `docs/mau/quan-tri/index.html` bằng trình duyệt, bấm
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
-| A9 | Quản trị đăng nhập vào khu riêng | Học sinh không mở được khu này | Chưa làm |
-| A10 | Tệp mẫu và đọc Excel, thêm một thư viện | Tệp sai mẫu thì nói rõ sai gì. Học sinh không phải tải thư viện này | Chưa làm |
-| A11 | Xem trước, báo lỗi, xác nhận | Còn lỗi thì không bấm tạo được | Chưa làm |
-| A12 | In phiếu theo lớp | In ra giấy A4 không cắt ngang phiếu | Chưa làm |
+| A9 | Quản trị đăng nhập vào khu riêng | Học sinh không mở được khu này | Xong, chờ duyệt |
+| A10 | Tệp mẫu và đọc Excel, thêm một thư viện | Tệp sai mẫu thì nói rõ sai gì. Học sinh không phải tải thư viện này | Xong, chờ duyệt |
+| A11 | Xem trước, báo lỗi, xác nhận | Còn lỗi thì không bấm tạo được | Xong, chờ duyệt |
+| A12 | In phiếu theo lớp | In ra giấy A4 không cắt ngang phiếu | Xong, chờ duyệt |
 
 Xong đợt này là tạo được tài khoản cho cả lớp từ Excel.
 
@@ -171,8 +189,6 @@ Chưa hỏi chủ dự án. Tới việc nào thì hỏi ở việc đó.
 
 | Điều | Hỏi ở |
 |---|---|
-| Em chuyển lớp giữa năm mà quản trị nhập tệp mới: luật 9 khớp theo lớp, nên em đó có thêm tài khoản thứ hai. Có nên báo khi trùng họ tên với em ở lớp khác không | A11 |
-| Chọn nhầm năm học thì cả danh sách được tạo mới lại từ đầu. Có nên hỏi lại khi trường đã có học sinh ở năm khác không | A11 |
 | Trường có tệp danh sách mẫu đã thay hết tên không, để làm mẫu Excel cho sát | A10 |
 
 ## Để sau
@@ -180,5 +196,7 @@ Chưa hỏi chủ dự án. Tới việc nào thì hỏi ở việc đó.
 Lên lớp: đầu năm học nhập danh sách mới với `school_year` mới, tài khoản giữ nguyên và đổi `class_id`. Lên cấp thì học sinh thấy lộ trình của cấp mới, tiến độ cũ vẫn giữ. Luật 9 chỉ khớp trong cùng năm học nên **chưa làm được việc này**, phải thiết kế thêm.
 
 ## Kiểm tra
+
+Sửa bộ lọc, máy chủ nhận danh sách hay phần đọc Excel thì chạy ba tệp thử dữ liệu lạ: `packages/contracts/src/roster.hostile.test.ts`, `apps/api/src/hostile.test.ts`, `apps/web/tests/admin-hostile.test.ts`. Thêm cách phá mới thì thêm vào đúng tệp đó.
 
 Theo bảng trong `CONTRIBUTING.md`. Sửa `api` thì chạy `npm run test:api` và `npm run test:server`, cần Docker. Có giao diện thì chạy `phone.test.ts` và tự xem ảnh.

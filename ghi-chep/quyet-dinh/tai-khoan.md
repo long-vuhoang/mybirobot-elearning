@@ -60,3 +60,38 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 | Hai em trùng họ tên và lớp ngay trong tệp | Báo lỗi ở dòng sau, chỉ rõ dòng trước | Không biết là hai em thật hay chép nhầm |
 | Băm mật khẩu cho 500 em | Tám em một lượt, xong hết rồi mới mở giao dịch | Đo trên 2 nhân: 4,3 giây, trong lúc đó người khác đăng nhập chờ lâu nhất 0,1 giây |
 | Gửi trùng, hoặc mất mạng lúc đang trả lời | Lần sau thấy các em đã có, không tạo thêm, không trả lại phiếu | Trả lại phiếu thì phải lưu mật khẩu chưa băm. Mất phiếu thì cấp lại (A15) |
+
+## A9 tới A12: màn nhập danh sách
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Thanh trên của quản trị | Chỉ có Nhập danh sách và Tài khoản. Tổng quan, Lớp và Nhật ký thêm vào khi làm tới | Mục bấm vào chưa có gì thì thà chưa hiện |
+| Thư viện đọc Excel | `read-excel-file` 9.3.28, ghim đúng bản, cửa không dùng Worker | CSP của trang chặn Worker tạo từ mã. Chỉ tải khi chọn tệp, 62 KB chưa nén |
+| Tiêu đề cột | Nhận thêm "Họ và tên", "Tên lớp", tìm trong 20 dòng đầu, cột đứng thứ tự nào cũng được | Danh sách của trường thường có tên trường ở trên và cột số thứ tự |
+| Tệp nhiều trang tính | Đọc trang đầu tiên có đủ ba cột, và nói rõ các trang bị bỏ qua | Trường hay để mỗi lớp một trang. Im lặng bỏ qua thì thiếu cả lớp mà không biết |
+| Tệp mẫu | Chỉ có dòng tiêu đề, cả ba cột kiểu chữ. Viết bằng `apps/web/tests/roster-template.ts` | Có dòng ví dụ thì sẽ có trường quên xóa |
+| Phiếu đang chờ in | Nằm trong trang, sang mục khác vẫn còn. Đóng trang thì trình duyệt hỏi lại. Đăng xuất là mất | Không cất mật khẩu vào bộ nhớ trình duyệt. Máy trường dùng chung |
+| Mất mạng đúng lúc đang tạo | Nói rõ là không biết đã xong chưa, có nút Kiểm tra lại | Báo "chưa tạo được" là sai, có thể máy chủ đã làm xong |
+| Cảnh báo chuyển lớp | Chỉ khi cùng khối, và em kia không có mặt trong tệp | Trường đông thì trùng họ tên là chuyện thường. Cảnh báo nhiều quá thì không ai đọc |
+| Cài đặt của quản trị | Chỉ có nền và cỡ chữ | Khu này không có âm thanh hay chuyển động |
+
+## Sau khi chủ dự án thử đợt 3
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Họ tên có số | Là lỗi, phải sửa trong Excel | Chủ dự án yêu cầu ngày 2026-12-30. Hai em trùng tên thì tên đăng nhập đã khác nhau, không cần thêm số vào họ tên |
+| Viết hoa họ tên | Web tự viết lại, không báo lỗi | Trường hay để cả danh sách chữ hoa. Bắt sửa tay 500 dòng thì không ai làm |
+| Tên lớp | Bỏ khoảng trắng, viết hoa, thay cho luật "giữ cách viết có trước" | Lớp nào cũng một kiểu viết trên phiếu và trong web |
+| Lớp 10E1 | Ô là số 100 mà khối 10 thì hiểu là 10E1 | Excel tưởng `10E1` là 10 nhân 10 |
+
+## Thử dữ liệu lạ và dữ liệu tấn công
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Chữ Nga, Hy Lạp, Hán trong họ tên | Từ chối | Nhìn giống chữ Latinh nhưng là chữ khác, tên đăng nhập ra vô nghĩa và em không gõ được tên mình |
+| Ký tự ẩn, chữ toàn khổ, kiểu dấu nháy | Tự sửa, không báo lỗi | Quản trị không nhìn thấy nên không biết sửa gì |
+| Từ tục và tên gõ tạm | Cảnh báo, phải xác nhận | Chặn hẳn thì có ngày chặn nhầm tên thật. Chỉ tính từ có đủ dấu, để "Dung", "Phuc" không bị nhắc |
+| Ô ở quá dòng 5000 hoặc quá cột ZZ | Bỏ ô đó, vẫn đọc tệp | Thường chỉ là ô trống có định dạng do tô màu cả cột |
+| Tệp bung ra quá 10 MB | Không đọc | Danh sách 5000 dòng chỉ chừng 2 MB. Đo: để tới 49 MB thì trang đứng 12 giây |
+| Mở tệp nén | `fflate`, đúng bản mà thư viện đọc Excel đang dùng | Phải xem bên trong trước khi đưa cho thư viện |
+| Tệp CSV | Chưa đọc, báo cách lưu lại thành .xlsx | CSV tiếng Việt từ Excel hay hỏng dấu. Một kiểu tệp thì ít lỗi hơn |

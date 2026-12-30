@@ -9,6 +9,7 @@ import { SOLUTIONS } from 'lessons/solutions';
 import type { Page } from 'playwright-core';
 import { findLeaks } from '../../../../tools/find-leaks.ts';
 import { arrived, button, leave, type Student } from '../helpers.ts';
+import { xlsxOf } from '../xlsx.ts';
 import { lessonOf, openLesson, openServerStage, type ServerStage, signIn } from './stage.ts';
 
 const LESSON = 'thcs.c2.b2', { steps } = lessonOf(LESSON), LAST = steps.length - 1, MY = 'hamy.8a', AN = 'minhan.5a', HUY = 'quanghuy.11b';
@@ -400,6 +401,34 @@ test('vào bằng nút lớp mẫu lúc phải đổi mật khẩu: vẫn đặt
   await button(page, 'Bỏ qua').click();
   await page.getByRole('heading', { name: 'Chào Quang Huy' }).waitFor();
   await page.context().close();
+});
+
+test('quản trị trường: tạo bằng lệnh, nhập Excel, mất mạng đúng lúc tạo xong thì kiểm tra lại được; học sinh vào bằng phiếu', async () => {
+  const password = all.newAdmin(), page = await (await all.computer()).newPage(), form = async (one: Page, username: string, secret: string): Promise<void> => { await one.goto(`${origin}/dang-nhap`); await one.getByLabel('Mã trường').fill('THU'); await one.getByLabel('Tên đăng nhập').fill(username); await one.getByLabel('Mật khẩu').fill(secret); await button(one, 'Đăng nhập').click(); };
+  const newPassword = async (one: Page, save: string): Promise<void> => { for (const label of [/^Mật khẩu mới/, 'Nhập lại mật khẩu mới']) await one.getByLabel(label).fill('robot-bon-bon'); await button(one, save).click(); };
+  const upload = (...names: string[]): Promise<void> => page.locator('input[type=file]').setInputFiles({ name: 'lop.xlsx', mimeType: 'application/octet-stream', buffer: xlsxOf({ a: [['Họ tên', 'Khối', 'Lớp'], ...names.map((name) => [name, 9, '9A'])] }) });
+  await page.goto(`${origin}/dang-nhap`);
+  assert.equal(await button(page, 'Quản trị trường').count(), 0, 'máy chủ thật không có lối vào thẳng');
+  await form(page, 'quantri', password);
+  await newPassword(page, 'Lưu và tiếp tục');
+  await page.getByText('Kéo tệp Excel vào đây').waitFor();
+  await upload('Vũ Hoàng Long', 'Lê Na');
+  await button(page, 'Tạo 2 tài khoản').click();
+  await page.getByText('Đã tạo 2 tài khoản').waitFor();
+  const [username, secret] = (await page.locator('.ad-slip dd').allInnerTexts()).slice(1, 3) as [string, string];
+  await button(page, 'Đã in xong, nhập tệp khác').click();
+  // Máy chủ làm xong rồi, nhưng câu trả lời không về tới trang.
+  await page.route('**/school/roster', async (route) => { if (!(route.request().postDataJSON() as { save: boolean }).save) return route.continue(); await route.fetch(); await route.abort(); });
+  await upload('Trần An');
+  await button(page, 'Tạo 1 tài khoản').click();
+  await page.getByText('không biết đã tạo xong chưa').waitFor();
+  await button(page, 'Kiểm tra lại').click();
+  await page.getByText('Cả danh sách đã có tài khoản').waitFor();
+  const other = await (await all.computer()).newPage();
+  await form(other, username, secret);
+  await newPassword(other, 'Lưu và vào học');
+  await other.getByRole('heading', { name: 'Chào Hoàng Long!' }).waitFor();
+  await page.context().close(); await other.context().close();
 });
 
 test('bản phát hành không mang theo dữ liệu giả hay mật khẩu mẫu; bản nào cũng không lộ đáp án', () => {

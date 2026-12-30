@@ -1,0 +1,75 @@
+/* Khu quản trị trường. Số đo theo ảnh mẫu ở docs/mau/quan-tri. */
+.ad-bar { position: sticky; top: 0; z-index: 5; background: var(--surface-raised); border-bottom: 1px solid var(--line-strong); }
+.ad-bar > div { max-width: 1216px; height: 64px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 32px; }
+.ad-bar .site-name { min-height: 44px; }
+.ad-bar nav, .ad-bar-end { align-self: stretch; display: flex; gap: 26px; }
+.ad-bar-end { margin-left: auto; align-items: center; gap: 14px; }
+.ad-link { align-self: stretch; min-width: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border: solid transparent; border-width: 3px 0; color: var(--text-muted); white-space: nowrap; }
+.ad-link:hover { color: var(--text); }
+.ad-link[aria-current] { color: var(--text); font-weight: 600; border-bottom-color: currentColor; }
+.ad-school { max-width: 260px; overflow: hidden; text-overflow: ellipsis; padding: 6px 15px; border: 2px solid var(--line-strong); border-radius: var(--radius-pill); font-weight: 500; white-space: nowrap; }
+
+.ad-main { max-width: 976px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 24px; }
+.ad-main h1 + p { margin-top: 4px; }
+.ad-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.ad-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.ad-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.ad-main select { min-height: 48px; padding: 0 14px; border: 2px solid var(--line-strong); border-radius: var(--radius-field); background: var(--surface); }
+
+.ad-drop { padding: 44px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; border: 2px dashed var(--line-strong); border-radius: var(--radius-card); background: var(--surface); }
+.ad-drop[data-over] { border-color: var(--brand); background: var(--brand-tint); }
+.ad-drop .ad-row { justify-content: center; }
+.ad-file { padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; border: 1px solid var(--line-strong); border-radius: var(--radius-panel); background: var(--surface); }
+.ad-file > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+
+.ad-note { padding: 16px 20px; display: flex; gap: 14px; border-radius: var(--radius-panel); }
+.ad-note[data-tone="ok"] { background: var(--ok-bg); --tone: var(--ok-text); }
+.ad-note[data-tone="retry"] { background: var(--retry-bg); --tone: var(--retry-text); }
+.ad-note > svg { flex: none; margin-top: 1px; color: var(--tone); }
+.ad-note > div { flex: 1; min-width: 0; }
+.ad-note strong { color: var(--tone); }
+.ad-note ul { margin: 6px 0 0; padding-left: 18px; }
+.ad-agree { min-height: 44px; margin-top: 6px; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.ad-agree input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--brand); }
+
+.ad-list { border: 1px solid var(--line-strong); border-radius: var(--radius-panel); background: var(--surface); overflow: hidden; }
+.ad-list table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ad-list th { padding: 12px 18px; text-align: left; font-size: 14px; font-weight: 500; color: var(--text-muted); border-bottom: 1px solid var(--line-strong); }
+.ad-list td { height: 52px; padding: 8px 18px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.ad-list tbody tr:first-child td { border-top: 0; }
+.ad-list b { font-weight: 600; }
+.ad-list .ad-num { text-align: right; }
+.ad-list[data-bad] td { background: var(--retry-bg); }
+.ad-why { display: block; font-size: 14px; font-weight: 500; color: var(--retry-text); }
+.ad-rows summary { min-height: 44px; display: inline-flex; align-items: center; color: var(--brand-text); font-weight: 600; cursor: pointer; }
+
+/* Phiếu là tờ giấy trắng mực đen ở cả hai nền, vì in ra đúng như vậy. */
+.ad-sheet { padding: 24px; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-strong); border-radius: var(--radius-panel); color-scheme: light; background: Canvas; color: CanvasText; }
+.ad-slip { min-width: 0; margin: 0 -1px -1px 0; padding: 12px 16px; border: 1px dashed GrayText; break-inside: avoid; }
+.ad-slip header { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; overflow-wrap: anywhere; }
+.ad-slip header span:last-child { flex: none; }
+.ad-slip dl { margin: 6px 0; display: grid; grid-template-columns: auto 1fr; gap: 0 14px; }
+.ad-slip dt, .ad-slip p { opacity: .75; font-size: 13px; line-height: 19px; }
+.ad-slip dd { font: 600 15px/20px var(--font-code); overflow-wrap: anywhere; }
+
+@media (max-width: 1000px) { .ad-school { display: none; } }
+@media (max-width: 720px) {
+  .ad-bar > div { padding: 0 10px; gap: 6px; }
+  .ad-bar-end { gap: 0; }
+  .ad-bar-end .ad-link span { display: none; }
+  .ad-main { padding: 20px 16px 48px; gap: 18px; }
+  .ad-drop { padding: 28px 18px; }
+  .ad-drop .ad-row, .ad-top .ad-row { width: 100%; }
+  .ad-main .button { width: 100%; }
+  .ad-wide { display: none; }
+  .ad-list th, .ad-list td { padding-inline: 14px; }
+  .ad-sheet { grid-template-columns: 1fr; padding: 12px; }
+}
+@media (max-width: 480px) { .ad-bar .site-name { display: none; } }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .ad-bar, .ad-noprint { display: none; }
+  .ad-main { max-width: none; padding: 0; display: block; }
+  .ad-sheet { padding: 0 1px 1px 0; grid-template-columns: 1fr 1fr; border: 0; border-radius: 0; }
+  .ad-sheet + .ad-sheet { break-before: page; }
+}

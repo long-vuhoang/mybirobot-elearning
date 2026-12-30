@@ -1,1 +1,1 @@
-{ "name": "contracts", "version": "0.0.0", "private": true, "type": "module", "exports": { ".": "./src/index.ts", "./slider": "./src/slider.ts", "./network": "./src/network.ts" }, "dependencies": { "zod": "^4.0.0" } }
+{ "name": "contracts", "version": "0.0.0", "private": true, "type": "module", "exports": { ".": "./src/index.ts", "./slider": "./src/slider.ts", "./network": "./src/network.ts", "./roster": "./src/roster.ts" }, "dependencies": { "zod": "^4.0.0" } }

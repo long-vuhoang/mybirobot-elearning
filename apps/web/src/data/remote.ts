@@ -135,6 +135,7 @@ export function createRemoteApi({ viewer, lesson, known, shelf, lock, onWaiting,
       pendingSubmissions.delete(same);
       return submission;
     },
+    importRoster: (input) => request('POST', '/school/roster', { user: mustView(), body: input }),
     submission: (id) => request('GET', `/me/submissions/${encodeURIComponent(id)}`),
     // Ôn chương không đi qua hàng chờ: đáp án chỉ có ở máy chủ nên mất mạng thì không chấm được.
     startReview: (chapterId) => request('POST', `/me/chapters/${encodeURIComponent(chapterId)}/reviews`, { user: mustView() }),
