@@ -76,6 +76,23 @@ export const TEXT = {
   regradedLess: (stars: number) => `Máy chủ chấm được ${stars} sao`,
   regradedNone: 'Máy chủ chấm chưa đạt',
   regradedWhy: (v: Voice) => `Máy chủ làm lại đúng bài ${v.you} đã nộp và được kết quả khác với trên máy này. Sao tính theo máy chủ.`,
+  survey: {
+    /** Lời mở đầu do chủ dự án viết, xem docs/16. */
+    title: (v: Voice) => `${v.You} có thích thú với bài học vừa rồi không, dành 1 phút góp ý nhé!`,
+    facts: [
+      (v: Voice) => `Câu trả lời của ${v.you} sẽ giúp cải thiện bài học tốt và hiệu quả hơn nữa.`,
+      () => 'Tất cả đều ẩn danh, thầy cô không biết ai trả lời, chúng mình cứ mạnh dạn nhé.',
+      () => '3 Không: Không chấm điểm, Không đánh giá và Không có đúng sai.',
+    ],
+    skip: 'Bỏ qua', start: 'Trả lời', back: 'Câu trước',
+    step: (at: number, all: number) => `Câu ${at} trên ${all}`,
+    asks: {
+      fit: { ask: (v: Voice) => `Chương này với ${v.you} thế nào?`, options: { too_easy: 'Quá dễ', right: 'Vừa sức', hard: 'Hơi khó', too_hard: 'Quá khó' } },
+      liking: { ask: (v: Voice) => `${v.You} có thích chương này không?`, options: { love: 'Rất thích', like: 'Thích', neutral: 'Bình thường', dislike: 'Không thích' } },
+      more: { ask: (v: Voice) => `${v.You} có muốn học tiếp về robot không?`, options: { yes: 'Có', maybe: 'Để xem đã', no: 'Không' } },
+      helps: { ask: (v: Voice) => `Chương này có giúp ${v.you} hiểu hơn bài ở lớp không?`, options: { a_lot: 'Giúp nhiều', a_little: 'Giúp một ít', not_yet: 'Chưa giúp', not_taught: (v: Voice) => `${v.Me} chưa học phần này ở lớp` } },
+    },
+  },
   outOfTen: 'trên 10',
   chapterScore: (no: number, title: string) => `Điểm chương ${no}: ${title}`,
   chapterReviewed: (v: Voice, title: string) => `${v.You} đã ôn xong chương ${title}.`,

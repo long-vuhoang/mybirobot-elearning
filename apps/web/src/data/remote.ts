@@ -54,6 +54,7 @@ export function createRemoteApi({ viewer, lesson, known, shelf, lock, onWaiting,
   const send = ({ user, job }: Item): Promise<unknown> => {
     if (job.kind === 'attempt') return request('POST', `${at(job.lessonId)}/attempts`, { user, body: { attempts: [job.attempt] }, key: keyOf(job.lessonId, job.attempt.stepId, job.attempt.at) });
     if (job.kind === 'step') return request('PUT', `${at(job.lessonId)}/step`, { user, body: { stepIndex: job.stepIndex } });
+    if (job.kind === 'opinion') return request('POST', `/me/chapters/${encodeURIComponent(job.chapterId)}/opinion`, { user, body: { opinion: job.opinion } });
     return request('POST', `${at(job.lessonId)}/complete`, { user });
   };
 
@@ -128,6 +129,8 @@ export function createRemoteApi({ viewer, lesson, known, shelf, lock, onWaiting,
       session.delete(lessonId);
       return finish;
     },
+    // Mất mạng thì phiếu nằm trong hàng chờ và tự gửi. Lớp vừa tắt phiếu thì thôi. Cả hai đều không phải việc của em.
+    async sendOpinion(chapterId, opinion) { const user = mustView(); try { await outbox.post(user, `${user}|y-kien|${chapterId}`, { kind: 'opinion', chapterId, opinion }); } catch (error) { if (!(error instanceof ApiFailure) || error.code === 'UNAUTHENTICATED') throw error; } },
     async submitLab(lessonId, payload, stars) {
       const user = mustView(), same = JSON.stringify([user, lessonId, payload, stars]), key = pendingSubmissions.get(same) ?? crypto.randomUUID();
       pendingSubmissions.set(same, key);
@@ -146,6 +149,7 @@ export function createRemoteApi({ viewer, lesson, known, shelf, lock, onWaiting,
     resetPassword: (id) => request('POST', `/school/students/${encodeURIComponent(id)}/password`, { user: mustView() }),
     deleteStudent: (id, displayName) => request('POST', `/school/students/${encodeURIComponent(id)}/delete`, { user: mustView(), body: { displayName } }),
     schoolAudit: (before) => request('GET', `/school/audit${before === undefined ? '' : `?before=${encodeURIComponent(before)}`}`),
+    switchSurvey: (classId, change) => request('POST', `/school/classes/${encodeURIComponent(classId)}/survey`, { user: mustView(), body: change }),
     reissueSlips: (classId) => request('POST', `/school/classes/${encodeURIComponent(classId)}/slips`, { user: mustView() }),
     submission: (id) => request('GET', `/me/submissions/${encodeURIComponent(id)}`),
     // Ôn chương không đi qua hàng chờ: đáp án chỉ có ở máy chủ nên mất mạng thì không chấm được.

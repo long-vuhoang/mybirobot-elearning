@@ -178,3 +178,22 @@ test('đăng xuất lúc mất mạng: có mạng thì đăng xuất nốt trư�
   assert.equal(await openTab().me(), null);
   assert.deepEqual(await openTab().me(), { id: 'my' }, 'chỉ đăng xuất nốt một lần');
 });
+
+const OPINION = { fit: 'right', liking: 'like', more: 'yes', helps: 'a_lot' } as const;
+test('phiếu ý kiến lúc mất mạng: không báo lỗi cho em, nằm trong hàng, có mạng thì tự gửi rồi biến khỏi máy', async () => {
+  reply = () => 'mất mạng';
+  await openTab().sendOpinion('thcs.c1', OPINION);
+  assert.deepEqual(await left(), ['opinion']);
+  reply = () => new Response(null, { status: 204 });
+  openTab().wake('my');
+  await settle();
+  const sent = arrived.at(-1)!;
+  assert.deepEqual([sent.method, sent.path, sent.body, await left()], ['POST', '/me/chapters/thcs.c1/opinion', { opinion: OPINION }, []]);
+});
+test('thầy cô vừa tắt phiếu: bỏ phiếu đó đi, không báo lỗi, không chặn việc gửi phía sau', async () => {
+  reply = ({ path }) => (path.endsWith('/opinion') ? refusal(403, 'FORBIDDEN') : json(GAIN));
+  const tab = openTab();
+  await tab.sendOpinion('thcs.c1', null);
+  await tab.sendAttempts(LESSON, [answer()]);
+  assert.deepEqual([await left(), arrived.map(({ path }) => path.split('/').at(-1))], [[], ['opinion', 'attempts']]);
+});

@@ -1,5 +1,5 @@
 /** Dữ liệu cho các màn: nội dung tĩnh và API, đều qua bộ nhớ đệm của React Query. */
-import type { AccountSlip, Course, Intro, Lab2dLesson, Lab3dLesson, Level, Me, NewStudent, PolicyPack, Progress, Review, ReviewAnswer, RobotLook, RobotLooks, RobotName, RosterImport, Settings, StepAttempt, StudentChange, Submission, SubmissionPayload, TheoryLesson, VerifyTask, XpGain } from 'contracts';
+import type { AccountSlip, Course, Intro, Lab2dLesson, Lab3dLesson, Level, Me, NewStudent, Opinion, PolicyPack, Progress, Review, ReviewAnswer, RobotLook, RobotLooks, RobotName, RosterImport, Settings, StepAttempt, StudentChange, Submission, SubmissionPayload, SurveySwitch, TheoryLesson, VerifyTask, XpGain } from 'contracts';
 import { QueryCache, QueryClient, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { VOICES, type Voice } from '../lang/index.ts';
 import { type Api, ApiFailure, Unreachable } from './api.ts';
@@ -133,9 +133,12 @@ const meQuery = {
   },
 };
 const isFromToday = (updatedAt: number): boolean => dayOf(new Date(updatedAt)) === dayOf(new Date());
+/** Phiếu em vừa trả lời hay bỏ qua trong trang này. Phiếu còn trên đường gửi, hoặc đang chờ mạng, thì máy chủ vẫn tưởng là chưa hỏi. */
+const surveyed = new Set<string>();
 /** Chuỗi ngày học tính theo hôm nay, nên tiến độ tải từ hôm trước là đã cũ: tải lại khi mở màn khác hoặc quay lại trang. */
 const progressQuery = {
-  queryKey: ['progress'], queryFn: () => api.progress(), refetchOnWindowFocus: true,
+  queryKey: ['progress'], refetchOnWindowFocus: true,
+  queryFn: async () => { const progress = await api.progress(); return surveyed.has(`${shownUser()} ${progress.survey}`) ? { ...progress, survey: null } : progress; },
   staleTime: ({ state }: { state: { dataUpdatedAt: number } }) => (isFromToday(state.dataUpdatedAt) ? Infinity : 0),
 };
 
@@ -299,6 +302,15 @@ export function useSettledScore(provisional: boolean, since: number): void {
   useQuery({ ...progressQuery, refetchInterval: provisional && (() => pauseAfter(Date.now() - since)) });
 }
 
+/** Gửi phiếu ý kiến, hoặc báo là bỏ qua. Không chờ và không báo lỗi: đây là việc phụ, không được giữ chân em. */
+export function sendOpinion(chapterId: string, opinion: Opinion | null): void {
+  surveyed.add(`${shownUser()} ${chapterId}`);
+  patchProgress((progress) => ({ ...progress, survey: null }));
+  api.sendOpinion(chapterId, opinion).catch(() => undefined);
+}
+/** Hỏi lại tiến độ khi vào Trang chủ. Thầy cô có thể vừa mở phiếu ý kiến trong lúc web đang mở sẵn. */
+export const refreshProgress = (): void => { void queryClient.invalidateQueries(progressQuery); };
+
 // ───────────── Quản trị trường ─────────────
 const SCHOOL = 'truong';
 /** Hết phiên thì về màn Đăng nhập. */
@@ -322,6 +334,8 @@ export const useImportRoster = () => useSchoolWork((input: RosterImport) => api.
 export const useAddStudent = () => useSchoolWork((student: NewStudent) => api.addStudent(student), (slip) => keepSlips(`student/${slip.studentId}`, [slip]));
 export const useResetPassword = () => useSchoolWork((studentId: string) => api.resetPassword(studentId), (slip) => keepSlips(`student/${slip.studentId}`, [slip]));
 export const useReissueSlips = () => useSchoolWork((classId: string) => api.reissueSlips(classId), (slips, classId) => keepSlips(`class/${classId}`, slips));
+/** Mở hay tắt phiếu ý kiến cho một lớp. */
+export const useSwitchSurvey = () => useSchoolWork(({ classId, change }: { classId: string; change: SurveySwitch }) => api.switchSurvey(classId, change), () => undefined);
 export const useChangeStudent = (id: string) => useSchoolWork((change: StudentChange) => api.changeStudent(id, change), (student) => queryClient.setQueryData([SCHOOL, 'em', id], student));
 /** Xóa xong thì bỏ luôn mọi thứ đang nhớ về em đó, kể cả phiếu chưa in. */
 export const useDeleteStudent = (id: string) => useSchoolWork((displayName: string) => api.deleteStudent(id, displayName), () => { forgetSlips(`student/${id}`); queryClient.removeQueries({ queryKey: [SCHOOL, 'em', id] }); });

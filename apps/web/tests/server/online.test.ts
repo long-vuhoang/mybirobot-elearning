@@ -448,6 +448,36 @@ test('quản trị trường: tạo bằng lệnh, nhập Excel, mất mạng đ
   await page.context().close(); await other.context().close();
 });
 
+test('phiếu ý kiến với máy chủ thật: quản trị mở phiếu, em đang mở sẵn web về Trang chủ là thấy; mất mạng vẫn trả lời được, có mạng thì tự gửi, không mời lại', async () => {
+  const staff = await (await all.computer()).newPage(), page = await signedIn(AN);
+  assert.equal(await page.getByRole('heading', { name: 'Thầy cô mời em góp ý' }).count(), 0);
+  // Em này đã học hết lộ trình ở bài thử trước, nên được mời vào Playground. Đóng hộp đó đã.
+  await page.getByRole('dialog').waitFor();
+  await page.keyboard.press('Escape');
+  // Mật khẩu quản trị vừa đặt ở bài thử ngay trên.
+  await signIn(staff, origin, 'quantri', 'robot-bon-bon');
+  await staff.getByRole('navigation').getByRole('link', { name: 'Lớp và học sinh' }).click();
+  await staff.getByRole('link', { name: /Lớp 5A/ }).click();
+  await button(staff, 'Mở phiếu cho lớp').click();
+  for (const box of await staff.getByRole('checkbox').all()) await box.check();
+  await button(staff, 'Mở phiếu').click();
+  await staff.getByText('Phiếu ý kiến: đang mở').waitFor();
+  await page.getByRole('link', { name: 'Lộ trình' }).first().click();
+  await page.getByRole('link', { name: 'Trang chủ' }).first().click();
+  await page.getByRole('link', { name: 'Góp ý', exact: true }).click();
+  await button(page, 'Trả lời').click();
+  await page.context().setOffline(true);
+  for (const option of ['Vừa sức', 'Rất thích', 'Có', 'Giúp nhiều']) await button(page, option).click();
+  await page.getByRole('heading', { name: /^Chào / }).waitFor();
+  assert.notEqual((await all.progress(AN)).survey, null, 'chưa có mạng thì máy chủ chưa biết');
+  await page.context().setOffline(false);
+  for (const began = Date.now(); (await all.progress(AN)).survey !== null;) { assert.ok(Date.now() - began < 15_000, 'phiếu chưa tự gửi'); await new Promise((resolve) => setTimeout(resolve, 200)); }
+  await page.reload();
+  await page.getByRole('heading', { name: /^Chào / }).waitFor();
+  await page.waitForTimeout(500);
+  assert.equal(await page.getByRole('heading', { name: 'Thầy cô mời em góp ý' }).count(), 0);
+  await page.context().close(); await staff.context().close();
+});
 test('bản phát hành không mang theo dữ liệu giả hay mật khẩu mẫu; bản nào cũng không lộ đáp án', () => {
   const web = join(import.meta.dirname, '../..'), code = readdirSync(join(web, 'dist/assets')).filter((name) => name.endsWith('.js')).map((name) => readFileSync(join(web, 'dist/assets', name), 'utf8')).join('\n');
   for (const secret of ['mybirobot.ban-duyet', 'robot-thu-nghiem', 'lan-dau', 'nút lớp mẫu']) assert.equal(code.includes(secret), false, secret);

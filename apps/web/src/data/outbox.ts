@@ -1,12 +1,14 @@
 /** Hàng chờ gửi: việc nào của học sinh cũng ghi vào máy trước rồi mới gửi, nên mất mạng, đóng tab hay mất điện đều không mất câu trả lời.
  *  Mỗi học sinh một hàng riêng, vì trường dùng máy chung. Không biết gì về HTTP: gửi thế nào do nơi tạo ra nó quyết định. */
-import type { StepAttempt } from 'contracts';
+import type { Opinion, StepAttempt } from 'contracts';
 import { type ApiFailure, Unreachable } from './api.ts';
 
 export type Job =
   | { kind: 'attempt'; lessonId: string; attempt: StepAttempt }
   | { kind: 'step'; lessonId: string; stepIndex: number }
-  | { kind: 'complete'; lessonId: string };
+  | { kind: 'complete'; lessonId: string }
+  /** Phiếu ý kiến. Gửi xong là bỏ khỏi máy ngay, nên máy dùng chung không giữ lại ai trả lời gì. */
+  | { kind: 'opinion'; chapterId: string; opinion: Opinion | null };
 /** order: việc xếp trước gửi trước. Ghi lại cùng id thì thay việc cũ, ví dụ câu đang dở chỉ cần nhớ câu mới nhất. */
 export interface Item { id: string; user: string; order: number; job: Job }
 

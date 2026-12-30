@@ -15,7 +15,7 @@ const SAY = { shape: 'Dữ liệu gửi lên không đúng khuôn.', find: 'Gõ 
 /** Tìm ra nhiều hơn chừng này thì gõ thêm cho rõ, đừng bắt quản trị dò cả trang. */
 const MOST_FOUND = 50, SHORTEST_FIND = 2, LONGEST_FIND = 60, AUDIT_PAGE = 50;
 
-const note = (tx: Tx, admin: User, action: AuditAction, target: string) => tx`insert into audit_log (actor_id, action, target) values (${admin.id}, ${action}, ${target})`;
+export const note = (tx: Tx, admin: User, action: AuditAction, target: string) => tx`insert into audit_log (actor_id, action, target) values (${admin.id}, ${action}, ${target})`;
 
 /** Danh sách ở trường xếp theo tên, rồi mới tới họ và tên đệm. */
 const byCalledName = (a: SchoolStudent, b: SchoolStudent): number => {
@@ -37,7 +37,7 @@ async function signOut(tx: Tx, { schoolCode }: User, students: readonly { id: st
 
 export function addStudentRoutes(routes: Hono<AdminEnv>, sql: Sql): void {
   routes.get('/school/classes', async (c) => c.json(await sql<SchoolClass[]>`
-    select c.id, c.name, c.grade, c.school_year as "schoolYear", count(u.id)::int as students, (count(u.id) filter (where u.must_change_password))::int as "onFirstPassword"
+    select c.id, c.name, c.grade, c.school_year as "schoolYear", count(u.id)::int as students, (count(u.id) filter (where u.must_change_password))::int as "onFirstPassword", c.survey_open as "surveyOpen"
     from classes c left join users u on u.class_id = c.id and u.role = 'student' where c.school_id = ${c.get('admin').schoolId} group by c.id`
     .then((rows) => [...rows].sort((a, b) => b.schoolYear.localeCompare(a.schoolYear) || a.grade - b.grade || a.name.localeCompare(b.name, 'vi', { numeric: true })))));
 
@@ -131,8 +131,8 @@ export function addStudentRoutes(routes: Hono<AdminEnv>, sql: Sql): void {
     const { schoolId } = c.get('admin'), before = c.req.query('before') ?? '';
     if (!/^\d{0,15}$/.test(before)) throw new Failure('INVALID', SAY.shape);
     const rows = await sql<(Omit<AuditEntry, 'at'> & { at: Date })[]>`
-      select a.id::text as id, a.created_at as at, w.display_name as actor, a.action, case when t.role = 'student' then t.display_name end as student, case when a.action in ('roster', 'reissue') then a.target::int end as count
-      from audit_log a left join users w on w.id = a.actor_id left join users t on t.id::text = a.target
+      select a.id::text as id, a.created_at as at, w.display_name as actor, a.action, case when t.role = 'student' then t.display_name end as student, case when a.action in ('roster', 'reissue') then a.target::int end as count, k.name as "className"
+      from audit_log a left join users w on w.id = a.actor_id left join users t on t.id::text = a.target left join classes k on a.action in ('survey_open', 'survey_close') and k.id::text = a.target
       where (w.school_id = ${schoolId} or (a.actor_id is null and t.school_id = ${schoolId})) ${before ? sql`and a.id < ${before}` : sql``} order by a.id desc limit ${AUDIT_PAGE}`;
     return c.json(rows.map((row) => ({ ...row, at: row.at.toISOString() })) satisfies AuditEntry[]);
   });

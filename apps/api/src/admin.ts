@@ -7,6 +7,7 @@ import { importRoster } from './enroll.ts';
 import { Failure } from './failure.ts';
 import type { AdminEnv } from './reach.ts';
 import { addStudentRoutes } from './students.ts';
+import { addSurveyRoutes } from './surveys.ts';
 
 const SAY = {
   adminsOnly: 'Phần này chỉ dành cho quản trị của trường.',
@@ -33,6 +34,7 @@ export function adminRoutes(sql: Sql): Hono<AdminEnv> {
     return c.json(await importRoster(sql, c.get('admin'), data));
   });
   addStudentRoutes(routes, sql);
+  addSurveyRoutes(routes, sql);
 
   return routes;
 }

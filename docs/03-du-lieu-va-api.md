@@ -16,6 +16,8 @@ Kiểu dữ liệu nằm trong `reference/contracts.ts`, lược đồ bảng tr
 | `submissions` | Bài thực hành đã nộp, đồng thời là hàng đợi của máy chấm |
 | `replies` | Câu trả lời của những yêu cầu ghi đã làm xong, theo `Idempotency-Key`, giữ bảy ngày |
 | `review_attempts` | Mỗi lần ôn chương: 8 câu được chọn, câu trả lời, số câu đúng |
+| `survey_done` | Em nào đã được hỏi ý kiến về chương nào, để không hỏi lại. Không cho biết em trả lời hay bỏ qua |
+| `opinions` | Số phiếu ý kiến giống nhau theo lớp và chương. Ẩn danh: không có mã học sinh, không có giờ, xem [docs/16](16-do-hieu-qua.md) |
 | `audit_log` | Việc giáo viên và quản trị đã làm |
 
 Chuỗi ngày học cũng không lưu thành cột. Tính từ ngày của `step_attempts` có câu đúng và của `submissions`, câu truy vấn ở `apps/api/db/schema.sql`.
@@ -50,6 +52,7 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `GET /me/submissions/:id` | Học sinh | Trạng thái chấm |
 | `POST /me/chapters/:id/reviews` | Học sinh | Bắt đầu ôn hoặc trả về lần ôn đang dở. Trả `Review`: 8 câu, và kết quả của những câu đã trả lời |
 | `POST /me/reviews/:id/answers` | Học sinh | Nhận `{ questionId, answer }`, trả `ReviewAnswer`: đúng hay sai và lời giải thích. Chỉ nhận lần đầu, gửi lại thì nhận kết quả cũ |
+| `POST /me/chapters/:id/opinion` | Học sinh | Phiếu ý kiến `{ opinion }`, `null` là bỏ qua. Lớp không mở phiếu thì `403`. Gửi trùng thì chỉ tính một lần |
 | `POST /me/reviews/:id/finish` | Học sinh | Nộp khi đủ 8 câu. Trả `ReviewFinish`: số câu đúng, những bài nên xem lại, và tiến độ có điểm chương |
 | `GET /classes/:id/progress` | Giáo viên | Tiến độ và điểm từng em |
 | `GET /classes/:id/submissions?status=needs_teacher` | Giáo viên | Bài cần chấm tay |
@@ -64,6 +67,7 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `POST /school/students/:id/password` | Quản trị trường | Đặt lại mật khẩu, trả `AccountSlip`. Hủy mọi phiên |
 | `POST /school/students/:id/delete` | Quản trị trường | Nhận `{ displayName }`, phải đúng họ tên. Xóa hẳn mọi dữ liệu của em |
 | `GET /school/audit?before=<mã>` | Quản trị trường | `AuditEntry[]`, mới nhất trước, mỗi lần 50 dòng |
+| `POST /school/classes/:id/survey` | Quản trị trường | Mở phiếu ý kiến cho lớp: `{ open: true, supervised: true, parentsTold: true }`. Tắt: `{ open: false }` |
 | `POST /school/classes/:id/slips` | Quản trị trường | Cấp lại phiếu cho các em còn dùng mật khẩu nhà trường phát, trả `AccountSlip[]` |
 
 Bốn quy tắc chung:

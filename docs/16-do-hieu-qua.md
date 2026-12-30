@@ -1,8 +1,8 @@
 # 16. Đo hiệu quả học tập
 
-Đọc tệp này nếu bạn được giao việc có mã **E1 tới E14**. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md). Phần tài khoản và quyền của quản trị ở [docs/13](13-tai-khoan-va-quan-tri.md).
+Đọc tệp này nếu bạn được giao việc có mã **E1 tới E19**. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md). Phần tài khoản và quyền của quản trị ở [docs/13](13-tai-khoan-va-quan-tri.md).
 
-**Trạng thái (2026-12-31):** chủ dự án đã duyệt nghiệp vụ. Đang ở đợt 1: ảnh mẫu, chờ duyệt. Chưa có mã.
+**Trạng thái (2026-12-31):** chủ dự án đã duyệt nghiệp vụ. Đợt 1 đã duyệt. Đợt 2 (phiếu ý kiến) đã dựng ở nhánh `viec/phieu-y-kien`, chờ duyệt. Chưa có màn xem kết quả: đó là đợt 3.
 
 ## Mục tiêu
 
@@ -26,7 +26,7 @@ Chủ dự án duyệt ngày 2026-12-31. Muốn đổi thì phải hỏi lại.
 | Mục đích dùng phiếu | **Chỉ để nghiên cứu khoa học và làm bài học tốt hơn. Không thương mại, không trục lợi.** Không bán, không cho bên thứ ba dùng để quảng cáo, không trích lời hay số liệu của các em vào tài liệu bán hàng |
 | Ai giám sát | Thầy cô. Phiếu mặc định tắt. Nhà trường tự mở cho từng lớp, và xác nhận có thầy cô ở đó khi các em trả lời |
 | Nhà trường thấy gì ở phiếu | Chỉ kết quả gộp, và chỉ khi có từ 5 phiếu trở lên. Không bao giờ thấy em nào trả lời gì |
-| Ô viết tự do | Không có. Trẻ hay ghi tên, số điện thoại vào đó |
+| Ô viết tự do | Phiếu cuối chương: không có, trẻ hay ghi tên, số điện thoại vào đó. Phiếu riêng của trường: có ô "Khác...", kèm ba lớp chặn ở mục bên dưới |
 | Quản trị xem sao, điểm chương của từng em | Có. Đổi so với bản đầu của `docs/13` |
 | Lớp 5 | Em vẫn không thấy điểm của mình. Quản trị thấy mức nhận xét như em thấy, không thấy số |
 | Pháp lý | Ý kiến của trẻ em là loại dữ liệu mới. Người phụ trách pháp lý xem trước khi có học sinh thật |
@@ -55,16 +55,65 @@ THPT thì xưng "bạn" và "mình", như phần còn lại của web.
 3. Bỏ qua được ở bất kỳ câu nào. Bỏ qua thì không lưu các câu đã chọn, và không hỏi lại chương đó.
 4. Mỗi em một phiếu cho mỗi chương. Ôn lại chương thì không hỏi nữa.
 5. Lớp được mở phiếu sau khi em đã xong chương: Trang chủ có một thẻ mời trả lời cho chương xong gần nhất. Nhờ vậy thầy cô mở phiếu trong giờ là cả lớp trả lời được.
-6. Không XP, không sao, không âm thanh thưởng. Có thưởng thì em trả lời để lấy thưởng.
+6. Không XP, không sao, không âm thanh thưởng. Chỉ có tiếng chạm khi chọn, như trong bài. Có thưởng thì em trả lời để lấy thưởng.
 7. Không tô màu tốt hay xấu cho lựa chọn nào, và không chọn sẵn.
 8. Mất mạng thì giữ trong máy và tự gửi lại, như câu trả lời trong bài.
 9. **Ẩn danh thật, vì đã hứa với các em.** Lưu hai bảng rời nhau: một bảng chỉ ghi em nào đã trả lời hay bỏ qua chương nào, để không hỏi lại; một bảng ghi câu trả lời kèm lớp và chương, không có mã học sinh. Bảng câu trả lời không ghi giờ và không có số thứ tự tăng dần, vì dò theo đó là ra được em nào. Log cũng không ghi câu trả lời. Hệ quả:
-   - Không ai tra ngược được, kể cả người quản lý máy chủ.
+   - Từ dữ liệu đã lưu thì không tra ngược được. Bảng câu trả lời chỉ **đếm** số phiếu giống hệt nhau, không giữ từng phiếu.
    - Xóa hẳn một em thì xóa được dòng "đã trả lời", còn phiếu thì ở lại vì không biết là của em nào.
    - Không so được ý kiến với kết quả học của từng em, chỉ so được theo lớp và chương.
 10. Mở và tắt phiếu của một lớp đều ghi vào Nhật ký.
 
 **Mức 5 phiếu** tính cho đúng nhóm đang xem: một chương của một lớp có 4 phiếu thì không hiện, dù cả khối có 100. Khi kết quả cả khối mà trừ đi các lớp đã hiện ra được một lớp chưa đủ 5 phiếu, thì cũng không được hiện con số làm lộ lớp đó: màn cả khối ghi rõ gồm những lớp nào.
+
+## Phiếu riêng của trường
+
+Chủ dự án yêu cầu và duyệt ngày 2026-12-31. **Chưa có mã.** Trường tự soạn câu hỏi, tách hẳn với phiếu cuối chương. Phiếu cuối chương không cho sửa, vì hỏi giống nhau thì mới so được giữa các chương và các trường. Mọi luật ở mục "Đã chốt" vẫn áp dụng: có thầy cô, chỉ để nghiên cứu, ẩn danh, từ 5 phiếu mới hiện.
+
+**Soạn**
+
+11. Mỗi phiếu có tên và 1 tới 10 câu. Mỗi câu thuộc một trong ba loại: Có / Không, chọn một, chọn nhiều. Hai loại sau có 2 tới 8 đáp án do trường viết.
+12. Ô "Khác..." bật cho từng câu chọn một hoặc chọn nhiều, em gõ tối đa 100 chữ.
+13. Có phiếu trả lời đầu tiên là khóa câu hỏi. Muốn đổi thì nhân bản thành phiếu mới.
+14. Mở và tắt theo từng lớp, vẫn xác nhận hai điều như phiếu cuối chương. Tạo, mở, tắt, xóa đều vào Nhật ký.
+15. Màn soạn nhắc đừng hỏi điều riêng tư. Web không tự nhận ra được hết, nên đây là trách nhiệm của trường.
+
+**Học sinh thấy gì**
+
+16. Lời mời là một **hộp giữa màn hình ở Trang chủ**, không bao giờ hiện trong bài học. Câu hỏi hiện ngay trong hộp đó.
+17. Trên lời mời có hình do trường chọn: mèo con năn nỉ (mặc định), robot, GIF trường tải lên, hoặc không hình. Hình chỉ có ở lời mời, không có cạnh câu hỏi, để không làm lệch câu trả lời.
+18. Ba lựa chọn: Trả lời, Để sau (lần đăng nhập sau hỏi lại), Không trả lời phiếu này (không hỏi nữa). Mèo thì năn nỉ, nhưng nút từ chối phải luôn nhìn thấy và bấm được.
+19. Mỗi lúc chỉ một hộp. Có cả phiếu cuối chương lẫn phiếu của trường thì hỏi phiếu cuối chương trước. Hộp mời vào Playground được ưu tiên hơn cả hai.
+20. Dưới ô "Khác..." ghi rõ: thầy cô đọc được chữ em viết, đừng ghi tên hay số điện thoại.
+
+**Ô "Khác..."**
+
+21. Máy chủ từ chối chữ có số điện thoại, email hay đường dẫn, và nói em sửa lại.
+22. Câu em viết lưu riêng, không nối được với các câu trả lời khác của cùng một em. Hiện theo bảng chữ cái, không theo thứ tự gửi.
+23. Quản trị xóa được câu không phù hợp. Xóa thì vẫn giữ số đếm "Khác".
+
+**GIF trường tải lên**
+
+24. Tối đa 2 MB, chỉ nhận GIF, PNG, WebP. Máy chủ xét nội dung tệp chứ không tin tên tệp. Không nhận SVG vì có thể chứa mã.
+25. Phát từ chính máy chủ của mình, chỉ người của trường đó xem được. Trường chịu trách nhiệm về bản quyền, không dùng ảnh học sinh.
+
+Lưu theo từng câu, đếm số lần chọn mỗi đáp án của mỗi lớp. **Không** lưu tổ hợp cả phiếu như phiếu cuối chương: nhiều câu tự soạn ghép lại thì đủ để đoán ra một em.
+
+Ảnh mẫu: `docs/mau/phieu-rieng/index.html`. Hình mèo `meo.svg` tự vẽ cho dự án, không vướng bản quyền.
+
+## Mã hiện có gì
+
+| Thứ | Ở đâu |
+|---|---|
+| Bảng `survey_done`, `opinions`, cột `classes.survey_open` | `apps/api/db/schema.sql`, và `upgrade` trong `apps/api/src/db.ts` |
+| Nhận phiếu, mở và tắt cho lớp | `apps/api/src/surveys.ts` |
+| Có chương nào cần hỏi không | `Progress.survey`, tính ở `apps/api/src/progress.ts`. Màn điểm chương và Trang chủ cùng đọc số này |
+| Màn phiếu | `apps/web/src/screens/lesson/Survey.tsx`, địa chỉ `/hoc/<bài ôn>/y-kien` |
+| Thẻ mời | `AskCard` trong `apps/web/src/screens/home/Home.tsx`. Vào Trang chủ là hỏi lại máy chủ, vì thầy cô có thể vừa mở phiếu |
+| Nút mở, tắt cho lớp | `apps/web/src/screens/admin/SurveyBox.tsx` |
+| Giữ lời hứa ẩn danh | Bài thử trong `apps/api/src/surveys.test.ts`. Thêm cột vào `opinions` là bài thử hỏng, có chủ ý |
+
+**Bẫy cho đợt 3:** mức 5 phiếu phải chặn ở máy chủ, không phải ở web. Số phiếu của nhóm chưa đủ 5 cũng chỉ trả về số lượng, không trả nội dung.
 
 ## Màn cho nhà trường
 
@@ -90,10 +139,10 @@ THPT thì xưng "bạn" và "mình", như phần còn lại của web.
 
 | Đợt | Mã | Việc | Trạng thái |
 |---|---|---|---|
-| 1. Ảnh | E1 | Ảnh phiếu ý kiến | Chờ duyệt |
-| | E2 | Ảnh các màn cho nhà trường | Chờ duyệt |
-| 2. Phiếu | E3 | Bảng lưu phiếu, lệnh gửi phiếu, mở và tắt cho từng lớp | |
-| | E4 | Màn phiếu trên web, thẻ mời ở Trang chủ, tự gửi lại khi mất mạng | |
+| 1. Ảnh | E1 | Ảnh phiếu ý kiến | Đã duyệt |
+| | E2 | Ảnh các màn cho nhà trường | Đã duyệt |
+| 2. Phiếu | E3 | Bảng lưu phiếu, lệnh gửi phiếu, mở và tắt cho từng lớp | Xong, chờ duyệt |
+| | E4 | Màn phiếu trên web, thẻ mời ở Trang chủ, tự gửi lại khi mất mạng | Xong, chờ duyệt |
 | 3. Màn cho trường | E5 | Tiến độ từng lớp | |
 | | E6 | Kết quả từng lớp, câu nhiều em vướng | |
 | | E7 | Trang học tập của một em | |
@@ -104,6 +153,11 @@ THPT thì xưng "bạn" và "mình", như phần còn lại của web.
 | | E12 | Ghi mỗi bài ứng với bài nào ở môn Khoa học tự nhiên, Toán, Vật lí | |
 | | E13 | Vài câu hỏi trước chương, để so trước và sau | |
 | | E14 | Báo cáo gộp mọi trường cho chủ dự án, không có tên học sinh | |
+| 5. Phiếu của trường | E15 | Ảnh mẫu phiếu riêng của trường | Chờ duyệt |
+| | E16 | Máy chủ: lưu phiếu, mở tắt theo lớp, nhận câu trả lời, GIF | |
+| | E17 | Màn soạn và xem thử | |
+| | E18 | Hộp mời và trả lời của học sinh. Đổi thẻ mời của phiếu cuối chương thành hộp này | |
+| | E19 | Kết quả, làm chung với E8 | |
 
 ## Ảnh mẫu
 

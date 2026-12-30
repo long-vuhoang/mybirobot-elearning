@@ -135,9 +135,10 @@ test('xóa hẳn: phải gõ đúng họ tên; xong thì không bảng nào còn
   await db.sql`insert into robot_looks (user_id, robot, look) values (${studentId}, 'biped', '{}')`;
   await db.sql`insert into replies (user_id, key, request, status, body) values (${studentId}, 'x', 'x', 200, '{}')`;
   await db.sql`insert into review_attempts (user_id, chapter_id, content_version, question_ids) values (${studentId}, 'x', 'x', ${Array(8).fill('x')})`;
+  await db.sql`insert into survey_done (user_id, chapter_id) values (${studentId}, 'x')`;
   await login('ABC', username, 'sai');
   const tables = (await db.sql<{ name: string }[]>`select table_name as name from information_schema.tables where table_schema = 'public'`).map(({ name }) => name), traces = async (text: string): Promise<string[]> => { const found: string[] = []; for (const name of tables) if ((await db.sql`select 1 from ${db.sql(name)} t where t::text like ${`%${text}%`} limit 1`).length) found.push(name); return found.sort(); };
-  assert.deepEqual(await traces(studentId), ['lesson_progress', 'replies', 'review_attempts', 'robot_looks', 'sessions', 'step_attempts', 'submissions', 'users', 'xp_awards']);
+  assert.deepEqual(await traces(studentId), ['lesson_progress', 'replies', 'review_attempts', 'robot_looks', 'sessions', 'step_attempts', 'submissions', 'survey_done', 'users', 'xp_awards']);
   for (const wrong of ['', 'Nguyễn Hà', 'Vũ Hoàng Long', null, 5, undefined, ['Nguyễn Hà My']]) await refused(remove(wrong), 400, /Chưa xóa gì/);
   assert.equal((await student(studentId)).id, studentId);
   assert.equal((await remove(' nguyễn  hà MY ')).status, 204);

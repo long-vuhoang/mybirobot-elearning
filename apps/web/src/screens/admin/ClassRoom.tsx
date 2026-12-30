@@ -8,6 +8,7 @@ import { useAddStudent, useReissueSlips, useSchoolClasses, useSlips, useStudents
 import { Note } from './Note.tsx';
 import { Crumb, Find, Loaded, StudentList } from './parts.tsx';
 import { Slips } from './Slips.tsx';
+import { SurveyBox } from './SurveyBox.tsx';
 import { TEXT } from './text.ts';
 import { CLASSES, studentUrl } from './urls.ts';
 
@@ -35,6 +36,7 @@ function Room({ room, students }: { room: SchoolClass; students: readonly School
           <div className="ad-row ad-answer"><Button disabled={reissue.isPending} onClick={() => reissue.mutate(room.id)}>{TEXT.reissueYes(waiting)}</Button><Button kind="quiet" disabled={reissue.isPending} onClick={() => setOpen(null)}>{TEXT.never}</Button></div>
         </Note>
       )}
+      <SurveyBox room={room} />
       {students.length > 0 && <Find label={TEXT.findClass} value={text} onChange={setText} />}
       {shown.length ? <StudentList students={shown} /> : <p className="muted" role="status">{students.length ? TEXT.foundCount(0) : TEXT.emptyRoom}</p>}
     </main>

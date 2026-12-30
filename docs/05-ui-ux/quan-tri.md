@@ -23,6 +23,7 @@ Màn đầu tiên sau khi quản trị đăng nhập. Một dải bốn số: l�
 
 - **Ô tìm:** trong cả trường, từ hai chữ, gõ không dấu cũng ra. Kết quả kèm tên lớp. Xóa ô tìm thì về danh sách lớp.
 - **Một lớp:** thêm học sinh và cấp lại phiếu đều mở ngay trong trang, không dùng hộp thoại. Cấp lại phiếu thì hỏi lại trước khi làm.
+- **Phiếu ý kiến:** một khung trong trang lớp, ghi đang tắt hay đang mở. Mở thì phải đánh dấu hai điều, tắt thì bấm là tắt. Luật ở [docs/16](../16-do-hieu-qua.md).
 - **Tình trạng:** Đang dùng, Chưa đăng nhập (cam), Đã khóa (có ổ khóa).
 - **Một học sinh:** sửa tên và chuyển lớp ngay tại dòng đó. Đặt lại mật khẩu thì mật khẩu mới hiện to ở đầu trang kèm nút In phiếu, chỉ hiện một lần.
 - **Xóa hẳn:** nằm cuối trang. Bấm thì mở dải cam ngay tại chỗ, phải gõ lại họ tên thì nút mới mở.

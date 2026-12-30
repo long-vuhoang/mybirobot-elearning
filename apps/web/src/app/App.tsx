@@ -4,7 +4,7 @@ import { muteSounds } from '../celebrate/index.ts';
 import { useMarkSeen, useMe, useVoice } from '../data/index.ts';
 import { Account } from '../screens/account/index.ts';
 import { Home } from '../screens/home/index.ts';
-import { Finish, Lesson, Result } from '../screens/lesson/index.ts';
+import { Finish, Lesson, Result, Survey } from '../screens/lesson/index.ts';
 import { FirstPassword, Login } from '../screens/login/index.ts';
 import { Path } from '../screens/path/index.ts';
 import { Rank } from '../screens/rank/index.ts';
@@ -53,6 +53,7 @@ export function App() {
       <Route path="/hoc/:id">{({ id }) => <Lesson key={id} id={id} level={level} />}</Route>
       <Route path="/hoc/:id/ket-qua">{({ id }) => <Result key={id} id={id} level={level} />}</Route>
       <Route path="/hoc/:id/xong">{({ id }) => <Finish key={id} id={id} level={level} />}</Route>
+      <Route path="/hoc/:id/y-kien">{({ id }) => <Survey key={id} id={id} level={level} />}</Route>
       <Route path="/playground/*?"><Gate me={me} /></Route>
       <Route path="/chao"><Suspense fallback={null}><Welcome me={me} onDone={() => navigate('/huong-dan', { replace: true })} /></Suspense></Route>
       <Route path="/dang-nhap"><Redirect to="/" replace /></Route>
