@@ -211,7 +211,7 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 | V34 | Thanh trên cùng luôn bấm được, hết bị khóa ngoài màn | `web/app`, `web/player`, `web/lab2d`, `web/lab3d`, `web/screens/lesson`, `web/screens/robot` | Xong, đã duyệt. Chủ dự án đã thử trên iPhone thật, hết lỗi |
 | V35 | Chấm xong ở màn nào cũng thấy ngay nút đi tiếp | `web/lab2d`, `web/lab3d`, `web/screens/lesson` | Xong, đã duyệt |
 | V36 | Màn trang trí trên điện thoại gọn lại, phần chọn đồ rộng ra | `web/screens/robot` | Xong, đã duyệt |
-| V37 | Gửi góp ý không cần tên miền, đăng bản demo bằng lệnh | `mailbox` | Đã đăng lên https://gentle-wood-bc51.longvh1905.workers.dev ngày 2026-12-30. Còn chờ chủ dự án đặt đoạn mã Google và đưa địa chỉ `/exec`, sau đó đặt bí mật `MAIL_URL` và gửi thử một thư thật |
+| V37 | Gửi góp ý không cần tên miền, đăng bản demo bằng lệnh | `mailbox` | Đã đăng lên https://gentle-wood-bc51.longvh1905.workers.dev ngày 2026-12-30. Đã gắn đoạn mã Google và gửi thử một góp ý thật, Google báo đã gửi. Chờ chủ dự án xác nhận thư tới nơi |
 
 ## Triển khai
 
