@@ -1,0 +1,59 @@
+/* Phần thêm so với CSS đang có của khu quản trị và màn kết quả. */
+svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.small { font-size: 14px; }
+.mau-section { display: grid; gap: 12px; }
+.mau-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line-strong); }
+.mau-tabs a { min-height: 44px; display: flex; align-items: center; border-bottom: 3px solid transparent; color: var(--text-muted); text-decoration: none; }
+.mau-tabs a[aria-current] { color: var(--text); font-weight: 600; border-bottom-color: currentColor; }
+.mau-goals dt { font-size: 15px; color: var(--text); font-weight: 600; }
+.mau-goals dd + dd { font-size: 14px; line-height: 20px; font-weight: 400; color: var(--text-muted); }
+.mau-goals > div { flex-direction: column; justify-content: flex-start; gap: 2px; }
+
+/* Cột: số em học mỗi tuần */
+.mau-weeks { padding: 18px 20px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-panel); background: var(--surface); display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.mau-weeks > div { display: grid; grid-template-rows: 132px auto; justify-items: center; }
+.mau-weeks .plot { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; border-bottom: 1px solid var(--line-strong); }
+.mau-weeks i { width: min(24px, 60%); border-radius: 4px 4px 0 0; background: var(--brand); }
+.mau-weeks b { margin-bottom: 4px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.mau-weeks small { padding-top: 6px; font-size: 13px; color: var(--text-muted); text-align: center; }
+
+/* Phiếu: bốn câu, mỗi lựa chọn một thanh */
+.mau-asks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.mau-ask { padding: 18px 20px; border: 1px solid var(--line-strong); border-radius: var(--radius-panel); background: var(--surface); }
+.mau-ask h3 { margin: 0 0 12px; font-size: 16px; font-weight: 600; line-height: 1.4; }
+.mau-ask div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; font-variant-numeric: tabular-nums; }
+.mau-ask div + div { margin-top: 10px; }
+.mau-ask div > span:last-child { grid-column: 1 / 3; height: 10px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.mau-ask i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--brand); }
+
+.mau-table td[class*="num"] { white-space: nowrap; }
+.mau-table td[class="muted"] { overflow-wrap: normal; }
+@media (min-width: 721px) { .mau-table td[class="muted"]:last-child { white-space: nowrap; } .mau-bar { width: 34%; } .mau-chapters th:first-child { width: 32%; } }
+.mau-reason { display: block; font-size: 14px; color: var(--retry-text); font-weight: 500; }
+.mau-stars { white-space: nowrap; }
+.mau-chapters td:first-child small { display: block; color: var(--text-muted); font-size: 14px; font-weight: 400; }
+.mau-check { min-height: 44px; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.mau-check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--brand); }
+
+/* Phiếu của học sinh */
+.mau-sheet > main > div { justify-content: safe center; }
+.mau-sheet h1 { text-wrap: balance; }
+.mau-ask-facts li > span { text-wrap: pretty; }
+.mau-ask-top { width: 100%; max-width: 600px; margin: 0 auto; padding: 20px 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.mau-ask-top .step-dots { flex: 1; justify-content: flex-start; }
+.mau-ask-options { width: 100%; display: grid; gap: 12px; }
+.mau-ask-options .choice { width: 100%; text-align: center; color: var(--text); font-size: inherit; }
+.mau-ask-facts { width: 100%; }
+.mau-ask-facts li > svg { color: var(--brand-text) !important; width: 22px; height: 22px; }
+.mau-ask-back { min-height: 44px; border: 0; background: none; color: var(--text-muted); font-weight: 600; }
+
+@media (max-width: 720px) {
+  .mau-bar { width: 84px; }
+  .mau-table div > span:has(> i) { display: none; }
+  .mau-table span[class*="ratio"] { flex: 1; }
+  .mau-asks { grid-template-columns: 1fr; }
+   .mau-goals { grid-template-columns: 1fr !important; }
+  .mau-goals > div + div { border-left: 0 !important; border-top: 1px solid var(--line) !important; }
+  .mau-weeks { padding-inline: 8px; }
+  .mau-weeks small { font-size: 12px; }
+}

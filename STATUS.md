@@ -12,7 +12,7 @@ Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn ch
 
 **Bản đang cho người ngoài dùng thử:** https://gentle-wood-bc51.longvh1905.workers.dev, đăng ngày 2026-12-30, cùng mã với `dev`. Sửa xong thì chủ dự án thử ở cổng 4173 trước, duyệt rồi mới đăng lại bằng lệnh trong [README.md](README.md). Máy của chủ dự án đã đăng nhập Cloudflare. **Đừng kéo thả thư mục lên trang quản trị:** mất mã nhận góp ý.
 
-Không còn nhánh nào chờ duyệt, tính tới 2026-12-31. Việc máy chủ kế tiếp là đăng bản thử, chờ chủ dự án quyết định trả 5 USD mỗi tháng, xem [docs/15](docs/15-dua-may-chu-len-mang.md). Các nhánh cũ đã gộp hết và xóa ngày 2026-12-30.
+Không còn nhánh nào chờ duyệt, tính tới 2026-12-31. Việc đăng lên mạng **tạm dừng** theo ý chủ dự án ngày 2026-12-31, xem [docs/15](docs/15-dua-may-chu-len-mang.md). Các nhánh cũ đã gộp hết và xóa ngày 2026-12-30.
 
 **Phiên 2026-12-30 kết thúc sạch:** trọn CI đạt, và một bản tải về thư mục trống, cài từ đầu, đã build đủ ba bản và đạt mọi kiểm thử không cần Docker.
 
@@ -22,7 +22,8 @@ Không còn nhánh nào chờ duyệt, tính tới 2026-12-31. Việc máy chủ
 | 2 | Sửa ngân hàng câu ôn | `content/lop5`, `content/thcs`, `content/thpt` | Ở 145 trên 240 câu, đáp án đúng là câu dài nhất nên dễ đoán. Phải xong trước khi học sinh thật dùng. Xem thêm mục "Việc nhỏ" |
 | 3 | **Tài khoản và quản trị trường, việc A1 tới A24** | **Xong**, đã gộp ngày 2026-12-30 | Luật, bẫy và việc còn để ngỏ ở [docs/13](docs/13-tai-khoan-va-quan-tri.md), không ghi chi tiết ở đây |
 | 4 | Gói triển khai máy chủ thật, việc S1 tới S5 | **Chạy được trên máy này**, đã gộp ngày 2026-12-31. Chưa đăng | `npm run share` để cho người khác vào thử, 0 đồng. Cách đăng, giá và việc còn lại ở [docs/15](docs/15-dua-may-chu-len-mang.md) |
-| 5 | Phần giáo viên | Chưa chia ticket | Chủ dự án bảo để sau. Bắt đầu bằng ảnh thiết kế |
+| 5 | **Đo hiệu quả học tập, việc E1 tới E14** | Đợt 1 đã duyệt `rules` | Đang làm, ưu tiên từ 2026-12-31. Luật và chia việc ở [docs/16](docs/16-do-hieu-qua.md) |
+| 5b | Phần giáo viên | Chưa chia ticket | Chủ dự án bảo để sau. Bắt đầu bằng ảnh thiết kế |
 | 6 | Ghi ba trò mới vào `docs/05` | `rules` | Vài dòng. Bản soạn sẵn ở `test-results/docs-p5.patch`, chỉ có trên máy này, áp bằng `git apply`. Mất tệp thì viết lại từ `game/play/src/rules`. Sửa kèm câu "bốn trò chơi" của `game/play` trong `modules.json` thành bảy |
 
 Việc chỉ chủ dự án làm được, như chơi thử trên máy yếu hay train policy thứ hai, ở mục "Đang chờ chủ dự án".

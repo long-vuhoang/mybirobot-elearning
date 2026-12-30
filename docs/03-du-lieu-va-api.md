@@ -85,8 +85,9 @@ Quản trị trường nhập danh sách lớp từ tệp Excel. Luật tạo t�
 
 ## Dữ liệu cá nhân của học sinh
 
-Người dùng là trẻ em, nên thu càng ít càng tốt: họ tên, lớp, trường, tên đăng nhập, kết quả học. Không thu gì thêm.
+Người dùng là trẻ em, nên thu càng ít càng tốt: họ tên, lớp, trường, tên đăng nhập, kết quả học, và phiếu ý kiến cuối chương. Không thu gì thêm.
 
+- Phiếu ý kiến chỉ thu khi thầy cô mở và có mặt, chỉ dùng để nghiên cứu, không thương mại. Luật ở [docs/16](16-do-hieu-qua.md).
 - Không gắn công cụ phân tích hay quảng cáo của bên thứ ba.
 - Trường yêu cầu thì xóa toàn bộ dữ liệu của một học sinh: nút Xóa hẳn trong khu quản trị. Xuất dữ liệu của một em thì chưa có.
 - Code học sinh viết được lưu để chấm lại. Đặt hạn xóa sau khi hết năm học.
