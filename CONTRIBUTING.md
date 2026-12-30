@@ -60,7 +60,7 @@ Không dùng `git commit --no-verify`, không nới luật trong `modules.json`,
 | Bài học | `npm run check:content`, và `npm run test:build` nếu là bài lý thuyết |
 | Máy chấm, `grading`, `lab2d` | `npm run test:grader`, cần Docker |
 | Máy chủ API, hoặc `web/data` | `npm run test:api`, `npm run test:server`, cần Docker |
-| `apps/cloud`, `server.ts` của API, hoặc `hub.ts`, `sandbox.ts` của máy chấm | `npm run build:server`, `npm run test:cloud`, cần Docker và mạng |
+| `apps/cloud`, `server.ts` của API, hoặc `hub.ts`, `sandbox.ts` của máy chấm | `npm run build`, `npm run build:server`, `npm run test:cloud`, cần Docker và mạng |
 | Phiên bản thư viện, SDK, policy | `npm run test:sdk` |
 | Trước khi gộp | `npm run ci`, tức là tất cả |
 
