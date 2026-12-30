@@ -76,6 +76,11 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `POST /school/polls/:id/copy`, `/delete` | Quản trị trường | Nhân bản, xóa hẳn |
 | `POST /school/polls/:id/picture` | Quản trị trường | Thân yêu cầu là chính tệp GIF, PNG hoặc WebP, tối đa 2 MB |
 | `POST /school/polls/:id/classes/:lớp` | Quản trị trường | Mở, tắt cho một lớp, cùng khuôn với phiếu cuối chương |
+| `GET /school/polls/:id/result?class=<mã>` | Quản trị trường | `PollResult`. Không ghi lớp thì gộp mọi lớp. Dưới 5 phiếu thì `questions` là `null` |
+| `POST /school/polls/:id/others/:câu/delete` | Quản trị trường | Bỏ một câu ở ô "Khác...", số đếm giữ nguyên |
+| `GET /school/effect?class=<mã>` hoặc `?year=&grade=` | Quản trị trường | `Effect`: kết quả học của một lớp hoặc một khối |
+| `GET /school/opinions?class=<mã>` hoặc `?year=&grade=` | Quản trị trường | `OpinionResult[]`, đủ mọi chương. Dưới 5 phiếu thì `counts` là `null` |
+| `GET /school/learning/classes/:id`, `/school/learning/students/:id` | Quản trị trường | `ClassLearning`, `StudentLearning` |
 | `POST /school/classes/:id/survey` | Quản trị trường | Mở phiếu ý kiến cho lớp: `{ open: true, supervised: true, parentsTold: true }`. Tắt: `{ open: false }` |
 | `POST /school/classes/:id/slips` | Quản trị trường | Cấp lại phiếu cho các em còn dùng mật khẩu nhà trường phát, trả `AccountSlip[]` |
 

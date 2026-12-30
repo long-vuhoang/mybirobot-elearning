@@ -1,5 +1,5 @@
 /** Luật của các màn kết quả cho nhà trường, docs/16. Máy chủ và bản dùng thử dùng chung. Hàm thuần. */
-import type { Watch } from './types.ts';
+import type { PupilLearning, Watch } from './types.ts';
 
 /** Ít phiếu hơn thì không hiện, để không đoán ra em nào trả lời gì. */
 export const FEWEST_VOTES = 5;
@@ -24,3 +24,6 @@ export function watchOf({ daysAgo, now, stuck }: { daysAgo: number | null; now: 
   const share = now && now.answered >= FEWEST_ANSWERS ? percent(now.right, now.answered)! : null;
   return share !== null && share < HARD_PERCENT ? { why: 'hard', percent: share, chapter: now!.no } : null;
 }
+
+/** Cần để ý lên đầu, rồi tới em đang học, em học được nhiều trước. Em chưa đăng nhập xuống cuối. */
+export const byNeed = (a: PupilLearning, b: PupilLearning): number => Number(!!b.watch) - Number(!!a.watch) || Number(b.signedIn) - Number(a.signedIn) || b.done - a.done || a.displayName.localeCompare(b.displayName, 'vi');

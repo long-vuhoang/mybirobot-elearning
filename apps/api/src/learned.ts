@@ -35,6 +35,3 @@ export function pupilOf(track: Track, facts: Facts, chapters = chaptersOf(track,
     watch: watchOf({ daysAgo, now: now ? { no: chapters.indexOf(now) + 1, right: now.right, answered: now.answered } : null, stuck: stuck ?? null }),
   };
 }
-
-/** Cần để ý lên đầu, rồi tới em đang học, em học được nhiều trước. Em chưa đăng nhập xuống cuối. */
-export const byNeed = (a: PupilLearning, b: PupilLearning): number => Number(!!b.watch) - Number(!!a.watch) || Number(b.signedIn) - Number(a.signedIn) || b.done - a.done || a.displayName.localeCompare(b.displayName, 'vi');

@@ -1,12 +1,12 @@
 /** Kết quả học tập cho nhà trường: một lớp, một em, một khối. Luật và định nghĩa ở docs/16. Em bị khóa thì không tính. */
 import type { ClassLearning, Effect, StudentLearning } from 'contracts';
-import { FEWEST_ANSWERS, percent } from 'contracts/report';
+import { byNeed, FEWEST_ANSWERS, percent } from 'contracts/report';
 import type { Hono } from 'hono';
 import type postgres from 'postgres';
 import { levelOfGrade } from 'scoring';
 import type { Content, Track } from './content.ts';
 import type { Sql } from './db.ts';
-import { averageMark, byNeed, chaptersOf, type Facts, pupilOf } from './learned.ts';
+import { averageMark, chaptersOf, type Facts, pupilOf } from './learned.ts';
 import { type AdminEnv, classIn, groupOf, studentIn } from './reach.ts';
 
 const VIETNAM = 'Asia/Ho_Chi_Minh', WEEKS = 8, MOST_HARD = 5, MOST_AGAIN = 5;

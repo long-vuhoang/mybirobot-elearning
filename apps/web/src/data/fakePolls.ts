@@ -1,6 +1,7 @@
 /** Phiếu của trường trong bản dùng thử, nằm trong trình duyệt. Cùng luật với máy chủ, vì dùng chung contracts/poll. */
-import type { Poll, PollAnswer, PollAsk, PollDraft } from 'contracts';
-import { answersFault, OTHER_PRIVATE, POLL_LIMITS, pollFault, tidyPoll } from 'contracts/poll';
+import type { Poll, PollAnswer, PollAsk, PollDraft, PollResult } from 'contracts';
+import { answersFault, optionsOf, OTHER_PRIVATE, POLL_LIMITS, pollFault, tidyPoll } from 'contracts/poll';
+import { votesToShow } from 'contracts/report';
 import { tidy } from 'contracts/roster';
 import { ApiFailure } from './api.ts';
 
@@ -39,4 +40,23 @@ export const answerPoll = (polls: readonly FakePoll[], id: string, room: string,
   const votes = { ...poll.votes };
   for (const { questionId, picks, other } of answers) for (const option of [...picks, ...(other === null ? [] : [-1])]) { const key = `${room}|${questionId}|${option}`; votes[key] = (votes[key] ?? 0) + 1; }
   return { ...asked, votes, others: [...poll.others, ...answers.flatMap(({ questionId, other }) => (other === null ? [] : [{ room, questionId, text: other }]))].sort((a, b) => a.text.localeCompare(b.text, 'vi')), classes: poll.classes.map((one) => (one.id === room ? { ...one, answered: one.answered + 1 } : one)) };
+});
+
+/** Cùng luật 5 phiếu với máy chủ. rooms: những lớp muốn xem. */
+export function pollResult({ questions, classes, votes, others }: FakePoll, rooms: readonly { id: string; name: string }[]): PollResult {
+  const { shown, leftOut } = votesToShow(rooms.map((room) => ({ ...room, votes: classes.find(({ id }) => id === room.id)?.answered ?? 0 }))), count = (question: string, option: number): number => shown.reduce((sum, { id }) => sum + (votes[`${id}|${question}|${option}`] ?? 0), 0);
+  return {
+    votes: shown.reduce((sum, one) => sum + one.votes, 0), leftOut: leftOut.map(({ name }) => name),
+    questions: shown.length ? questions.map((question) => ({ id: question.id, picks: optionsOf(question).map((_, option) => count(question.id, option)), other: count(question.id, -1) })) : null,
+    others: others.filter(({ room }) => shown.some(({ id }) => id === room)).map(({ room, questionId, text }) => ({ id: `${room}|${questionId}|${text}`, questionId, text })),
+  };
+}
+export const deleteOther = (polls: readonly FakePoll[], id: string, other: string): FakePoll[] => change(polls, id, (poll) => { const at = poll.others.findIndex(({ room, questionId, text }) => `${room}|${questionId}|${text}` === other); return { ...poll, others: poll.others.filter((_, i) => i !== at) }; });
+
+/** Phiếu có sẵn câu trả lời bịa, để xem màn kết quả mà không cần mười người ngồi trả lời. Lớp 5A chỉ có 4 phiếu, để thấy luật 5 phiếu. */
+export const samplePoll = (rooms: { few: string; many: string }): FakePoll => ({
+  id: 'phieu-mau', title: 'Phiếu mẫu: Hoạt động ngoài giờ', picture: 'kitten', done: [], classes: [{ id: rooms.many, open: false, answered: 31 }, { id: rooms.few, open: false, answered: 4 }],
+  questions: [{ id: 'c1', ask: 'Em có muốn tham gia câu lạc bộ robot không?', kind: 'yes_no', options: [], other: false }, { id: 'c2', ask: 'Em muốn câu lạc bộ họp vào lúc nào?', kind: 'one', options: ['Sau giờ học', 'Sáng thứ Bảy', 'Giờ ra chơi'], other: true }, { id: 'c3', ask: 'Em thích làm gì ở câu lạc bộ?', kind: 'many', options: ['Lắp robot', 'Viết chương trình', 'Thi đấu với bạn', 'Vẽ và trang trí robot'], other: false }],
+  votes: Object.fromEntries(([['c1', [25, 6], 0], ['c2', [11, 13, 3], 4], ['c3', [22, 13, 19, 10], 0]] as const).flatMap(([question, picks, other]) => [...picks.entries(), [-1, other] as const].map(([option, votes]) => [`${rooms.many}|${question}|${option}`, votes]))),
+  others: ['Buổi tối học trên mạng', 'Chiều Chủ nhật', 'Lúc nào có thầy dạy Tin', 'Nghỉ hè'].map((text) => ({ room: rooms.many, questionId: 'c2', text })),
 });

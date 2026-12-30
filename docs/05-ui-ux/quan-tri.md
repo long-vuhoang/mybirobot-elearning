@@ -28,12 +28,23 @@ Màn đầu tiên sau khi quản trị đăng nhập. Một dải bốn số: l�
 - **Một học sinh:** sửa tên và chuyển lớp ngay tại dòng đó. Đặt lại mật khẩu thì mật khẩu mới hiện to ở đầu trang kèm nút In phiếu, chỉ hiện một lần.
 - **Xóa hẳn:** nằm cuối trang. Bấm thì mở dải cam ngay tại chỗ, phải gõ lại họ tên thì nút mới mở.
 
-## Khảo sát
+## Hiệu quả
 
-Ảnh mẫu đã duyệt ở `docs/mau/phieu-rieng`, luật ở [docs/16](../16-do-hieu-qua.md).
+Ảnh mẫu đã duyệt ở `docs/mau/hieu-qua` và `docs/mau/phieu-rieng`, luật ở [docs/16](../16-do-hieu-qua.md). Ba tab: Học tập, Ý kiến, Phiếu của trường.
+
+- **Chọn khối hay lớp:** một ô chọn, nằm trong địa chỉ trang nên đổi tab hay tải lại vẫn giữ.
+- **Học tập:** bốn số ứng với bốn mục tiêu, cột số em học mỗi tuần, bảng theo chương, các lớp, câu nhiều em vướng, nút tải Excel. Luôn có dải "Đọc số liệu này thế nào".
+- **Ý kiến:** bốn câu của một chương. Chưa đủ phiếu thì chỉ có một dải báo, không có số.
+- **Biểu đồ:** một màu `--brand`, số ghi ngay cạnh thanh. Không tô xanh đỏ cho đáp án nào.
+- **Các lớp xếp theo tên,** không xếp theo kết quả.
+
+Trang một lớp và một em có hai tab, Học tập và Quản lý. Vào từ mục Hiệu quả thì mở tab Học tập, vào từ Lớp và học sinh thì mở tab Quản lý. Em cần để ý nằm trên cùng, kèm lý do màu cam ngay dưới tên.
+
+## Phiếu của trường
 
 - **Danh sách:** tên phiếu, đang mở cho lớp nào, số câu, số phiếu đã trả lời.
 - **Một phiếu:** mở và tắt cho từng lớp. Mở thì khung xác nhận hiện ở đầu trang. Có người trả lời rồi thì nút Sửa đổi thành Nhân bản để sửa.
+- **Kết quả:** nằm ngay trong trang của phiếu khi đã có người trả lời. Mỗi câu một khung, chữ ở ô "Khác..." thành danh sách riêng, xóa từng câu thì hỏi lại một lần.
 - **Soạn:** tên, hình trên lời mời, các câu. Lỗi ghi rõ câu nào thiếu gì, hiện ngay trên nút Lưu. Xem thử mở đúng hộp học sinh thấy, không ghi gì.
 - **Thanh trên có năm mục:** tên trường ẩn từ 1420 px trở xuống, chữ ẩn từ 1100 px, nút đổi nền ẩn từ 400 px.
 

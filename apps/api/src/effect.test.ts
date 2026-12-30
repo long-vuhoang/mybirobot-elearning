@@ -92,6 +92,8 @@ test('màn Hiệu quả: đếm em học theo tuần, câu nhiều em sai nhất
   await call('PATCH', `/school/students/${ids[3]}`, { locked: true });
   whole = await effect();
   assert.deepEqual([whole.students, whole.weeks.at(-1)!.students, whole.hard.length], [3, 3, 0]);
+  // Mở trang của đúng em đó thì vẫn xem được, vì em có thể sắp quay lại học.
+  assert.equal((await one(3)).displayName, 'Lê Dung');
 });
 
 const GOOD: Opinion = { fit: 'right', liking: 'like', more: 'yes', helps: 'a_lot' };

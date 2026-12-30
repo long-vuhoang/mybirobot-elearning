@@ -2,7 +2,7 @@
 
 Đọc tệp này nếu bạn được giao việc có mã **E1 tới E19**. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md). Phần tài khoản và quyền của quản trị ở [docs/13](13-tai-khoan-va-quan-tri.md).
 
-**Trạng thái (2026-12-31):** chủ dự án đã duyệt nghiệp vụ. Đợt 1 đã duyệt. Đợt 2 (phiếu cuối chương) đã gộp. Phiếu riêng của trường (E16 tới E18) đã dựng ở nhánh `viec/phieu-cua-truong`, chờ duyệt. **Chưa có màn xem kết quả của cả hai loại phiếu:** đó là đợt 3.
+**Trạng thái (2026-12-31):** đợt 1, 2 và 5 đã gộp. Đợt 3, các màn xem kết quả (E5 tới E10, E19), đã dựng ở nhánh `viec/xem-ket-qua`, chờ duyệt. Còn lại là đợt 4, chưa duyệt module.
 
 ## Mục tiêu
 
@@ -119,16 +119,28 @@ Lưu theo từng câu, đếm số lần chọn mỗi đáp án của mỗi lớ
 | Phiếu của trường trong hộp hỏi, và Xem thử | `apps/web/src/app/PollBox.tsx`. Khu quản trị nhận nó từ `App.tsx`, vì các màn không biết nhau |
 | Giữ lời hứa ẩn danh | Bài thử trong `apps/api/src/surveys.test.ts`. Thêm cột vào `opinions` là bài thử hỏng, có chủ ý |
 
-**Bẫy cho đợt 3:** mức 5 phiếu phải chặn ở máy chủ, không phải ở web. Số phiếu của nhóm chưa đủ 5 cũng chỉ trả về số lượng, không trả nội dung.
+| Luật chung của các màn kết quả: mức 5 phiếu, cần để ý, thứ tự danh sách | `packages/contracts/src/report.ts`, hàm thuần, máy chủ và bản dùng thử dùng chung |
+| Đọc kết quả học từ cơ sở dữ liệu, rồi tính | `apps/api/src/effect.ts` đọc, `learned.ts` tính. Đo: khối 504 em với 55.000 lượt trả lời hết 156 ms |
+| Kết quả hai loại phiếu | `/school/opinions` ở `surveys.ts`, `/school/polls/:id/result` ở `polls.ts` |
+| Các màn | `apps/web/src/screens/admin/`: `Effect.tsx`, `Opinions.tsx`, `ClassLearning.tsx`, `StudentLearning.tsx`, `PollResults.tsx` |
+| Tệp Excel | `report.ts` xếp dòng, `xlsx.ts` ghi tệp, đều chạy trong trình duyệt |
+| Số liệu bịa của bản dùng thử | `apps/web/src/data/fakeReports.ts`, và `samplePoll` ở `fakePolls.ts`. Không có trong bản phát hành |
+
+**Mức 5 phiếu chặn ở máy chủ, không phải ở web.** Thêm lệnh mới trả về kết quả phiếu thì phải đi qua `votesToShow`.
+
+**Mức 5 phiếu chưa che được hai trường hợp:**
+
+- Mở kết quả nhiều lần trong lúc các em đang trả lời: từ phiếu thứ 6, so hai lần xem là biết phiếu vừa thêm chọn gì. Ai đứng cạnh em lúc đó thì đoán ra được.
+- Cả lớp chọn giống hệt nhau thì biết em nào cũng chọn như vậy.
 
 ## Màn cho nhà trường
 
 | Màn | Có gì |
 |---|---|
-| Hiệu quả | Bốn con số ứng với bốn mục tiêu, số em học mỗi tuần, bảng theo chương, câu nhiều em vướng, tải Excel |
-| Ý kiến học sinh | Bốn câu của một chương, theo khối hoặc lớp |
+| Hiệu quả, tab Học tập | Bốn con số ứng với bốn mục tiêu, số em học mỗi tuần, bảng theo chương, câu nhiều em vướng, tải Excel |
+| Hiệu quả, tab Ý kiến | Bốn câu của một chương, theo khối hoặc lớp |
 | Một lớp, tab Học tập | Từng em học tới đâu, lần học gần nhất, đúng lần đầu, sao, điểm chương. Ai cần để ý thì lên đầu |
-| Một lớp, tab Tài khoản | Màn đang có |
+| Một lớp, tab Quản lý | Màn quản lý tài khoản |
 | Một em, tab Học tập | Từng chương, và những bài nên học lại |
 
 **Cần để ý** khi có một trong ba điều: đã đăng nhập mà 14 ngày chưa học, đúng lần đầu dưới 50% ở chương gần nhất, nộp một bài thực hành từ 3 lần mà vẫn 0 sao. Luôn nói rõ là vì điều gì.
@@ -149,21 +161,21 @@ Lưu theo từng câu, đếm số lần chọn mỗi đáp án của mỗi lớ
 | | E2 | Ảnh các màn cho nhà trường | Đã duyệt |
 | 2. Phiếu | E3 | Bảng lưu phiếu, lệnh gửi phiếu, mở và tắt cho từng lớp | Đã gộp |
 | | E4 | Màn phiếu trên web, thẻ mời ở Trang chủ, tự gửi lại khi mất mạng | Đã gộp |
-| 3. Màn cho trường | E5 | Tiến độ từng lớp | |
-| | E6 | Kết quả từng lớp, câu nhiều em vướng | |
-| | E7 | Trang học tập của một em | |
-| | E8 | Kết quả phiếu | |
-| | E9 | Màn Hiệu quả | |
-| | E10 | Tải báo cáo ra Excel | |
+| 3. Màn cho trường | E5 | Tiến độ từng lớp | Xong, chờ duyệt |
+| | E6 | Kết quả từng lớp, câu nhiều em vướng | Xong, chờ duyệt |
+| | E7 | Trang học tập của một em | Xong, chờ duyệt |
+| | E8 | Kết quả phiếu | Xong, chờ duyệt |
+| | E9 | Màn Hiệu quả | Xong, chờ duyệt |
+| | E10 | Tải báo cáo ra Excel | Xong, chờ duyệt |
 | 4. Đo chắc hơn | E11 | Sửa ngân hàng câu ôn dễ đoán: 145 trên 240 câu có đáp án đúng là câu dài nhất. Chưa xong thì điểm chương chưa đáng tin | |
 | | E12 | Ghi mỗi bài ứng với bài nào ở môn Khoa học tự nhiên, Toán, Vật lí | |
 | | E13 | Vài câu hỏi trước chương, để so trước và sau | |
 | | E14 | Báo cáo gộp mọi trường cho chủ dự án, không có tên học sinh | |
 | 5. Phiếu của trường | E15 | Ảnh mẫu phiếu riêng của trường | Đã duyệt |
-| | E16 | Máy chủ: lưu phiếu, mở tắt theo lớp, nhận câu trả lời, GIF | Xong, chờ duyệt |
-| | E17 | Màn soạn và xem thử | Xong, chờ duyệt |
-| | E18 | Hộp mời và trả lời của học sinh. Đổi thẻ mời của phiếu cuối chương thành hộp này | Xong, chờ duyệt |
-| | E19 | Kết quả, làm chung với E8 | |
+| | E16 | Máy chủ: lưu phiếu, mở tắt theo lớp, nhận câu trả lời, GIF | Đã gộp |
+| | E17 | Màn soạn và xem thử | Đã gộp |
+| | E18 | Hộp mời và trả lời của học sinh. Đổi thẻ mời của phiếu cuối chương thành hộp này | Đã gộp |
+| | E19 | Kết quả, làm chung với E8 | Xong, chờ duyệt |
 
 ## Ảnh mẫu
 

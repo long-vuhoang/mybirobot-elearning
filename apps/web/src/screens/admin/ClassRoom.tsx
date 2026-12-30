@@ -6,7 +6,7 @@ import { Button, Field } from 'ui';
 import { useLocation } from 'wouter';
 import { useAddStudent, useReissueSlips, useSchoolClasses, useSlips, useStudentsIn } from '../../data/index.ts';
 import { Note } from './Note.tsx';
-import { Crumb, Find, Loaded, StudentList } from './parts.tsx';
+import { ClassTabs, Crumb, Find, Loaded, StudentList } from './parts.tsx';
 import { Slips } from './Slips.tsx';
 import { SurveyBox } from './SurveyBox.tsx';
 import { TEXT } from './text.ts';
@@ -28,6 +28,7 @@ function Room({ room, students }: { room: SchoolClass; students: readonly School
         <div><h1>{TEXT.className(room.name)}</h1><p className="muted">{TEXT.roomNote(students.length, waiting)}</p></div>
         <div className="ad-row"><Button kind="quiet" aria-expanded={open === 'add'} onClick={() => setOpen(open === 'add' ? null : 'add')}>{TEXT.add}</Button>{waiting > 0 && <Button kind="quiet" aria-expanded={open === 'reissue'} onClick={() => setOpen(open === 'reissue' ? null : 'reissue')}>{TEXT.reissue(waiting)}</Button>}</div>
       </div>
+      <ClassTabs id={room.id} on="manage" />
       {open === 'add' && <AddStudent room={room} students={students} onClose={() => setOpen(null)} />}
       {open === 'reissue' && waiting > 0 && (
         <Note tone="retry" title={TEXT.reissueAsk(waiting)}>

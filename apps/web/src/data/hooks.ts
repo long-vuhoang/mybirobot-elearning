@@ -1,8 +1,8 @@
 /** Dữ liệu cho các màn: nội dung tĩnh và API, đều qua bộ nhớ đệm của React Query. */
-import type { AccountSlip, Course, Intro, Lab2dLesson, Lab3dLesson, Level, Me, NewStudent, Opinion, PolicyPack, Poll, PollAnswer, PollDraft, Progress, Review, ReviewAnswer, RobotLook, RobotLooks, RobotName, RosterImport, Settings, StepAttempt, StudentChange, Submission, SubmissionPayload, SurveySwitch, TheoryLesson, VerifyTask, XpGain } from 'contracts';
+import type { AccountSlip, Course, Effect, Intro, Lab2dLesson, Lab3dLesson, Level, Me, NewStudent, Opinion, OpinionResult, PolicyPack, Poll, PollAnswer, PollDraft, Progress, Review, ReviewAnswer, RobotLook, RobotLooks, RobotName, RosterImport, Settings, StepAttempt, StudentChange, Submission, SubmissionPayload, SurveySwitch, TheoryLesson, VerifyTask, XpGain } from 'contracts';
 import { QueryCache, QueryClient, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { VOICES, type Voice } from '../lang/index.ts';
-import { type Api, ApiFailure, Unreachable } from './api.ts';
+import { type Api, ApiFailure, type Group, Unreachable } from './api.ts';
 import { type Unlocking, unlockingOf, visibleCourse } from './course.ts';
 import { createFakeApi, DEMO_ENTRY, FAKE_ADMIN, HANDED_OUT } from './fake.ts';
 import type { PolicyReport } from './fakeVerify.ts';
@@ -353,6 +353,18 @@ export const useSavePoll = () => useSchoolWork(async ({ id, draft, image, onMade
 export const useCopyPoll = () => useSchoolWork((id: string) => api.copyPoll(id), keepPoll);
 export const useDeletePoll = () => useSchoolWork((id: string) => api.deletePoll(id), (_, id) => { queryClient.setQueryData<Poll[]>(POLLS, (all) => all?.filter((one) => one.id !== id)); });
 export const useSwitchPoll = () => useSchoolWork(({ id, classId, change }: { id: string; classId: string; change: SurveySwitch }) => api.switchPoll(id, classId, change), keepPoll);
+export const usePollResult = (id: string, classId: string | null) => useQuery({ queryKey: [...POLLS, id, classId], queryFn: () => api.pollResult(id, classId), placeholderData: (before) => before, ...live });
+export const useDeletePollOther = (id: string) => useSchoolWork((otherId: string) => api.deletePollOther(id, otherId), () => undefined);
+
+/** Bản dùng thử có thêm học sinh và phiếu bịa. Màn nào có số bịa thì phải nói rõ. */
+export const MADE_UP_REPORTS = !USES_SERVER;
+export const useClassLearning = (classId: string) => useQuery({ queryKey: [SCHOOL, 'hoc-tap', 'lop', classId], queryFn: () => api.classLearning(classId), ...live });
+export const useStudentLearning = (id: string) => useQuery({ queryKey: [SCHOOL, 'hoc-tap', 'em', id], queryFn: () => api.studentLearning(id), ...live });
+/** Đổi lớp thì giữ số cũ trên màn tới khi có số mới, khỏi chớp. */
+export const useSchoolEffect = (group: Group | null) => useQuery({ queryKey: [SCHOOL, 'hieu-qua', group], queryFn: () => api.effect(group!), enabled: group !== null, placeholderData: (before) => before, ...live });
+export const useOpinions = (group: Group | null) => useQuery({ queryKey: [SCHOOL, 'y-kien', group], queryFn: () => api.opinions(group!), enabled: group !== null, placeholderData: (before) => before, ...live });
+/** Cho tệp Excel: mỗi lớp một lần hỏi, lần lượt để máy chủ khỏi phải tính cả khối cùng lúc. */
+export const useReport = () => useSchoolWork(async (classIds: readonly string[]) => { const all: { effect: Effect; opinions: OpinionResult[] }[] = []; for (const classId of classIds) { const [effect, opinions] = await Promise.all([api.effect({ classId }), api.opinions({ classId })]); all.push({ effect, opinions }); } return all; }, () => undefined);
 /** Mở hay tắt phiếu ý kiến cho một lớp. */
 export const useSwitchSurvey = () => useSchoolWork(({ classId, change }: { classId: string; change: SurveySwitch }) => api.switchSurvey(classId, change), () => undefined);
 export const useChangeStudent = (id: string) => useSchoolWork((change: StudentChange) => api.changeStudent(id, change), (student) => queryClient.setQueryData([SCHOOL, 'em', id], student));

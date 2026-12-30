@@ -1,5 +1,8 @@
 /** Hợp đồng giữa các màn và máy chủ, theo docs/03. remote.ts gọi máy chủ thật, fake.ts là dữ liệu giả của bản dùng thử. */
-import type { AccountSlip, ApiError, AuditEntry, ClassRank, Intro, LessonFinish, Me, NewStudent, Opinion, Poll, PollAnswer, PollAsk, PollDraft, Progress, Review, ReviewAnswer, ReviewFinish, RobotLook, RobotLooks, RobotName, RosterImport, RosterReply, SchoolClass, SchoolOverview, SchoolStudent, Settings, StepAttempt, StudentChange, Submission, SubmissionPayload, SurveySwitch, XpGain } from 'contracts';
+import type { AccountSlip, ApiError, AuditEntry, ClassLearning, ClassRank, Effect, Intro, LessonFinish, Me, NewStudent, Opinion, OpinionResult, Poll, PollAnswer, PollAsk, PollDraft, PollResult, Progress, Review, ReviewAnswer, ReviewFinish, RobotLook, RobotLooks, RobotName, RosterImport, RosterReply, SchoolClass, SchoolOverview, SchoolStudent, Settings, StepAttempt, StudentChange, StudentLearning, Submission, SubmissionPayload, SurveySwitch, XpGain } from 'contracts';
+
+/** Nhóm đang xem kết quả: một lớp, hoặc cả một khối của một năm học. */
+export type Group = { classId: string } | { year: string; grade: number };
 
 export interface Api {
   login(input: { schoolCode: string; username: string; password: string }): Promise<Me>;
@@ -62,6 +65,15 @@ export interface Api {
   copyPoll(id: string): Promise<Poll>;
   deletePoll(id: string): Promise<void>;
   switchPoll(id: string, classId: string, change: SurveySwitch): Promise<Poll>;
+  /** Kết quả phiếu của trường. classId là null thì gộp mọi lớp. Dưới 5 phiếu thì máy chủ không trả số. */
+  pollResult(id: string, classId: string | null): Promise<PollResult>;
+  /** Bỏ một câu ở ô "Khác...", số đếm giữ nguyên. */
+  deletePollOther(id: string, otherId: string): Promise<void>;
+  classLearning(classId: string): Promise<ClassLearning>;
+  studentLearning(id: string): Promise<StudentLearning>;
+  effect(group: Group): Promise<Effect>;
+  /** Kết quả phiếu cuối chương, đủ mọi chương của nhóm. */
+  opinions(group: Group): Promise<OpinionResult[]>;
   /** Phiếu mới cho những em trong lớp còn dùng mật khẩu nhà trường phát. */
   reissueSlips(classId: string): Promise<AccountSlip[]>;
 }

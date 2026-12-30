@@ -25,6 +25,7 @@
 .ad-note { padding: 16px 20px; display: flex; gap: 14px; border-radius: var(--radius-panel); }
 .ad-note[data-tone="ok"] { background: var(--ok-bg); --tone: var(--ok-text); }
 .ad-note[data-tone="retry"] { background: var(--retry-bg); --tone: var(--retry-text); }
+.ad-note[data-tone="plain"] { border: 1px solid var(--line-strong); background: var(--surface); --tone: var(--text); }
 .ad-note > svg { flex: none; margin-top: 1px; color: var(--tone); }
 .ad-note > div { flex: 1; min-width: 0; }
 .ad-note strong { color: var(--tone); }
@@ -113,6 +114,37 @@ a.ad-line:focus-visible { outline-offset: -3px; }
 .ad-pictures :is(img, span:first-child) { width: 84px; height: 84px; display: grid; place-items: center; object-fit: contain; color: var(--text-muted); }
 .ad-questions { width: 100%; margin: 0; padding: 0 0 0 22px; display: grid; gap: 12px; }
 
+/* Màn kết quả, theo ảnh mẫu ở docs/mau/hieu-qua */
+.ad-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line-strong); }
+.ad-tabs a { min-height: 44px; min-width: 44px; display: flex; align-items: center; justify-content: center; border-bottom: 3px solid transparent; color: var(--text-muted); text-align: center; }
+.ad-tabs a:hover { color: var(--text); }
+.ad-tabs [aria-current] { color: var(--text); font-weight: 600; border-bottom-color: currentColor; }
+.ad-goals > div { flex-direction: column; justify-content: flex-start; gap: 2px; }
+.ad-goals dt { font-size: 15px; font-weight: 600; color: var(--text); }
+.ad-goals dd + dd { font-size: 14px; line-height: 20px; font-weight: 400; color: var(--text-muted); }
+.ad-weeks { width: 100%; margin: 0; padding: 18px 20px 14px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border: 1px solid var(--line-strong); border-radius: var(--radius-panel); background: var(--surface); list-style: none; text-align: center; font-variant-numeric: tabular-nums; }
+.ad-weeks div { height: 132px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; border-bottom: 1px solid var(--line-strong); }
+.ad-weeks i { width: min(24px, 60%); border-radius: 4px 4px 0 0; background: var(--brand); }
+.ad-weeks b { margin-bottom: 4px; font-size: 14px; font-weight: 600; }
+.ad-weeks small { display: block; padding-top: 6px; font-size: 13px; color: var(--text-muted); }
+.ad-asks { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ad-ask { min-width: 0; padding: 18px 20px; border: 1px solid var(--line-strong); border-radius: var(--radius-panel); background: var(--surface); }
+.ad-ask h3 { font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.ad-ask ul { margin: 12px 0 0; padding: 0; display: grid; gap: 10px; list-style: none; }
+.ad-ask ul:not(.ad-said) li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ad-ask li > span:nth-child(3) { grid-column: 1 / 3; height: 10px; border-radius: 4px; background: var(--track); overflow: hidden; }
+.ad-ask li i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--brand); }
+.ad-ask .ad-said { gap: 0; }
+.ad-said li { min-height: 52px; padding: 4px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; border-top: 1px solid var(--line); }
+.ad-said li > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ad-under { display: block; font-size: 14px; font-weight: 400; color: var(--text-muted); }
+.ad-line[data-kind="chapter"] { grid-template-columns: minmax(0, 2.2fr) repeat(5, minmax(0, 1fr)) 74px; }
+.ad-line[data-kind="room"] { grid-template-columns: minmax(0, 1fr) repeat(3, minmax(0, 1fr)); }
+.ad-line[data-kind="hard"] { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+.ad-line[data-kind="learner"] { grid-template-columns: minmax(0, 2.4fr) 60px 60px minmax(0, 1fr) minmax(0, 1.1fr) 130px; column-gap: 24px; }
+.ad-line[data-kind="own"] { grid-template-columns: minmax(0, 2.4fr) repeat(4, minmax(0, 1fr)); }
+.ad-line[data-kind="again"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
 /* Phiếu là tờ giấy trắng mực đen ở cả hai nền, vì in ra đúng như vậy. */
 .ad-sheet { padding: 24px; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-strong); border-radius: var(--radius-panel); color-scheme: light; background: Canvas; color: CanvasText; }
 .ad-sheet[data-print-only] { display: none; }
@@ -148,6 +180,18 @@ a.ad-line:focus-visible { outline-offset: -3px; }
   .ad-line[data-kind="poll"] { grid-template-columns: minmax(0, 1fr) 84px 58px; }
   .ad-line[data-kind="switch"] { grid-template-columns: minmax(0, 1fr) 52px 118px; }
   .ad-pictures { grid-template-columns: 1fr 1fr; }
+  .ad-tabs { gap: 18px; }
+  .ad-sum.ad-goals { grid-template-columns: 1fr; }
+  .ad-sum.ad-goals > div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .ad-weeks { padding-inline: 8px; }
+  .ad-weeks small { font-size: 12px; }
+  .ad-asks { grid-template-columns: 1fr; }
+  .ad-line[data-kind="chapter"] { grid-template-columns: minmax(0, 1fr) 64px 72px; }
+  .ad-line[data-kind="room"] { grid-template-columns: minmax(0, .8fr) repeat(3, minmax(0, 1fr)); }
+  .ad-line[data-kind="learner"] { grid-template-columns: minmax(0, 1fr) 118px; column-gap: 12px; }
+  .ad-line[data-kind="own"] { grid-template-columns: minmax(0, 1fr) 56px 96px; }
+  .ad-line[data-kind="hard"] { grid-template-columns: minmax(0, 1fr) 74px; }
+  .ad-line[data-kind="hard"] .ad-fill > span:first-child { display: none; }
   .ad-inline, .ad-inline input, .ad-inline select, .ad-inline .ad-row, .ad-facts dd:has(.ad-inline) { width: 100%; }
   .ad-list th, .ad-list td { padding-inline: 14px; }
   .ad-sheet { grid-template-columns: 1fr; padding: 12px; }
@@ -155,7 +199,7 @@ a.ad-line:focus-visible { outline-offset: -3px; }
 @media (max-width: 480px) { .ad-bar .site-name { display: none; } }
 /* Năm mục và ba nút không vừa: nút đổi nền nhường chỗ, vì trong Tài khoản cũng đổi được. */
 @media (max-width: 400px) { .ad-bar-end > :last-child { display: none; } }
-@media (max-width: 356px) { .ad-bar > div { padding: 0 4px; gap: 0; } .ad-bar nav { gap: 0; } }
+@media (max-width: 356px) { .ad-weeks li:nth-child(odd) small { visibility: hidden; } .ad-bar > div { padding: 0 4px; gap: 0; } .ad-bar nav { gap: 0; } }
 @media print {
   @page { size: A4; margin: 12mm; }
   .ad-bar, .ad-noprint { display: none; }

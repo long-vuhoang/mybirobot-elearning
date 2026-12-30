@@ -1,7 +1,7 @@
 /** API gọi máy chủ thật, theo docs/03. Việc học đi qua hàng chờ ở outbox.ts nên mất mạng vẫn học tiếp được. */
 import type { ApiError, LessonFinish, Me, Poll, PollAsk, Progress, StepAttempt, Submission, TheoryLesson, XpGain } from 'contracts';
 import { attemptXps, stepXps } from 'scoring';
-import { ApiFailure, type Api, Unreachable } from './api.ts';
+import { ApiFailure, type Api, type Group, Unreachable } from './api.ts';
 import { createOutbox, type Item, type Lock, type Shelf } from './outbox.ts';
 
 /** Quá chừng này thì coi như mất mạng. */
@@ -28,6 +28,7 @@ export interface Remote extends Api {
   wake(user: string): void;
 }
 
+const groupQuery = (group: Group): string => new URLSearchParams('classId' in group ? { class: group.classId } : { year: group.year, grade: String(group.grade) }).toString();
 const keyOf = (...parts: string[]): string => parts.join('_').replace(/[^\w-]/g, '-').slice(0, 100);
 
 export function createRemoteApi({ viewer, lesson, known, shelf, lock, onWaiting, onCaughtUp, fetch: load = fetch }: RemoteOptions): Remote {
@@ -145,6 +146,12 @@ export function createRemoteApi({ viewer, lesson, known, shelf, lock, onWaiting,
     copyPoll: (id) => request('POST', `/school/polls/${encodeURIComponent(id)}/copy`, { user: mustView() }),
     deletePoll: (id) => request('POST', `/school/polls/${encodeURIComponent(id)}/delete`, { user: mustView() }),
     switchPoll: (id, classId, change) => request('POST', `/school/polls/${encodeURIComponent(id)}/classes/${encodeURIComponent(classId)}`, { user: mustView(), body: change }),
+    pollResult: (id, classId) => request('GET', `/school/polls/${encodeURIComponent(id)}/result${classId === null ? '' : `?class=${encodeURIComponent(classId)}`}`),
+    deletePollOther: (id, otherId) => request('POST', `/school/polls/${encodeURIComponent(id)}/others/${encodeURIComponent(otherId)}/delete`, { user: mustView() }),
+    classLearning: (classId) => request('GET', `/school/learning/classes/${encodeURIComponent(classId)}`),
+    studentLearning: (id) => request('GET', `/school/learning/students/${encodeURIComponent(id)}`),
+    effect: (group) => request('GET', `/school/effect?${groupQuery(group)}`),
+    opinions: (group) => request('GET', `/school/opinions?${groupQuery(group)}`),
     async submitLab(lessonId, payload, stars) {
       const user = mustView(), same = JSON.stringify([user, lessonId, payload, stars]), key = pendingSubmissions.get(same) ?? crypto.randomUUID();
       pendingSubmissions.set(same, key);

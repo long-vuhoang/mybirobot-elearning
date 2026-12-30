@@ -2,13 +2,14 @@
 import type { AccountSlip, AuditAction, AuditEntry, Course, Intro, LessonRef, Level, Me, Progress, Review, RobotLooks, SchoolClass, SchoolStudent, Settings, Step, StepAttempt, Submission, SubmissionPayload, TheoryLesson } from 'contracts';
 import { checkRoster, easyPassword, nameFault, plain, planRoster, properName, tidy, usernameOf } from 'contracts/roster';
 import { attemptXps, chapterScore, levelOfGrade, REVIEW_QUESTIONS, scoreLabel, starXp, stepsToRedo, stepXps } from 'scoring';
-import { ApiFailure, type Api } from './api.ts';
+import { ApiFailure, type Api, type Group } from './api.ts';
 import { isLab, lessonsOf, shortName } from './course.ts';
 import { answerFake, correctIn, type FakeQuestion, type FakeReview, lendersOf, lessonOfQuestion, pickFake, questionFake, questionsIn } from './fakeReview.ts';
 import { gradeFake, type VerifyFile } from './fakeVerify.ts';
 import { fakeClassmates, mondayOf, rankRows } from './rank.ts';
 import { dayOf, shiftDay, streakOf } from './streak.ts';
-import { addPoll, answerPoll, copyPoll, drawPoll, editPoll, type FakePoll, nextPoll, pollAt, pollOf, switchPoll } from './fakePolls.ts';
+import { addPoll, answerPoll, copyPoll, deleteOther, drawPoll, editPoll, type FakePoll, nextPoll, pollAt, pollOf, pollResult, samplePoll, switchPoll } from './fakePolls.ts';
+import { classmates, classReport, effectReport, type Learner, learnerOf, madeUpOpinions, opinionReport, studentReport } from './fakeReports.ts';
 import { type DemoUser, doneOnTour, isTour, openOnTour, TOUR_USERS } from './tours.ts';
 
 interface Sample extends DemoUser { next: string; step: number }
@@ -46,7 +47,7 @@ interface Learned {
   /** Các lần ôn theo từng chương, cũ trước mới sau. */
   reviews?: Record<string, FakeReview[]>;
 }
-interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null; /** Mã băm mật khẩu từng học sinh đã tự đặt. Chưa có thì vẫn là mật khẩu nhà trường phát. */ passwords?: Record<string, string>; /** Phần làm quen đã xem. Chưa có thì coi như xem hết: học sinh mẫu vào bằng nút lớp mẫu là thấy ngay web. */ seen?: Record<string, Intro[]>; /** Bộ trang trí robot của từng học sinh. */ robots?: Record<string, RobotLooks>; pupils?: Pupil[]; /** Mã băm mật khẩu ban đầu trên phiếu của học sinh nhập từ Excel. */ given?: Record<string, string>; edits?: Record<string, Edit>; audit?: Noted[]; /** Mã những lớp đang mở phiếu ý kiến. */ surveys?: string[]; /** Những chương đã hỏi ý kiến từng em. */ asked?: Record<string, string[]>; /** Số phiếu giống hệt nhau. Không có tên ai, như máy chủ. */ opinions?: Record<string, number>; /** Phiếu của trường, mới trước. */ polls?: FakePoll[] }
+interface Saved { user: string | null; settings: Record<string, Settings>; learned: Record<string, Learned>; /** Học sinh đang phải đặt mật khẩu mới. */ mustChange?: string | null; /** Mã băm mật khẩu từng học sinh đã tự đặt. Chưa có thì vẫn là mật khẩu nhà trường phát. */ passwords?: Record<string, string>; /** Phần làm quen đã xem. Chưa có thì coi như xem hết: học sinh mẫu vào bằng nút lớp mẫu là thấy ngay web. */ seen?: Record<string, Intro[]>; /** Bộ trang trí robot của từng học sinh. */ robots?: Record<string, RobotLooks>; pupils?: Pupil[]; /** Mã băm mật khẩu ban đầu trên phiếu của học sinh nhập từ Excel. */ given?: Record<string, string>; edits?: Record<string, Edit>; audit?: Noted[]; /** Mã những lớp đang mở phiếu ý kiến. */ surveys?: string[]; /** Những chương đã hỏi ý kiến từng em. */ asked?: Record<string, string[]>; /** Số phiếu giống hệt nhau. Không có tên ai, như máy chủ. */ opinions?: Record<string, number>; /** Phiếu của trường, mới trước. */ polls?: FakePoll[]; /** polls đã gồm phiếu mẫu, hoặc quản trị mẫu đã xóa phiếu mẫu. */ sampled?: true }
 /** Mật khẩu "nhà trường phát" của ba học sinh mẫu. Đổi rồi thì hết dùng được, như máy chủ thật. */
 export const HANDED_OUT = 'lan-dau';
 /** Ba nút lớp mẫu gửi mật khẩu này: vào thẳng, không phụ thuộc học sinh mẫu đang có mật khẩu gì. */
@@ -146,7 +147,8 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
     return progressOf(course, tour ? { ...learned, done: doneOnTour(course, learned.done) } : learned, () => steps, content.version, dayOf(new Date()), opened, askedOf(user.username));
   };
   const roomOf = (username: string): string | null => { const member = members().find((one) => one.username === username); return member ? roomId(member) : null; };
-  const keepPolls = (change: (polls: FakePoll[]) => FakePoll[]): void => { const polls = change(read().polls ?? []); write((saved) => { saved.polls = polls; }); };
+  const allPolls = (): FakePoll[] => { const { polls = [], sampled } = read(); return sampled ? polls : [...polls, samplePoll({ few: sampleRoom('5A'), many: sampleRoom('8A') })]; };
+  const keepPolls = (change: (polls: FakePoll[]) => FakePoll[]): void => { const polls = change(allPolls()); write((saved) => { saved.polls = polls; saved.sampled = true; }); };
   const askedOf = (username: string): readonly string[] | null => { const { surveys = [], asked = {} } = read(), member = members().find((one) => one.username === username); return member && surveys.includes(roomId(member)) ? asked[username] ?? [] : null; };
   const isPassword = async (username: string, password: string): Promise<boolean> => { const own = read().passwords?.[username]; if (own) return own === await hashOf(username, password); const given = read().given?.[username]; return given ? given === await hashOf(username, password) : password === HANDED_OUT; };
   /** Lần ôn của học sinh đang đăng nhập, theo mã. */
@@ -168,6 +170,23 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
     const all = new Map<string, SchoolClass>();
     for (const one of members()) { const id = roomId(one), room = all.get(id) ?? { id, name: one.className, grade: one.grade, schoolYear: one.schoolYear, students: 0, onFirstPassword: 0, surveyOpen: !!read().surveys?.includes(id) }; all.set(id, { ...room, students: room.students + 1, onFirstPassword: room.onFirstPassword + Number(studentOf(one).onFirstPassword) }); }
     return [...all.values()].sort((a, b) => b.schoolYear.localeCompare(a.schoolYear) || a.grade - b.grade || a.name.localeCompare(b.name, 'vi', { numeric: true }));
+  };
+  const sampleRoom = (className: string): string => roomId({ className, schoolYear: DEMO_YEAR });
+  /** Mọi em của một lớp với kết quả học. Lớp mẫu thì thêm các bạn bịa. Em bị khóa không tính, trừ khi đang xem đúng em đó: also. */
+  const learnersIn = async ({ id, grade }: SchoolClass, also?: string): Promise<{ course: Course; learners: Learner[] }> => {
+    const course = await content.course(levelOfGrade(grade)), today = dayOf(new Date()), monday = mondayOf(today), learners: Learner[] = [];
+    for (const one of members().filter((member) => (!member.locked || member.username === also) && roomId(member) === id)) {
+      const { learned: { done, days, attempts, reviews = {} } } = await learnedOf({ ...DEMO_USERS.find(({ username }) => username === one.username), ...one, level: levelOfGrade(one.grade) }), guesses = new Set<string>();
+      for (const lesson of Object.keys(attempts)) for (const step of (await content.lesson(lesson)).steps) if (step.guess) guesses.add(`${lesson}/${step.id}`);
+      learners.push(learnerOf({ id: one.username, name: one.name, room: id, signedIn: !studentOf(one).onFirstPassword }, course, { done, days, attempts, reviews: Object.fromEntries(Object.entries(reviews).flatMap(([chapter, all]) => { const finished = all.filter((review) => review.done); return finished.length ? [[chapter, Math.max(...finished.map(correctIn))]] : []; })) }, guesses, today, monday));
+    }
+    return { course, learners: [...learners, ...(DEMO_USERS.some(({ className }) => sampleRoom(className) === id) ? classmates(id, course, Math.round((Date.parse(today) - Date.parse(monday)) / 86_400_000)) : [])] };
+  };
+  const groupAt = async (group: Group): Promise<{ course: Course; rooms: SchoolClass[]; learners: Learner[] }> => {
+    const found = 'classId' in group ? [roomAt(group.classId)] : rooms().filter(({ schoolYear, grade }) => schoolYear === group.year && grade === group.grade);
+    if (!found.length) throw new ApiFailure('NOT_FOUND', 'Không tìm thấy lớp nào.');
+    const all = await Promise.all(found.map((room) => learnersIn(room)));
+    return { course: all[0]!.course, rooms: found, learners: all.flatMap(({ learners }) => learners) };
   };
   const roomAt = (id: string): SchoolClass => { const room = rooms().find((one) => one.id === id); if (!room) throw new ApiFailure('NOT_FOUND', 'Không tìm thấy lớp này.'); return room; };
   const memberAt = (id: string): Pupil & { locked: boolean } => { const member = members().find((one) => one.username === id); if (!member) throw new ApiFailure('NOT_FOUND', 'Không tìm thấy học sinh này.'); return member; };
@@ -361,27 +380,50 @@ export function createFakeApi(content: Content, viewer: () => string | undefined
     },
     async schoolAudit(before) {
       mustManage();
-      const names = new Map(members().map(({ username, name }) => [username, name])), all = (read().audit ?? []).map(({ at, action, who, count, room, poll }, i): AuditEntry => ({ id: String(i + 1), at, action, actor: FAKE_ADMIN.name, student: (who && names.get(who)) || null, count: count ?? null, className: room ?? null, poll: (poll && read().polls?.find((one) => one.id === poll)?.title) || null })).reverse();
+      const names = new Map(members().map(({ username, name }) => [username, name])), all = (read().audit ?? []).map(({ at, action, who, count, room, poll }, i): AuditEntry => ({ id: String(i + 1), at, action, actor: FAKE_ADMIN.name, student: (who && names.get(who)) || null, count: count ?? null, className: room ?? null, poll: (poll && allPolls().find((one) => one.id === poll)?.title) || null })).reverse();
       return reply(all.filter(({ id }) => before === undefined || Number(id) < Number(before)).slice(0, 50));
     },
-    async nextPoll() { const { username } = student(), room = roomOf(username); return reply(room ? nextPoll(read().polls ?? [], room, username) : null); },
+    async nextPoll() { const { username } = student(), room = roomOf(username); return reply(room ? nextPoll(allPolls(), room, username) : null); },
     async answerPoll(id, answers) { const { username } = student(), room = roomOf(username); if (!room) throw new ApiFailure('FORBIDDEN', 'Phiếu này không còn mở.'); keepPolls((polls) => answerPoll(polls, id, room, username, answers)); return reply(undefined); },
-    pollPicture: (id) => read().polls?.find((one) => one.id === id)?.image ?? '',
-    async polls() { mustManage(); return reply((read().polls ?? []).map(pollOf)); },
-    async savePoll(id, draft) { mustManage(); const at = id ?? crypto.randomUUID(); keepPolls((polls) => (id === null ? addPoll(polls, at, draft) : editPoll(polls, at, draft))); note(id === null ? 'poll_add' : 'poll_edit', { poll: at }); return reply(pollOf(pollAt(read().polls!, at))); },
+    pollPicture: (id) => allPolls().find((one) => one.id === id)?.image ?? '',
+    async polls() { mustManage(); return reply(allPolls().map(pollOf)); },
+    async savePoll(id, draft) { mustManage(); const at = id ?? crypto.randomUUID(); keepPolls((polls) => (id === null ? addPoll(polls, at, draft) : editPoll(polls, at, draft))); note(id === null ? 'poll_add' : 'poll_edit', { poll: at }); return reply(pollOf(pollAt(allPolls(), at))); },
     async uploadPollPicture(id, file) {
       mustManage();
       const bytes = new Uint8Array(await file.arrayBuffer());
       try { keepPolls((polls) => drawPoll(polls, id, `data:${file.type};base64,${btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))}`)); } catch (error) { if (error instanceof ApiFailure) throw error; throw new ApiFailure('INVALID', 'Bản dùng thử cất hình trong trình duyệt nên chỉ giữ được hình nhỏ. Chọn hình dưới 1 MB.'); }
-      return reply(pollOf(pollAt(read().polls!, id)));
+      return reply(pollOf(pollAt(allPolls(), id)));
     },
-    async copyPoll(id) { mustManage(); const copy = crypto.randomUUID(); keepPolls((polls) => copyPoll(polls, id, copy)); note('poll_add', { poll: copy }); return reply(pollOf(pollAt(read().polls!, copy))); },
+    async copyPoll(id) { mustManage(); const copy = crypto.randomUUID(); keepPolls((polls) => copyPoll(polls, id, copy)); note('poll_add', { poll: copy }); return reply(pollOf(pollAt(allPolls(), copy))); },
     async deletePoll(id) { mustManage(); keepPolls((polls) => { pollAt(polls, id); return polls.filter((one) => one.id !== id); }); note('poll_delete', { poll: id }); return reply(undefined); },
     async switchPoll(id, classId, change) {
       mustManage();
-      const { name } = roomAt(classId), now = pollAt(read().polls ?? [], id).classes.find((one) => one.id === classId)?.open ?? false;
+      const { name } = roomAt(classId), now = pollAt(allPolls(), id).classes.find((one) => one.id === classId)?.open ?? false;
       if (now !== change.open) { keepPolls((polls) => switchPoll(polls, id, classId, change.open)); note(change.open ? 'poll_open' : 'poll_close', { poll: id, room: name }); }
-      return reply(pollOf(pollAt(read().polls!, id)));
+      return reply(pollOf(pollAt(allPolls(), id)));
+    },
+    async pollResult(id, classId) { mustManage(); const poll = pollAt(allPolls(), id), names = rooms(); return reply(pollResult(poll, classId === null ? names : [roomAt(classId)])); },
+    async deletePollOther(id, other) { mustManage(); keepPolls((polls) => deleteOther(polls, id, other)); return reply(undefined); },
+    async classLearning(classId) { mustManage(); const { course, learners } = await learnersIn(roomAt(classId)); return reply(classReport(course, learners)); },
+    async studentLearning(id) {
+      mustManage();
+      // Bạn bịa không có tài khoản, nên phải dò theo lớp.
+      const member = members().find((one) => one.username === id), room = member ? roomAt(roomId(member)) : rooms().find((one) => id.includes(`~${one.id}~`));
+      const { course, learners } = room ? await learnersIn(room, id) : { course: null, learners: [] }, learner = learners.find((one) => one.id === id);
+      if (!course || !room || !learner) throw new ApiFailure('NOT_FOUND', 'Không tìm thấy học sinh này.');
+      return reply(studentReport(course, learner, room));
+    },
+    async effect(group) {
+      mustManage();
+      const { course, rooms: found, learners } = await groupAt(group), asks: { ask: string; lesson: string; chapter: number }[] = [];
+      for (const [i, chapter] of course.chapters.slice(0, 3).entries()) { const lesson = chapter.lessons.filter(isWritten).at(1), step = lesson && (await content.lesson(lesson.id)).steps.find(({ guess }) => !guess); if (step) asks.push({ ask: step.title, lesson: lesson.title, chapter: i + 1 }); }
+      return reply(effectReport(course, found, learners, asks, mondayOf(dayOf(new Date()))));
+    },
+    async opinions(group) {
+      mustManage();
+      const { course, rooms: found, learners } = await groupAt(group), counts = { ...read().opinions };
+      for (const key of madeUpOpinions(course, learners)) counts[key] = (counts[key] ?? 0) + 1;
+      return reply(opinionReport(course, found, counts));
     },
     async switchSurvey(classId, change) {
       mustManage();
