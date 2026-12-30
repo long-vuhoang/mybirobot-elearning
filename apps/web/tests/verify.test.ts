@@ -103,6 +103,8 @@ describe('kiểm định', { concurrency: 4 }, () => {
     const asked: string[] = [], page = await openRoom({ draws: true, reducedMotion: 'no-preference', change: async (one) => { one.on('request', (request) => asked.push(new URL(request.url()).pathname)); } });
     page.setDefaultTimeout(30_000);
     await page.locator('.bot-cover').waitFor({ state: 'detached' });
+    // Đồng hồ chạy là bản đang chọn đã tải xong. Màn chờ biến mất thì chưa chắc.
+    await page.locator('.bot-clock').getByText(/^(?!0,0)\d+,\d giây$/).waitFor();
     assert.equal(asked.filter((path) => path.endsWith('.f32')).length, 1, 'chỉ tải bản của ô đang chọn');
     await page.getByRole('button', { name: 'Tín hiệu chậm 30 ms: 0 trên 10 lần không ngã' }).click();
     await page.getByText('Seed 1: Robot bị ngã ở giây 7,3.').waitFor();

@@ -157,21 +157,19 @@ describe('màn kết thúc', { concurrency: 3 }, () => {
   /** Mở màn kết thúc như vừa học xong bài. */
   const finish = async (state: object, ...options: [student?: 'hamy.8a' | 'quanghuy.11b', theme?: 'dark' | 'light', size?: { width: number; height: number }]): Promise<Page> => {
     const [student = 'hamy.8a', theme = 'dark', viewport = { width: 1280, height: 860 }] = options, page = await open('/', student, theme, { viewport });
-    await page.evaluate((next) => { history.pushState(next, '', '/hoc/thcs.c2.b2/xong'.replace('thcs.c2.b2', next.id)); }, { ...state, id: student === 'hamy.8a' ? 'thcs.c2.b2' : 'thpt.c1.b1' });
+    await page.evaluate((next) => {
+      // Ghi số XP từ trước khi màn hiện ra: máy bận mà ghi sau thì lỡ mất số đầu. Ghi theo từng lần trang đổi, không theo khung hình.
+      const seen: string[] = Object.assign(window, { xpSeen: [] as string[] }).xpSeen;
+      new MutationObserver(() => { const now = document.querySelector('.finish-xp b')?.textContent; if (now && seen.at(-1) !== now) seen.push(now); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+      history.pushState(next, '', '/hoc/thcs.c2.b2/xong'.replace('thcs.c2.b2', next.id));
+    }, { ...state, id: student === 'hamy.8a' ? 'thcs.c2.b2' : 'thpt.c1.b1' });
     await page.locator('.finish').waitFor();
     return page;
   };
   test('XP chạy từ 0 lên từng 1, chạy xong mới hiện câu cổ vũ; Enter là đi tiếp; tải lại vẫn còn', async () => {
     const page = await finish({ gained: 25, first: true });
-    const seen = await page.evaluate(async () => {
-      // Ghi theo từng lần trang đổi, không theo khung hình: máy bận rớt một khung là tưởng thiếu số.
-      const read = (): string => document.querySelector('.finish-xp b')!.textContent!, rows = [read()], began = performance.now(), watch = new MutationObserver(() => rows.push(read()));
-      watch.observe(document.querySelector('.finish-xp')!, { childList: true, subtree: true, characterData: true });
-      while (!document.querySelector('.finish-cheer[data-shown]') && performance.now() - began < 7000) await new Promise(requestAnimationFrame);
-      watch.disconnect();
-      return [...rows, read()];
-    });
-    assert.deepEqual([...new Set(seen)], Array.from({ length: 26 }, (_, i) => `+${i}`));
+    await page.locator('.finish-cheer[data-shown]').waitFor();
+    assert.deepEqual(await page.evaluate(() => (window as unknown as { xpSeen: string[] }).xpSeen), Array.from({ length: 26 }, (_, i) => `+${i}`));
     assert.match((await page.locator('.finish-cheer').textContent())!, /!$/);
     await page.reload();
     await page.getByRole('heading', { name: 'Xong bài rồi!' }).waitFor();

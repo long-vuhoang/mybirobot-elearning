@@ -7,7 +7,12 @@ Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn ch
 ## Bắt đầu phiên sau từ đây
 
 1. Chạy `npm ci`, rồi `npm run review` và mở http://localhost:4173.
-2. Hỏi chủ dự án muốn làm việc nào. Mọi việc trong bảng đều **chưa được duyệt**, đừng tự làm.
+2. Đọc mục "Vì sao phiên 2026-12-30 nhiều lỗi" trong [CONTRIBUTING.md](CONTRIBUTING.md) trước khi sửa giao diện.
+3. Hỏi chủ dự án đã có góp ý nào từ người dùng thử chưa, và muốn làm việc nào. Mọi việc trong bảng đều **chưa được duyệt**, đừng tự làm.
+
+**Bản đang cho người ngoài dùng thử:** https://gentle-wood-bc51.longvh1905.workers.dev, đăng ngày 2026-12-30, cùng mã với `dev`. Sửa xong thì chủ dự án thử ở cổng 4173 trước, duyệt rồi mới đăng lại bằng lệnh trong [README.md](README.md). Máy của chủ dự án đã đăng nhập Cloudflare. **Đừng kéo thả thư mục lên trang quản trị:** mất mã nhận góp ý.
+
+Không còn nhánh nào chờ duyệt.
 
 | Thứ tự đề xuất | Việc | Cần duyệt module | Ghi chú |
 |---|---|---|---|
@@ -44,6 +49,15 @@ Mọi thứ nằm ở nhánh `dev`. Kho chưa có remote. Nhánh `main` chưa t�
 | 5. Ôn chương, kiểm định, giáo viên | Ôn chương: máy chủ (O1) đã gộp, web (O2) đã gộp. Kiểm định: ảnh đã duyệt, máy chủ (K1) đã gộp, web (K2) đã gộp. Phần giáo viên tạm dừng |
 | 6 | Chưa làm |
 | Nội dung | 69 trên 74 bài. Chưa có người chuyên môn duyệt |
+
+## Phiên 2026-12-30 đã làm gì
+
+- **Âm thanh:** tiếng mới ở mọi khu, đi đúng nhịp với hình, tiếng quan trọng thì tiếng khác nhỏ dần. Có tiếng cho khối lệnh.
+- **Tay cầm hai cần gạt** ở xưởng và Playground: lùi, đi ngang, nút X Y A B để dành cho đổi trạng thái và đổi policy.
+- **Điện thoại:** làm lại bố cục bài lý thuyết, phòng 3D, xưởng lắp ráp, trang trí và các màn kết quả. Sửa các lỗi riêng của iPhone. Chủ dự án đã thử trên iPhone thật.
+- **Phòng 3D:** xoay góc nhìn bằng khối vuông x, y, z, ở mọi cỡ màn.
+- **Tên web** bằng Space Grotesk, bỏ logo.
+- **Đưa bản demo lên Cloudflare,** góp ý tới hòm thư qua một đoạn mã trong tài khoản Google.
 
 ## Phiên 2026-12-29 đã làm gì
 
@@ -215,9 +229,9 @@ Chủ dự án yêu cầu và duyệt phạm vi ngày 2026-12-29.
 
 ## Triển khai
 
-Kiểm ngày 2026-12-29.
+Kiểm ngày 2026-12-30.
 
-**Bản demo đi pitch: đã sẵn sàng.** Làm theo mục "Đưa bản demo lên mạng" trong [README.md](README.md), cần tài khoản Cloudflare của chủ dự án. Đã đi trọn demo trên bản giả lập của Cloudflare ngày 2026-12-30.
+**Bản demo: đang chạy** ở địa chỉ ghi đầu tệp. Mỗi người xem có dữ liệu riêng trong trình duyệt của họ.
 
 - Bốn phim của China Daily trong phần chào chưa xin phép, xem `apps/web/src/welcome/films/sources.json`. Chủ dự án quyết định ngày 2026-12-30: giữ trong bản demo. Bản cho học sinh thật thì phải xin phép hoặc thay phim.
 
@@ -229,7 +243,8 @@ Kiểm ngày 2026-12-29.
 - [ ] Máy chấm phải nằm trên máy riêng, theo `docs/02`. Chưa đo trên máy nhỏ, và chưa thử trên máy ARM xem kết quả chấm có trùng từng số không.
 - [ ] Người chuyên môn duyệt bài học, sửa ngân hàng câu ôn, xin phép phim báo chí.
 - [ ] Người phụ trách pháp lý xem phần dữ liệu trẻ em. Đặt máy ở nước ngoài thì có thể phải lập hồ sơ chuyển dữ liệu ra nước ngoài.
-- [ ] Thử trên Safari, laptop yếu và máy tính bảng thật.
+- [ ] Thử trên laptop yếu và máy tính bảng thật. iPhone thật đã thử bản demo, chưa thử bản nối máy chủ.
+- [ ] Đường nhận góp ý cho bản có máy chủ. Hiện chỉ bản demo có phong bì.
 
 ## Việc tiếp theo cho AI viết mã
 
@@ -245,7 +260,7 @@ Mã đã xong và đã gộp vào `dev`: DQN cho con lắc, PPO cho xe đẩy, h
 
 Mã đã xong và đã gộp vào `dev`. Còn lại:
 
-- [ ] **So trên WebKit, tức Safari:** phòng 2D và 3D. Chrome và Firefox đã trùng từng số. Máy này thiếu hai thư viện hệ thống nên WebKit không mở được: `sudo npx playwright-core install-deps webkit`, rồi `node apps/web/tests/browsers.ts`.
+- [ ] **So trên WebKit, tức Safari:** kết quả phòng 2D và 3D có trùng từng số với Chrome và Firefox không. Máy này không cài được WebKit, nhưng ảnh Docker `mcr.microsoft.com/playwright:v1.66.1-noble` chạy được, cần sửa `apps/web/tests/browsers.ts` để dùng nó.
 - [ ] **Đo trên máy thật:** cần chủ dự án, xem mục cuối.
 
 ### 3. Giai đoạn 4: máy chủ và chấm lại
@@ -348,12 +363,13 @@ AI kiểm định ghi vào bảng này. Cách kiểm, mức lỗi và việc đa
 
 ## Đang chờ chủ dự án
 
+- **Xác nhận thư góp ý đã vào hộp chính,** không nằm trong Spam. Thư thử có tiêu đề "[MyBiRobot] Trải nghiệm: Kiểm tra hòm thư".
+- **Chuyển góp ý của người dùng thử** cho phiên sau.
 - **Đối chiếu số liệu động cơ Robstride** trong `game/build/src/parts.ts` với tài liệu của hãng.
 - **Thử phòng 3D trên một laptop yếu và một máy tính bảng thật.** Bấm Chạy rồi ghi lại số hình mỗi giây ở góc khung 3D. Thử luôn kéo khối bằng tay. Đây là tiêu chí còn thiếu của giai đoạn 3.
 - **Đo phòng 2D trên cùng hai máy đó:** mở `thpt.c4.b3`, chọn 64 nơ-ron và 300 ván, bấm Huấn luyện rồi bấm giờ. Cần dưới 30 giây.
 - **Chơi thử Playground trên cùng hai máy đó,** xem có giật không. Hai máy cùng mạng Wi-Fi thì mở `http://<IP máy chạy web>:4173`.
 - **Train thêm một policy khác hẳn** cho cùng một trò, một tốt một kém hơn, để mở khóa thi đấu hai robot.
-- **Cài thư viện cho WebKit** để kiểm trên Safari: `sudo npx playwright-core install-deps webkit`.
 - Người có chuyên môn đọc lại bài học: `npm run content:print`, và mô tả của 74 bài trong `content/course.<cấp>.json`.
 - Ba việc còn lại trong [SDK-CHANGES.md](SDK-CHANGES.md).
 - Các màn chưa có thiết kế ở cuối `docs/05`.
