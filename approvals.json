@@ -566,5 +566,12 @@
     "reason": "Bỏ hình logo, tên web bằng Space Grotesk cỡ to",
     "approvedBy": "chủ dự án",
     "date": "2026-12-30"
+  },
+  {
+    "branch": "viec/don-kho",
+    "modules": ["rules"],
+    "reason": "Dọn kho: chuyển ticket đã xong sang docs/12-nhat-ky-ticket.md",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-30"
   }
 ]

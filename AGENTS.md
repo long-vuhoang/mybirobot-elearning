@@ -33,6 +33,7 @@ Khung web: đăng nhập, trang chủ, lộ trình, trình phát bài lý thuy�
 | [docs/07-thuc-hanh-2d.md](docs/07-thuc-hanh-2d.md) | Con lắc và xe đẩy học bằng mạng nơ-ron trên CPU |
 | [docs/08-sdk-va-policy.md](docs/08-sdk-va-policy.md) | Nối `mybirobot_sdk`, chấm lại, gói policy |
 | [docs/09-ke-hoach-dung.md](docs/09-ke-hoach-dung.md) | Dựng theo thứ tự nào, xong là khi nào |
+| [docs/12-nhat-ky-ticket.md](docs/12-nhat-ky-ticket.md) | Những việc đã làm xong, để tra khi cần |
 
 `reference/` có:
 
