@@ -2,7 +2,7 @@
 
 Đọc tệp này nếu bạn được giao việc có mã **A1 tới A24**. Mọi thứ về nghiệp vụ của phần này nằm ở đây, không cần tìm trong `STATUS.md`. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **đợt 1, 2 và 3 đã xong và đã gộp**. Đợt 4 xong A13 tới A19, chờ duyệt. Việc kế tiếp: xin duyệt đợt 5.
+**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **đợt 1 tới 4 đã xong và đã gộp**. Đợt 5 xong A20 tới A24, chờ duyệt. Hết việc trong tệp này, còn mục "Còn để ngỏ" và "Để sau".
 
 ## Mục tiêu
 
@@ -97,7 +97,9 @@ Quản trị cũng phải đổi mật khẩu ban đầu rồi mới dùng đư�
 | Dữ liệu giả của quản trị | `importRoster` trong `apps/web/src/data/fake.ts` | Học sinh nhập ở cổng 4173 nằm trong trình duyệt, đăng nhập được bằng phiếu |
 | Tạo lớp và tài khoản, sinh mật khẩu cho nhiều em | `apps/api/src/enroll.ts` | Việc nào thêm tài khoản cũng phải giữ `lockSchool` |
 | Chặn quyền | `apps/api/src/admin.ts`, `reach.ts` | Lệnh mới đặt trong `adminRoutes`, đường dẫn bắt đầu bằng `/school/` thì tự được chặn. Lấy lớp, học sinh bằng `classIn`, `studentIn` ở `reach.ts` để không lọt sang trường khác |
-| Danh sách, tìm, đặt lại mật khẩu, cấp lại phiếu, khóa, thêm, sửa, chuyển lớp, tổng quan | `apps/api/src/students.ts` | Mọi việc ghi đều thêm một dòng `audit_log` trong cùng giao dịch. Màn Nhật ký (A21) chưa có |
+| Danh sách, tìm, đặt lại mật khẩu, cấp lại phiếu, khóa, thêm, sửa, chuyển lớp, tổng quan | `apps/api/src/students.ts` | Mọi việc ghi đều thêm một dòng `audit_log` trong cùng giao dịch |
+| Sao lưu, khôi phục | `apps/api/src/backup.ts` | `npm run api:backup`, `npm run api:restore`, cách dùng ở `README.md`. Chưa có gì tự chạy hằng ngày |
+| Thử tải hai trường | `apps/api/src/load.ts` | `npm run api:load`, không nằm trong CI. Chạy lại trên máy sẽ thuê |
 | Phiếu đang chờ in | `useSlips`, `keepSlips` trong `apps/web/src/data/hooks.ts` | Mỗi việc một xấp riêng: nhập danh sách, một lớp, một em. Em có phiếu mới thì phiếu cũ của em đó bị bỏ khỏi mọi xấp |
 | Tài khoản bị khóa | `sessions.ts` | Đã chặn đăng nhập và làm phiên cũ hết dùng được |
 | Vai trò `school_admin` | `packages/contracts/src/types.ts` | Có tên, chưa nơi nào dùng |
@@ -112,7 +114,8 @@ Quản trị cũng phải đổi mật khẩu ban đầu rồi mới dùng đư�
 - **`web/data` có hai bản API.** Lệnh mới phải có ở `api.ts`, `remote.ts` và `fake.ts`, nếu không chủ dự án không thử được ở cổng 4173.
 - **Thân yêu cầu tối đa 256 KB, web chờ tối đa 15 giây.** Danh sách 500 em phải lọt cả hai. Băm mật khẩu trước khi mở giao dịch.
 - **Tên tiếng Việt có hai cách mã hóa dấu** nhìn giống hệt nhau. Đưa về NFC trước khi so tên. Chữ `đ` không tự thành `d` khi bỏ dấu.
-- **Xóa hẳn một em:** phần lớn bảng tự xóa theo `users`, riêng `login_tries` giữ tên đăng nhập và phải xóa tay.
+- **Thêm bảng có dữ liệu học sinh** thì phải `on delete cascade` theo `users`, và thêm vào bài thử "xóa hẳn" ở `students.test.ts`. Riêng `login_tries` ghi theo tên đăng nhập nên phải xóa tay.
+- **Xóa hẳn không xóa được trong tệp sao lưu cũ.** Em còn trong đó tới khi 14 tệp gần nhất được thay hết. Khôi phục từ tệp cũ thì phải xóa lại.
 - **Excel tự đổi tên lớp.** Gõ `8/1` thành ngày, gõ `10E1` thành số 100. `sheet.ts` đã đổi ngược lại dựa vào khối. Tệp mẫu để sẵn kiểu chữ cho cả ba cột.
 - **Tệp Excel có thể cố làm sập trang.** Một ô ở `XFD1048576` hay một tệp nén bung ra hàng GB là hết bộ nhớ. `readRoster.ts` dọn tệp trước khi đưa cho thư viện, đừng đưa thẳng.
 - **CSP chặn Worker tạo từ mã,** nên thư viện Excel phải dùng cửa `universal-single-thread`.
@@ -161,29 +164,29 @@ Xong đợt này là tạo được tài khoản cho cả lớp từ Excel.
 
 ### Đợt 4. Quản lý
 
-**Đã duyệt.** Nhánh `viec/quan-ly-hoc-sinh`. Module: `api`, `web/data`, `web/screens/admin`, `rules`.
+**Xong, đã gộp ngày 2026-12-30.** Module: `api`, `web/data`, `web/screens/admin`, `rules`.
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
-| A13 | Danh sách lớp, học sinh, ô tìm | Gõ không dấu vẫn tìm ra | Xong, chờ duyệt |
-| A14 | Đặt lại mật khẩu một em (luật 12) | Mật khẩu và phiên cũ hết dùng được | Xong, chờ duyệt |
-| A15 | Cấp lại phiếu cho các em chưa đăng nhập (luật 15) | Em đã đăng nhập không bị ảnh hưởng | Xong, chờ duyệt |
-| A16 | Khóa và mở khóa (luật 13) | Khóa là bị đăng xuất, mở lại còn đủ bài | Xong, chờ duyệt |
-| A17 | Thêm một học sinh | Không cần tệp Excel | Xong, chờ duyệt |
-| A18 | Sửa tên, chuyển lớp (luật 14) | Tiến độ và tên đăng nhập giữ nguyên | Xong, chờ duyệt |
-| A19 | Tổng quan: số lớp, số em, số em đã đăng nhập, số em học tuần này | Số liệu khớp cơ sở dữ liệu | Xong, chờ duyệt |
+| A13 | Danh sách lớp, học sinh, ô tìm | Gõ không dấu vẫn tìm ra | Xong, đã duyệt |
+| A14 | Đặt lại mật khẩu một em (luật 12) | Mật khẩu và phiên cũ hết dùng được | Xong, đã duyệt |
+| A15 | Cấp lại phiếu cho các em chưa đăng nhập (luật 15) | Em đã đăng nhập không bị ảnh hưởng | Xong, đã duyệt |
+| A16 | Khóa và mở khóa (luật 13) | Khóa là bị đăng xuất, mở lại còn đủ bài | Xong, đã duyệt |
+| A17 | Thêm một học sinh | Không cần tệp Excel | Xong, đã duyệt |
+| A18 | Sửa tên, chuyển lớp (luật 14) | Tiến độ và tên đăng nhập giữ nguyên | Xong, đã duyệt |
+| A19 | Tổng quan: số lớp, số em, số em đã đăng nhập, số em học tuần này | Số liệu khớp cơ sở dữ liệu | Xong, đã duyệt |
 
 ### Đợt 5. An toàn
 
-**Chưa duyệt.** Module dự kiến: `api`, `web/data`, `web/screens/admin`, `rules`.
+**Đã duyệt.** Nhánh `viec/an-toan-tai-khoan`. Module: `api`, `web/data`, `web/screens/admin`, `rules`.
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
-| A20 | Xóa hẳn một học sinh | Không còn dữ liệu của em trong các bảng | Chưa làm |
-| A21 | Xem nhật ký quản trị | Biết ai làm gì, lúc nào, không lộ mật khẩu | Chưa làm |
-| A22 | Sao lưu và khôi phục | Khôi phục thử ra đủ tài khoản và bài | Chưa làm |
-| A23 | Thử 500 em và hai trường | Không lỗi, không lẫn dữ liệu | Chưa làm |
-| A24 | Hướng dẫn một trang cho quản trị | Người chưa biết web làm theo được | Chưa làm |
+| A20 | Xóa hẳn một học sinh | Không còn dữ liệu của em trong các bảng | Xong, chờ duyệt |
+| A21 | Xem nhật ký quản trị | Biết ai làm gì, lúc nào, không lộ mật khẩu | Xong, chờ duyệt |
+| A22 | Sao lưu và khôi phục | Khôi phục thử ra đủ tài khoản và bài | Xong, chờ duyệt |
+| A23 | Thử 500 em và hai trường | Không lỗi, không lẫn dữ liệu | Xong, chờ duyệt |
+| A24 | Hướng dẫn một trang cho quản trị | Người chưa biết web làm theo được | Xong, chờ duyệt |
 
 ## Còn để ngỏ
 

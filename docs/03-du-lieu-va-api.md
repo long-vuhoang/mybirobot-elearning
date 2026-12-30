@@ -61,6 +61,8 @@ Tiền tố `/api/v1`. JSON hai chiều. Lỗi trả về theo kiểu `ApiError`
 | `POST /school/students` | Quản trị trường | Nhận `NewStudent`, trả `AccountSlip` |
 | `PATCH /school/students/:id` | Quản trị trường | Nhận `StudentChange`: họ tên, lớp, khóa. Khóa thì hủy mọi phiên |
 | `POST /school/students/:id/password` | Quản trị trường | Đặt lại mật khẩu, trả `AccountSlip`. Hủy mọi phiên |
+| `POST /school/students/:id/delete` | Quản trị trường | Nhận `{ displayName }`, phải đúng họ tên. Xóa hẳn mọi dữ liệu của em |
+| `GET /school/audit?before=<mã>` | Quản trị trường | `AuditEntry[]`, mới nhất trước, mỗi lần 50 dòng |
 | `POST /school/classes/:id/slips` | Quản trị trường | Cấp lại phiếu cho các em còn dùng mật khẩu nhà trường phát, trả `AccountSlip[]` |
 
 Bốn quy tắc chung:
@@ -85,7 +87,7 @@ Quản trị trường nhập danh sách lớp từ tệp Excel. Luật tạo t�
 Người dùng là trẻ em, nên thu càng ít càng tốt: họ tên, lớp, trường, tên đăng nhập, kết quả học. Không thu gì thêm.
 
 - Không gắn công cụ phân tích hay quảng cáo của bên thứ ba.
-- Trường yêu cầu thì xuất hoặc xóa toàn bộ dữ liệu của một học sinh bằng một lệnh quản trị.
+- Trường yêu cầu thì xóa toàn bộ dữ liệu của một học sinh: nút Xóa hẳn trong khu quản trị. Xuất dữ liệu của một em thì chưa có.
 - Code học sinh viết được lưu để chấm lại. Đặt hạn xóa sau khi hết năm học.
 
 Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 có hiệu lực từ 01/01/2026 và có quy định riêng cho trẻ em. Việc xin đồng ý của phụ huynh và vai trò của nhà trường cần người phụ trách pháp lý xác nhận trước khi mở cho học sinh thật. Đây là việc của dự án, không phải của AI dựng web.

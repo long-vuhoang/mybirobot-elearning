@@ -77,6 +77,8 @@ a.ad-line:focus-visible { outline-offset: -3px; }
 .ad-box { padding: 18px; display: flex; flex-direction: column; gap: 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-panel); background: var(--surface); }
 .ad-box .field { max-width: 480px; }
 .ad-answer { margin-top: 12px; }
+.ad-confirm { max-width: 480px; margin-top: 12px; }
+.ad-when { color: var(--text-muted); }
 .ad-facts { margin: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-panel); background: var(--surface); }
 .ad-facts > div { min-height: 60px; padding: 8px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
 .ad-facts > div + div { border-top: 1px solid var(--line); }
@@ -129,6 +131,8 @@ a.ad-line:focus-visible { outline-offset: -3px; }
   .ad-sheet { grid-template-columns: 1fr; padding: 12px; }
 }
 @media (max-width: 480px) { .ad-bar .site-name { display: none; } }
+/* Bốn mục và ba nút không vừa: nút đổi nền nhường chỗ, vì trong Tài khoản cũng đổi được. */
+@media (max-width: 350px) { .ad-bar-end > :last-child { display: none; } }
 @media print {
   @page { size: A4; margin: 12mm; }
   .ad-bar, .ad-noprint { display: none; }

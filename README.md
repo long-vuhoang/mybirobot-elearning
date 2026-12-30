@@ -10,6 +10,7 @@ Web học robot humanoid cho học sinh lớp 5, THCS và THPT. Phạm vi và lu
 | Vì sao chọn như vậy | [DECISIONS.md](DECISIONS.md) |
 | Chỗ dễ sai trước khi sửa mã | [ghi-chep/de-sai/](ghi-chep/de-sai/) |
 | Tài khoản và quản trị trường | [docs/13-tai-khoan-va-quan-tri.md](docs/13-tai-khoan-va-quan-tri.md) |
+| Hướng dẫn cho thầy cô quản trị | [docs/14-huong-dan-quan-tri.md](docs/14-huong-dan-quan-tri.md) |
 | Kiểm tra, dựng, review bài học | [docs/10-soan-bai-hoc.md](docs/10-soan-bai-hoc.md) |
 | Kiểm định phần việc của AI khác | [docs/11-kiem-dinh.md](docs/11-kiem-dinh.md) |
 
@@ -88,6 +89,17 @@ npm run review:server          # ở cửa sổ khác: http://localhost:4174, b�
 docker stop mybirobot-db       # tắt là mất hết dữ liệu thử
 ```
 
+## Sao lưu
+
+Cần Docker và `DATABASE_URL`. Tệp sao lưu có họ tên và bài làm của học sinh, chưa mã hóa: để nơi chỉ người vận hành đọc được.
+
+```bash
+npm run api:backup -- /duong-dan/sao-luu          # ghi một tệp mới, đọc thử lại, giữ 14 tệp gần nhất
+npm run api:restore -- /duong-dan/sao-luu/<tệp>   # chỉ vào cơ sở dữ liệu trống
+```
+
+Muốn tự chạy mỗi đêm thì đặt lệnh đầu vào `cron` của máy chủ. Mỗi học kỳ khôi phục thử một lần sang cơ sở dữ liệu trống rồi đăng nhập thử.
+
 ## Kiểm tra
 
 | Lệnh | Việc |
@@ -102,6 +114,7 @@ docker stop mybirobot-db       # tắt là mất hết dữ liệu thử
 | `npm run build`, `npm run build:review`, `npm run build:server`, rồi `npm run test:build` | Không lộ đáp án. Học trọn cả 32 bài lý thuyết, ba bài mẫu thử thêm bằng phím và cảm ứng. Không tràn ngang, đạt kiểm tra tiếp cận |
 | `npm run test:api` | Máy chủ API trên PostgreSQL thật. Tự mở một container Docker rồi tắt khi xong. Có sẵn máy chủ khác thì đặt `TEST_DATABASE_URL` |
 | `npm run build:server`, rồi `npm run test:server` | Web với máy chủ và cơ sở dữ liệu thật: mất mạng, hết phiên, máy dùng chung. Cần Docker |
+| `npm run api:load` | Thử tải: hai trường, 1.000 em cùng lúc, soi xem có lẫn dữ liệu không. Cần Docker |
 | `npm run test:grader` | Máy chấm: chạy lại bài trong container, tính sao, hàng đợi. Cần Docker |
 | `npm run test:sdk` | Toàn bộ kiểm thử của SDK |
 | `npm run ci` | Tất cả các kiểm tra |

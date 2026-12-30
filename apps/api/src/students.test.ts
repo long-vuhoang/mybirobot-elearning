@@ -1,10 +1,10 @@
 /** Quản lý lớp và học sinh qua API thật, trên PostgreSQL thật. */
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, test } from 'node:test';
-import { type AccountSlip, accountSlipSchema, apiErrorSchema, type SchoolClass, schoolClassSchema, type SchoolOverview, schoolOverviewSchema, type SchoolStudent, schoolStudentSchema } from 'contracts';
+import { type AccountSlip, accountSlipSchema, apiErrorSchema, type AuditEntry, auditEntrySchema, type SchoolClass, schoolClassSchema, type SchoolOverview, schoolOverviewSchema, type SchoolStudent, schoolStudentSchema } from 'contracts';
 import { createApp, type LogLine } from './app.ts';
 import { openContent } from './content.ts';
-import { ADMIN_USERNAME, addSchool } from './schools.ts';
+import { ADMIN_USERNAME, addSchool, resetAdmin } from './schools.ts';
 import { openTestDb, type TestDb } from './testDb.ts';
 
 const logs: LogLine[] = [], YEAR = '2026-2027', LESSON = 'thcs.c1.b1', content = openContent({ drafts: true });
@@ -125,19 +125,64 @@ test('tổng quan: số liệu khớp cơ sở dữ liệu, chỉ tính năm h�
   assert.deepEqual(await overview('2025-2026'), { classes: 0, students: 0, signedIn: 0, activeThisWeek: 0 });
   for (const year of ['', '2026', "2026-2027' or 1=1"]) await refused(call('GET', `/school/overview?year=${encodeURIComponent(year)}`), 400, /Năm học/);
 });
+test('xóa hẳn: phải gõ đúng họ tên; xong thì không bảng nào còn dấu vết của em, em khác giữ nguyên', async () => {
+  const { studentId, username } = slips[MY]!, cookie = await settle(slips[MY]!), remove = (displayName: unknown): Promise<Response> => call('POST', `/school/students/${studentId}/delete`, { displayName });
+  // Mỗi bảng có dữ liệu học sinh một dòng, để biết chắc bảng nào cũng được xóa.
+  await db.sql`insert into lesson_progress (user_id, lesson_id) values (${studentId}, 'x')`;
+  await db.sql`insert into step_attempts (user_id, lesson_id, step_id, content_version, answer, correct, client_at, answered_at) values (${studentId}, 'x', 'x', 'x', 1, true, now(), now())`;
+  await db.sql`insert into submissions (user_id, lesson_id, content_version, sdk_version, payload, client_stars) values (${studentId}, 'x', 'x', 'x', '{}', 1)`;
+  await db.sql`insert into xp_awards (user_id, lesson_id, source, best, gained, earned_at) values (${studentId}, 'x', 'x', 1, 1, now())`;
+  await db.sql`insert into robot_looks (user_id, robot, look) values (${studentId}, 'biped', '{}')`;
+  await db.sql`insert into replies (user_id, key, request, status, body) values (${studentId}, 'x', 'x', 200, '{}')`;
+  await db.sql`insert into review_attempts (user_id, chapter_id, content_version, question_ids) values (${studentId}, 'x', 'x', ${Array(8).fill('x')})`;
+  await login('ABC', username, 'sai');
+  const tables = (await db.sql<{ name: string }[]>`select table_name as name from information_schema.tables where table_schema = 'public'`).map(({ name }) => name), traces = async (text: string): Promise<string[]> => { const found: string[] = []; for (const name of tables) if ((await db.sql`select 1 from ${db.sql(name)} t where t::text like ${`%${text}%`} limit 1`).length) found.push(name); return found.sort(); };
+  assert.deepEqual(await traces(studentId), ['lesson_progress', 'replies', 'review_attempts', 'robot_looks', 'sessions', 'step_attempts', 'submissions', 'users', 'xp_awards']);
+  for (const wrong of ['', 'Nguyễn Hà', 'Vũ Hoàng Long', null, 5, undefined, ['Nguyễn Hà My']]) await refused(remove(wrong), 400, /Chưa xóa gì/);
+  assert.equal((await student(studentId)).id, studentId);
+  assert.equal((await remove(' nguyễn  hà MY ')).status, 204);
+  assert.deepEqual([await traces(username), await traces('Hà My')], [[], []]);
+  assert.deepEqual(await traces(studentId), ['audit_log'], 'nhật ký chỉ còn một mã không tra ra được ai');
+  assert.equal((await call('GET', '/me', undefined, cookie)).status, 401);
+  await refused(call('GET', `/school/students/${studentId}`), 404, /học sinh này/);
+  await refused(remove('Nguyễn Hà My'), 404, /học sinh này/);
+  assert.equal((await inClass('8A')).length, 2);
+});
+test('nhật ký: ai làm gì với em nào, mới nhất trước, từng trang 50 dòng; em đã xóa thì không còn tên', async () => {
+  const audit = (query = ''): Promise<AuditEntry[]> => get(`/school/audit${query}`, auditEntrySchema.array()), { studentId } = slips[MY]!, [a, b] = await classes() as [SchoolClass, SchoolClass];
+  await change(studentId, { displayName: 'Nguyễn Hà Mỹ' });
+  await change(studentId, { classId: b.id });
+  await call('POST', `/school/classes/${a.id}/slips`);
+  await change(slips[LONG]!.studentId, { locked: true });
+  await resetAdmin(db.sql, 'ABC');
+  admin = await signIn(ADMIN_USERNAME, (await resetAdmin(db.sql, 'ABC')).password!);
+  await db.sql`update users set must_change_password = false where role = 'school_admin'`;
+  const all = await audit();
+  assert.deepEqual(all.map(({ actor, action, student: who, count }) => [actor, action, who, count]), [[null, 'reset_password', null, null], [null, 'reset_password', null, null], ['Quản trị trường', 'lock', 'Vũ Hoàng Long', null], ['Quản trị trường', 'reissue', null, 2], ['Quản trị trường', 'move', 'Nguyễn Hà Mỹ', null], ['Quản trị trường', 'rename', 'Nguyễn Hà Mỹ', null]]);
+  await call('POST', `/school/students/${studentId}/delete`, { displayName: 'Nguyễn Hà Mỹ' });
+  const [first, , , , , moved] = await audit();
+  assert.deepEqual([first!.action, first!.student, moved!.action, moved!.student], ['delete', null, 'move', null]);
+  for (let i = 0; i < 60; i++) await change(slips[ANH]!.studentId, { locked: i % 2 === 0 });
+  const page = await audit(), rest = await audit(`?before=${page.at(-1)!.id}`);
+  assert.deepEqual([page.length, rest.length, new Set([...page, ...rest].map(({ id }) => id)).size], [50, 17, 67]);
+  for (const bad of ['x', "1' or 1=1", '-1', '9'.repeat(30)]) await refused(call('GET', `/school/audit?before=${encodeURIComponent(bad)}`), 400, /khuôn/);
+});
 test('trường khác: không thấy, không tìm ra, không sửa được, và không chuyển học sinh sang được', async () => {
   const other = await newSchool('XYZ', [['Nguyễn Hà My', '8A']]), { studentId } = slips[MY]!, [mine] = await classes() as [SchoolClass], [theirs] = await get('/school/classes', schoolClassSchema.array(), other.cookie) as [SchoolClass];
   await db.sql`truncate audit_log`;
   assert.deepEqual((await get('/school/students?find=ha my', schoolStudentSchema.array(), other.cookie)).map(({ id }) => id), [other.slips[0]!.studentId]);
-  for (const [method, path, body] of [['GET', `/school/students?class=${mine.id}`], ['GET', `/school/students/${studentId}`], ['PATCH', `/school/students/${studentId}`, { locked: true }], ['POST', `/school/students/${studentId}/password`], ['POST', `/school/classes/${mine.id}/slips`], ['POST', '/school/students', { displayName: 'Lê Na', classId: mine.id }], ['PATCH', `/school/students/${other.slips[0]!.studentId}`, { classId: mine.id }], ['GET', "/school/students/' or 1=1"], ['GET', '/school/students?class=x']] as const) await refused(call(method, path, body, other.cookie), 404, /^Không tìm thấy/);
+  for (const [method, path, body] of [['GET', `/school/students?class=${mine.id}`], ['GET', `/school/students/${studentId}`], ['PATCH', `/school/students/${studentId}`, { locked: true }], ['POST', `/school/students/${studentId}/password`], ['POST', `/school/classes/${mine.id}/slips`], ['POST', `/school/students/${studentId}/delete`, { displayName: 'Nguyễn Hà My' }], ['POST', '/school/students', { displayName: 'Lê Na', classId: mine.id }], ['PATCH', `/school/students/${other.slips[0]!.studentId}`, { classId: mine.id }], ['GET', "/school/students/' or 1=1"], ['GET', '/school/students?class=x']] as const) await refused(call(method, path, body, other.cookie), 404, /^Không tìm thấy/);
   await refused(call('PATCH', `/school/students/${studentId}`, { classId: theirs.id }), 404, /lớp này/);
   // Chính quản trị cũng không khóa hay đặt lại được qua đường của học sinh.
   const [self] = await db.sql<{ id: string }[]>`select u.id from users u join schools s on s.id = u.school_id where s.code = 'ABC' and u.role = 'school_admin'`;
   await refused(call('PATCH', `/school/students/${self!.id}`, { locked: true }), 404, /học sinh này/);
   assert.deepEqual(await actions(), []);
+  await change(studentId, { locked: true });
+  await change(studentId, { locked: false });
+  assert.deepEqual(await get('/school/audit', auditEntrySchema.array(), other.cookie), [], 'nhật ký cũng không lẫn');
   assert.equal((await login('ABC', slips[MY]!.username, slips[MY]!.password)).status, 200);
 });
 test('học sinh không gọi được lệnh nào', async () => {
   const cookie = await settle(slips[MY]!), { studentId } = slips[LONG]!;
-  for (const [method, path] of [['GET', '/school/classes'], ['GET', `/school/overview?year=${YEAR}`], ['GET', '/school/students?find=long'], ['GET', `/school/students/${studentId}`], ['PATCH', `/school/students/${studentId}`], ['POST', `/school/students/${studentId}/password`], ['POST', '/school/students'], ['POST', '/school/classes/x/slips']] as const) assert.equal((await call(method, path, undefined, cookie)).status, 403, `${method} ${path}`);
+  for (const [method, path] of [['GET', '/school/classes'], ['GET', `/school/overview?year=${YEAR}`], ['GET', '/school/students?find=long'], ['GET', `/school/students/${studentId}`], ['PATCH', `/school/students/${studentId}`], ['POST', `/school/students/${studentId}/password`], ['POST', '/school/students'], ['POST', '/school/classes/x/slips'], ['POST', `/school/students/${studentId}/delete`], ['GET', '/school/audit']] as const) assert.equal((await call(method, path, undefined, cookie)).status, 403, `${method} ${path}`);
 });

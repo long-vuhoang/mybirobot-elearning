@@ -25,3 +25,8 @@ Màn đầu tiên sau khi quản trị đăng nhập. Một dải bốn số: l�
 - **Một lớp:** thêm học sinh và cấp lại phiếu đều mở ngay trong trang, không dùng hộp thoại. Cấp lại phiếu thì hỏi lại trước khi làm.
 - **Tình trạng:** Đang dùng, Chưa đăng nhập (cam), Đã khóa (có ổ khóa).
 - **Một học sinh:** sửa tên và chuyển lớp ngay tại dòng đó. Đặt lại mật khẩu thì mật khẩu mới hiện to ở đầu trang kèm nút In phiếu, chỉ hiện một lần.
+- **Xóa hẳn:** nằm cuối trang. Bấm thì mở dải cam ngay tại chỗ, phải gõ lại họ tên thì nút mới mở.
+
+## Nhật ký
+
+Bảng ba cột: lúc, việc, người làm. Mới nhất trước, 50 dòng một lần, bấm Xem cũ hơn để xem tiếp. Điện thoại bỏ cột người làm.

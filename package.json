@@ -36,6 +36,9 @@
     "test:sdk": "npm test --prefix sdk",
     "api": "node apps/api/src/server.ts",
     "api:setup": "node apps/api/src/setup.ts",
+    "api:backup": "node apps/api/src/backup.ts backup",
+    "api:load": "node apps/api/src/load.ts",
+    "api:restore": "node apps/api/src/backup.ts restore",
     "ci": "npm run check:content && npm run lint && npm run typecheck && npm test && npm run build && npm run build:review && npm run build:server && npm run test:build && npm run test:api && npm run test:server && npm run test:grader && npm run test:sdk",
     "prepare": "node -e \"require('node:child_process').spawnSync('git',['config','core.hooksPath','.githooks'])\""
   },
