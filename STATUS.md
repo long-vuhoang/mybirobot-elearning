@@ -8,11 +8,11 @@ Demo đi giới thiệu, khóa Playground, thẻ lọc theo chủ đề, màn ch
 
 1. Chạy `npm ci`, rồi `npm run review` và mở http://localhost:4173.
 2. Đọc mục "Vì sao phiên 2026-12-30 nhiều lỗi" trong [CONTRIBUTING.md](CONTRIBUTING.md) trước khi sửa giao diện.
-3. Hỏi chủ dự án đã có góp ý nào từ người dùng thử chưa, và muốn làm việc nào. Trừ việc 3, mọi việc trong bảng đều **chưa được duyệt**, đừng tự làm.
+3. Hỏi chủ dự án đã có góp ý nào từ người dùng thử chưa, và muốn làm việc nào. Việc 3 đã xong. Mọi việc còn lại trong bảng đều **chưa được duyệt**, đừng tự làm.
 
 **Bản đang cho người ngoài dùng thử:** https://gentle-wood-bc51.longvh1905.workers.dev, đăng ngày 2026-12-30, cùng mã với `dev`. Sửa xong thì chủ dự án thử ở cổng 4173 trước, duyệt rồi mới đăng lại bằng lệnh trong [README.md](README.md). Máy của chủ dự án đã đăng nhập Cloudflare. **Đừng kéo thả thư mục lên trang quản trị:** mất mã nhận góp ý.
 
-Nhánh đang mở: `viec/an-toan-tai-khoan`, cho việc 3. Các nhánh cũ đã gộp hết và xóa ngày 2026-12-30.
+Không còn nhánh nào đang mở. Các nhánh cũ đã gộp hết và xóa ngày 2026-12-30.
 
 **Phiên 2026-12-30 kết thúc sạch:** trọn CI đạt, và một bản tải về thư mục trống, cài từ đầu, đã build đủ ba bản và đạt mọi kiểm thử không cần Docker.
 
@@ -20,7 +20,7 @@ Nhánh đang mở: `viec/an-toan-tai-khoan`, cho việc 3. Các nhánh cũ đã 
 |---|---|---|---|
 | 1 | Đọc góp ý của những người đang dùng thử bản demo | Không | Bản demo ở https://gentle-wood-bc51.longvh1905.workers.dev. Góp ý tới hòm thư của chủ dự án, chủ dự án chuyển lại điều cần sửa. Cách đăng bản mới ở [README.md](README.md) |
 | 2 | Sửa ngân hàng câu ôn | `content/lop5`, `content/thcs`, `content/thpt` | Ở 145 trên 240 câu, đáp án đúng là câu dài nhất nên dễ đoán. Phải xong trước khi học sinh thật dùng. Xem thêm mục "Việc nhỏ" |
-| 3 | **Tài khoản và quản trị trường, việc A1 tới A24** | Đợt 1 tới 4 đã gộp, đợt 5 đã duyệt | Tiến độ và mọi thứ ở [docs/13](docs/13-tai-khoan-va-quan-tri.md), không ghi chi tiết ở đây |
+| 3 | **Tài khoản và quản trị trường, việc A1 tới A24** | **Xong**, đã gộp ngày 2026-12-30 | Luật, bẫy và việc còn để ngỏ ở [docs/13](docs/13-tai-khoan-va-quan-tri.md), không ghi chi tiết ở đây |
 | 4 | Gói triển khai máy chủ thật | `api`, `grader`, `rules` | Xem mục "Triển khai" |
 | 5 | Phần giáo viên | Chưa chia ticket | Chủ dự án bảo để sau. Bắt đầu bằng ảnh thiết kế |
 | 6 | Ghi ba trò mới vào `docs/05` | `rules` | Vài dòng. Bản soạn sẵn ở `test-results/docs-p5.patch`, chỉ có trên máy này, áp bằng `git apply`. Mất tệp thì viết lại từ `game/play/src/rules`. Sửa kèm câu "bốn trò chơi" của `game/play` trong `modules.json` thành bảy |

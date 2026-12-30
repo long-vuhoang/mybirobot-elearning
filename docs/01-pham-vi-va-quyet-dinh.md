@@ -37,7 +37,7 @@ Cấp học suy ra từ khối lớp trong tài khoản do trường cấp. Họ
 | Âm thanh phản hồi trong bài (2026-12-28) | Chọn đáp án: tiếng tạch khẽ. Đúng: hai nốt chuông. Sai: tiếng bụp mềm và trầm. Bấm Tiếp tục: tiếng búng tay nhẹ và trầm. Bản thân nút Em chưa biết và Kiểm tra không có tiếng Tắt được trong Tài khoản |
 | Âm thanh mới (2026-12-30) | Mở rộng ra phòng thực hành, lắp robot, trang trí và Playground, danh sách ở `docs/05`. Chỉ vỗ tay khi nộp bài ôn chương. Tắt trong Tài khoản thì im ở mọi nơi |
 | Hòm thư góp ý (2026-12-30) | Mọi màn của bản dùng thử, kể cả màn học. Gửi vào hòm thư của chủ dự án qua Cloudflare. Không kèm tên hay tài khoản |
-| Tài khoản và quản trị trường (2026-12-30), **đang dựng** | Mỗi trường một quản trị, nhập danh sách bằng Excel, mật khẩu ban đầu chỉ hiện một lần, học sinh nghỉ thì khóa. Chi tiết ở `docs/13` |
+| Tài khoản và quản trị trường (2026-12-30), **đã dựng** | Mỗi trường một quản trị, nhập danh sách bằng Excel, mật khẩu ban đầu chỉ hiện một lần, học sinh nghỉ thì khóa. Chi tiết ở `docs/13` |
 | Có XP và bảng xếp hạng (2026-12-28), **đã dựng trên dữ liệu giả** | Công thức ở `docs/06`. Số XP nhảy ở góc màn học. Xếp hạng trong lớp, theo XP của tuần, đầu tuần tính lại từ 0, tên bạn khác chỉ hiện dạng "Hà My". Lớp 5 cũng thấy, vì XP không phải điểm học tập |
 | Phải đủ điểm mới qua bài lý thuyết (2026-12-28) | Mặc định từ 50% điểm của các câu bắt buộc. Người soạn đặt được ngưỡng riêng (`passPercent`) và câu hỏi thêm (`bonus`) không ảnh hưởng tới việc mở bài. Chưa đủ thì làm lại những câu còn thiếu. Cách tính ở `docs/06` |
 | Em chưa biết là bỏ qua câu, gợi ý mở bằng bóng đèn (2026-12-28) | Bỏ qua thì không có XP và vạch của câu đó không sáng |

@@ -2,7 +2,7 @@
 
 Đọc tệp này nếu bạn được giao việc có mã **A1 tới A24**. Mọi thứ về nghiệp vụ của phần này nằm ở đây, không cần tìm trong `STATUS.md`. Vẫn phải theo [AGENTS.md](../AGENTS.md) và [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **đợt 1 tới 4 đã xong và đã gộp**. Đợt 5 xong A20 tới A24, chờ duyệt. Hết việc trong tệp này, còn mục "Còn để ngỏ" và "Để sau".
+**Trạng thái (2026-12-30):** chủ dự án đã duyệt nghiệp vụ, **cả năm đợt, A1 tới A24, đã xong và đã gộp**. Còn mục "Còn để ngỏ" và "Để sau".
 
 ## Mục tiêu
 
@@ -178,15 +178,15 @@ Xong đợt này là tạo được tài khoản cho cả lớp từ Excel.
 
 ### Đợt 5. An toàn
 
-**Đã duyệt.** Nhánh `viec/an-toan-tai-khoan`. Module: `api`, `web/data`, `web/screens/admin`, `rules`.
+**Xong, đã gộp ngày 2026-12-30.** Module: `api`, `web/data`, `web/screens/admin`, `rules`.
 
 | Mã | Việc | Xong khi | Trạng thái |
 |---|---|---|---|
-| A20 | Xóa hẳn một học sinh | Không còn dữ liệu của em trong các bảng | Xong, chờ duyệt |
-| A21 | Xem nhật ký quản trị | Biết ai làm gì, lúc nào, không lộ mật khẩu | Xong, chờ duyệt |
-| A22 | Sao lưu và khôi phục | Khôi phục thử ra đủ tài khoản và bài | Xong, chờ duyệt |
-| A23 | Thử 500 em và hai trường | Không lỗi, không lẫn dữ liệu | Xong, chờ duyệt |
-| A24 | Hướng dẫn một trang cho quản trị | Người chưa biết web làm theo được | Xong, chờ duyệt |
+| A20 | Xóa hẳn một học sinh | Không còn dữ liệu của em trong các bảng | Xong, đã duyệt |
+| A21 | Xem nhật ký quản trị | Biết ai làm gì, lúc nào, không lộ mật khẩu | Xong, đã duyệt |
+| A22 | Sao lưu và khôi phục | Khôi phục thử ra đủ tài khoản và bài | Xong, đã duyệt |
+| A23 | Thử 500 em và hai trường | Không lỗi, không lẫn dữ liệu | Xong, đã duyệt |
+| A24 | Hướng dẫn một trang cho quản trị | Người chưa biết web làm theo được | Xong, đã duyệt |
 
 ## Còn để ngỏ
 
