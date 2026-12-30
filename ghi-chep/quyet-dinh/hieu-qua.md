@@ -25,3 +25,19 @@ Mới nhất ở dưới cùng. Mục lục: [DECISIONS.md](../../DECISIONS.md).
 | Tệp hình | Cất trong cơ sở dữ liệu, tối đa 2 MB | Container không có chỗ lưu lâu dài, và sao lưu cơ sở dữ liệu là có luôn hình |
 | Trường được tạo mấy phiếu | Tối đa 100 | Đủ cho nhiều năm, và chặn được lỗi tạo mãi không dừng |
 | Sửa phiếu đang mở mà chưa ai trả lời | Không được, phải tắt ở mọi lớp trước | Đổi thứ tự đáp án lúc có em đang trả lời dở thì câu trả lời bị ghi sang đáp án khác |
+
+## E5 tới E10, E19: các màn xem kết quả
+
+| Việc | Đã chọn | Vì sao |
+|---|---|---|
+| Gộp cả khối khi có lớp chưa đủ 5 phiếu | Để lớp đó ra ngoài và ghi rõ tên. Các lớp nhỏ cộng lại đủ 5 thì gộp chung | Lấy số cả khối trừ đi các lớp khác là ra đúng lớp nhỏ đó |
+| Số phiếu của lớp chưa đủ | Màn Ý kiến chỉ ghi "chưa đủ 5 phiếu". Trang phiếu của trường vẫn ghi đã có mấy phiếu | Thầy cô cần biết còn thiếu mấy em nữa. Số phiếu không cho biết ai chọn gì |
+| Mục "Khảo sát" trên thanh | Đổi thành "Hiệu quả", phiếu của trường thành một tab | Thanh trên đã chật năm mục, thêm mục thứ sáu thì điện thoại không vừa |
+| Bấm một lớp ở Lớp và học sinh | Vẫn mở phần quản lý, phần học tập là tab bên cạnh | Thầy cô đang quen vào đó để thêm em và cấp lại phiếu |
+| Tên tab | "Quản lý", không phải "Tài khoản" như ảnh mẫu | Trùng với mục Tài khoản trên thanh |
+| Cần để ý vì đúng ít | Chỉ xét khi em đã trả lời từ 4 câu ở chương đó | Sai câu đầu tiên là 0%, chưa nói lên điều gì |
+| Nên học lại một bài | Sai từ 2 câu, và từ một phần ba số câu | Sai một câu là chuyện thường |
+| Câu nhiều em vướng | Chỉ tính câu có từ 4 em trả lời | Một em sai thì chưa phải "nhiều em" |
+| Tệp Excel | Tự ghi trong trình duyệt bằng `fflate` đã có sẵn, gộp theo lớp, không có tên học sinh | Không thêm thư viện, máy chủ không phải tạo tệp, và tệp có lọt ra ngoài cũng không lộ em nào |
+| Em bị khóa | Không tính ở mọi số | Thường là em đã nghỉ, tính vào thì tỉ lệ thấp đi mà không ai sửa được |
+| Bản dùng thử | Bịa 34 bạn cho mỗi lớp mẫu và một phiếu mẫu, có dòng báo là số bịa | Lớp mẫu chỉ có một em nên không bao giờ đủ 5 phiếu, chủ dự án không xem được màn |

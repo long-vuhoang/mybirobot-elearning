@@ -2,7 +2,9 @@
 import { ROSTER_LIMITS, rosterImportSchema } from 'contracts';
 import { Hono, type MiddlewareHandler } from 'hono';
 import { readBody, sessionOf } from './account.ts';
+import type { Content } from './content.ts';
 import type { Sql } from './db.ts';
+import { addEffectRoutes } from './effect.ts';
 import { importRoster } from './enroll.ts';
 import { Failure } from './failure.ts';
 import { addPollRoutes } from './polls.ts';
@@ -24,7 +26,7 @@ const adminsOnly = (sql: Sql): MiddlewareHandler<AdminEnv> => async (c, next) =>
   await next();
 };
 
-export function adminRoutes(sql: Sql): Hono<AdminEnv> {
+export function adminRoutes(sql: Sql, content: Content): Hono<AdminEnv> {
   const routes = new Hono<AdminEnv>();
   routes.use('/school/*', adminsOnly(sql));
 
@@ -35,7 +37,8 @@ export function adminRoutes(sql: Sql): Hono<AdminEnv> {
     return c.json(await importRoster(sql, c.get('admin'), data));
   });
   addStudentRoutes(routes, sql);
-  addSurveyRoutes(routes, sql);
+  addSurveyRoutes(routes, sql, content);
+  addEffectRoutes(routes, sql, content);
   addPollRoutes(routes, sql);
 
   return routes;

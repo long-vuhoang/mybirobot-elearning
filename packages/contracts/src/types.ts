@@ -225,7 +225,7 @@ export interface Submission { id: string; lessonId: string; status: SubmissionSt
 export interface ApiError { error: { code: 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'INVALID' | 'LOCKED' | 'RATE_LIMITED' | 'INTERNAL'; message: string } }
 
 // ───────────── Quản trị trường ─────────────
-// Luật ở docs/13. Không kiểu nào ở đây có điểm, sao hay XP: quản trị không xem kết quả học của từng em.
+// Luật ở docs/13. Kết quả học và phiếu ý kiến ở mục riêng bên dưới, luật ở docs/16.
 /** Một dòng trong tệp Excel, giữ nguyên chữ quản trị đã gõ. Khối để dạng chữ, vì ô gõ sai cũng phải tới được máy chủ để báo đúng dòng. */
 export interface RosterRow { /** Số dòng quản trị nhìn thấy trong Excel. */ line: number; displayName: string; grade: string; className: string }
 /** save là false thì chỉ kiểm tra, không ghi gì. confirmed: quản trị đã xem các cảnh báo và vẫn muốn tạo. */
@@ -282,6 +282,32 @@ export interface Poll extends PollAsk { answered: number; classes: { id: string;
 export interface PollAnswer { questionId: string; picks: number[]; other: string | null }
 /** null khi em không muốn trả lời: chỉ để không hỏi lại. */
 export interface PollReply { answers: PollAnswer[] | null }
+
+// ───────────── Kết quả học tập, cho nhà trường ─────────────
+// Luật và cách tính ở docs/16, phần dùng chung ở report.ts. Mọi tỉ lệ là phần trăm đã làm tròn, null là chưa có gì để tính.
+/** Vì sao cần để ý một em. chapter đếm từ 1. */
+export type Watch = { why: 'idle'; days: number } | { why: 'hard'; percent: number; chapter: number } | { why: 'stuck'; lesson: string; tries: number };
+export interface PupilLearning {
+  id: string; displayName: string; /** Đã tự đặt mật khẩu. */ signedIn: boolean;
+  /** Chương đang học, đếm từ 1. null khi chưa học gì. */ chapter: number | null; /** Số bài đã xong. */ done: number;
+  /** Đúng ngay lần đầu. */ first: number | null;
+  /** Điểm chương trung bình như "7,4", hoặc lời nhận xét với lớp 5. */ mark: string | null;
+  /** Số ngày từ lần học gần nhất, 0 là hôm nay. */ daysAgo: number | null; watch: Watch | null;
+}
+export interface ClassLearning { /** Số bài của cả lộ trình. */ lessons: number; pupils: PupilLearning[] }
+export interface ChapterLearning { id: string; title: string; done: number; of: number; first: number | null; stars: number; maxStars: number; mark: string | null }
+export interface StudentLearning extends PupilLearning { class: { id: string; name: string }; lessons: number; stars: number; maxStars: number; /** Số câu có xem gợi ý. */ hints: number; chapters: ChapterLearning[]; /** Bài nên học lại, nhiều câu sai nhất trước. */ again: { lesson: string; chapter: number; wrong: number; of: number; hints: number }[] }
+/** Kết quả học của một lớp hoặc một khối. weeks là tám tuần gần nhất, from là thứ Hai. */
+export interface Effect {
+  students: number; signedIn: number; first: number | null; weeks: { from: string; students: number }[];
+  chapters: { id: string; title: string; /** Số em đã xong chương. */ finished: number; first: number | null; mark: string | null }[];
+  /** Câu nhiều em sai ở lần đầu nhất. */ hard: { ask: string; lesson: string; chapter: number; wrong: number; of: number }[];
+  rooms: { id: string; name: string; students: number; signedIn: number; first: number | null; watch: number }[];
+}
+/** Phiếu cuối chương của một chương. counts là null khi chưa đủ 5 phiếu. votes chỉ đếm những lớp được gộp. leftOut là tên các lớp chưa đủ phiếu nên để ra ngoài. */
+export interface OpinionResult { chapterId: string; title: string; votes: number; counts: { [K in keyof Opinion]: Record<Opinion[K], number> } | null; leftOut: string[] }
+/** Kết quả một phiếu của trường. questions là null khi chưa đủ 5 phiếu. picks theo đúng thứ tự đáp án. */
+export interface PollResult { votes: number; questions: { id: string; picks: number[]; other: number }[] | null; /** Chữ ở ô "Khác...", xếp theo bảng chữ cái. */ others: { id: string; questionId: string; text: string }[]; leftOut: string[] }
 
 // ───────────── Góp ý ─────────────
 /** Góp ý của người dùng thử, gửi thẳng vào hòm thư của dự án. Không có tên hay tài khoản của người gửi. */

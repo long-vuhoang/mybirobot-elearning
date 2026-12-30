@@ -2,10 +2,11 @@
 import type { SchoolClass, SchoolStudent } from 'contracts';
 import type { ReactNode } from 'react';
 import { Link } from 'wouter';
+import { MADE_UP_REPORTS } from '../../data/index.ts';
 import { LoadFailed, Notice } from '../../shell/index.ts';
 import { Mark } from './marks.tsx';
 import { TEXT } from './text.ts';
-import { CLASSES, classUrl, studentUrl } from './urls.ts';
+import { CLASSES, classLearningUrl, classUrl, EFFECT, OPINIONS, POLLS, studentLearningUrl, studentUrl } from './urls.ts';
 
 interface Loading<T> { data: T | undefined; isError: boolean; error: Error | null; refetch(): unknown }
 /** Chưa có gì thì để trống, hỏng thì báo. Tải lại hỏng mà đang có dữ liệu cũ thì vẫn hiện dữ liệu cũ. */
@@ -38,3 +39,16 @@ export const StudentList = ({ students, room = false }: { students: readonly Sch
   </div>
 );
 export const Find = ({ label, value, onChange }: { label: string; value: string; onChange(value: string): void }) => <label className="ad-find"><span className="sr-only">{label}</span><input type="search" placeholder={label} value={value} autoComplete="off" spellCheck={false} onChange={(event) => onChange(event.target.value)} /></label>;
+
+interface Tab { id: string; href: string; label: string }
+/** Mỗi tab là một địa chỉ riêng. Bấm qua lại thì thay địa chỉ chứ không thêm, để nút Quay lại về đúng màn trước đó. */
+const Tabs = ({ label, on, tabs }: { label: string; on: string; tabs: readonly Tab[] }) => <nav className="ad-tabs" aria-label={label}>{tabs.map(({ id, href, label: name }) => <Link key={id} href={href} replace aria-current={id === on ? 'page' : undefined}>{name}</Link>)}</nav>;
+/** query: khối hay lớp đang xem, đem theo sang tab kia. */
+export const EffectTabs = ({ on, query }: { on: 'learning' | 'opinions' | 'polls'; query?: string }) => { const kept = query ? `?${query}` : ''; return <Tabs label={TEXT.effect.nav} on={on} tabs={[{ id: 'learning', href: `${EFFECT}${kept}`, label: TEXT.learning.tab }, { id: 'opinions', href: `${OPINIONS}${kept}`, label: TEXT.opinions.tab }, { id: 'polls', href: POLLS, label: TEXT.poll.tab }]} />; };
+interface PersonTabs { id: string; on: 'learning' | 'manage' }
+export const ClassTabs = ({ id, on }: PersonTabs) => <Tabs label={TEXT.learning.classTabs} on={on} tabs={[{ id: 'learning', href: classLearningUrl(id), label: TEXT.learning.tab }, { id: 'manage', href: classUrl(id), label: TEXT.learning.manage }]} />;
+export const StudentTabs = ({ id, on }: PersonTabs) => <Tabs label={TEXT.learning.studentTabs} on={on} tabs={[{ id: 'learning', href: studentLearningUrl(id), label: TEXT.learning.tab }, { id: 'manage', href: studentUrl(id), label: TEXT.learning.manage }]} />;
+
+export const MadeUp = () => MADE_UP_REPORTS && <p className="muted small">{TEXT.effect.madeUp}</p>;
+/** Những lớp chưa đủ phiếu nên chưa gộp vào kết quả đang xem. */
+export const FewVotes = ({ leftOut }: { leftOut: readonly string[] }) => !!leftOut.length && <p className="muted small">{TEXT.opinions.leftOut(leftOut.join(', '))}</p>;

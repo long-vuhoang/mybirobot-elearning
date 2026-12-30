@@ -36,6 +36,19 @@ Có học sinh mới giữa năm thì nhập lại cả tệp cũng được: em
 | Muốn biết ai đã làm gì | Xem **Nhật ký** |
 | Thầy cô quên mật khẩu `quantri` | Liên hệ đơn vị vận hành để cấp lại |
 
+## Xem các em học thế nào
+
+- **Hiệu quả**, tab **Học tập**: cả khối hoặc một lớp học tới đâu, câu nào nhiều em vướng. Bấm **Tải báo cáo Excel** để lấy số liệu gộp, tệp không có tên học sinh.
+- **Ai cần giúp:** chọn một lớp rồi bấm **Xem từng em**. Em cần để ý nằm trên cùng, kèm lý do. Đây không phải bảng xếp loại.
+- Các con số cho biết em học thế nào trên web, chưa chứng minh em giỏi lên nhờ web.
+
+## Hỏi ý kiến các em
+
+- **Phiếu cuối chương** có sẵn bốn câu. Vào lớp, tab **Quản lý**, bấm **Mở phiếu cho lớp**.
+- **Phiếu của trường** do thầy cô tự soạn, ở **Hiệu quả**, tab **Phiếu của trường**.
+- Chỉ mở khi có thầy cô ở đó, và đã báo cho phụ huynh. Các em trả lời xong thì tắt.
+- Phiếu ẩn danh. Từ 5 phiếu trở lên mới xem được kết quả. **Nên đợi cả lớp trả lời xong rồi hãy xem.**
+
 ## Ba điều cần nhớ
 
 - **Phiếu có mật khẩu.** Phát tận tay từng em, phiếu thừa thì hủy. Đừng chụp gửi vào nhóm chung.

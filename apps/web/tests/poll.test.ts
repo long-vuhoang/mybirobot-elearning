@@ -7,6 +7,7 @@ import { button, seriousIssues, withStage } from './helpers.ts';
 const { open, checkQuiet } = withStage();
 const CALM = { reducedMotion: 'reduce' } as const, GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 const box = (page: Page) => page.getByRole('dialog'), nav = (page: Page, name: string): Promise<void> => page.getByRole('navigation').getByRole('link', { name }).click(), type = (page: Page, label: string, text: string): Promise<void> => page.getByLabel(label, { exact: true }).fill(text);
+const toPolls = async (page: Page): Promise<void> => { await nav(page, 'Hiệu quả'); await page.getByRole('link', { name: 'Phiếu của trường' }).click(); await page.getByRole('heading', { name: 'Phiếu khảo sát' }).waitFor(); };
 const saved = (page: Page): Promise<any> => page.evaluate(() => JSON.parse(localStorage.getItem('mybirobot.ban-duyet')!));
 const QUESTIONS = [{ id: 'c1', ask: 'Em có tham gia không?', kind: 'yes_no', options: [], other: false }, { id: 'c2', ask: 'Họp lúc nào?', kind: 'one', options: ['Sáng', 'Chiều'], other: true }, { id: 'c3', ask: 'Thích làm gì?', kind: 'many', options: ['Lắp robot', 'Viết chương trình', 'Vẽ'], other: true }];
 const POLL = { id: 'p1', title: 'Câu lạc bộ robot', picture: 'kitten', questions: QUESTIONS, classes: [{ id: '2026-2027-8A', open: true, answered: 0 }], done: [], votes: {}, others: [] };
@@ -30,8 +31,9 @@ async function pupil(change: object = {}, options: BrowserContextOptions = CALM)
 describe('phiếu của trường', { concurrency: 4 }, () => {
   test('soạn đủ ba loại câu, xem thử, lưu, mở cho lớp, em trả lời, số đếm tăng; rồi khóa, nhân bản, xóa', async () => {
     const page = await staff();
-    await nav(page, 'Khảo sát');
-    await page.getByText('Trường chưa có phiếu nào').waitFor();
+    await toPolls(page);
+    // Bản dùng thử có sẵn một phiếu mẫu để xem kết quả.
+    await page.getByRole('link', { name: /^Phiếu mẫu/ }).waitFor();
     await page.getByRole('link', { name: 'Tạo phiếu' }).click();
     await button(page, 'Lưu').click();
     await page.getByRole('alert').getByText('Phiếu chưa có tên.').waitFor();
@@ -93,7 +95,7 @@ describe('phiếu của trường', { concurrency: 4 }, () => {
     await page.getByRole('link', { name: 'Tài khoản' }).first().click();
     await button(page, 'Đăng xuất').click();
     await button(page, 'Quản trị trường').click();
-    await nav(page, 'Khảo sát');
+    await toPolls(page);
     await page.getByRole('link', { name: /Câu lạc bộ robot 8A/ }).click();
     await page.getByText('3 câu, 1 phiếu đã trả lời').waitFor();
     assert.equal(await page.getByRole('link', { name: 'Sửa phiếu' }).count(), 0);
@@ -141,7 +143,7 @@ describe('phiếu của trường', { concurrency: 4 }, () => {
 
   test('tải GIF: tệp lạ thì báo; hình đúng thì thấy ngay, xem thử có, và em thấy trên lời mời', async () => {
     const page = await staff();
-    await nav(page, 'Khảo sát');
+    await toPolls(page);
     await page.getByRole('link', { name: 'Tạo phiếu' }).click();
     const input = page.locator('input[type=file]');
     await input.setInputFiles({ name: 'a.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
@@ -187,7 +189,7 @@ describe('phiếu của trường', { concurrency: 4 }, () => {
         assert.deepEqual(state, { over: 0, bar: 0 }, `${width}: ${what}`);
       };
       await put(page, { polls: [POLL] });
-      await nav(page, 'Khảo sát');
+      await toPolls(page);
       await page.getByRole('link', { name: /Câu lạc bộ robot/ }).waitFor();
       await fits('danh sách');
       await page.getByRole('link', { name: /Câu lạc bộ robot/ }).click();

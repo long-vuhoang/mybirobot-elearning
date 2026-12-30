@@ -1,5 +1,5 @@
 /** Tạo tệp .xlsx nhỏ nhất Excel mở được, không cần thư viện. Dùng để viết tệp mẫu và để thử màn nhập danh sách. */
-import { crc32, deflateRawSync } from 'node:zlib';
+import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib';
 
 /** Chữ, số, hoặc ngày, đúng ba kiểu ô hay gặp trong danh sách lớp. */
 export type XlsxCell = string | number | Date | null;
@@ -42,3 +42,14 @@ export function partsOf(sheets: Record<string, XlsxCell[][]>, widths: number[] =
   };
 }
 export const xlsxOf = (...of: Parameters<typeof partsOf>): Buffer => zip(partsOf(...of));
+
+/** Đọc ngược một tệp zip ra chữ của từng tệp con, để xem web ghi gì vào tệp tải về. */
+export function unzip(file: Buffer): Record<string, string> {
+  const found: Record<string, string> = {}, end = file.lastIndexOf(Buffer.from('PK\x05\x06'));
+  for (let at = file.readUInt32LE(end + 16), left = file.readUInt16LE(end + 10); left > 0; left--) {
+    const name = file.readUInt16LE(at + 28), start = file.readUInt32LE(at + 42), body = start + 30 + file.readUInt16LE(start + 26) + file.readUInt16LE(start + 28), data = file.subarray(body, body + file.readUInt32LE(at + 20));
+    found[file.toString('utf8', at + 46, at + 46 + name)] = (file.readUInt16LE(at + 10) ? inflateRawSync(data) : data).toString('utf8');
+    at += 46 + name + file.readUInt16LE(at + 30) + file.readUInt16LE(at + 32);
+  }
+  return found;
+}

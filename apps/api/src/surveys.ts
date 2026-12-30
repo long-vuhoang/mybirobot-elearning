@@ -1,12 +1,13 @@
 /** Phiếu ý kiến cuối chương, luật ở docs/16. Đã hứa với các em là ẩn danh: không ghi log, không lưu, không trả về bất cứ thứ gì cho biết em nào trả lời gì. */
-import { opinionReplySchema, surveySwitchSchema } from 'contracts';
+import { type Opinion, type OpinionResult, opinionReplySchema, surveySwitchSchema } from 'contracts';
+import { votesToShow } from 'contracts/report';
 import { Hono } from 'hono';
 import { readBody } from './account.ts';
 import type { Content } from './content.ts';
 import type { Sql } from './db.ts';
 import { Failure } from './failure.ts';
 import { studentOf } from './learning.ts';
-import { type AdminEnv, classIn } from './reach.ts';
+import { type AdminEnv, classIn, groupOf } from './reach.ts';
 import { note } from './students.ts';
 
 const SAY = {
@@ -43,7 +44,20 @@ export function surveyRoutes(sql: Sql, content: Content): Hono {
   return routes;
 }
 
-export function addSurveyRoutes(routes: Hono<AdminEnv>, sql: Sql): void {
+const ASKS = { fit: ['too_easy', 'right', 'hard', 'too_hard'], liking: ['love', 'like', 'neutral', 'dislike'], more: ['yes', 'maybe', 'no'], helps: ['a_lot', 'a_little', 'not_yet', 'not_taught'] } as const satisfies { [K in keyof Opinion]: readonly Opinion[K][] };
+
+export function addSurveyRoutes(routes: Hono<AdminEnv>, sql: Sql, content: Content): void {
+  /** Kết quả từng chương của một lớp hoặc một khối. Mức 5 phiếu chặn ở đây, web không bao giờ nhận được số của nhóm nhỏ hơn. */
+  routes.get('/school/opinions', async (c) => {
+    const { rooms, track } = await groupOf(c, sql, content), rows = await sql<(Opinion & { room: string; chapter: string; votes: number })[]>`select class_id as room, chapter_id as chapter, fit, liking, more, helps, votes from opinions where class_id in ${sql(rooms.map(({ id }) => id))}`;
+    return c.json(track.course.chapters.map(({ id, title }): OpinionResult => {
+      const here = rows.filter(({ chapter }) => chapter === id), sum = (list: readonly { votes: number }[]): number => list.reduce((total, { votes }) => total + votes, 0);
+      const { shown, leftOut } = votesToShow(rooms.map((room) => ({ ...room, votes: sum(here.filter((row) => row.room === room.id)) }))), kept = here.filter((row) => shown.some((room) => room.id === row.room));
+      const tally = <K extends keyof Opinion>(ask: K) => Object.fromEntries(ASKS[ask].map((option) => [option, sum(kept.filter((row) => row[ask] === option))])) as Record<Opinion[K], number>;
+      return { chapterId: id, title, votes: sum(kept), counts: kept.length ? { fit: tally('fit'), liking: tally('liking'), more: tally('more'), helps: tally('helps') } : null, leftOut: leftOut.map(({ name }) => name) };
+    }));
+  });
+
   /** Mở hay tắt phiếu cho một lớp. */
   routes.post('/school/classes/:id/survey', async (c) => {
     const admin = c.get('admin'), body = await readBody(c), { success, data } = surveySwitchSchema.safeParse(body);

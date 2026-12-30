@@ -1,6 +1,7 @@
 /** Phiếu khảo sát do trường tự soạn, luật ở docs/16. Ẩn danh như phiếu cuối chương: đếm từng đáp án theo lớp, không lưu của em nào. */
-import { type Poll, type PollAsk, type PollDraft, type PollQuestion, pollDraftSchema, pollReplySchema, surveySwitchSchema } from 'contracts';
-import { answersFault, OTHER_PRIVATE, POLL_LIMITS, pollFault, tidyPoll } from 'contracts/poll';
+import { type Poll, type PollAsk, type PollDraft, type PollQuestion, type PollResult, pollDraftSchema, pollReplySchema, surveySwitchSchema } from 'contracts';
+import { answersFault, optionsOf, OTHER_PRIVATE, POLL_LIMITS, pollFault, tidyPoll } from 'contracts/poll';
+import { votesToShow } from 'contracts/report';
 import { tidy } from 'contracts/roster';
 import { Hono } from 'hono';
 import { readBody, sessionOf } from './account.ts';
@@ -170,6 +171,28 @@ export function addPollRoutes(routes: Hono<AdminEnv>, sql: Sql): void {
   routes.post('/school/polls/:id/delete', async (c) => {
     const admin = c.get('admin');
     await sql.begin(async (tx) => { const { id } = await pollIn(tx, admin, c.req.param('id')); await tx`delete from polls where id = ${id}`; await note(tx, admin, 'poll_delete', id); });
+    return c.body(null, 204);
+  });
+
+  /** Kết quả của mọi lớp từng được mở phiếu, hoặc ?class= cho một lớp. Mức 5 phiếu chặn ở đây. */
+  routes.get('/school/polls/:id/result', async (c) => {
+    const admin = c.get('admin'), id = c.req.param('id'), only = c.req.query('class'), [poll] = isId(id) ? await readPolls(sql, admin.schoolId, id) : [];
+    if (!poll) throw new Failure('NOT_FOUND', SAY.noPoll);
+    const wanted = only === undefined ? null : (await classIn(sql, admin, only)).id, names = new Map((await sql<{ id: string; name: string }[]>`select id, name from classes where school_id = ${admin.schoolId}`).map((room) => [room.id, room.name]));
+    const { shown, leftOut } = votesToShow(poll.classes.filter((room) => wanted === null || room.id === wanted).map((room) => ({ id: room.id, name: names.get(room.id)!, votes: room.answered }))), rooms = shown.map((room) => room.id);
+    const rows = rooms.length ? await sql<{ question: string; option: number; votes: number }[]>`select question_id as question, option, sum(votes)::int as votes from poll_votes where poll_id = ${id} and class_id in ${sql(rooms)} group by 1, 2` : [];
+    const others = rooms.length ? await sql<PollResult['others']>`select id, question_id as "questionId", text from poll_others where poll_id = ${id} and class_id in ${sql(rooms)}` : [], votesFor = (question: string, option: number): number => rows.find((row) => row.question === question && row.option === option)?.votes ?? 0;
+    return c.json({
+      votes: shown.reduce((sum, { votes }) => sum + votes, 0), leftOut: leftOut.map(({ name }) => name),
+      questions: rooms.length ? poll.questions.map((question) => ({ id: question.id, picks: optionsOf(question).map((_, option) => votesFor(question.id, option)), other: votesFor(question.id, -1) })) : null,
+      others: [...others].sort((a, b) => a.text.localeCompare(b.text, 'vi') || a.id.localeCompare(b.id)),
+    } satisfies PollResult);
+  });
+
+  /** Bỏ một câu không phù hợp ở ô "Khác...". Số đếm giữ nguyên. */
+  routes.post('/school/polls/:id/others/:other/delete', async (c) => {
+    const admin = c.get('admin'), other = c.req.param('other');
+    await sql.begin(async (tx) => { const { id } = await pollIn(tx, admin, c.req.param('id')); if (isId(other)) await tx`delete from poll_others where id = ${other} and poll_id = ${id}`; });
     return c.body(null, 204);
   });
 

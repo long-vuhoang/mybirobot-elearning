@@ -480,7 +480,8 @@ test('phiếu ý kiến với máy chủ thật: quản trị mở phiếu, em �
 test('phiếu của trường với máy chủ thật: soạn, tải GIF, mở cho lớp; em thấy đúng hình trên popup, trả lời lúc mất mạng, có mạng thì tự gửi một lần', async () => {
   const staff = await (await all.computer()).newPage(), gif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64'), errors: string[] = [];
   await signIn(staff, origin, 'quantri', 'robot-bon-bon');
-  await staff.getByRole('navigation').getByRole('link', { name: 'Khảo sát' }).click();
+  await staff.getByRole('navigation').getByRole('link', { name: 'Hiệu quả' }).click();
+  await staff.getByRole('link', { name: 'Phiếu của trường' }).click();
   await staff.getByRole('link', { name: 'Tạo phiếu' }).click();
   await staff.getByLabel('Tên phiếu').fill('Phòng máy');
   await staff.getByLabel('Nội dung câu 1').fill('Máy ở trường chạy có nhanh không?');
@@ -512,9 +513,35 @@ test('phiếu của trường với máy chủ thật: soạn, tải GIF, mở c
   assert.equal(await box.count(), 0);
   await page.context().close(); await staff.context().close();
 });
+test('các màn kết quả với máy chủ thật: từ khối tới lớp, tới từng em; mới có 1 phiếu thì không ra số nào; tải được Excel', async () => {
+  const staff = await (await all.computer()).newPage(), errors: string[] = [];
+  await signIn(staff, origin, 'quantri', 'robot-bon-bon');
+  await staff.getByRole('navigation').getByRole('link', { name: 'Hiệu quả' }).click();
+  // Nghe từ sau khi đăng nhập: trước đó trang hỏi ai đang đăng nhập và nhận 401 là đúng.
+  staff.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await staff.getByLabel('Xem').selectOption({ label: 'Lớp 5A' });
+  await staff.getByText(/^Lớp 5A, \d+ học sinh$/).waitFor();
+  assert.equal(await staff.getByText('số liệu của các lớp mẫu là bịa').count(), 0, 'bản thật không có số bịa');
+  const [file] = await Promise.all([staff.waitForEvent('download'), button(staff, 'Tải báo cáo Excel').click()]);
+  assert.match(file.suggestedFilename(), /5A.*\.xlsx$/);
+  await staff.getByRole('link', { name: 'Ý kiến', exact: true }).click();
+  await staff.getByText('Chưa đủ phiếu để xem').waitFor();
+  assert.equal(await staff.locator('.ad-ask').count(), 0);
+  await staff.getByRole('link', { name: 'Phiếu của trường' }).click();
+  await staff.getByRole('link', { name: /^Phòng máy/ }).click();
+  await staff.getByText('Chưa đủ phiếu để xem').waitFor();
+  await staff.getByRole('navigation').getByRole('link', { name: 'Lớp và học sinh' }).click();
+  await staff.getByRole('link', { name: /Lớp 5A/ }).click();
+  await staff.getByRole('link', { name: 'Học tập' }).click();
+  await staff.locator('a.ad-line').filter({ hasText: 'Trần Minh An' }).click();
+  await staff.getByRole('heading', { name: 'Từng chương' }).waitFor();
+  await staff.getByText('Hôm nay', { exact: false }).or(staff.getByText('hôm nay', { exact: false })).first().waitFor();
+  assert.deepEqual(errors, []);
+  await staff.context().close();
+});
 test('bản phát hành không mang theo dữ liệu giả hay mật khẩu mẫu; bản nào cũng không lộ đáp án', () => {
   const web = join(import.meta.dirname, '../..'), code = readdirSync(join(web, 'dist/assets')).filter((name) => name.endsWith('.js')).map((name) => readFileSync(join(web, 'dist/assets', name), 'utf8')).join('\n');
-  for (const secret of ['mybirobot.ban-duyet', 'robot-thu-nghiem', 'lan-dau', 'nút lớp mẫu']) assert.equal(code.includes(secret), false, secret);
+  for (const secret of ['mybirobot.ban-duyet', 'robot-thu-nghiem', 'lan-dau', 'nút lớp mẫu', 'phieu-mau', 'mau~']) assert.equal(code.includes(secret), false, secret);
   assert.ok(code.includes('/api/v1'));
   assert.deepEqual(findLeaks(join(web, 'dist-may-chu'), join(web, '../../content')), []);
 });

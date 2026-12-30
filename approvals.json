@@ -657,5 +657,12 @@
     "reason": "Phiếu khảo sát riêng của trường (E16 tới E18): lưu phiếu, màn soạn, popup của học sinh có mèo con năn nỉ. Phiếu cuối chương cũng hỏi bằng popup",
     "approvedBy": "chủ dự án",
     "date": "2026-12-31"
+  },
+  {
+    "branch": "viec/xem-ket-qua",
+    "modules": ["contracts", "api", "web/data", "web/screens/admin", "rules"],
+    "reason": "Các màn xem kết quả cho nhà trường (E5 tới E10, E19): kết quả hai loại phiếu, tiến độ và kết quả từng lớp, từng em, màn Hiệu quả, tải Excel",
+    "approvedBy": "chủ dự án",
+    "date": "2026-12-31"
   }
 ]

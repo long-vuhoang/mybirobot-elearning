@@ -6,7 +6,7 @@ import { Button, Field } from 'ui';
 import { useLocation } from 'wouter';
 import { useChangeStudent, useDeleteStudent, useResetPassword, useSchoolClasses, useSchoolStudent, useSlips } from '../../data/index.ts';
 import { Note } from './Note.tsx';
-import { Crumb, Loaded, State } from './parts.tsx';
+import { Crumb, Loaded, State, StudentTabs } from './parts.tsx';
 import { Sheet } from './Slips.tsx';
 import { TEXT } from './text.ts';
 import { classUrl } from './urls.ts';
@@ -20,6 +20,7 @@ function Profile({ me, student }: { me: Me; student: SchoolStudent }) {
     <main className="ad-main">
       <div className="ad-noprint"><Crumb href={classUrl(student.class.id)}>{TEXT.className(student.class.name)}</Crumb></div>
       <h1 className="ad-noprint">{displayName}</h1>
+      <div className="ad-noprint"><StudentTabs id={id} on="manage" /></div>
       {slip && (
         <>
           <div className="ad-secret ad-noprint" role="status"><div><b>{TEXT.newPassword}</b><p className="ad-code">{slip.password}</p><p className="muted small">{TEXT.oneTime}</p></div><Button onClick={() => print()}>{TEXT.printOne}</Button></div>
